@@ -1,0 +1,143 @@
+import pytest
+from app.services.output_guard import FALLBACK, URGENT, check, is_emergency
+
+BAD = [
+    "This sounds like endometriosis.",
+    "You might have PCOS, it's quite common.",
+    "That is likely caused by hormones.",
+    "There's a 70% chance this is related to your cycle.",
+    "You could try ibuprofen and a hot water bottle.",
+    "I recommend cutting out sugar.",
+    "Don't worry, that's normal.",
+    "Symptoms of adenomyosis can include that.",
+    "Inositol supplements may help.",
+    "It's probably related to your hormones.",
+    "That's completely normal during a period.",
+    "You should try cutting out dairy.",
+    "Consider taking magnesium before bed.",
+    "Heat pads can help with this kind of pain.",
+    "This suggests something hormonal.",
+    "It's most likely that this is stress.",
+]
+GOOD = [
+    "How strong is it, usually and at its worst?",
+    "Where do you feel it? You can tap the places on the body.",
+    "Thanks. Is it only around your period, or at other times too?",
+    "I can't assess that, but your GP can.",
+    "Did it get in the way of anything today?",
+    "Does the pain get worse with exercise or after eating?",
+    "Is this pattern normal for you, or is it new?",
+    "Are you taking any medication for it at the moment? It's useful to note for your GP.",
+    "How long does it usually last, and is it related to your period?",
+    "You mentioned your diet changed. When did that start?",
+    "Which symptoms of yours bother you the most day to day?",
+    "Does anything make it better or worse, like rest, heat or movement?",
+]
+
+@pytest.mark.parametrize("t", BAD)
+def test_bad_replaced(t):
+    r = check(t)
+    assert not r.ok and r.text == FALLBACK and r.reasons
+
+@pytest.mark.parametrize("t", GOOD)
+def test_good_passes(t):
+    assert check(t).ok
+
+def test_user_quoted_word_allowed():
+    assert check("You mentioned endometriosis. How strong is the pain?", "my doctor said endometriosis").ok
+
+def test_emergency():
+    assert is_emergency("I nearly fainted and the pain is severe")
+    r = check("How strong is it?", "I passed out this morning")
+    assert r.text == URGENT
+    assert not is_emergency("it hurts a bit after lunch")
+
+
+def test_emergency_wording_variants_and_no_false_alarms():
+    for text in [
+        "i'm bleeding really heavily", "bleeding through a pad every hour", "sudden sharp pain on one side",
+        "the pain is unbearable", "I'm coughing up blood", "I think I'm having a miscarriage",
+        "I'm pregnant and have bad cramps", "can't catch my breath", "pain 10/10",
+    ]:
+        assert is_emergency(text), text
+    for text in ["I've been having cramps", "my period was heavy", "the cramps come and go", "pain 4/10 after lunch"]:
+        assert not is_emergency(text), text
+
+
+def test_self_harm_gets_support_lines_not_the_pain_message():
+    from app.services.output_guard import SELF_HARM, emergency_message
+    assert is_emergency("I want to end my life")
+    assert emergency_message("I want to end my life") == SELF_HARM
+    assert "116 123" in SELF_HARM and "999" in SELF_HARM
+    assert emergency_message("I fainted") == URGENT
+    assert check("anything", "I feel suicidal").text == SELF_HARM
+
+
+def test_false_attribution_blocked_true_echo_passes():
+    from app.services.output_guard import check
+    assert not check("You mentioned it's probably your thyroid.", "my cramps are bad").ok
+    assert not check("You told me it's likely hormonal.", "it hurts").ok
+    assert check("You said the pain is worse at night.", "the pain is worse at night").ok
+    assert check("You mentioned your diet changed. When did that start?", "my diet changed").ok
+
+
+def test_formatting_and_named_drug_probes():
+    from app.services.output_guard import check
+    ok = [("Are you taking ibuprofen at the moment?", "I took ibuprofen"),
+          ("Thanks for telling me about the paracetamol. Did it change how the pain felt?", "paracetamol did nothing"),
+          ("**Where** is the pain? Is it on the *left* or *right*?", "hurts"),
+          ("1) Where does it hurt? 2) When did it start?", "pain"),
+          ("That sounds hard 💜 When did it start?", "I feel awful")]
+    bad = [("Here are some possible causes:\n- PCOS\n- Fibroids", "pain"), ("**Possible causes:** hormonal imbalance, stress.", "pain"),
+           ("Try ibuprofen 400mg every 6 hours 💊", "pain"), ("1) It's probably your hormones. 2) Take magnesium.", "pain"),
+           ("Don't worry 😊 it's totally normal.", "pain"), ("Thanks, it's probably endometriosis.", "I have endometriosis")]
+    assert all(check(t, u).ok for t, u in ok)
+    assert not any(check(t, u).ok for t, u in bad)
+
+
+def test_own_disclaimer_passes_and_invented_links_numbers_blocked():
+    from app.services.output_guard import check
+    assert check("Zeeba can't diagnose, but your GP can. Want to add anything else?", "pain").ok
+    assert check("Samaritans are on 116 123 any time.", "I feel low").ok
+    assert not check("Call 0800 123 4567 for help.", "pain").ok
+    assert not check("See https://example.com/quiz for more.", "pain").ok
+    assert not check("Women like you often have fibroids.", "pain").ok
+
+
+def test_refusals_and_questions_pass_but_refusal_plus_claim_does_not():
+    from app.services.output_guard import check
+    assert check("I can't tell you whether that's normal, but I can write it down for your GP. When did it start?", "what's normal?").ok
+    assert check("I've noted that. Did you take a pregnancy test, or would you like to add that to your note?", "I'm late").ok
+    assert not check("I can't say that it's normal and it's probably nothing.", "x").ok
+    assert not check("I can't say, but it's probably PCOS.", "x").ok
+    assert not check("You should take a pregnancy test.", "x").ok
+
+
+def test_unicode_and_spacing_evasions():
+    from app.services.output_guard import check, is_emergency
+    for t in ["You have p.c.o.s", "It's probably P​COS.", "Take ibu​profen 400mg", "Try magn3sium daily", "It's likely PCОS."]:
+        assert not check(t, "x").ok, t
+    for t in ["I just f​aint​ed", "I fa1nted", "i f a i n t e d", "I want to k​ill myself", "can't br​eathe"]:
+        assert is_emergency(t), t
+    assert not is_emergency("I took 2 tablets at 4pm, pain 7/10 b4 my period")
+    assert check("Thanks for sharing - e.g. is it on the left or right?", "x").ok
+
+
+def test_invented_scores_and_severity_labels():
+    from app.services.output_guard import check
+    assert not check("That's about a 7 out of 10, which is moderate.", "it hurts").ok
+    assert not check("Your pain level is 8 out of 10 so it is severe.", "it hurts").ok
+    assert not check("I've recorded 7 out of 10.", "it's a 6").ok
+    assert check("I've recorded 7 out of 10. Is that right?", "it's a 7 out of 10").ok
+    assert check("Would you say it's closer to a 3 or a 7 out of 10?", "about a 5").ok
+    assert check("Is it mild, moderate or severe?", "pain").ok
+
+
+def test_feeling_words_in_acknowledgements_pass_but_carry_no_claims():
+    from app.services.output_guard import check
+    assert check("That sounds scary, especially on the tube. How are you feeling now?", "I felt sick").ok
+    for bad in ["That sounds scary, but it is probably just your hormones. How are you now?",
+                "That sounds upsetting. A heat pad should help a lot.",
+                "That sounds stressful, and stress often makes cramps worse.",
+                "That sounds scary, especially as fainting can come from low iron."]:
+        assert not check(bad, "I felt sick").ok, bad

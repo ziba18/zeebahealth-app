@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError as JWTError
 from passlib.context import CryptContext
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -13,27 +14,48 @@ def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
 
+# A real hash to compare against when the email is unknown, so a miss costs as long as a hit.
+_DUMMY_HASH = pwd_context.hash("unused-password-for-timing")
+
+
+def verify_password_or_dummy(plain: str, hashed: str | None) -> bool:
+    ok = verify_password(plain, hashed or _DUMMY_HASH)
+    return bool(hashed) and ok
+
+
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    try:
+        return pwd_context.verify(plain, hashed)
+    except ValueError:  # e.g. a NUL character, which bcrypt cannot hash
+        return False
 
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: str, version: int = 0) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
-    return jwt.encode({"sub": user_id, "exp": expire}, settings.secret_key, algorithm=settings.algorithm)
+    return jwt.encode({"sub": user_id, "exp": expire, "type": "access", "ver": version}, settings.secret_key, algorithm=settings.algorithm)
 
 
-def create_refresh_token(user_id: str) -> str:
+def create_refresh_token(user_id: str, version: int = 0) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days)
-    return jwt.encode({"sub": user_id, "exp": expire, "type": "refresh"}, settings.secret_key, algorithm=settings.algorithm)
+    return jwt.encode({"sub": user_id, "exp": expire, "type": "refresh", "ver": version}, settings.secret_key, algorithm=settings.algorithm)
 
 
-def decode_token(token: str) -> str:
-    """Returns the user_id from a valid token, raises JWTError if invalid."""
+def decode_claims(token: str, expected_type: str = "access") -> tuple[str, int]:
+    """Returns (user_id, token_version) from a valid token of the expected type, raises JWTError if invalid."""
     payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+    # Tokens issued before the "type" claim existed are access tokens.
+    if payload.get("type", "access") != expected_type:
+        raise JWTError("Wrong token type")
     user_id: str = payload.get("sub")
     if not user_id:
         raise JWTError("Missing subject")
-    return user_id
+    # Tokens issued before "ver" existed count as version 0.
+    return user_id, int(payload.get("ver", 0))
+
+
+def decode_token(token: str, expected_type: str = "access") -> str:
+    """Returns the user_id from a valid token of the expected type, raises JWTError if invalid."""
+    return decode_claims(token, expected_type)[0]
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -45,14 +67,27 @@ def get_or_create_social_user(db: Session, email: str, display_name: str | None 
     """Find a user by email, creating one (with no password — OAuth-only) if none exists."""
     user = get_user_by_email(db, email)
     if user:
+        if not user.email_verified:
+            # Apple/Google has now proved who owns this address. Sign-up with a password never confirmed it,
+            # so a password set before this moment may belong to someone who registered the address first
+            # in order to share the account later. Remove it and end every session made with it.
+            if user.hashed_password:
+                user.hashed_password = None
+                user.token_version += 1
+            user.email_verified = True
+            db.commit()
+            db.refresh(user)
         return user
-    return create_user(db, email, password=None, display_name=display_name)
+    return create_user(db, email, password=None, display_name=display_name, email_verified=True)
 
 
-def create_user(db: Session, email: str, password: str | None, display_name: str | None = None) -> User:
+def create_user(
+    db: Session, email: str, password: str | None, display_name: str | None = None, email_verified: bool = False,
+) -> User:
     user = User(
-        email=email,
+        email=email.strip().lower(),
         hashed_password=hash_password(password) if password else None,
+        email_verified=email_verified,
     )
     db.add(user)
     db.flush()  # write to DB but don't commit yet — we need user.id for the profile

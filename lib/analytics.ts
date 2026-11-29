@@ -1,26 +1,8 @@
-// Onboarding funnel analytics (Mixpanel). Only event names and step metadata are sent —
-// never symptoms, notes, names, emails or anything from a capture. No-ops without
-// EXPO_PUBLIC_MIXPANEL_TOKEN (and in the design-preview web mode), and never throws.
-// JS mode (useNative=false) so it also runs in Expo Go.
-import { Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Mixpanel } from 'mixpanel-react-native';
-
-const token = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN;
-const enabled = !!token && Platform.OS !== 'web';
-
-let client: Mixpanel | null = null;
-
-function getClient(): Mixpanel | null {
-  if (!enabled) return null;
-  if (!client) {
-    client = new Mixpanel(token!, false, false, AsyncStorage);
-    client.init().catch(() => {});
-    // No city/country from the IP address, so no location data is collected.
-    client.setUseIpAddressForGeolocation(false);
-  }
-  return client;
-}
+// Onboarding funnel analytics: switched off for launch, and no analytics package is installed (20 Nov 2026).
+// Mixpanel was removed because it was never on in a launch build and its dependencies carried known
+// security issues. The call sites stay so a provider can be added back in one place, but only after
+// its own consent line (opt-in, PECR), a processor agreement, a privacy page line, the DPIA and new
+// App Privacy answers. Event names only: never symptoms, notes, names, emails or anything she recorded.
 
 export type AnalyticsEvent =
   | 'Welcome Viewed'
@@ -28,8 +10,5 @@ export type AnalyticsEvent =
   | 'Onboarding Step Completed'
   | 'Onboarding Completed';
 
-export function track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void {
-  try {
-    getClient()?.track(event, props);
-  } catch {}
-}
+/** Does nothing until an analytics provider is approved and added (see the note above). */
+export function track(_event: AnalyticsEvent, _props?: Record<string, string | number | boolean>): void {}

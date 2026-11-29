@@ -66,12 +66,39 @@ export interface SymptomData {
   /** Legacy "stopped me doing things". New captures derive it from `impacts.length > 0`. */
   stopped: boolean | null;
   stoppedWords: string;
+  /**
+   * Holistic fields (PRODUCT §4), all optional and patient-entered or pre-filled only from her own
+   * words (components/zeeba/capture/holistic.ts on the AI branches). Absent = not recorded.
+   */
+  /** Pads/tampons per day as the chip bands ('1-2' | '3-5' | '6+'), flooding, clots — as reported. */
+  products?: '1-2' | '3-5' | '6+';
+  flooding?: boolean;
+  clots?: boolean;
+  bleedingBetween?: boolean;
+  bleedingAfterSex?: boolean;
+  bowelPain?: boolean;
+  urinePain?: boolean;
+  /** Tiredness 0–10 as given. */
+  fatigue?: number | null;
+  /** Skin and hair chips as reported ('Spots or acne', 'Extra hair', 'Hair loss', 'Dark patches'). */
+  skinHair?: string[];
+  /** Mood in her own words (sensitive). */
+  mood?: string;
+  /** Weight or eating in her own words (sensitive). */
+  eating?: string;
 }
 
 export interface AppointmentData {
   date: string;
   datePrecision: DatePrecision;
+  /** Free text: the person or place. Older records only have this, not `seenBy`. */
   who: string;
+  /** SEEN_BY_OPTIONS value (evidence pack, 18 Nov 2026). Absent on older records. */
+  seenBy?: string;
+  /** "What I said", in her words. */
+  said?: string;
+  /** "What happened next" as she ticked it: OUTCOME_OPTIONS values. Counted on the evidence pack, never judged. */
+  outcomes?: string[];
   why: string;
   told: string;
   tests: string;
@@ -79,14 +106,21 @@ export interface AppointmentData {
   notes: string;
 }
 
+/** A medicine record is any treatment she has tried (shown as "Treatments tried" since 18 Nov 2026). */
 export interface MedicineData {
   name: string;
+  /** TREATMENT_CATEGORIES value; absent on older records (read as a medicine). */
+  category?: string;
   dose?: string;
   started: string;
   startedPrecision: DatePrecision;
   stopped: string; // '' = ongoing
   stoppedPrecision: DatePrecision;
   happened: string;
+  /** "Did it help?" as she answered it (Phendo pattern); absent = not answered. */
+  helped?: 'Helped' | 'A little' | 'No' | 'Not sure';
+  /** Side effects in her own words. */
+  sideEffects?: string;
 }
 
 export interface HistoryData {
@@ -133,6 +167,8 @@ export interface Rec<T> {
   id: string;
   data: T;
   createdAt: string;
+  /** Saved on this phone, not yet sent (offline outbox). */
+  pending?: boolean;
 }
 
 export interface Cycle {

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { RecordDetail } from '../../../../../components/atossa/records/RecordDetail';
-import { firstParam, toDataKind } from '../../../../../components/atossa/records/recordKinds';
+import { RecordDetail } from '../../../../../components/zeeba/records/RecordDetail';
+import { safeBackLabel } from '../../../../../components/zeeba/timeline/navigation';
+import { firstParam, toDataKind } from '../../../../../components/zeeba/records/recordKinds';
 
 /**
  * Appointment / medicine / health-history detail opened from Timeline (owned by Profile+Records;
@@ -12,7 +13,7 @@ export default function TimelineRecordScreen() {
   const params = useLocalSearchParams<{ kind: string; id: string; from?: string }>();
   const kind = toDataKind(params.kind);
   if (!kind) return <Redirect href={'/(tabs)/timeline' as any} />;
-  const backLabel = firstParam(params.from).trim() || 'Timeline';
+  const backLabel = safeBackLabel(params.from);
 
   const done = () => {
     if (router.canGoBack()) router.back();

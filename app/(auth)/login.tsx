@@ -1,9 +1,15 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+// Sign in: the same family as sign-up. Apple and Google sit above the email form, so people who signed
+// up with them never scroll (Apple HIG); then email and password, with "Forgot your password?" beside it.
+import React, { useRef, useState } from 'react';
+import { StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
-import { space } from '../../constants/atossaUI';
-import { Button, InlineError, ScreenLarge, TextField } from '../../components/atossa/kit';
+import { space } from '../../constants/zeebaUI';
+import { InlineError } from '../../components/zeeba/kit';
+import { Rise } from '../../components/zeeba/motion';
+import { AuthScreen, OrLine } from '../../components/auth/AuthScreen';
 import { SocialAuthButtons } from '../../components/auth/SocialAuthButtons';
+import { Field } from '../../components/zeeba/onboarding/Field';
+import { BigButton } from '../../components/zeeba/onboarding/Scaffold';
 import { useAuthStore } from '../../stores/authStore';
 import { ApiError } from '../../lib/api';
 import { routeAfterSignIn } from '../../lib/authRouting';
@@ -19,6 +25,7 @@ export default function LoginScreen() {
   const [passwordError, setPasswordError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   const handleLogin = async () => {
     const trimmed = email.trim();
@@ -40,45 +47,69 @@ export default function LoginScreen() {
     }
   };
 
+  const hasError = !!(emailError || passwordError || error);
+  const ready = EMAIL_RE.test(email.trim()) && password.length > 0;
   return (
-    <ScreenLarge title="Sign in" subtitle="Welcome back." back={{ label: 'Back' }}>
-      <View style={{ gap: space.xl }}>
-        <TextField
+    <AuthScreen
+      title="Welcome back"
+      subtitle="Sign in to open your record."
+      mood={hasError ? 'thinking' : ready ? 'happy' : 'wave'}
+    >
+      <Rise index={1}>
+        <SocialAuthButtons mode="signin" />
+        <OrLine label="or use your email" />
+      </Rise>
+
+      <Rise index={2} style={styles.fields}>
+        <Field
           label="Email"
           value={email}
           onChangeText={(v) => { setEmail(v); setEmailError(''); }}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoCorrect={false}
           autoComplete="email"
           textContentType="emailAddress"
           placeholder="you@example.com"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
           error={emailError}
         />
         <View>
-          <TextField
+          <Field
+            ref={passwordRef}
             label="Password"
             secret
             value={password}
             onChangeText={(v) => { setPassword(v); setPasswordError(''); }}
-            autoComplete="password"
+            autoCapitalize="none"
+            autoComplete="current-password"
             textContentType="password"
             returnKeyType="go"
             onSubmitEditing={handleLogin}
             error={passwordError}
           />
-          <Button label="Forgot your password?" variant="text" small align="start" onPress={() => router.push('/(auth)/forgot-password')} style={{ marginTop: space.xxs }} />
+          <BigButton
+            label="Forgot your password?"
+            variant="text"
+            onPress={() => router.push('/(auth)/forgot-password')}
+            style={styles.forgot}
+          />
         </View>
-      </View>
+      </Rise>
 
-      <View style={{ marginTop: space.xxl, gap: space.xs }}>
-        <InlineError message={error} style={{ marginBottom: space.xs }} />
-        <Button label={loading ? 'Signing in…' : 'Sign in'} loading={loading} onPress={handleLogin} />
-        <Button label="Create a new account" variant="text" onPress={() => router.replace('/(auth)/register')} />
-      </View>
-
-      <View style={{ marginTop: space.md }}>
-        <SocialAuthButtons mode="signin" />
-      </View>
-    </ScreenLarge>
+      <Rise index={3} style={styles.actions}>
+        <InlineError message={error} />
+        <BigButton label={loading ? 'Signing in…' : 'Sign in'} loading={loading} onPress={handleLogin} />
+        <BigButton label="New here? Create an account" variant="text" onPress={() => router.replace('/(auth)/register')} />
+      </Rise>
+    </AuthScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  fields: { gap: space.md },
+  forgot: { alignSelf: 'flex-start', paddingHorizontal: space.xxs },
+  actions: { marginTop: space.sm, gap: space.xs },
+});

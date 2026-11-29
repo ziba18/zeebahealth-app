@@ -7,10 +7,10 @@ import { Modal, Platform, ScrollView, View, useWindowDimensions } from 'react-na
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
-import { colors, layout, space } from '../../../constants/atossaUI';
-import { Button, EmptyState } from '../../../components/atossa/kit';
-import { DocumentView } from '../../../components/atossa/doctor/DocumentView';
-import { useDoctorDoc } from '../../../components/atossa/doctor/useDoctorDoc';
+import { colors, layout, space } from '../../../constants/zeebaUI';
+import { Button, EmptyState } from '../../../components/zeeba/kit';
+import { DocumentView } from '../../../components/zeeba/doctor/DocumentView';
+import { useDoctorDoc } from '../../../components/zeeba/doctor/useDoctorDoc';
 
 /** Web: hand focus back to the page so the next tap after closing isn't swallowed. */
 function releaseWebFocus() {
@@ -54,6 +54,8 @@ export default function ShowOnScreen() {
               style={{ flex: 1 }}
               contentContainerStyle={{ alignItems: 'center', paddingBottom: space.xxxl }}
               scrollEventThrottle={32}
+              // Web only: lets keyboard users focus and scroll the document.
+              {...(Platform.OS === 'web' ? ({ tabIndex: 0 } as object) : {})}
               onScroll={(e) => {
                 const next = e.nativeEvent.contentOffset.y > 2;
                 if (next !== scrolled) setScrolled(next);

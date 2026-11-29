@@ -1,7 +1,8 @@
 import React from 'react';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { RecordDetail } from '../../../../../components/atossa/records/RecordDetail';
-import { KIND_INFO, firstParam, toDataKind } from '../../../../../components/atossa/records/recordKinds';
+import { RecordDetail } from '../../../../../components/zeeba/records/RecordDetail';
+import { safeBackLabel } from '../../../../../components/zeeba/timeline/navigation';
+import { KIND_INFO, firstParam, toDataKind } from '../../../../../components/zeeba/records/recordKinds';
 
 /** /(tabs)/profile/records/[kind]/[id] (id or `new`). Back label = `from`, else the list name. */
 export default function ProfileRecordScreen() {
@@ -10,7 +11,7 @@ export default function ProfileRecordScreen() {
   const kind = toDataKind(params.kind);
   if (!kind) return <Redirect href={'/(tabs)/profile' as any} />;
   const info = KIND_INFO[kind];
-  const backLabel = firstParam(params.from).trim() || info.listTitle;
+  const backLabel = safeBackLabel(params.from, info.listTitle);
 
   const done = () => {
     if (router.canGoBack()) router.back();

@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import { clearCachedRecords, readCachedRecords, writeCachedRecords } from '../lib/offlineCache';
+import { PENDING_PREFIX, clearOutbox, dequeue, enqueue, isOfflineError, newClientId, readOutbox } from '../lib/outbox';
 import { IS_PREVIEW } from '../lib/preview/flag';
 import { sampleBuckets } from '../lib/preview/seed';
 import type { DataMap, Rec, RecordKind } from '../types/records';
@@ -16,14 +18,23 @@ type Buckets = { [K in RecordKind]: Rec<DataMap[K]>[] };
 const emptyBuckets = (): Buckets => ({
   symptom: [], appointment: [], medicine: [], history: [], period_day: [], doctor_note: [],
 });
+const KINDS = Object.keys(emptyBuckets()) as RecordKind[];
+
+/** The copy kept on the phone holds only what the server has confirmed; notes still waiting live in the outbox. */
+const withoutPending = (b: Buckets): Buckets => ({ ...b, symptom: b.symptom.filter((r) => !r.pending) });
 
 interface RecordsState {
   records: Buckets;
   loadedFor: string | null; // user id the data belongs to
   loading: boolean;
   error: string;
-  load: (userId: string) => Promise<void>;
+  /** True while the screen shows the copy kept on this phone because the server could not be reached. */
+  stale: boolean;
+  /** `quiet` refreshes in the background: no loading state, and a failure leaves what is on screen alone. */
+  load: (userId: string, opts?: { quiet?: boolean }) => Promise<void>;
   reset: () => void;
+  /** Send notes saved while offline; safe to call any time (one run at a time, each note once). */
+  flushOutbox: () => Promise<void>;
   create: <K extends RecordKind>(kind: K, data: DataMap[K]) => Promise<Rec<DataMap[K]>>;
   update: <K extends RecordKind>(kind: K, id: string, data: DataMap[K]) => Promise<void>;
   remove: (kind: RecordKind, id: string) => Promise<void>;
@@ -55,35 +66,75 @@ interface Backend {
 }
 
 const serverBackend: Backend = {
-  list: async () => (await api.get<{ records: ServerRecord[] }>('/records')).records,
+  // The server sends pages (oldest first); keep asking until there is no next page.
+  list: async () => {
+    const all: ServerRecord[] = [];
+    let after: string | null = null;
+    do {
+      const page: { records: ServerRecord[]; next_cursor?: string | null } = await api.get(
+        after ? `/records?after=${encodeURIComponent(after)}` : '/records',
+      );
+      all.push(...page.records);
+      after = page.next_cursor ?? null;
+    } while (after);
+    return all;
+  },
   create: (kind, data) => api.post<ServerRecord>('/records', { kind, data }),
   update: async (id, data) => { await api.put<ServerRecord>(`/records/${id}`, { data }); },
   remove: async (id) => { await api.delete<void>(`/records/${id}`); },
 };
 
 let localSeq = 0;
+/** Flag in memory, or in localStorage so it survives a page reload (outbox check). */
+const previewOffline = () => {
+  if ((globalThis as { __PREVIEW_OFFLINE__?: boolean }).__PREVIEW_OFFLINE__) return true;
+  try { return globalThis.localStorage?.getItem('zeeba.preview.offline') === '1'; } catch { return false; }
+};
 const previewBackend: Backend = {
-  list: async () => sampleBuckets(),
-  create: async (kind, data) => ({
-    id: `local-${Date.now()}-${++localSeq}`,
-    kind,
-    data: data as DataMap[RecordKind],
-    created_at: new Date().toISOString(),
-  }),
+  // Preview only: ?state=error fails the load, ?state=loading never finishes it (for the Today state renders).
+  list: async () => {
+    const q = typeof window !== 'undefined' ? window.location?.search ?? '' : '';
+    if (/[?&]state=loading\b/.test(q)) return new Promise<never>(() => {});
+    if (/[?&]state=error\b/.test(q)) throw new Error('preview error');
+    return sampleBuckets();
+  },
+  create: async (kind, data) => {
+    // Preview only: reviewers/screenshots set globalThis.__PREVIEW_OFFLINE__ = true to see the failed-save state.
+    if (previewOffline()) throw new Error('offline');
+    return previewCreate(kind, data);
+  },
   update: async () => {},
   remove: async () => {},
 };
+const previewCreate = (kind: RecordKind, data: unknown): ServerRecord => ({
+  id: `local-${Date.now()}-${++localSeq}`,
+  kind,
+  data: data as DataMap[RecordKind],
+  created_at: new Date().toISOString(),
+});
 
 const backend = IS_PREVIEW ? previewBackend : serverBackend;
+
+let flushing = false;
 
 export const useRecordsStore = create<RecordsState>((set, get) => ({
   records: emptyBuckets(),
   loadedFor: null,
   loading: false,
   error: '',
+  stale: false,
 
-  load: async (userId) => {
-    set({ loading: true, error: '' });
+  load: async (userId, opts) => {
+    const quiet = !!opts?.quiet && get().loadedFor === userId;
+    if (!quiet) set({ loading: true, error: '' });
+    // Notes still waiting in the outbox stay on screen, marked pending, until they are sent.
+    const addWaiting = async (buckets: Buckets) => {
+      const waiting = (await readOutbox()).filter((i) => i.userId === userId);
+      for (const i of waiting) {
+        buckets.symptom.push({ id: PENDING_PREFIX + i.clientId, data: i.data, createdAt: i.queuedAt, pending: true });
+      }
+      return waiting.length;
+    };
     try {
       const listed = await backend.list();
       let buckets: Buckets;
@@ -93,23 +144,84 @@ export const useRecordsStore = create<RecordsState>((set, get) => ({
       } else {
         buckets = listed;
       }
-      set({ records: buckets, loadedFor: userId, loading: false });
-    } catch {
+      if (!IS_PREVIEW) void writeCachedRecords(userId, buckets); // before the waiting notes are added
+      const waiting = await addWaiting(buckets);
+      set({ records: buckets, loadedFor: userId, loading: false, stale: false });
+      if (waiting) void get().flushOutbox();
+    } catch (e) {
+      if (quiet) return; // background refresh: keep what is on screen
+      // No connection (or the server is down): show the copy kept on this phone, if there is one.
+      const saved = !IS_PREVIEW && isOfflineError(e) ? await readCachedRecords<Buckets>(userId, KINDS) : null;
+      if (saved) {
+        await addWaiting(saved);
+        set({ records: saved, loadedFor: userId, loading: false, stale: true });
+        return;
+      }
       set({ loading: false, error: "We couldn't load your information. Check your connection and try again." });
     }
   },
 
-  reset: () => set({ records: emptyBuckets(), loadedFor: null, loading: false, error: '' }),
+  reset: () => {
+    // Sign-out / account switch: queued notes belong to the old account. Not on a cold start (nothing loaded yet),
+    // where the tabs layout also calls reset() before the session has restored.
+    if (get().loadedFor) { void clearOutbox(); void clearCachedRecords(); }
+    set({ records: emptyBuckets(), loadedFor: null, loading: false, error: '', stale: false });
+  },
+
+  flushOutbox: async () => {
+    if (flushing) return;
+    flushing = true;
+    try {
+      const userId = get().loadedFor;
+      for (const item of await readOutbox()) {
+        if (item.userId !== userId) { await dequeue(item.clientId); continue; }
+        try {
+          const row = await backend.create('symptom', item.data);
+          await dequeue(item.clientId);
+          const rec = toRec<'symptom'>(row);
+          set((s) => ({ records: { ...s.records, symptom: s.records.symptom.map((r) => (r.id === PENDING_PREFIX + item.clientId ? rec : r)) } }));
+        } catch (e) {
+          if (isOfflineError(e)) break; // still offline: keep the rest, try again later
+          await dequeue(item.clientId);
+          set((s) => ({ records: { ...s.records, symptom: s.records.symptom.filter((r) => r.id !== PENDING_PREFIX + item.clientId) } }));
+        }
+      }
+    } finally {
+      flushing = false;
+    }
+  },
 
   create: async (kind, data) => {
-    const row = await backend.create(kind, data);
+    let row: ServerRecord;
+    try {
+      row = await backend.create(kind, data);
+    } catch (e) {
+      const userId = get().loadedFor;
+      if (kind !== 'symptom' || !userId || !isOfflineError(e)) throw e;
+      // No connection: keep the note on this phone and send it later (never lose a note).
+      const clientId = newClientId();
+      const queuedAt = new Date().toISOString();
+      await enqueue({ clientId, userId, data: data as DataMap['symptom'], queuedAt });
+      const rec: Rec<DataMap['symptom']> = { id: PENDING_PREFIX + clientId, data: data as DataMap['symptom'], createdAt: queuedAt, pending: true };
+      set((s) => ({ records: { ...s.records, symptom: [...s.records.symptom, rec] } }));
+      return rec as Rec<DataMap[typeof kind]>;
+    }
     const rec = toRec<typeof kind>(row);
     set((s) => ({ records: { ...s.records, [kind]: [...(s.records[kind] as Rec<any>[]), rec] } as Buckets }));
     return rec;
   },
 
   update: async (kind, id, data) => {
-    await backend.update(id, data);
+    if (id.startsWith(PENDING_PREFIX)) {
+      // Not sent yet: change the queued copy, same client id.
+      const clientId = id.slice(PENDING_PREFIX.length);
+      const queued = (await readOutbox()).find((i) => i.clientId === clientId);
+      if (!queued) throw new Error('This note was just sent. Open it again to edit it.');
+      await dequeue(clientId);
+      await enqueue({ ...queued, data: data as DataMap['symptom'] });
+    } else {
+      await backend.update(id, data);
+    }
     set((s) => ({
       records: {
         ...s.records,
@@ -119,7 +231,8 @@ export const useRecordsStore = create<RecordsState>((set, get) => ({
   },
 
   remove: async (kind, id) => {
-    await backend.remove(id);
+    if (id.startsWith(PENDING_PREFIX)) await dequeue(id.slice(PENDING_PREFIX.length));
+    else await backend.remove(id);
     set((s) => ({
       records: { ...s.records, [kind]: (s.records[kind] as Rec<any>[]).filter((r) => r.id !== id) } as Buckets,
     }));
@@ -170,3 +283,16 @@ export const useRecordsStore = create<RecordsState>((set, get) => ({
     set({ records: sampleBuckets() });
   },
 }));
+
+// Keep the phone's copy in step with every change she makes (add, edit, delete), so an offline start shows them.
+if (!IS_PREVIEW) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  useRecordsStore.subscribe((s, prev) => {
+    if (!s.loadedFor || s.records === prev.records) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      const now = useRecordsStore.getState();
+      if (now.loadedFor) void writeCachedRecords(now.loadedFor, withoutPending(now.records));
+    }, 400);
+  });
+}

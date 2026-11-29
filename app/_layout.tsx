@@ -1,6 +1,6 @@
 // The handler itself is installed from index.ts, before anything else loads.
 import { clearFatalError, getFatalError, subscribeFatalError } from '../lib/crashGuard';
-import { Stack, useRouter, type ErrorBoundaryProps } from 'expo-router';
+import { Stack, usePathname, useRouter, type ErrorBoundaryProps } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -8,19 +8,26 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Platform, View, useWindowDimensions } from 'react-native';
 import '../hooks/useAuth';
 import { cancelPredictedCycleReminders } from '../lib/notifications';
-import { UI } from '../constants/atossaUI';
-import { ErrorScreen, ToastHost } from '../components/atossa/kit';
+import { UI, colors, useScheme, webThemeCss } from '../constants/zeebaUI';
+import { IS_PREVIEW } from '../lib/preview/flag';
+import { ErrorScreen, ToastHost } from '../components/zeeba/kit';
+import { PrivacyCover } from '../components/zeeba/PrivacyCover';
 import { useFonts } from 'expo-font';
-// Per-weight imports so only the fonts we use are bundled. Inter 400/500/600 for all UI;
-// Instrument Serif ITALIC only (Sam's words, Today hero, summary title) — never a weight.
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif/400Regular_Italic';
+// iOS uses Apple's own faces (SF Pro, SF Rounded, New York) — nothing to load. Newsreader is only the
+// web preview's stand-in for New York, which desktop Chrome can't reach.
+import { WEB_FONTS } from '../lib/webFonts';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useSyncExternalStore } from 'react';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Web: the colour tokens are CSS variables; define them once for light and dark.
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('zeeba-theme')) {
+  const style = document.createElement('style');
+  style.id = 'zeeba-theme';
+  style.textContent = `${webThemeCss()}html,body{background:var(--z-canvas)}`;
+  document.head.appendChild(style);
+}
 
 // Older builds scheduled "period coming" / "ovulation" reminders from a
 // cycle prediction. The app no longer predicts anything, so clear any that
@@ -33,6 +40,7 @@ if (Platform.OS !== 'web') cancelPredictedCycleReminders().catch(() => {});
 function AppShell() {
   const { width } = useWindowDimensions();
   const router = useRouter();
+  const wideMock = IS_PREVIEW && usePathname() === '/clinic-mock'; // preview-only desktop mock
   const fatalError = useSyncExternalStore(subscribeFatalError, getFatalError);
 
   // Route taps on the daily log reminder straight to Today (where capture starts),
@@ -53,12 +61,8 @@ function AppShell() {
     return () => sub.remove();
   }, [router]);
 
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    InstrumentSerif_400Regular_Italic,
-  });
+  const scheme = useScheme();
+  const [fontsLoaded] = useFonts(WEB_FONTS);
 
   // Hide the splash as soon as the fonts are ready. The auth session continues
   // resolving in the background — `app/index.tsx` shows a loading screen until
@@ -70,32 +74,37 @@ function AppShell() {
   if (!fontsLoaded) return null;
   if (fatalError) return <ErrorScreen error={fatalError} onRetry={clearFatalError} />;
 
-  const isTablet = width >= UI.maxContentWidth;
+  const isTablet = width >= UI.maxContentWidth && !wideMock;
 
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {isTablet ? (
         <View style={{ flex: 1, alignItems: 'center', backgroundColor: UI.colors.background }}>
           <View style={{ flex: 1, width: UI.maxContentWidth }}>
-            <Stack screenOptions={{ headerShown: false }}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
               <Stack.Screen name="index" />
               <Stack.Screen name="(auth)" />
               <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="clinic-mock" />
+              <Stack.Screen name="wren-lab" />
               <Stack.Screen name="+not-found" />
             </Stack>
           </View>
         </View>
       ) : (
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="clinic-mock" />
+          <Stack.Screen name="wren-lab" />
           <Stack.Screen name="+not-found" />
         </Stack>
       )}
       {/* Above every screen; sits just over the tab bar. */}
       <ToastHost />
+      <PrivacyCover />
     </>
   );
 }

@@ -1,7 +1,9 @@
+import { usePeriodToolOn } from '../../../lib/periodTool';
 import React, { useState } from 'react';
+import { FieldGroup } from '../../../components/zeeba/records/GroupedRows';
 import { View } from 'react-native';
-import { space } from '../../../constants/atossaUI';
-import { Button, FieldLabel, InlineError, ScreenLarge, TextField, showToast } from '../../../components/atossa/kit';
+import { space } from '../../../constants/zeebaUI';
+import { Button, FieldLabel, InlineError, ScreenLarge, TextField, showToast } from '../../../components/zeeba/kit';
 import { haptics } from '../../../lib/haptics';
 import { useAuthStore } from '../../../stores/authStore';
 import { api } from '../../../lib/api';
@@ -25,6 +27,7 @@ function inRange(text: string, min: number, max: number): number | null {
 }
 
 export default function EditProfileScreen() {
+  const periodToolOn = usePeriodToolOn();
   const { profile, fetchProfile } = useAuthStore();
   const dob = profile?.date_of_birth ? parseKey(profile.date_of_birth) : null;
 
@@ -69,22 +72,26 @@ export default function EditProfileScreen() {
   };
 
   return (
-    <ScreenLarge title="My details" back={{ label: 'Profile' }}>
-      <View style={{ gap: space.xl }}>
+    <ScreenLarge grouped title="My details" back={{ label: 'Profile' }}>
+      <FieldGroup>
         <TextField label="Your name" value={name} onChangeText={touch(setName)} autoCapitalize="words" />
 
         <View>
           <FieldLabel label="Date of birth" optional />
           <View style={{ flexDirection: 'row', gap: space.xs }}>
-            <TextField label="Day" value={day} onChangeText={digits(setDay)} keyboardType="number-pad" maxLength={2} style={{ flex: 1 }} />
-            <TextField label="Month" value={month} onChangeText={digits(setMonth)} keyboardType="number-pad" maxLength={2} style={{ flex: 1 }} />
-            <TextField label="Year" value={year} onChangeText={digits(setYear)} keyboardType="number-pad" maxLength={4} style={{ flex: 1.4 }} />
+            <TextField label="Day" subLabel value={day} onChangeText={digits(setDay)} keyboardType="number-pad" maxLength={2} style={{ flex: 1 }} />
+            <TextField label="Month" subLabel value={month} onChangeText={digits(setMonth)} keyboardType="number-pad" maxLength={2} style={{ flex: 1 }} />
+            <TextField label="Year" subLabel value={year} onChangeText={digits(setYear)} keyboardType="number-pad" maxLength={4} style={{ flex: 1.4 }} />
           </View>
         </View>
 
+        {/* Asked only of women who use the period tracker; the saved values are sent unchanged otherwise. */}
+        {periodToolOn ? <>
         <TextField label="Usual days between periods" hint="From the start of one period to the start of the next" value={cycle} onChangeText={digits(setCycle)} keyboardType="number-pad" maxLength={2} />
         <TextField label="Usual period length in days" value={period} onChangeText={digits(setPeriod)} keyboardType="number-pad" maxLength={2} />
-
+        </> : null}
+      </FieldGroup>
+      <View style={{ gap: space.md, marginTop: space.xl }}>
         <InlineError message={error} />
         <Button label="Save my details" icon="check" loading={saving} onPress={save} />
       </View>

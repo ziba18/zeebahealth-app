@@ -1,0 +1,247 @@
+<title>Zeeba Evidence Pack Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a sticky bar with screen chips, then the app's real screens in a wrapping row of phones, one note each. */
+:root{
+  --bg:#ECECF1; --card:#FFFFFF; --ink:#1C1C1E; --sub:#636366; --line:#E0E0E6; --chip:#FFFFFF;
+  --accent:#C81E55; --accent-ink:#FFFFFF; --accent-soft:#FBE8EE; --phone-edge:#1C1C1E;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111114; --card:#1C1C21; --ink:#F2F2F7; --sub:#A1A1AA; --line:#2E2E36; --chip:#1C1C21;
+  --accent:#F0577F; --accent-ink:#1A0710; --accent-soft:#3A1724; --phone-edge:#3A3A44; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111114; --card:#1C1C21; --ink:#F2F2F7; --sub:#A1A1AA; --line:#2E2E36; --chip:#1C1C21;
+  --accent:#F0577F; --accent-ink:#1A0710; --accent-soft:#3A1724; --phone-edge:#3A3A44; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;border:0;cursor:pointer}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.title{display:flex;flex-direction:column;min-width:0;flex:1 1 260px}
+.title b{font-size:21px;letter-spacing:-.3px}
+.title span{font-size:14px;color:var(--sub);line-height:1.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:600}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:18px;background:var(--chip);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 0 0 1px var(--line)}
+.chips a.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.intro{max-width:66ch;font-size:15px;line-height:1.5;color:var(--sub);padding-block:16px 4px}
+.intro b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px 22px;padding-block:18px 48px}
+.screen{display:flex;flex-direction:column;gap:10px;min-width:0;scroll-margin-top:130px}
+.meta{display:flex;flex-direction:column;gap:2px}
+.meta small{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+.meta h2{margin:0;font-size:18px;letter-spacing:-.2px;text-wrap:balance}
+.meta p{margin:0;font-size:14px;line-height:1.4;color:var(--sub)}
+.phone{position:relative;width:100%;max-width:330px;aspect-ratio:390/844;border-radius:30px;overflow:hidden;border:5px solid var(--phone-edge);background:#fff}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(8,1fr);pointer-events:none}
+.phone.armed .cells,body.commenting .cells{pointer-events:auto;cursor:crosshair}
+.phone.armed,body.commenting .phone{outline:3px solid var(--accent);outline-offset:3px}
+.hint{display:none;position:absolute;left:8px;right:8px;top:8px;z-index:2;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;pointer-events:auto}
+.phone.armed .hint{display:flex}
+.x{min-width:36px;min-height:36px;border-radius:10px;background:rgba(255,255,255,.22);color:inherit;font-size:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.bar[hidden]{display:none}
+.bar .btn{flex:none;min-height:44px}
+.cell{background:transparent}
+.phone.armed .cell:hover,body.commenting .cell:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.say,.spot{min-height:38px;font-size:14px}
+.note{font-size:14px;line-height:1.4;background:var(--accent-soft);color:var(--ink);border-radius:12px;padding:10px 12px;max-width:66ch}
+.btn:focus-visible,.chips a:focus-visible,.cell:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.foot{font-size:13px;color:var(--sub);padding-block:0 32px;max-width:66ch;line-height:1.45}
+@media (max-width:600px){.grid{grid-template-columns:1fr;justify-items:center}.screen{width:100%;max-width:330px}}
+</style>
+
+<div class="top wrap">
+  <div class="head">
+    <div class="title"><b>Zeeba Health: new design</b><span>Real screens from the app, with Sam’s sample data. Scroll freely: comment with the buttons under each screen.</span></div>
+    <button class="btn ghost" id="overall">Comment on the whole app</button>
+  </div>
+  <nav class="chips" id="chips" aria-label="Screens"></nav>
+</div>
+
+<main class="wrap">
+  <p class="intro"><b>What’s new (20 Nov):</b> a simpler “For my doctor” page, and help <b>before and after the appointment</b>: common questions to ask your GP, what doctors look for in endometriosis and PMOS (PCOS), and how to ask for a referral. The report still opens with the <b>evidence pack</b>: treatments tried, past appointments and how many days pain stopped her working, going out or sleeping. Tell us what’s clear, what’s confusing and what you’d change.</p>
+  <p class="note" id="fallback" hidden>To comment, use the comment button at the top of this claude.ai page, then tap the part of the screen you want to talk about.</p>
+  <div class="grid" id="grid"></div>
+  <div class="bar" id="bar" role="status" hidden><span id="barText">Commenting is on</span><button class="btn" id="stop" type="button">Stop commenting</button></div>
+  <p class="foot">These are pictures of the app, so buttons in them don’t work. The full working version runs at zeebahealth-preview.vercel.app. All data shown is made up.</p>
+</main>
+
+<script>
+(function(){
+  var S = [
+    ['welcome','Welcome','The first screen someone sees.'],
+    ['today','Today','Done for today, with quick ways to add more.'],
+    ['chat','Talk it through','Describe a symptom in her own words.'],
+    ['evidence','Evidence','Days with symptoms over the last 4 or 12 weeks.'],
+    ['entry','A saved note','One note: where, how strong, what it affected.'],
+    ['doctor','For my doctor','The report, your questions, and help before and after the appointment.'],
+    ['questions','Questions to ask your GP','Tick common questions to add them to the report.'],
+    ['learn-endo','Endometriosis: what doctors look for','The same reading page for everyone: NHS symptoms and what NICE tells GPs.'],
+    ['learn-options','Referrals and your options','What you can ask for if things are not moving.'],
+    ['show','Evidence pack','Page 1 of the report: counts, treatments, appointments.'],
+    ['treatments','Treatments tried','Everything she has tried, medicine or not.'],
+    ['treatment-new','Add a treatment','What kind, name, dose, dates, did it help.'],
+    ['appt','An appointment','Who she saw and what happened next.'],
+    ['appt-new','Add an appointment','The same form, empty.'],
+    ['profile','Profile','Settings and her records.']
+  ];
+  var FILES = ['01-welcome','02-today','03-chat','04-evidence','05-entry','06-doctor','13-questions','14-learn-endo','15-learn-options','07-show','08-treatments','09-treatment-new','10-appt','11-appt-new','12-profile'];
+  var ROWS = ['top','upper','upper middle','middle','middle','lower middle','lower','bottom'], COLS = ['left','centre','right'];
+  var grid = document.getElementById('grid'), chips = document.getElementById('chips');
+  S.forEach(function(s, i){
+    var a = document.createElement('a'); a.href = '#' + s[0]; a.textContent = s[1]; chips.appendChild(a);
+    var sec = document.createElement('section'); sec.className = 'screen'; sec.id = s[0];
+    sec.innerHTML = '<div class="meta"><small>Screen ' + (i + 1) + ' of ' + S.length + '</small><h2></h2><p></p></div>' +
+      '<div class="phone" id="phone-' + s[0] + '"><img alt="" loading="' + (i < 4 ? 'eager' : 'lazy') + '" src="' + ((window.IMG || {})[FILES[i]] || ('shots/' + FILES[i] + '.jpg')) + '"><div class="cells"></div>' +
+      '<div class="hint">Tap the spot you mean <button type="button" class="x" aria-label="Cancel">✕</button></div></div>' +
+      '<div class="acts"><button class="btn ghost say" type="button">Comment on this screen</button>' +
+      '<button class="btn ghost spot" type="button">Point to a spot</button></div>';
+    sec.querySelector('h2').textContent = s[1];
+    sec.querySelector('p').textContent = s[2];
+    sec.querySelector('img').alt = s[1] + ' screen';
+    var cells = sec.querySelector('.cells');
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 3; c++) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cell'; b.id = 'c-' + s[0] + '-' + r + '-' + c; b.tabIndex = -1;
+      b.setAttribute('aria-label', 'Comment on ' + s[1] + ', ' + ROWS[r] + ' ' + COLS[c]);
+      cells.appendChild(b);
+    }
+    grid.appendChild(sec);
+  });
+
+  /* Commenting, kept under the viewer's control:
+     - the screens are plain pictures: tapping or scrolling them never starts commenting;
+     - "Comment on this screen" opens the comment box for that screen;
+     - "Point to a spot" arms that one screen until a spot is tapped;
+     - commenting ends by itself after a comment is sent or the box is closed, when the viewer scrolls away,
+       with the Stop button at the bottom (works on phones), or with Escape. */
+  var C = null, CA = null, inMode = false, composing = false, threads = [];
+  var armed = null, anchorY = 0, lastPageCompose = 0;
+  var fb = document.getElementById('fallback'), bar = document.getElementById('bar'), barText = document.getElementById('barText');
+  function fallback(){ fb.hidden = false; }
+  function updateBar(){
+    var on = !!armed || inMode;
+    bar.hidden = !on;
+    barText.textContent = armed ? 'Tap the spot you mean' : (composing ? 'Write your comment' : 'Commenting is on');
+  }
+  function arm(phone){
+    disarm();
+    armed = phone; phone.classList.add('armed'); anchorY = window.scrollY;
+    phone.querySelectorAll('.cell').forEach(function(b){ b.tabIndex = 0; });
+    updateBar();
+  }
+  function disarm(){
+    if (armed) { armed.classList.remove('armed'); armed.querySelectorAll('.cell').forEach(function(b){ b.tabIndex = -1; }); }
+    armed = null; updateBar();
+  }
+  function setMode(on){
+    inMode = on;
+    /* Comment mode started from claude.ai's own Comment button (not from this page): every screen takes spot taps. */
+    document.body.classList.toggle('commenting', on && Date.now() - lastPageCompose > 1500);
+    if (on) anchorY = window.scrollY;
+    else { threads = []; composing = false; }
+    updateBar();
+  }
+  /* exitMode is refused while a send is still in flight, so ask a few times. */
+  function leave(tries){
+    if (!CA || !inMode) return;
+    CA.exitMode();
+    if (tries > 0) setTimeout(function(){ if (inMode && !composing) leave(tries - 1); }, 450);
+  }
+  function stopAll(){ disarm(); leave(4); }
+  document.getElementById('stop').addEventListener('click', stopAll);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') stopAll(); });
+
+  /* Scrolling away ends commenting, unless the comment box is open (it keeps what was typed). */
+  window.addEventListener('scroll', function(){
+    if ((!armed && !inMode) || composing) return;
+    if (Math.abs(window.scrollY - anchorY) > 160) stopAll();
+  }, {passive: true});
+
+  function findEl(anchor){ try { return document.querySelector(anchor); } catch(e) { return null; } }
+  function report(){
+    if (!CA) return;
+    var map = {};
+    threads.forEach(function(t){
+      var el = findEl(t.anchor); if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (!r.width && !r.height) { map[t.id] = null; return; }
+      map[t.id] = {x: r.left + r.width / 2 + window.scrollX, y: r.top + Math.min(r.height / 2, 24) + window.scrollY};
+    });
+    CA.placed(map);
+  }
+  var rq = 0;
+  function reportSoon(){ if (rq) return; rq = requestAnimationFrame(function(){ rq = 0; report(); }); }
+  window.addEventListener('resize', reportSoon);
+
+  function label(el){
+    var s = el.closest('.screen'), name = s ? s.querySelector('h2').textContent : 'Whole app';
+    return el.classList.contains('cell') ? el.getAttribute('aria-label').replace(/^Comment on /, '') : name;
+  }
+  function compose(el, ev){
+    lastPageCompose = Date.now(); anchorY = window.scrollY;
+    if (CA) {
+      var a; try { a = CA.domAnchor(el, ev); } catch(e) { return; }
+      CA.compose(a[0], ev ? a[1] : el, {label: label(el)}).catch(function(err){ if (err && err.code === 'unavailable') fallback(); });
+      return;
+    }
+    if (!C) { fallback(); return; }
+    C.openComposer({element: el}).then(function(r){ if (!r || !r.opened) fallback(); }, fallback);
+  }
+  try {
+    if (window.claude && window.claude.use) window.claude.use('comments').then(function(c){
+      C = c; if (!c || !c.customAnchors) return;
+      c.customAnchors({
+        mode: setMode,
+        threads: function(list){ threads = list || []; report(); },
+        composing: function(open){
+          if (open) { composing = true; disarm(); updateBar(); return; }
+          if (composing) {   /* sent or closed: back to normal */
+            composing = false; anchorY = window.scrollY; updateBar();
+            setTimeout(function(){ leave(4); }, 300);
+          }
+        },
+        reveal: function(id){
+          var th = threads.filter(function(x){ return x.id === id; })[0], el = th && findEl(th.anchor);
+          if (!el) return;
+          el.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+          setTimeout(function(){ anchorY = window.scrollY; reportSoon(); }, 600);
+        }
+      }).then(function(ca){ CA = ca; report(); }, function(){ CA = null; });
+    }, function(){});
+  } catch(e) {}
+
+  grid.addEventListener('click', function(e){
+    if (e.target.closest('.x')) { e.stopPropagation(); stopAll(); return; }
+    var cell = e.target.closest('.cell');
+    if (cell && (cell.closest('.phone.armed') || document.body.classList.contains('commenting'))) { compose(cell, e); disarm(); return; }
+    var say = e.target.closest('.say'); if (say) { disarm(); compose(say.closest('.screen').querySelector('.phone')); return; }
+    var spot = e.target.closest('.spot');
+    if (spot) { var ph = spot.closest('.screen').querySelector('.phone'); if (armed === ph) disarm(); else arm(ph); return; }
+  });
+  /* A tap anywhere else while a screen waits for a spot cancels it. */
+  document.addEventListener('click', function(e){
+    if (armed && !e.target.closest('.phone.armed') && !e.target.closest('.spot') && !e.target.closest('#bar')) disarm();
+  }, true);
+  document.getElementById('overall').addEventListener('click', function(){ disarm(); compose(document.querySelector('.title')); });
+
+  /* Highlight the chip for the screen in view. */
+  var links = [].slice.call(chips.children);
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if (!en.isIntersecting) return;
+        links.forEach(function(l){ var on = l.getAttribute('href') === '#' + en.target.id; l.classList.toggle('on', on); if (on) l.scrollIntoView({block:'nearest', inline:'nearest'}); });
+      });
+    }, {rootMargin: '-40% 0px -55% 0px'});
+    [].forEach.call(grid.children, function(s){ io.observe(s); });
+  }
+})();
+</script>

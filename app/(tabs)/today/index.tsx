@@ -1,254 +1,150 @@
-// Today — a chat, ChatGPT-style. ☰ opens past chats (kept on this phone), the composer has
-// "+" (photo / file / log), dictation and send. Replies come from Sage (POST /chat), which never
-// diagnoses. Any chat can become a structured note for the GP through the capture sheet.
+// Today — rebuilt 11 Nov 2026 around ONE obvious action ("Wren guides you" brief).
+//   Wren greets her by name and says, in plain words, where today stands.
+//   RECORD  the check-in card: one number is a full entry; after it, a clear "Done for today".
+//   PROVE   "N days on your record": a total that only goes up, with one knitted stitch per recorded day.
+//   REACH   the way into her report, and her next appointment.
+// The three pillars are still here (design/BRAND.md §1) but no longer as a numbered form.
+// Returns after a gap say what she has ("Your record holds 23 days."), never what she missed. No streaks.
+import { usePageTitle } from '../../../lib/usePageTitle';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Button, HeaderAvatar, IconButton, InlineError, Txt, curly } from '../../../components/atossa/kit';
-import { LogBleedingSheet } from '../../../components/atossa/LogBleedingSheet';
-import { AttachSheet } from '../../../components/atossa/chat/AttachSheet';
-import { ChatDrawer } from '../../../components/atossa/chat/ChatDrawer';
-import { Composer, type ComposerHandle } from '../../../components/atossa/chat/Composer';
-import { Icon } from '../../../components/ui/Icon';
-import { colors, layout, radii, space } from '../../../constants/atossaUI';
-import { openCapture } from '../../../lib/captureStore';
-import { haptics } from '../../../lib/haptics';
+import { View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { useIsFocused, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button, HeaderAvatar, InlineError, ScreenLarge, SkeletonCards, Txt } from '../../../components/zeeba/kit';
+import { LogBleedingSheet } from '../../../components/zeeba/LogBleedingSheet';
+import { CheckInCard } from '../../../components/zeeba/capture/TodayCards';
+import { RecordStrip } from '../../../components/zeeba/capture/RecordStrip';
+import { ReportCard } from '../../../components/zeeba/capture/ReportCard';
+import { Rise, WrenSays } from '../../../components/zeeba/motion';
+import type { WrenMood } from '../../../components/zeeba/Wren';
+import { space } from '../../../constants/zeebaUI';
+import { useCaptureStore } from '../../../lib/captureStore';
+import { CHAT_ENABLED } from '../../../lib/features';
 import { isHumanName } from '../../../lib/humanName';
-import { STARTER_CHIPS } from '../../../lib/records/fields';
+import { HARD_DAY_FROM, daysOnRecord, useMilestones } from '../../../lib/milestones';
+import { MONTH_NAMES, diffDays, parseKey, todayKey } from '../../../lib/records/dates';
+import { peakOf } from '../../../lib/records/format';
+import { startTour, tourWanted, useTour } from '../../../lib/tour';
 import { useAuthStore } from '../../../stores/authStore';
-import { type ChatAttachment, type ChatMessage, useChatStore } from '../../../stores/chatStore';
+import { useRecordsStore } from '../../../stores/recordsStore';
 
-const PROMPT = 'What’s been going on with your body?';
-/** Always broken evenly, as in the Lovable design (a balanced two-line prompt). */
-const PROMPT_LINES = 'What’s been going on\nwith your body?';
-const DEFAULT_PLACEHOLDER = 'Your words…';
-/** Starter chips only change the hint; they never put words in her mouth. */
-const CHIP_PLACEHOLDER: Record<string, string> = {
-  'Pain today': 'Where is the pain, and what is it like?',
-  'Something new': 'What’s new?',
-  'Just a quick note': 'Write a quick note',
-};
-const MAX_ATTACHMENTS = 4;
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function greeting(name: string | null | undefined): string {
-  const hour = new Date().getHours();
-  const part = hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
-  const first = isHumanName(name) ? name!.trim().split(/\s+/)[0] : '';
-  return first ? `${part}, ${first}` : part;
+/** "Wednesday 24 September": the date under the title, so "today" is never in doubt. */
+function longDate(key: string): string {
+  const { y, m0, d } = parseKey(key);
+  return `${WEEKDAYS[new Date(y, m0, d, 12).getDay()]} ${d} ${MONTH_NAMES[m0]}`;
 }
+
+function hello(name: string | null | undefined, hour: number): string {
+  // 00:00-04:59 is neither morning nor evening for someone awake with symptoms.
+  const part = hour < 5 ? 'Hello' : hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening';
+  const first = isHumanName(name) ? name!.trim().split(/\s+/)[0] : '';
+  return first ? `${part}, ${first}.` : `${part}.`;
+}
+
+const holds = (n: number) => `Your record holds ${n} ${n === 1 ? 'day' : 'days'}.`;
 
 export default function TodayScreen() {
   const router = useRouter();
+  usePageTitle('Today');
   const name = useAuthStore((s) => s.profile?.display_name);
-  const userId = useAuthStore((s) => s.user?.id ?? null);
-  const chat = useChatStore((s) => s.chats.find((c) => c.id === s.activeId));
-  const sending = useChatStore((s) => s.sending);
-  const error = useChatStore((s) => s.error);
-
-  const [text, setText] = useState('');
-  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
-  const [placeholder, setPlaceholder] = useState(DEFAULT_PLACEHOLDER);
-  const [drawer, setDrawer] = useState(false);
-  const [attach, setAttach] = useState(false);
+  const symptoms = useRecordsStore((s) => s.records.symptom);
+  const periodDays = useRecordsStore((s) => s.records.period_day);
+  const userId = useAuthStore((s) => s.user?.id);
+  const loadError = useRecordsStore((s) => s.error);
+  const loadedFor = useRecordsStore((s) => s.loadedFor);
+  const load = useRecordsStore((s) => s.load);
+  const loading = useRecordsStore((s) => s.loading);
   const [bleeding, setBleeding] = useState(false);
-  const [attachError, setAttachError] = useState('');
-  const composer = useRef<ComposerHandle>(null);
-  const scroll = useRef<ScrollView>(null);
+  const [choosing, setChoosing] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
 
-  useEffect(() => { useChatStore.getState().load(userId); }, [userId]);
+  // iPhone SE-class heights: drop the date line and shrink Wren a little, so the Save button is on the first screen.
+  // Measured without the status bar and home indicator (the tab bar is taken off separately by the layout).
+  const insets = useSafeAreaInsets();
+  const short = useWindowDimensions().height - insets.top - insets.bottom < 700;
+  const today = todayKey();
+  const hour = new Date().getHours(); // time of day only — dates always come from todayKey()
+  const days = daysOnRecord(symptoms, periodDays);
+  const firstRun = !!loadedFor && days.length === 0;
+  const todays = symptoms.filter((r) => r.data.date === today);
+  const loggedToday = todays.length > 0;
+  const hardToday = todays.some((r) => (peakOf(r.data) ?? 0) >= HARD_DAY_FROM);
+  const last = days.length ? days[days.length - 1].date : null;
+  const away = last ? diffDays(last, today) : 0;
 
-  // A different chat (or a new one) starts with an empty box.
-  const chatId = chat?.id ?? null;
-  useEffect(() => { setText(''); setAttachments([]); setPlaceholder(DEFAULT_PLACEHOLDER); }, [chatId]);
+  // Wren reacts to the act of recording and the time of day, never to the number: a hard day gets warmth.
+  const mood: WrenMood =
+    choosing ? 'listening'
+    : loggedToday ? (hardToday ? 'comfort' : 'happy')
+    : hour >= 22 || hour < 5 ? 'sleepy'
+    : firstRun || hour < 12 ? 'wave'
+    : 'idle';
+  // Today's state in plain words. After a gap it says what she has, never what she missed.
+  const state =
+    !loadedFor ? ''
+    : firstRun ? 'Let’s start your record. One number is enough.'
+    : loggedToday ? (hardToday ? 'Today is on your record. That sounded like a hard day.' : 'Today is on your record.')
+    : away >= 7 ? `Good to see you. ${holds(days.length)}`
+    : `${holds(days.length)} Add today when you’re ready.`;
 
-  const messages = chat?.messages ?? [];
-  const empty = messages.length === 0;
-
-  const send = () => {
-    const words = text;
-    const files = attachments;
-    setText('');
-    setAttachments([]);
-    setPlaceholder(DEFAULT_PLACEHOLDER);
-    useChatStore.getState().send(words, files);
-  };
-
-  const saveAsNote = () => {
-    const words = messages.filter((m) => m.role === 'user' && m.text.trim()).map((m) => m.text.trim()).join(' ');
-    openCapture({ mode: 'type', words });
-  };
-
-  const openProfile = () => router.push({ pathname: '/(tabs)/profile', params: { from: 'Today' } } as any);
-
-  const lastIsReply = messages.length > 0 && messages[messages.length - 1].role === 'assistant';
-  const hasHerWords = messages.some((m) => m.role === 'user' && m.text.trim());
+  // The guided tour: the first time she reaches Today (or when she asks for it again in Settings). It waits
+  // until Today is on screen and nothing else is open, so it never starts on top of a sheet or a celebration.
+  const focused = useIsFocused();
+  const wanted = useTour(tourWanted);
+  const touring = useTour((s) => s.step !== null);
+  const captureOpen = useCaptureStore((s) => s.open);
+  const celebrating = useMilestones((s) => s.queue.length > 0);
+  const celebrationUp = useMilestones((s) => s.showing);
+  useEffect(() => {
+    if (!focused || !wanted || !loadedFor || captureOpen || bleeding || celebrating) return undefined;
+    const t = setTimeout(() => {
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+      startTour();
+    }, 900);
+    return () => clearTimeout(t);
+  }, [focused, wanted, loadedFor, captureOpen, bleeding, celebrating]);
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
-      <View style={[styles.column, styles.header]}>
-        <IconButton icon="menu" label="Open chats" color={colors.plum} onPress={() => setDrawer(true)} />
-        <Txt variant="headline" accessibilityRole="header" style={styles.headerTitle}>Today</Txt>
-        <View style={styles.headerRight}>
-          {!empty ? (
-            <IconButton icon="square-pen" label="New chat" color={colors.plum} onPress={() => useChatStore.getState().newChat()} />
-          ) : null}
-          <HeaderAvatar />
-        </View>
+    <ScreenLarge title="Today" subtitle={short ? undefined : longDate(today)} left={<HeaderAvatar tour />} scrollRef={scrollRef}>
+      {loadError && !loadedFor ? (
+        <InlineError message={loadError} onRetry={userId ? () => load(userId) : undefined} style={{ marginBottom: space.md }} />
+      ) : null}
+
+      {/* While the tour's or a celebration's Wren is on screen this one steps aside (one Wren per screen). */}
+      <View style={{ opacity: touring || celebrationUp ? 0 : 1 }}>
+        <WrenSays text={hello(name, hour)} mood={mood} size={short ? 80 : 92} side="left" textVariant="title" header>
+          {state ? <Txt variant="secondary">{state}</Txt> : null}
+        </WrenSays>
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {empty ? (
-          <ScrollView contentContainerStyle={[styles.column, styles.emptyBody]} keyboardShouldPersistTaps="handled">
-            <Txt variant="body" color={colors.ink2} style={styles.center}>{greeting(name)}</Txt>
-            <Txt variant="hero" style={[styles.center, { marginTop: space.sm }]} accessibilityLabel={PROMPT}>
-              {PROMPT_LINES}
-            </Txt>
-            <View style={styles.starters} accessibilityLabel="Ways to start">
-              {STARTER_CHIPS.map((label) => (
-                <Pressable
-                  key={label}
-                  accessibilityRole="button"
-                  onPress={() => {
-                    haptics.selection();
-                    if (label === 'My period') { setBleeding(true); return; }
-                    setPlaceholder(CHIP_PLACEHOLDER[label] ?? DEFAULT_PLACEHOLDER);
-                    composer.current?.focus();
-                  }}
-                  style={({ pressed }) => [styles.starter, pressed && { backgroundColor: colors.sunken }]}
-                >
-                  <Txt variant="secondary" color={colors.plum} style={styles.center} maxFontSizeMultiplier={1.6}>{label}</Txt>
-                </Pressable>
-              ))}
-            </View>
-          </ScrollView>
-        ) : (
-          <ScrollView
-            ref={scroll}
-            contentContainerStyle={[styles.column, styles.thread]}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="interactive"
-            onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
-          >
-            {messages.map((m) => <Message key={m.id} message={m} />)}
-            {sending ? (
-              <View style={styles.thinking} accessibilityLiveRegion="polite">
-                <Txt variant="secondary">Writing a reply…</Txt>
-              </View>
-            ) : null}
-            <InlineError message={error} onRetry={() => useChatStore.getState().retry()} />
-            {lastIsReply && !sending && hasHerWords ? (
-              <View style={styles.actions}>
-                <Button
-                  label="Save as a note for my GP"
-                  variant="text"
-                  small
-                  icon="plus"
-                  align="start"
-                  onPress={saveAsNote}
-                  accessibilityHint="Opens your words as a note you can check before saving"
-                />
-              </View>
-            ) : null}
-          </ScrollView>
-        )}
-
-        <View style={[styles.column, styles.footer]}>
-          <InlineError message={attachError} style={{ marginBottom: space.xs }} />
-          <Composer
-            ref={composer}
-            text={text}
-            onChangeText={setText}
-            attachments={attachments}
-            onRemoveAttachment={(id) => setAttachments((a) => a.filter((x) => x.id !== id))}
-            onAttach={() => setAttach(true)}
-            onSend={send}
-            sending={sending}
-            placeholder={placeholder}
+      <Rise index={1} style={{ marginTop: space.md }}>
+        <CheckInCard first={firstRun} onPeriod={() => setBleeding(true)} onDraft={setChoosing} />
+        {CHAT_ENABLED ? (
+          <Button
+            label="Talk it through instead"
+            variant="text"
+            small
+            onPress={() => router.push('/(tabs)/today/chat' as any)}
+            accessibilityHint="Opens a chat. It can’t diagnose; you can turn it into a note for your doctor"
           />
-          <Txt variant="caption" style={[styles.center, { marginTop: space.xs }]}>
-            Atossa can’t diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.
-          </Txt>
-        </View>
-      </KeyboardAvoidingView>
+        ) : null}
+      </Rise>
 
-      <ChatDrawer visible={drawer} onClose={() => setDrawer(false)} onOpenProfile={openProfile} />
-      <AttachSheet
-        visible={attach}
-        onClose={() => setAttach(false)}
-        room={MAX_ATTACHMENTS - attachments.length}
-        onPicked={(picked) => setAttachments((a) => [...a, ...picked].slice(0, MAX_ATTACHMENTS))}
-        onError={setAttachError}
-        onLogBleeding={() => setBleeding(true)}
-        onFullNote={() => openCapture({ mode: 'type' })}
-      />
-      <LogBleedingSheet visible={bleeding} onClose={() => setBleeding(false)} />
-    </SafeAreaView>
-  );
-}
-
-function Message({ message: m }: { message: ChatMessage }) {
-  if (m.role === 'assistant') {
-    return <Txt style={styles.reply} selectable>{m.text}</Txt>;
-  }
-  return (
-    <View style={styles.mine}>
-      {m.attachments?.map((a) => (
-        a.kind === 'image' ? (
-          <Image key={a.id} source={{ uri: a.uri }} style={styles.photo} accessibilityLabel="Your photo" accessibilityIgnoresInvertColors />
-        ) : (
-          <View key={a.id} style={styles.file} accessibilityLabel={`File: ${a.name}`}>
-            <Icon name="file-text" size={20} color={colors.ink2} />
-            <Txt variant="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>{a.name}</Txt>
-          </View>
-        )
-      ))}
-      {m.text ? (
-        <View style={styles.bubble}>
-          {/* Her own words: the serif, as everywhere else in the app. */}
-          <Txt variant="quote" selectable>{curly(m.text)}</Txt>
-        </View>
+      {loading && !loadedFor ? (
+        <View style={{ marginTop: space.xl }}><SkeletonCards count={2} label="Loading your notes" /></View>
+      ) : loadedFor ? (
+        <>
+          <Rise index={2} style={{ marginTop: space.md }}><RecordStrip /></Rise>
+          <Rise index={3} style={{ marginTop: space.md }}><ReportCard /></Rise>
+        </>
       ) : null}
-    </View>
+
+      <Txt variant="caption" style={{ textAlign: 'center', marginTop: space.xl, paddingHorizontal: space.md }}>
+        Zeeba Health can’t diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.
+      </Txt>
+      <LogBleedingSheet visible={bleeding} onClose={() => setBleeding(false)} />
+    </ScreenLarge>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.canvas },
-  column: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center', paddingHorizontal: layout.gutter },
-  header: {
-    flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: space.sm,
-    borderBottomWidth: 1, borderBottomColor: colors.hairline,
-  },
-  headerTitle: { flex: 1, textAlign: 'center' },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: space.xxs },
-  center: { textAlign: 'center' },
-  emptyBody: { flexGrow: 1, justifyContent: 'center', paddingVertical: space.xxl },
-  starters: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: space.xs + space.xxs / 2, marginTop: space.xxl,
-    width: '100%', maxWidth: 350, alignSelf: 'center',
-  },
-  starter: {
-    flexBasis: '45%', flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center',
-    paddingHorizontal: space.sm, paddingVertical: space.sm,
-    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.hairline, borderRadius: radii.input,
-  },
-  thread: { paddingTop: space.xl, paddingBottom: space.xxl, gap: space.xl + space.xxs },
-  reply: { alignSelf: 'stretch' },
-  mine: { alignSelf: 'flex-end', alignItems: 'flex-end', maxWidth: '88%', gap: space.xs },
-  bubble: {
-    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.hairline, borderRadius: radii.card,
-    paddingHorizontal: space.md, paddingVertical: space.sm + space.xxs / 2,
-  },
-  photo: { width: 200, height: 200, borderRadius: radii.input, backgroundColor: colors.sunken },
-  file: {
-    flexDirection: 'row', alignItems: 'center', gap: space.xs, maxWidth: 260,
-    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.hairline, borderRadius: radii.input,
-    paddingHorizontal: space.sm, height: 44,
-  },
-  thinking: { alignSelf: 'flex-start' },
-  actions: { alignItems: 'flex-start', marginTop: -space.md },
-  footer: { paddingTop: space.xs, paddingBottom: space.sm },
-});
