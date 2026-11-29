@@ -11,7 +11,7 @@ from app.config import settings
 
 router = APIRouter(tags=["legal"])
 
-EFFECTIVE_DATE = "23 November 2026"
+EFFECTIVE_DATE = "24 November 2026"
 
 # Colours from the app's "Warm Paper, Deep Ink" palette (constants/zeebaUI.ts).
 _PAGE = """<!doctype html>
@@ -97,16 +97,15 @@ protection law. You can reach us at <a href="mailto:{email}">{email}</a>.</p>
   recognition. We don't receive audio recordings.</li>
 </ul>
 <p>We don't sell your information, show you ads, or use it for advertising. We don't track
-you across other apps or websites. Nothing in the app makes decisions about you automatically,
-and it never tells you what condition you might have.</p>
+you across other apps or websites. Nothing in the app makes decisions about you automatically.</p>
 
 <h2>Who can see it</h2>
 <ul>
   <li><strong>You.</strong> Your records are private to your account.</li>
   <li><strong>Your doctor</strong>, only if you choose to show or share your summary yourself.</li>
   <li><strong>Our service providers</strong>, which store and run things for us and may not use
-  your information for anything else: Render (runs our server, in the United States), Supabase
-  (hosts our database, in the European Union, Ireland), Resend (sends the sign-in code emails,
+  your information for anything else: Google Cloud (runs our server, in the United Kingdom, London),
+  Supabase (hosts our database, in the United Kingdom, London), Resend (sends the sign-in code emails,
   in the United States; it receives your email address and the code, nothing else), Apple and
   Google (only if you sign in with them), Groq (if you use the chat on Today, your messages are sent to Groq's AI model to
   write a reply; attached photos and files stay on your phone), Mixpanel (product analytics:

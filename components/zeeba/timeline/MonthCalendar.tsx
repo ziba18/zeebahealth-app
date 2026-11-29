@@ -34,7 +34,7 @@ const DISC = Dimensions.get('window').width < 280 ? 28 : 36;
 const RING = 1.5;
 
 export function MonthCalendar({
-  year, month0, marks, onPrev, onNext, onDayPress,
+  year, month0, marks, onPrev, onNext, onDayPress, dayHint,
 }: {
   year: number;
   month0: number;
@@ -42,6 +42,8 @@ export function MonthCalendar({
   onPrev: () => void;
   onNext: () => void;
   onDayPress: (key: string) => void;
+  /** What a tap does, for screen readers. Defaults to opening the day. */
+  dayHint?: string;
 }) {
   const today = todayKey();
   // Narrow phones (320): "September 2026" at title size wraps to two lines between the arrows.
@@ -87,6 +89,7 @@ export function MonthCalendar({
                 joinRight={solid && c < 6 && solidAt(c + 1)}
                 disabled={key > today && !marks[key]?.hasEntries}
                 onPress={() => onDayPress(key)}
+                hint={dayHint}
               />
             );
           })}
@@ -108,12 +111,12 @@ function a11yLabel(key: string, mark: DayMark | undefined, isToday: boolean): st
 }
 
 function DayCell({
-  day, dayKey, mark, isToday, future, joinLeft, joinRight, disabled, onPress,
+  day, dayKey, mark, isToday, future, joinLeft, joinRight, disabled, onPress, hint = 'Shows this day',
 }: {
   day: number; dayKey: string; mark?: DayMark; isToday: boolean; future: boolean;
   /** Bleeding on the neighbouring day in the same week row → the clay capsule continues that way. */
   joinLeft: boolean; joinRight: boolean;
-  disabled: boolean; onPress: () => void;
+  disabled: boolean; onPress: () => void; hint?: string;
 }) {
   const solid = mark?.bleeding === 'bleeding';
   const spotting = mark?.bleeding === 'spotting';
@@ -124,7 +127,7 @@ function DayCell({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11yLabel(dayKey, mark, isToday)}
-      accessibilityHint={disabled ? undefined : 'Shows this day'}
+      accessibilityHint={disabled ? undefined : hint}
       accessibilityState={{ disabled }}
       style={styles.cell}
     >

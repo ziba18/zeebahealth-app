@@ -30,8 +30,8 @@ no profiling, no automated decisions.
 
 | Data | Whose | Where it lives | Why | Lawful basis | Kept until |
 |---|---|---|---|---|---|
-| Email, name, password hash (bcrypt), sign-in flags | User | Supabase Postgres, EU (Ireland) | Account | Contract, Art. 6(1)(b) | Account deleted |
-| Health records (symptoms and pain incl. the named body parts she marks on the body picture, period days, treatments tried incl. non-medicine ones, history, appointments incl. what she said, what she was told and what happened next, days her symptoms stopped work, study, plans or sleep, doctor note). Since 2026-11-18 (consent `2026-12`) | User | Supabase Postgres, EU (Ireland), table `health_records` | The service she asked for | Explicit consent, Art. 6(1)(a) + 9(2)(a) | Account deleted |
+| Email, name, password hash (bcrypt), sign-in flags | User | Supabase Postgres, UK (London, `eu-west-2`) | Account | Contract, Art. 6(1)(b) | Account deleted |
+| Health records (symptoms and pain incl. the named body parts she marks on the body picture, period days, treatments tried incl. non-medicine ones, history, appointments incl. what she said, what she was told and what happened next, days her symptoms stopped work, study, plans or sleep, doctor note). Since 2026-11-18 (consent `2026-12`) | User | Supabase Postgres, UK (London, `eu-west-2`), table `health_records` | The service she asked for | Explicit consent, Art. 6(1)(a) + 9(2)(a) | Account deleted |
 | Consent record (time, wording version) | User | Same database, `users` | Proof of consent | Legal obligation / legitimate interests | Account deleted |
 | Settings (cycle length, reminder time, time zone, date of birth if given) | User | Same database, `profiles` | Run the app | Contract | Account deleted |
 | Email codes (hash only, 15 minutes) | User | Same database, `email_codes` | Confirm address, reset password | Contract / security | Used, expired, or account deleted |
@@ -43,11 +43,11 @@ no profiling, no automated decisions.
 | Paid plan (**not switched on**): plan name, expiry, product id, event type and time | User | Same database, `entitlements`, `purchase_events`; RevenueCat and Apple hold the purchase itself | Give access to what was bought | Contract | Account deleted |
 | Waitlist and research answers (website, separate from the app) | Visitor | Same Supabase project, own tables | Launch updates; anonymous research | Consent | **OWNER: set a period** |
 
-Processors: Supabase (database, EU), Render (server, **US**), Resend (code emails, US), Apple / Google (sign-in),
+Processors: Supabase (database, UK, London), Google Cloud (server on Cloud Run and request routing through Firebase Hosting, UK, London; moved from Render, US, on 24 Nov 2026), Resend (code emails, US), Apple / Google (sign-in),
 Expo (app updates). Groq and Mixpanel only if those features are switched on.
 
-**OWNER, before launch:** accept each processor's data processing agreement (Supabase, Render, Resend) and keep a
-copy. Render and Resend are in the US, so the agreement must include the UK transfer terms (UK addendum to the
+**OWNER, before launch:** accept each processor's data processing agreement (Supabase, Google Cloud, Resend) and keep a
+copy. Resend is in the US, so its agreement must include the UK transfer terms (UK addendum to the
 standard contractual clauses, or the UK–US data bridge if the provider is certified). The privacy page says these
 safeguards exist; that sentence is only true once the agreements are accepted.
 
@@ -69,7 +69,7 @@ safeguards exist; that sentence is only true once the agreements are accepted.
 | 3 | Password guessing | Medium / severe | bcrypt, common-password blocklist, 8 wrong tries locks the email for 15 minutes, per-IP limits. | Limits live in one server's memory: fine for one server, must move to a shared store before a second server is added. |
 | 4 | Database reached directly, bypassing the API | Low / severe | Supabase's public API roles have row level security on with no policies **and** no table privileges; the database password is only on the server. Encrypted in transit (TLS) and at rest (provider disk encryption). | Records are not encrypted with a key the provider cannot see. Consider field-level encryption later. |
 | 5 | Someone picks up her unlocked phone | Medium / high | Optional app lock (Face ID / Touch ID / passcode); a plain cover hides the app in the app switcher; chats, the last PDF and the offline copy of her records are removed at sign-out. | App lock is off by default. |
-| 6 | A provider is breached or misuses data | Low / severe | Few providers; health records only at Supabase (EU) and passing through Render. | Agreements not yet accepted (section 3). |
+| 6 | A provider is breached or misuses data | Low / severe | Few providers; health records only at Supabase (UK, London) and passing through Google Cloud (UK, London). | Agreements not yet accepted (section 3). |
 | 7 | Health information sent to an AI provider | — | Chat is off in launch builds (`EXPO_PUBLIC_CHAT_ENABLED` unset). | Before switching on: Groq agreement with zero retention, a separate consent line, App Store privacy label update. |
 | 8 | Sharing with friends exposes period dates | — | Friends is off in the app and on the server. | Do not switch on until invites need a confirmed email. |
 | 9 | She believes the app gave medical advice | Low / high | No diagnosis anywhere; urgent-symptom wording points to 999/111; terms and consent screen say it is not a medical service. | Keep marketing claims inside this line (MHRA: a symptom diary is not a device; interpretation can make it one). |
@@ -83,7 +83,7 @@ safeguards exist; that sentence is only true once the agreements are accepted.
 
 A personal data breach that is likely to risk people's rights must be reported to the ICO within 72 hours of
 becoming aware of it, and to the people affected if the risk is high. **OWNER: decide who watches the support
-mailbox and Render/Supabase alerts, and write the steps down here** (who decides, where the logs are, how to
+mailbox and Google Cloud/Supabase alerts, and write the steps down here** (who decides, where the logs are, how to
 force everyone to sign in again: bump `token_version` for all users; how to rotate `SECRET_KEY` and the database
 password).
 

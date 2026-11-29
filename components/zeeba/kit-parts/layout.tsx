@@ -17,14 +17,18 @@ import { Quote, Txt } from './Txt';
 
 /**
  * Tab-root / pushed screen: safe-area top, canvas, large title (34/41) with an optional right
- * accessory (HeaderAvatar, "+"), optional subtitle (greeting, 8 below the title), 20 gutter,
+ * accessory ("+"), optional subtitle (greeting, 8 below the title), 20 gutter,
  * content capped at 600 wide. Pass `back` for pushed screens to show a BackChevron above the title.
+ * Tab roots pass `left` (HeaderAvatar): it sits in the top-left corner with the title under it, and
+ * `right` then moves up to the top-right corner of that same row.
  */
 export function ScreenLarge({
-  title, subtitle, right, back, children, scroll = true, contentStyle, scrollRef, footer, wide, brand, grouped,
+  title, subtitle, left, right, back, children, scroll = true, contentStyle, scrollRef, footer, wide, brand, grouped,
 }: {
   title: string;
   subtitle?: React.ReactNode;
+  /** Top-left corner, above the title (the profile avatar on tab roots). */
+  left?: React.ReactNode;
   right?: React.ReactNode;
   back?: { label: string; onPress?: () => void };
   children?: React.ReactNode;
@@ -46,9 +50,15 @@ export function ScreenLarge({
     <View style={styles.head}>
       {back ? <BackChevron label={back.label} onPress={back.onPress} /> : null}
       {brand ? <Txt variant="caption" color={colors.accent} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ fontSize: 13, letterSpacing: 3, fontWeight: '600', marginBottom: space.xs }}>ZEEBA HEALTH</Txt> : null}
+      {left ? (
+        <View style={styles.topRow}>
+          {left}
+          {right ? <View style={styles.right}>{right}</View> : null}
+        </View>
+      ) : null}
       <View style={styles.titleRow}>
         <Txt variant="largeTitle" accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 }}>{title}</Txt>
-        {right ? <View style={styles.right}>{right}</View> : null}
+        {right && !left ? <View style={styles.right}>{right}</View> : null}
       </View>
       {subtitle ? (
         typeof subtitle === 'string'
@@ -90,7 +100,7 @@ export function ScreenLarge({
   );
 }
 
-/** 44 avatar (initial) that opens Profile. Top-right on every tab. */
+/** 48 avatar (initial) that opens Profile. Top-left on every tab, above the title (owner, 26 Nov 2026). */
 /** Tab route name → its visible title, so Profile's BackChevron can name the tab it came from. */
 const TAB_TITLES: Record<string, string> = { today: 'Today', timeline: 'Evidence', doctor: 'For my doctor' };
 
@@ -496,6 +506,7 @@ const styles = StyleSheet.create({
   },
   navTitle: { maxWidth: '60%', textAlign: 'center' },
   head: { paddingTop: space.sm, marginBottom: space.xl },
+  topRow: { flexDirection: 'row', alignItems: 'center', minHeight: 48, marginBottom: space.xs },
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs, minHeight: 48 },
   right: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: space.xs, flexShrink: 0 },
   footer: { paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: colors.hairline, backgroundColor: colors.canvas },

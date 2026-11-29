@@ -3,6 +3,124 @@
 Running log for the `mvp-symptom-capture` branch: what changed, what broke,
 what was decided and why. Newest entries at the top.
 
+## 2026-11-26 — Period tracker tool (uncommitted on `design/chatgpt-neutral`; owner has not seen it yet)
+
+Owner: the last thing before testing is a period tracker "like Flo and Clue", but a tool inside the app, not a
+major part, because many women don't menstruate (perimenopause, menopause, hysterectomy, never had periods).
+- **One record, not two.** The tool reads and writes the same `period_day` records as "Add bleeding", so the
+  Evidence calendar, the report and the PDF pick everything up with no change. No server, consent or privacy
+  page change: period days are already in consent point 1.
+- **Screen** `components/zeeba/period/PeriodTracker.tsx`, route `/(tabs)/timeline/period-tracker`. Top card: her
+  logged facts ("Period, day 3" / "N days since your last period started") and one tap for today. Calendar: tap
+  days to mark or unmark, then Save (the "edit period dates" pattern in Flo and Clue). "What your record shows":
+  periods logged, shortest to longest length, shortest to longest start-to-start gap (ranges, never averages).
+  "Your periods": each run with length, flow words, her highest pain number on those days, days since the one
+  before; opens the existing period run screen.
+- **Arithmetic** `components/zeeba/period/periods.ts` (`loggedPeriods`, `planPeriodEdit`). A day added by tapping
+  is "started" when it opens a run and "still going" otherwise; nothing is ever marked "ended" for her; flow and
+  notes on existing days are kept; a spotting-only run is not a period.
+- **On or off** `lib/periodTool.ts`: kept on the phone only (like `lib/focus.ts`), cleared on sign-out and account
+  deletion. Never asked = on only if she has period days. Off hides the tracker button and the two period fields
+  in My details; "Bleeding" on Today stays for everyone (bleeding after menopause must still be recordable).
+- **Ways in:** Profile → Tools → Period tracker (shows On/Off), and Evidence → Calendar → "Period tracker" (only
+  when on). Nothing added to Today.
+- **Sign-up question changed:** "When did your last period start?" is now "Do you have periods?" (Yes /
+  Sometimes / No). The date is asked only after Yes or Sometimes and stays optional. The app never asks why.
+- **Cycle ring (owner asked the same day).** First built as a textbook hormone-curve chart from the owner's
+  reference picture; owner: "I don't like it. Can you replace it with a cyclic ring?" Replaced by `CycleRing.tsx`
+  in the tracker, under the top card, only when she has a logged period: a ring of 28 days in four phase arcs
+  (Period 1–5 in clay, Follicular 6–12, Ovulation 13–15, Luteal 16–28; today's phase dark), a marker on her day,
+  "Day N" and the phase name in the middle. Wording is "in a textbook 28-day cycle, day N falls in…"; past day
+  28 no marker. One caption: textbook pattern, cycles differ, not for planning or avoiding pregnancy. Checked in
+  the web preview only. Whether App Store 2.3 / the 4 Nov fixed purpose is comfortable with phases is the
+  owner's call.
+- **Fix (owner saw it in Expo Go):** "The action 'RESET' with payload {index 0, routes index} was not handled by
+  any navigator." The Evidence stack's "back to the list when the tab loses focus" reset, and the tab bar's
+  matching one, sent a partial state, which this router version refuses, so a detail opened from another tab
+  stayed in the stack. The period tracker opened from Profile made it show. Both now use `stackToRoot`
+  (`components/zeeba/timeline/navigation.ts`): POP_TO_TOP, then REPLACE with `index` when the root is not the
+  list. Checked in the web preview: no error, Evidence opens on its list. Not re-checked on the phone yet.
+- **Left out on purpose:** next-period date, fertile window, ovulation, "regular / irregular". The 4 Nov fixed
+  purpose says never a cycle or fertility predictor, and a prediction is a medical-device question. Owner to decide.
+- **Checked:** `tsc` clean; arithmetic cases run by hand; web design preview (mark, unmark, save, off state,
+  Profile row, Evidence button, sign-up question). **Not checked:** on a phone in Expo Go; offline saving.
+- **Open:** the privacy page does not mention the on-phone on/off choice (nor the focus areas); one line may be
+  wanted. `MonthCalendar` gained an optional `dayHint`; `OnboardingScreen` gained `onBack`.
+
+## 2026-11-24 — Move to London: database, server and API domain all moved (DONE the same evening)
+
+**Later that evening (privacy wording, owner-approved "deploy"):** removed "and it never tells you what condition you
+might have" from the privacy page (owner may want likelihood scores later; that is still a medical-device feature).
+Live as Cloud Run revision `zeebahealth-api-00005-zkt`. Terms page "It is not a medical service" line unchanged.
+Gotcha: Firebase's LCY edge kept a cached "Site Not Found" 404 for `/health` for over an hour after the domain
+switch. Fix: create a new Hosting version with the same config, finalize, release (re-releasing the active version
+is refused). Expect a few seconds of 500s through the domain right after a Cloud Run deploy.
+Owner: "we need everything in London, England", free now, and no moves at launch. Nothing committed.
+**End state:** `api.zeebahealth.com` → Firebase Hosting → Cloud Run `zeebahealth-api` (`europe-west2`) → Supabase
+`zeebahealth-london` (`eu-west-2`). CNAME switched at Vercel about 19:48; Firebase answered "Site Not Found" for
+about 10 minutes before it attached the domain (live migration is not offered for CNAME records), and one edge
+kept a cached 404 for `/health` a few minutes longer. Final test through the domain passed (register 201, 403
+before consent, consent, record, login, read 0.09 s with `no-store`, 401 without a session, delete 204, 401 after).
+Privacy page (owner approved the wording) is live: Google Cloud and Supabase "in the United Kingdom, London",
+effective 24 November 2026. Wake after 22 idle minutes measured 0.35 s (not confirmed that the instance had fully
+stopped). **Render must stay up:** shipped Basket Buddy builds call `atossa-backend.onrender.com` directly.
+The lines below are the day's log in order.
+- **Database moved.** New Supabase project `zeebahealth-london` (`dalkcfpyzsexyemcovhe`, `eu-west-2`). The Ireland
+  project `xdczqwbetzpmneazszcu` is PAUSED, not deleted (free plan allows two active projects; the other is
+  Basket Buddy's). Backup taken with `pg_dump` (public schema) and restored with `pg_restore`; all 17 tables match
+  the Ireland row counts. Four expected restore errors (schema exists, platform default privileges).
+- **Gotcha:** a new Supabase project grants `anon` and `authenticated` full rights on every restored table. Revoked
+  by hand on all tables except `research_responses`, to match Ireland. Checked through the public API: `users`,
+  `health_records`, `waitlist` answer 42501. Do this again after any future restore.
+- **Website** (`~/projects/zeebahealth-site/index.html`, lines 823–824) repointed to the London project and its
+  publishable key, deployed with `vercel deploy --prod`. `join_waitlist_v2` answers from London.
+- **Local:** `backend/.env` `DATABASE_URL` now points at London (session pooler `aws-0-eu-west-2`). Backups, the
+  password and the full address are in `~/zeeba-backups/` (outside the repo; never commit).
+- **Render now reads London** (owner pasted the new `DATABASE_URL`, evening). First attempt failed the build:
+  `alembic/env.py` passes the address to a config parser that chokes on `%`, and the first password had special
+  characters (percent-encoded). Fixed locally in `env.py` (uncommitted, not on Render); worked around by resetting
+  the database password to letters and digits only. Live test with a throwaway account passed: register 201,
+  record without consent 403, consent 200, record 201, login 200, list 1, delete 204, login after delete 401; no
+  test rows left (5 users, 11 records).
+- **Ireland project deleted** (owner asked, evening) through the Supabase dashboard, after the London test passed.
+  Only `zeebahealth-london` remains. The backup stays in `~/zeeba-backups/`.
+- **Google Cloud:** the owner's account gets no free trial (an old closed "Paid account" billing account,
+  `011C47-BBF839-30F6B4`, reopened by the owner). New project `zeebahealth` (number 1018190665932) linked to it;
+  budget alert "Zeeba Health 1 GBP alert" at 50% and 100% of £1. Test deploy of the server:
+  `gcloud run deploy zeebahealth-api --source backend --region europe-west2 --allow-unauthenticated
+  --min-instances=0 --max-instances=1 --memory=512Mi --cpu=1 --env-vars-file <private yaml>` →
+  https://zeebahealth-api-1018190665932.europe-west2.run.app . It uses LOCAL `backend/.env` values, not Render's
+  (SECRET_KEY and the Basket Buddy keys may differ): NOT the cutover. Warm `/warmup` 0.20–0.29 s there against
+  0.8–1.6 s on Render. True cold wake not measured yet. Render has 8 environment variables to carry over.
+- **Cloud Run now carries Render's real settings** (owner exported the 8 variables; saved privately, never shown;
+  `PYTHON_VERSION` dropped). Same `SECRET_KEY`, so sessions work on both servers. Full test on the London server
+  passed (register, 403 before consent, consent, record, cross-server sessions, export, delete, Basket Buddy routes
+  answer 401 on both, `/docs` 404).
+- **Firebase Hosting** added to project `zeebahealth` (owner agreed to its terms). Site `zeebahealth.web.app`,
+  one rewrite `**` → Cloud Run `zeebahealth-api` in `europe-west2`, published through the Hosting REST API with a
+  `gcloud` token (no firebase CLI). Replies are `no-store`, cache MISS, served from London edges, ~0.11 s warm.
+  In zsh write `${P}:addFirebase`: `$P:a…` is read as a path modifier.
+- **Visitor address / rate limits:** through Firebase the forwarded list is `client, google-proxy`, so the default
+  `TRUSTED_PROXY_HOPS=2` is right and Firebase drops any value the client sends. Direct hits on the `run.app`
+  address arrive as `client-supplied, client`, so someone using that address could dodge the per-address limit
+  (the per-email lockout still applies). Not fixed; a load balancer or a shared header secret would close it.
+- **Domain:** `api.zeebahealth.com` registered as a Firebase custom domain. TXT `_acme-challenge.api` added at
+  Vercel so the certificate is issued BEFORE traffic moves. Still to do once the certificate is active: replace
+  the `api` CNAME (`atossa-backend.onrender.com` → `zeebahealth.web.app`, record `rec_f3be006ac3cdae5ee77cad11`).
+- **Privacy page and DPIA drafted locally, not deployed:** Google Cloud and Supabase both "in the United Kingdom,
+  London"; effective date 24 November 2026. Owner to approve the wording first.
+- **Server is still on Render (Oregon) for real traffic, a bridge only.** Chosen target (owner delegated the choice): Google Cloud Run
+  `europe-west2`, Firebase Hosting in front for `api.zeebahealth.com` (Cloud Run cannot map a custom domain in
+  London), Vertex AI London for chat later. `backend/Dockerfile` + `.dockerignore` written, not built. Deploy with
+  `--max-instances=1` (rate limits live in one process). `gcloud` is at
+  `/opt/homebrew/share/google-cloud-sdk/bin/gcloud`, not signed in; billing account not created yet.
+- **This Wi-Fi blocks the Postgres protocol** as well as `api.zeebahealth.com`; `pg_dump`/`psql` only worked on
+  mobile data. On mobile data `api.zeebahealth.com` answered 200 (32 s wake).
+- **Still to do:** server move; privacy page and DPIA (they name Ireland and the United States; change with the
+  move, show the owner first); delete the Ireland project after the owner confirms; before chat goes live, get
+  Google's abuse-logging retention and opt-out in writing, switch caching off, London endpoint only.
+- Keep-warm: GitHub runs the 10-minute job only every 5–9 hours; not fixed (Cloud Run replaces it).
+
 ## 2026-11-23 — ChatGPT-style look, knitted Wren, pain body map, photo, new app icon
 Branch `design/chatgpt-neutral` (from `feature/what-next` `6ca38f4`), committed and pushed. Owner approved each part.
 - **Look:** light palette swapped for ChatGPT's (opened chatgpt.com in the browser as the reference): white canvas,

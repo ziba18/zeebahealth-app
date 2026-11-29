@@ -147,7 +147,7 @@ export default function DoctorScreen() {
 
   if (loadedFor === null && (loading || loadError)) {
     return (
-      <ScreenLarge title="For my doctor" right={<HeaderAvatar />}>
+      <ScreenLarge title="For my doctor" left={<HeaderAvatar />}>
         {loadError ? (
           <InlineError message={loadError} onRetry={userId ? () => load(userId) : undefined} />
         ) : (
@@ -331,7 +331,7 @@ export default function DoctorScreen() {
   ) : null;
 
   return (
-    <ScreenLarge title="For my doctor" right={<HeaderAvatar />} footer={footer}>
+    <ScreenLarge title="For my doctor" left={<HeaderAvatar />} footer={footer}>
       {/* Photograph (owner, 23 Nov 2026): made in ChatGPT, no face, no real person. Decorative only. */}
       <Image
         source={require('../../../assets/photos/report-waiting-room.jpg')}

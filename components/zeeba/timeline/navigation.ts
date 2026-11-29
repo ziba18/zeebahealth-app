@@ -16,6 +16,10 @@ export const entryHref = (id: string, from = 'Evidence') =>
 export const bleedingHref = (date: string, from = 'Evidence') =>
   `/(tabs)/timeline/bleeding/${date}?${q(from)}`;
 
+/** The period tracker tool (opened from Profile and from the Evidence calendar). */
+export const periodTrackerHref = (from = 'Evidence') =>
+  `/(tabs)/timeline/period-tracker?${q(from)}`;
+
 /** A run of consecutive bleeding days (List card) → the list of those days. */
 export const periodHref = (start: string, from = 'Evidence') =>
   `/(tabs)/timeline/period/${start}?${q(from)}`;
@@ -33,7 +37,7 @@ const ROOTS: Record<string, string> = {
 };
 
 const KNOWN_LABELS = new Set([
-  'Today', 'Evidence', 'Timeline', 'For my doctor', 'Profile', 'Period', 'Spotting', 'Medicines', 'Treatments tried', 'Appointments', 'Health history',
+  'Today', 'Evidence', 'Timeline', 'For my doctor', 'Profile', 'Period', 'Period tracker', 'Spotting', 'Medicines', 'Treatments tried', 'Appointments', 'Health history',
 ]);
 // "14 Jul", "14–29 Jul", "14 Jul–29 Sep 2026": the date-range titles of period runs.
 const DATE_LABEL = /^\d{1,2}(?: [A-Za-z]{3}(?: \d{4})?)?(?:–\d{1,2} [A-Za-z]{3}(?: \d{4})?)?$/;
@@ -174,4 +178,20 @@ export function revealBlock(scrollRef: RefObject<ScrollViewInstance | null>, nod
       host.measureLayout!(inner, (_cx, cy) => sv.scrollTo({ y: Math.max(0, cy - REVEAL_TOP), animated: true }), () => {});
     });
   }, 60);
+}
+
+/**
+ * Put a tab's stack back on its root screen ('index'), whatever is in it. A detail opened from
+ * another tab (Today's latest note, Profile's period tracker) can be the ONLY route in the stack,
+ * so popping is not enough: what is left is then swapped for the root. Two plain stack actions,
+ * because this router version refuses a RESET that does not carry a complete navigation state
+ * ("The action 'RESET' … was not handled by any navigator").
+ */
+export function stackToRoot(
+  dispatch: (action: { type: string; payload?: object; target?: string }) => void,
+  state: { key?: string; routes?: { name: string }[] } | undefined,
+): void {
+  if (!state?.key || !state.routes?.length) return;
+  if (state.routes.length > 1) dispatch({ type: 'POP_TO_TOP', target: state.key });
+  if (state.routes[0].name !== 'index') dispatch({ type: 'REPLACE', payload: { name: 'index' }, target: state.key });
 }

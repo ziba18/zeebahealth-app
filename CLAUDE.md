@@ -1,5 +1,48 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-11-26): period tracker tool (uncommitted on `design/chatgpt-neutral`; owner has NOT seen or approved it)
+Owner asked for a period tracker "like Flo and Clue" as a small tool, not a main part, inclusive of women who
+don't have periods. See WORKLOG 2026-11-26. Rules that now hold:
+- It is an **optional tool**: Profile → Tools → Period tracker, and a button on Evidence → Calendar when on. Never
+  put it on Today or in the tab bar. The on/off choice lives on the phone only (`lib/periodTool.ts`).
+- It writes the same `period_day` records as "Add bleeding": never add a second store for periods.
+- Sign-up asks "Do you have periods?" first and never asks why. "Bleeding" on Today stays for everyone.
+- **Cycle ring** (owner asked, 26 Nov; `components/zeeba/period/CycleRing.tsx`): a ring of 28 days with the four
+  textbook phases and a marker on her day, "Day N" in the middle. The owner rejected a hormone-curve chart the
+  same day ("I don't like it"): do not bring it back. Her day is a count from her own log; the phase is always
+  worded "in a textbook 28-day cycle, day N falls in…", never "you are ovulating", never "fertile", and it is
+  not scaled to her cycle. Past day 28 there is no marker. Keep the "don't use it to plan or avoid pregnancy" line.
+- **Still no personal predictions** (next period date, fertile window, her own ovulation day) and no "regular /
+  irregular". Ask the owner before adding any of that (fixed purpose + medical-device rules).
+- Not yet tried on a phone. Show it and ask before committing.
+
+## NEWEST (2026-11-24): database and server are in LONDON (uncommitted notes + small backend changes on `design/chatgpt-neutral`)
+Owner: "we need everything in London, England", free now, no moves at launch. Done on 24 Nov. See WORKLOG 2026-11-24.
+- **Database:** Supabase project `zeebahealth-london`, ref `dalkcfpyzsexyemcovhe`, region `eu-west-2`. The Ireland
+  project `xdczqwbetzpmneazszcu` is DELETED: every older note that names it is history. Session pooler host
+  `aws-0-eu-west-2.pooler.supabase.com`. Free plan: no backups, pauses after 7 days idle; Pro before launch.
+- **Server:** Google Cloud Run service `zeebahealth-api`, project `zeebahealth` (number 1018190665932), region
+  `europe-west2`, 1 instance max (rate limits live in one process), sleeps when idle. Deploy from this Mac:
+  `/opt/homebrew/share/google-cloud-sdk/bin/gcloud run deploy zeebahealth-api --source backend --region europe-west2
+  --project zeebahealth --quiet` (keeps the settings). **Pushing to `mvp-symptom-capture` no longer updates what users
+  reach.** Migrations are not run on deploy: run `alembic upgrade head` yourself first.
+- **Domain:** `api.zeebahealth.com` → CNAME `zeebahealth.web.app` (Firebase Hosting, one rewrite to Cloud Run).
+  DNS is at Vercel (`vercel dns ls zeebahealth.com`). Firebase cuts requests off at 60 s and caches 404s briefly.
+- **Render (`atossa-backend.onrender.com`) must stay running:** shipped Basket Buddy builds call that address
+  directly. It reads the London database. Never suspend it; its privacy page text is now stale.
+- **Website** (`~/projects/zeebahealth-site`, not a git repo) calls the London project's RPC functions directly.
+- **Gotchas:** after restoring into a new Supabase project, revoke `anon`/`authenticated` on every table except
+  `research_responses`. Database passwords: letters and digits only on Render (`%` breaks its build). The owner's
+  usual Wi-Fi blocks Postgres and `api.zeebahealth.com`; use mobile data. Secrets, backup and settings are in
+  `~/zeeba-backups/` (never commit, never print).
+- **Money:** Google billing account is a normal paid account (no free trial), with a £1 budget alert. Owner wants
+  it to stay at £0 until launch: no always-on instance, no load balancer, no Secret Manager without asking.
+- **Chat stays off.** Planned provider: Vertex AI at `europe-west2` (Google documents UK processing for named
+  Gemini models). Before switching on: abuse-logging retention and opt-out in writing, caching off, London endpoint
+  only, no Grounding, `llm.py` change for Google auth, consent line, privacy page, DPIA.
+- **Owner (24 Nov): do not emphasise "this app will not diagnose" in what users read**; she may want that later.
+  The app still must not diagnose today (medical-device rules); just don't lead with the disclaimer in copy.
+
 ## NEWEST (2026-11-23): ChatGPT-style look, knitted Wren, body map, new icon, on branch `design/chatgpt-neutral` (pushed; latest `402023e` + notes)
 Owner asked for a more professional look inspired by chatgpt.com and for real images in place of drawn art. Images
 are made in the owner's ChatGPT through the browser (Higgsfield is NOT paid for: free plan, 0 credits, "don't want

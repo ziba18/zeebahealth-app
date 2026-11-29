@@ -1,3 +1,4 @@
+import { usePeriodToolOn } from '../../../lib/periodTool';
 import React, { useState } from 'react';
 import { FieldGroup } from '../../../components/zeeba/records/GroupedRows';
 import { View } from 'react-native';
@@ -26,6 +27,7 @@ function inRange(text: string, min: number, max: number): number | null {
 }
 
 export default function EditProfileScreen() {
+  const periodToolOn = usePeriodToolOn();
   const { profile, fetchProfile } = useAuthStore();
   const dob = profile?.date_of_birth ? parseKey(profile.date_of_birth) : null;
 
@@ -83,8 +85,11 @@ export default function EditProfileScreen() {
           </View>
         </View>
 
+        {/* Asked only of women who use the period tracker; the saved values are sent unchanged otherwise. */}
+        {periodToolOn ? <>
         <TextField label="Usual days between periods" hint="From the start of one period to the start of the next" value={cycle} onChangeText={digits(setCycle)} keyboardType="number-pad" maxLength={2} />
         <TextField label="Usual period length in days" value={period} onChangeText={digits(setPeriod)} keyboardType="number-pad" maxLength={2} />
+        </> : null}
       </FieldGroup>
       <View style={{ gap: space.md, marginTop: space.xl }}>
         <InlineError message={error} />

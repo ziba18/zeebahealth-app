@@ -107,7 +107,7 @@ export default function TodayScreen() {
   }, [focused, wanted, loadedFor, captureOpen, bleeding, celebrating]);
 
   return (
-    <ScreenLarge title="Today" subtitle={short ? undefined : longDate(today)} right={<HeaderAvatar tour />} scrollRef={scrollRef}>
+    <ScreenLarge title="Today" subtitle={short ? undefined : longDate(today)} left={<HeaderAvatar tour />} scrollRef={scrollRef}>
       {loadError && !loadedFor ? (
         <InlineError message={loadError} onRetry={userId ? () => load(userId) : undefined} style={{ marginBottom: space.md }} />
       ) : null}

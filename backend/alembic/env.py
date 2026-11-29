@@ -19,7 +19,9 @@ from app.models import *  # noqa: F401,F403 — registers all models with Base
 
 from dotenv import load_dotenv
 load_dotenv()
-config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"])
+# "%" must be doubled: the config parser treats it as interpolation, and a password with a
+# special character arrives percent-encoded (this broke the Render build on 24 Nov 2026).
+config.set_main_option("sqlalchemy.url", os.environ["DATABASE_URL"].replace("%", "%%"))
 
 target_metadata = Base.metadata
 

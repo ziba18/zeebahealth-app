@@ -1,3 +1,4 @@
+import { stackToRoot } from './timeline/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, View, Pressable, Keyboard, Platform, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -122,8 +123,7 @@ export function MainTabBar({ state, descriptors, emitter, navigateToTab }: Botto
     return !(nested.routes.length === 1 && top?.name === 'index');
   };
   const resetToRoot = (route: AnyRoute) => {
-    // = CommonActions.reset(...) aimed at the tab's own stack (expo-router vendors react-navigation).
-    descriptors[route.key!].navigation.dispatch({ type: 'RESET', payload: { index: 0, routes: [{ name: 'index' }] }, target: route.state!.key } as any);
+    stackToRoot(descriptors[route.key!].navigation.dispatch as any, route.state as any);
   };
 
   const c = useColors();

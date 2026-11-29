@@ -21,6 +21,8 @@ import { FRIENDS_ENABLED } from '../../../lib/features';
 import { canAppLock, isAppLockOn, setAppLock } from '../../../lib/appLock';
 import { cancelAllScheduledNotifications } from '../../../lib/notifications';
 import { openLegal } from '../../../components/auth/LegalLinks';
+import { periodTrackerHref } from '../../../components/zeeba/timeline/navigation';
+import { usePeriodToolOn } from '../../../lib/periodTool';
 
 /** Visible tab title (the `from` param HeaderAvatar passes) → tab route name. */
 const TAB_ROUTES: Record<string, string> = { Today: 'today', Evidence: 'timeline', Timeline: 'timeline', 'For my doctor': 'doctor' };
@@ -55,6 +57,7 @@ export default function ProfileScreen() {
     isAppLockOn().then(setLockOn);
   }, []);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const periodToolOn = usePeriodToolOn();
 
   const name = isHumanName(profile?.display_name) ? profile!.display_name!.trim() : '';
   const counts: Record<RecordDataKind, number> = {
@@ -180,7 +183,21 @@ export default function ProfileScreen() {
         </Group>
       </Rise>
 
+      {/* Optional tools. The period tracker is off for women who don't have periods. */}
       <Rise index={2}>
+        <GroupHeading icon="sparkles" title="Tools" style={{ marginTop: space.xl }} />
+        <Group>
+          <GroupRow
+            icon="droplet"
+            label="Period tracker"
+            detail={periodToolOn ? 'Your period dates in one place' : 'For when you have periods. Off for now'}
+            value={periodToolOn ? 'On' : 'Off'}
+            onPress={() => router.push(periodTrackerHref('Profile') as any)}
+          />
+        </Group>
+      </Rise>
+
+      <Rise index={3}>
         <GroupHeading icon="clipboard-list" title="My records" style={{ marginTop: space.xl }} />
         <Group>
           {RECORD_KINDS.map((kind) => (
@@ -196,7 +213,7 @@ export default function ProfileScreen() {
         </Group>
       </Rise>
 
-      <Rise index={3}>
+      <Rise index={4}>
         <GroupHeading icon="shield" title="Privacy" style={{ marginTop: space.xl }} />
         <Group>
           <View style={{ gap: space.xs, padding: space.md }}>
@@ -208,7 +225,7 @@ export default function ProfileScreen() {
         </Group>
       </Rise>
 
-      <Rise index={4}>
+      <Rise index={5}>
         <GroupHeading icon="user" title="Account" style={{ marginTop: space.xl }} />
         <Group>
           <GroupRow

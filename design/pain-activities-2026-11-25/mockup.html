@@ -1,0 +1,249 @@
+<title>Pain Activity Question</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a short heading, then three frames side by side (two phone screens and one report page) that stack on a phone. */
+:root {
+  --page: #F4F4F4; --page-ink: #0D0D0D; --page-ink2: #5D5D5D; --page-line: #DCDCDC; --page-card: #FFFFFF;
+  /* The app itself is light only, so these stay the same in both themes (constants/zeebaUI.ts, light palette). */
+  --canvas: #FFFFFF; --sunken: #F4F4F4; --hairline: #E5E5E5; --border: #8F8F8F; --ink: #0D0D0D; --ink2: #5D5D5D;
+  --on-ink: #FFFFFF; --saved: #1E7A35;
+  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --page: #171717; --page-ink: #F2F2F2; --page-ink2: #B0B0B0; --page-line: #333333; --page-card: #212121; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --page: #171717; --page-ink: #F2F2F2; --page-ink2: #B0B0B0; --page-line: #333333; --page-card: #212121; color-scheme: dark; }
+
+body { background: var(--page); color: var(--page-ink); font-family: var(--sys); font-size: 16px; line-height: 1.45;
+  padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin: 8px 0 0; color: var(--page-ink2); max-width: 62ch; }
+.note { font-size: 13px; color: var(--page-ink2); margin: 6px 0 0; }
+
+.frames { display: flex; flex-wrap: wrap; gap: 28px 24px; align-items: flex-start; }
+.frame { flex: 1 1 300px; min-width: 0; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+.frame h2 { font-size: 15px; margin: 0; }
+.frame p.cap { font-size: 14px; color: var(--page-ink2); margin: 0; }
+.tag { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--page-ink2); }
+
+/* Phone screen */
+.phone { background: var(--canvas); color: var(--ink); border-radius: 34px; border: 1px solid var(--page-line); padding: 14px 18px 18px;
+  display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--hairline); align-self: center; }
+.said { align-self: flex-end; background: var(--sunken); border-radius: 18px; padding: 9px 13px; font-size: 15px; max-width: 88%; }
+.q { font-size: 21px; font-weight: 600; line-height: 1.25; margin: 4px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+.why { font-size: 13px; color: var(--ink2); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: inherit; font-size: 15px; color: var(--ink); background: var(--canvas); border: 1px solid var(--border); border-radius: 999px;
+  padding: 9px 14px; min-height: 40px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.chip.ghost { border-color: transparent; color: var(--ink2); padding-inline: 8px; }
+.chip.ghost[aria-pressed="true"] { background: var(--sunken); color: var(--ink); }
+.chip:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.other-label { font-size: 13px; color: var(--ink2); margin: 2px 0 -8px; }
+.other { background: var(--sunken); border-radius: 14px; padding: 12px 14px; font-size: 15px; color: var(--ink2); }
+.btn { font: inherit; font-size: 16px; font-weight: 600; background: var(--ink); color: var(--on-ink); border: 0; border-radius: 999px; min-height: 48px; cursor: default; }
+
+/* Report page */
+.paper { background: var(--canvas); color: var(--ink); border: 1px solid var(--page-line); border-radius: 6px; padding: 22px 20px 26px;
+  display: flex; flex-direction: column; gap: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.paper .range { font-size: 12px; color: var(--ink2); margin: 0; }
+.sec h3 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--ink); }
+.sec ul { list-style: none; margin: 0; padding: 0; }
+.sec li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; }
+.sec li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.new { font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--saved); border: 1px solid var(--saved); border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+
+.decide { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 14px; padding: 18px 20px; }
+.decide h2 { font-size: 17px; margin: 0 0 10px; }
+.decide ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+.decide b { font-weight: 600; }
+.decide ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+.decide p { margin: 0 0 10px; color: var(--page-ink2); max-width: 70ch; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--page-line); }
+th { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--page-ink2); font-weight: 600; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; border: 1px solid var(--page-line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.pill.now { background: var(--page-ink); color: var(--page); border-color: var(--page-ink); }
+h2.part { font-size: 20px; margin: 12px 0 -12px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Asking what she was doing when it hurt</h1>
+    <p class="lede">Two new questions in a pain note, and how the answers appear on the report. The chips can be tapped. Below the screens: the full feedback list against the app, the analysis ideas, and open questions. Nothing here is built into the app.</p>
+    <p class="note">All words and numbers on the screens are examples. Wren is left out of this sketch; she would sit beside the question as she does today.</p>
+  </header>
+
+  <div class="frames">
+    <section class="frame">
+      <span class="tag">New question 1</span>
+      <div class="phone">
+        <div class="grab"></div>
+        <div class="said">Sharp pain low down, 7 out of 10</div>
+        <p class="q">What were you doing when it hurt?</p>
+        <p class="why">Why I’m asking: doctors usually ask this, so it helps to have it ready.</p>
+        <div class="chips" data-multi>
+          <button class="chip" id="a1" aria-pressed="true">During or after sex</button>
+          <button class="chip" id="a2" aria-pressed="true">Having a poo</button>
+          <button class="chip" id="a3" aria-pressed="false">Having a wee</button>
+          <button class="chip" id="a4" aria-pressed="false">Moving or exercising</button>
+          <button class="chip" id="a5" aria-pressed="false">Sitting for a long time</button>
+          <button class="chip" id="a6" aria-pressed="false" data-none>Nothing in particular</button>
+        </div>
+        <div class="chips">
+          <button class="chip ghost" id="a7" aria-pressed="false" data-none>Not sure</button>
+          <button class="chip ghost" id="a8" aria-pressed="false" data-none>It varies</button>
+          <button class="chip ghost" id="a9" aria-pressed="false" data-none>Skip</button>
+        </div>
+        <p class="other-label">Type or say something else</p>
+        <div class="other">For example: lifting my daughter</div>
+        <button class="btn" id="a10">Continue</button>
+      </div>
+      <h2>Asked after “Where do you feel it?”</h2>
+      <p class="cap">She can tick more than one. The layout, the “Why I’m asking” line and the grey escape answers are the ones the app already uses.</p>
+    </section>
+
+    <section class="frame">
+      <span class="tag">New question 2</span>
+      <div class="phone">
+        <div class="grab"></div>
+        <div class="said">Sharp pain low down, 7 out of 10</div>
+        <p class="q">Anything else with your bowels or bladder today?</p>
+        <p class="why">Why I’m asking: doctors usually ask this, so it helps to have it ready.</p>
+        <div class="chips" data-multi>
+          <button class="chip" id="b1" aria-pressed="true">Bloating</button>
+          <button class="chip" id="b2" aria-pressed="false">Constipation</button>
+          <button class="chip" id="b3" aria-pressed="true">Diarrhoea</button>
+          <button class="chip" id="b4" aria-pressed="false">Blood when I poo</button>
+          <button class="chip" id="b5" aria-pressed="false">Blood in my wee</button>
+          <button class="chip" id="b6" aria-pressed="false">Needing to wee a lot</button>
+          <button class="chip" id="b7" aria-pressed="false" data-none>None of these</button>
+        </div>
+        <div class="chips">
+          <button class="chip ghost" id="b8" aria-pressed="false" data-none>Not sure</button>
+          <button class="chip ghost" id="b9" aria-pressed="false" data-none>Skip</button>
+        </div>
+        <p class="other-label">Type or say something else</p>
+        <div class="other">&nbsp;</div>
+        <button class="btn" id="b10">Continue</button>
+      </div>
+      <h2>Asked only when the pain is in her tummy, back or bottom</h2>
+      <p class="cap">These are symptoms that are not pain. A note about a headache would not get this question.</p>
+    </section>
+
+    <section class="frame">
+      <span class="tag">On the report</span>
+      <div class="paper">
+        <p class="range">Example · 1 September to 23 November 2026 · notes on 14 days</p>
+        <div class="sec">
+          <h3>When the pain came <span class="new">new</span></h3>
+          <ul>
+            <li><span>During or after sex</span><span>6 days</span></li>
+            <li><span>Having a poo</span><span>5 days</span></li>
+            <li><span>Moving or exercising</span><span>3 days</span></li>
+            <li><span>Having a wee</span><span>1 day</span></li>
+          </ul>
+        </div>
+        <div class="sec">
+          <h3>Bowel and bladder</h3>
+          <ul>
+            <li><span>Pain opening bowels</span><span>5 days</span></li>
+            <li><span>Pain passing urine</span><span>1 day</span></li>
+            <li><span>Bloating <span class="new">new</span></span><span>9 days</span></li>
+            <li><span>Diarrhoea <span class="new">new</span></span><span>4 days</span></li>
+          </ul>
+        </div>
+      </div>
+      <h2>Counts of her own ticks, in days</h2>
+      <p class="cap">Same style as the rest of the report: no zeros, no score, no comment on what it means. The “Bowel and bladder” section already exists; only the lines marked new are added.</p>
+    </section>
+  </div>
+
+  <section class="decide">
+    <h2>Yours to decide</h2>
+    <ol>
+      <li><b>“Poo” and “wee”, or “opening bowels” and “passing urine”?</b> The screens use the NHS website’s everyday words. The report uses the clinical words, because the doctor reads it.</li>
+      <li><b>Keep “Sex” and “Exercise” in “Did it stop you doing anything?”</b> “It hurt during sex” and “it stopped me having sex” are different facts, so I would keep both. The cost is one question that sounds similar.</li>
+      <li><b>One extra question on every pain note, or two?</b> Question 1 is the one the feedback asked for. Question 2 could wait if the note already feels long.</li>
+    </ol>
+  </section>
+
+  <h2 class="part">The feedback, against the app</h2>
+
+  <section class="decide">
+    <h2>The data list</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Item</th><th>In the app today</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td>Pain level</td><td>Yes, 0 to 10, usual and worst</td><td><span class="pill">Already there</span></td></tr>
+          <tr><td>Pain position</td><td>Yes, a body picture with 49 regions</td><td><span class="pill">Already there</span></td></tr>
+          <tr><td>Pain during which activities</td><td>Only when she writes it herself</td><td><span class="pill now">Launch</span> question 1 above</td></tr>
+          <tr><td>Bowel symptoms</td><td>Pain opening bowels and passing urine, only when she writes it or mentions her tummy</td><td><span class="pill now">Launch</span> question 2 above</td></tr>
+          <tr><td>Symptoms for PMOS and endometriosis</td><td>Pain and bleeding; no fixed symptom list</td><td><span class="pill now">Launch</span> a short fixed list</td></tr>
+          <tr><td>Hormonal birth control</td><td>“The pill” and “Coil, implant or injection” as treatments tried</td><td><span class="pill now">Launch</span> add start and stop dates</td></tr>
+          <tr><td>Blood tests</td><td>No</td><td><span class="pill">Version 2</span> new kind of data: consent wording and privacy page first</td></tr>
+          <tr><td>At-home hormone tests</td><td>No</td><td><span class="pill">Version 2</span> same reason</td></tr>
+          <tr><td>Wearables: sleep, HRV, resting heart rate</td><td>No</td><td><span class="pill">Version 2</span> new data and Apple Health permission</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="decide">
+    <h2>The analysis ideas</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Idea</th><th>What we can do</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td>Is the medication helping?</td><td>Show her pain numbers before and after the date she started a treatment, as plain counts. The app does not say the treatment caused the change.</td><td><span class="pill now">Launch</span></td></tr>
+          <tr><td>Personal monthly pain curve</td><td>Show her own past months as a curve. Not an “expected” curve and not a prediction of next month.</td><td><span class="pill now">Launch</span> past months only</td></tr>
+          <tr><td>Flag worrying symptoms, say what is “normal”</td><td>Under UK rules this makes the app a medical device. It needs regulatory work before any code.</td><td><span class="pill">Separate decision</span></td></tr>
+          <tr><td>Link blood and wearable data to symptoms</td><td>Depends on collecting that data first.</td><td><span class="pill">Version 2</span></td></tr>
+          <tr><td>Research across all users: clusters, subtypes</td><td>A second use of the data. It needs its own opt-in consent, probably ethics approval, and many users.</td><td><span class="pill">Later</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="decide">
+    <h2>Two findings from the feedback we keep</h2>
+    <ul>
+      <li><b>In endometriosis, where it hurts does not show where the lesions are.</b> The body picture records where she feels pain and never suggests where the disease is. The app already works this way.</li>
+      <li><b>No published study combines pain, bleeding, blood results and wearable signals into one personal monthly curve.</b> A strong line for the pitch and the dissertation, once the papers are checked.</li>
+    </ul>
+  </section>
+
+  <section class="decide">
+    <h2>Open questions</h2>
+    <p>The five papers and the Endometriosis UK report have not been checked against this page yet.</p>
+    <ol>
+      <li><b>Activities.</b> Is anything missing from the six options in question 1, for endometriosis and for PMOS? Which do patients name most often?</li>
+      <li><b>Bowel symptoms.</b> Which ones does the Endometriosis UK survey report most? Do the six in question 2 match?</li>
+      <li><b>Symptom list.</b> If the launch version has room for about eight fixed symptoms beyond pain and bleeding, which eight?</li>
+      <li><b>Medication.</b> What would a doctor want to see to judge whether a treatment is helping? How many weeks before and after the start date?</li>
+      <li><b>Blood tests, for version 2.</b> If the app took only five markers, which five?</li>
+      <li><b>The “no study combines these” claim.</b> Which databases and search words were used, so it can be cited?</li>
+      <li><b>The report.</b> Would a doctor read “When the pain came” as it is shown above, or expect different words?</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+document.querySelectorAll('.phone').forEach(function (phone) {
+  var chips = phone.querySelectorAll('.chip');
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var on = chip.getAttribute('aria-pressed') !== 'true';
+      var none = chip.hasAttribute('data-none');
+      chips.forEach(function (c) {
+        if (on && (none || c.hasAttribute('data-none'))) c.setAttribute('aria-pressed', 'false');
+      });
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+});
+</script>

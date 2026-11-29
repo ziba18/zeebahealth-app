@@ -49,7 +49,7 @@ function WrenHello({ total, onStart }: { total: number; onStart: () => void }) {
 }
 
 export function OnboardingScreen({
-  question, ask, hint, mood = 'idle', pointAt, back = true, children, footer,
+  question, ask, hint, mood = 'idle', pointAt, back = true, onBack, children, footer,
 }: {
   /** Which question this is; the step number and total come from it. */
   question: QuestionKey;
@@ -61,6 +61,8 @@ export function OnboardingScreen({
   pointAt?: WrenPointAt;
   /** Show Back. Ignored on the first question (there is nothing to go back to). */
   back?: boolean;
+  /** Back goes somewhere other than the previous screen (a question asked in two parts). */
+  onBack?: () => void;
   children: React.ReactNode;
   /** The pinned bottom bar: the main button, with any error above it. */
   footer: React.ReactNode;
@@ -78,6 +80,7 @@ export function OnboardingScreen({
   return (
     <FlowScreen
       back={showBack}
+      onBack={onBack}
       top={<ProgressSteps total={total} current={step} />}
       right={<Txt style={styles.count} accessibilityLabel={`Question ${step} of ${total}`}>{`${step} of ${total}`}</Txt>}
       footer={footer}

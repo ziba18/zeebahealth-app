@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { colors } from '../../../constants/zeebaUI';
+import { stackToRoot } from '../../../components/zeeba/timeline/navigation';
 
 /**
  * Timeline's stack. It always comes back to the list:
@@ -23,7 +24,7 @@ export default function Layout() {
             const state = navigation.getState?.();
             if (!state) return;
             const atRoot = state.routes.length === 1 && state.routes[0]?.name === 'index';
-            if (!atRoot) navigation.reset({ index: 0, routes: [{ name: 'index' }] });
+            if (!atRoot) stackToRoot(navigation.dispatch as any, state);
           });
         },
       })}

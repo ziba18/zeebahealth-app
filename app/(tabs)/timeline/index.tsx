@@ -18,11 +18,12 @@ import {
   EMPTY_FILTER_TEXT, buildFeed, filterFeed, inArea, groupFeed, itemsOnDay, mergeBleedingRuns, type FeedItem, type ListItem,
 } from '../../../components/zeeba/timeline/feed';
 import {
-  AFTER_SHEET_MS, bleedingHref, entryHref, periodHref, recordHref,
+  AFTER_SHEET_MS, bleedingHref, entryHref, periodHref, periodTrackerHref, recordHref,
 } from '../../../components/zeeba/timeline/navigation';
 import { AREA_FILTERS, TIMELINE_FILTERS, useTimelineSession, type TimelineFilter, type TimelineMode } from '../../../components/zeeba/timeline/session';
 import { font, colors, fonts, severityColor, space } from '../../../constants/zeebaUI';
 import { openCapture } from '../../../lib/captureStore';
+import { usePeriodToolOn } from '../../../lib/periodTool';
 import { mondayOf, parseKey, todayKey } from '../../../lib/records/dates';
 import { bleedingStatus, noteCount, notesLabel, worstOf } from '../../../lib/records/format';
 import { useAuthStore } from '../../../stores/authStore';
@@ -88,15 +89,10 @@ export default function TimelineScreen() {
   // A failed first load must not fall through to the empty states ("Add a note"): the record may be fine.
   const failed = !!loadError && !loadedFor && !waiting;
   const emptyList = (mode === 'list' || mode === 'patterns') && feed.length === 0 && !waiting && !failed;
-  const header = (
-    <>
-      {emptyList ? null : <AddButton label="Add a note" onPress={() => openCapture()} />}
-      <HeaderAvatar />
-    </>
-  );
+  const header = emptyList ? undefined : <AddButton label="Add a note" onPress={() => openCapture()} />;
 
   return (
-    <ScreenLarge title="Evidence" scrollRef={scrollRef} right={header} contentStyle={emptyList ? { flexGrow: 1 } : undefined}>
+    <ScreenLarge title="Evidence" scrollRef={scrollRef} left={<HeaderAvatar />} right={header} contentStyle={emptyList ? { flexGrow: 1 } : undefined}>
       {loadError && !loadedFor ? (
         <InlineError message={loadError} onRetry={userId ? () => load(userId) : undefined} style={{ marginBottom: space.md }} />
       ) : null}
@@ -116,6 +112,7 @@ export default function TimelineScreen() {
           setMonth={setMonth}
           onDayPress={setDay}
           onLogPeriod={() => setBleedingFor({})}
+          onPeriodTracker={() => router.push(periodTrackerHref() as any)}
         />
       )}
 
@@ -253,7 +250,7 @@ function ListView({
 // ---- Month ----------------------------------------------------------------------------------
 
 function MonthView({
-  feed, symptomDates, periodDays, month, setMonth, onDayPress, onLogPeriod,
+  feed, symptomDates, periodDays, month, setMonth, onDayPress, onLogPeriod, onPeriodTracker,
 }: {
   feed: FeedItem[];
   symptomDates: ReturnType<typeof useRecordsStore.getState>['records']['symptom'];
@@ -262,7 +259,9 @@ function MonthView({
   setMonth: (m: { y: number; m0: number }) => void;
   onDayPress: (key: string) => void;
   onLogPeriod: () => void;
+  onPeriodTracker: () => void;
 }) {
+  const periodToolOn = usePeriodToolOn();
   const marks = useMemo(() => {
     const out: Record<string, DayMark> = {};
     const get = (k: string) => (out[k] ??= { notes: 0, hasEntries: false });
@@ -308,7 +307,10 @@ function MonthView({
 
   return (
     <View style={{ marginTop: space.lg, gap: space.lg }}>
-      <Button variant="secondary" icon="droplet" label="Add bleeding" onPress={onLogPeriod} />
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        <Button variant="secondary" icon="droplet" label="Add bleeding" onPress={onLogPeriod} style={{ flex: 1 }} />
+        {periodToolOn ? <Button variant="secondary" icon="calendar" label="Period tracker" onPress={onPeriodTracker} style={{ flex: 1 }} /> : null}
+      </View>
       <MonthCalendar
         year={month.y}
         month0={month.m0}
