@@ -1,5 +1,12 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-11-29): say "health", not "women's health" (owner)
+Owner: "I want to keep the naming: health instead of women health. It doesn't mean I'm excluding women but just to
+fit in a broader spectrum." In the name, taglines, README, store text and general descriptions write "health".
+The launch focus (endometriosis + PCOS), campaigns aimed at women and the 4 Nov fixed purpose text are unchanged
+unless she says so: ask before rewriting those. Same day: `design/chatgpt-neutral` was merged into `main`
+(`1ae0d30`) so the GitHub front page is current; `main` also keeps the keep-warm workflow.
+
 ## NEWEST (2026-11-26): period tracker tool (uncommitted on `design/chatgpt-neutral`; owner has NOT seen or approved it)
 Owner asked for a period tracker "like Flo and Clue" as a small tool, not a main part, inclusive of women who
 don't have periods. See WORKLOG 2026-11-26. Rules that now hold:

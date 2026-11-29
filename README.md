@@ -194,5 +194,5 @@ redistribute without permission.
 ---
 
 <div align="center">
-  Made with care for women's health.
+  Made with care for your health.
 </div>
