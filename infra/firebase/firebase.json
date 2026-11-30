@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "site": "zeebahealth",
+    "public": "public",
+    "rewrites": [
+      { "source": "**", "run": { "serviceId": "zeebahealth-api", "region": "europe-west2" } }
+    ]
+  }
+}
