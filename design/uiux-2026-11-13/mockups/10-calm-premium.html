@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>10 Calm and premium · Zeeba Health</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+
+.fig{--fig-line:#3B4252;--fig-skin:#F4EFE9;--zone:#DCE1F0;--zone-on:#C81E55;--zone-text:#2B3247;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;font:13px -apple-system,"SF Pro Text",system-ui,sans-serif;color:#5A6373}
+.fig-fig{margin:0;width:190px} .fig-fig.fig-inset{width:270px}
+.fig-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig-fig figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px} .fig-fig figcaption b{color:var(--fig-line);font-size:15px}
+.fig-body{fill:var(--fig-skin);stroke:none}
+.fig-outline{fill:none;stroke:var(--fig-line);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.fig-inset .fig-outline{stroke-width:2}
+.fig-detail{fill:none;stroke:var(--fig-line);stroke-width:1.1;stroke-linecap:round;opacity:.45}
+.fig-zone{cursor:pointer;outline:none}
+.fig-zone rect,.fig-zone circle{fill:var(--zone);transition:fill .12s}
+.fig-zone:hover rect,.fig-zone:hover circle{filter:brightness(.95)}
+.fig-zone:focus-visible rect,.fig-zone:focus-visible circle{stroke:var(--fig-line);stroke-width:2}
+.fig-zone.on rect,.fig-zone.on circle{fill:var(--zone-on)}
+.fig-label{font:600 15px -apple-system,"SF Pro Text",system-ui,sans-serif;fill:var(--zone-text);pointer-events:none}
+.fig-zone.on .fig-label{fill:#fff}
+.fig-count{font:700 12px ui-rounded,"SF Pro Rounded",system-ui;fill:#fff;pointer-events:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#ECEBE8;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#1c1c1e;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.band{padding:12px 20px 8px;display:flex;gap:28px;align-items:flex-start;height:150px;overflow:hidden}
+.band h1{font-size:24px;line-height:1.1;margin-bottom:4px}
+.band .idea{font-size:14px;line-height:1.35;max-width:560px;color:#333}
+.band .refs{font-size:12px;line-height:1.4;color:#444;max-width:1560px}[hidden]{display:none!important}
+.band .refs b{color:#111}
+.band .sw{display:flex;gap:8px;flex-wrap:wrap;max-width:1700px}
+.band .sw div{display:flex;gap:6px;align-items:center;font-size:11.5px;line-height:1.2;width:230px}
+.band .sw i{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid rgba(0,0,0,.15)}
+.row{display:flex;gap:24px;padding:0 18px 10px;align-items:flex-start}
+.ph{flex:none;width:400px}
+.ph .screen{position:relative;width:400px;height:854px;border:5px solid #17171a;border-radius:53px;overflow:hidden;background:#fff}
+.ph .in{position:absolute;inset:0;border-radius:48px;overflow:hidden}
+.ph .body{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.ph .body::-webkit-scrollbar{display:none}
+.ph .sb{position:absolute;top:0;left:0;right:0;height:44px;z-index:30;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 8px 34px;font-weight:600;font-size:16px;pointer-events:none}
+.ph .sb svg{height:12px;width:auto}
+.ph .sb.w{color:#fff}
+.ph .cap{text-align:center;font-size:14px;font-weight:600;color:#333;padding-top:8px}
+.ph .cap small{font-weight:400;color:#666}
+body.only .band{display:none}body.only .row{padding:0;gap:0}body.only .ph{display:none;width:390px}body.only .ph.show{display:block}
+body.only .ph .screen{border:0;border-radius:0;width:390px;height:844px}body.only .ph .in{border-radius:0}body.only .cap{display:none}
+i[data-ic]{display:inline-flex;width:22px;height:22px;flex:none}
+i[data-ic] svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+body.long .ph .screen{height:auto;min-height:844px}body.long .ph .in,body.long .ph .body{position:relative;inset:auto;overflow:visible}body.long .tabs{display:none}
+.tabfade{position:absolute;left:0;right:0;bottom:0;height:118px;z-index:19;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),var(--bg) 62%)}body.long .tabfade{display:none}
+.fig{gap:14px;justify-content:center;flex-wrap:nowrap}.fig.passive .fig-zone{pointer-events:none}.fig-fig figcaption{font-size:12px}.fig-fig figcaption b{font-size:13px}.cu .fig-fig figcaption{font-size:13px;padding:0 6px}.cu-seg{margin:0 0 8px!important}
+.fig.passive svg{overflow:hidden}.fig.passive figcaption{justify-content:center}.fig.passive figcaption span{display:none}
+.fig-fig:not(.fig-inset) figcaption span{font-size:10.5px;white-space:nowrap}
+.av{width:44px;height:44px;border-radius:22px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ph .fig-fig:not(.fig-inset) figcaption{justify-content:center}.ph .fig-fig:not(.fig-inset) figcaption span{display:none}.ph .fig-fig:not(.fig-inset) figcaption b{font-size:13px}
+.helpb{height:44px;min-width:64px;padding:0 14px;border-radius:22px;background:#fff;font-size:15px;font-weight:600;color:var(--ink);border:1px solid var(--line);flex:none}.sec .sh{min-height:44px;cursor:pointer}.sec .sh h3{margin:0}
+
+:root{--bg:#F6F4EF;--card:#fff;--ink:#16263B;--mute:#5A6573;--line:#E3DFD6;--acc:#C81E55;--teal:#2B6E6A;--bleed:#B5532F;--serif:"New York",ui-serif,Georgia,serif;--round:ui-rounded,"SF Pro Rounded",system-ui}
+.ph .screen{background:var(--bg)}
+.ph .body{color:var(--ink);font-size:17px;line-height:1.38}
+.ph h2{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.12;letter-spacing:-.2px}
+.ph h3{font-size:17px;font-weight:600}
+.lab{font-size:13px;color:var(--mute);letter-spacing:.2px}
+.pad{padding:0 20px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:0 16px 14px;box-shadow:0 1px 0 rgba(22,38,59,.04),0 8px 24px rgba(22,38,59,.05)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:27px;background:var(--acc);color:#fff;font-weight:600;font-size:17px}
+.btn.ink{background:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.text{background:none;color:var(--ink);height:48px;font-weight:600}
+.btn.dis{background:#D9D6CF;color:#5d5f63}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:50px 12px 0;height:98px}
+.hd .ib{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.hd .ib.o{background:#fff;box-shadow:0 1px 6px rgba(22,38,59,.08)}
+.hd .skip{font-size:17px;font-weight:600;color:var(--ink);padding:0 10px;height:44px}
+.prog{flex:1;margin:0 8px;text-align:center;font-size:13px;color:var(--mute)}
+.prog div{display:flex;gap:4px;margin-top:6px}.prog div i{flex:1;height:3px;border-radius:2px;background:#D8D4CB}.prog div i.d{background:var(--ink)}
+.wren{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;box-shadow:0 0 0 3px #fff}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;z-index:20;display:flex;gap:2px;padding:5px;border-radius:34px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(22,38,59,.16),0 0 0 1px rgba(22,38,59,.06)}
+.tabs button{width:104px;height:54px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:600;color:#5A6573}
+.tabs button.on{background:var(--ink);color:#fff}
+.tabs i{width:22px;height:22px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px;border-radius:18px;background:#fff;border:1.5px solid var(--line);font-size:17px;text-align:left;margin-bottom:9px;color:var(--ink)}
+.opt:before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #8C95A1}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.on:before{border:7px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;background:#fff;border:1.5px solid var(--line);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip i{width:18px;height:18px}
+.seg{display:flex;background:#EAE7E0;border-radius:14px;padding:3px;margin:0 16px 14px}
+.seg button{flex:1;height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(22,38,59,.12)}
+.why{font-size:15px;color:var(--mute);line-height:1.4;display:flex;gap:8px;margin-top:8px}
+.why i{width:18px;height:18px;margin-top:2px}
+.foot{position:sticky;bottom:0;padding:10px 20px 26px;background:linear-gradient(rgba(246,244,239,0),var(--bg) 22%);display:flex;flex-direction:column;gap:4px}
+.safe{font-size:13px;color:var(--mute);text-align:center;padding:6px 28px 120px;line-height:1.4}
+.figs{display:flex;justify-content:center;gap:18px}.figs div{display:flex;flex-direction:column;align-items:center}.figs span{font-size:13px;color:var(--mute);margin-top:2px}
+.sum{font-size:15px;color:var(--ink);line-height:1.35;margin-bottom:10px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px;align-items:center}
+.leg b{display:inline-flex;align-items:center;gap:5px;font-weight:500}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.kv:first-of-type{border-top:0}.kv span:last-child{text-align:right;color:var(--mute)}.kv b{font-weight:600}
+.link{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);font-size:16px;font-weight:500;width:100%;text-align:left;color:var(--ink)}
+.link:first-child{border-top:0}.link i:last-child{margin-left:auto;color:var(--mute);width:18px}.link small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.switch{flex:none;width:51px;height:31px;border-radius:16px;background:var(--ink);position:relative}.switch:after{content:"";position:absolute;top:2px;left:22px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.off{background:#C9C5BC}.switch.off:after{left:2px}
+.sec .sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.sec .sh h3{flex:1}.sec .sh .n{font-family:var(--round);font-size:13px;color:var(--mute);width:20px}
+.sec.offsec>*:not(.sh){display:none}.sec.offsec{opacity:.6}
+.tick{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;text-align:left;color:var(--ink)}
+.tick:before{content:"";flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--ink);background:#fff}
+.tick.on:before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.big{font-family:var(--round);font-weight:300;letter-spacing:-1px}
+
+.fig{--fig-line:#3B4656;--fig-skin:#F1EFEA;--zone:#DCE2E9;--zone-on:#16263B;--zone-text:#16263B}
+.opt{min-height:54px}.opt.on:before{border:2px solid var(--ink);background:radial-gradient(circle,var(--acc) 0 46%,#fff 52%)}
+.q2b{margin:6px 0 8px;font-size:15px;color:var(--ink);font-weight:600}
+.wren.wr{width:40px;height:40px}
+.band3{height:150px;background:#777 url(../photos/web/still-mug-apples-rain-window.jpg) 50% 60%/cover}
+.dt3{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 8px 20px}.dt3 span{font-size:15px;color:var(--mute);line-height:1.3}.dt3 b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+.card.check{margin-top:0;padding:16px 16px 16px}
+.beads{position:relative;height:186px;margin:2px 0 6px}
+.beads svg{display:block;margin:0 auto}
+.bead{cursor:pointer}.bead circle.c{fill:#fff;stroke:#9AA3AE;stroke-width:1.3}.bead text{font-size:16px;font-weight:500;fill:var(--ink);text-anchor:middle;font-family:ui-rounded,system-ui}
+.bead.lit circle.c{fill:#DDE3EA;stroke:#DDE3EA}.bead.on circle.c{fill:var(--ink);stroke:var(--ink)}.bead.on text{fill:#fff;font-weight:700}
+.beads .mid{position:absolute;left:0;right:0;top:84px;text-align:center;pointer-events:none}
+.beads .mid b{display:block;font-family:var(--round);font-weight:300;font-size:60px;line-height:1;letter-spacing:-1px}.beads .mid span{font-size:15px;color:var(--mute)}
+.tot3{display:flex;margin:0 16px 110px;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(22,38,59,.05)}
+.tot3 button{flex:1;padding:12px 10px 12px 14px;text-align:left;font-size:13px;color:var(--mute);line-height:1.25;min-height:76px}.tot3 button+button{border-left:1px solid var(--line)}
+.tot3 b{display:block;font-family:var(--round);font-weight:300;font-size:28px;line-height:1.1;color:var(--ink);letter-spacing:-.5px}
+.oneline{font-family:var(--serif);font-size:22px;line-height:1.2;margin-top:4px}
+.acts2{margin:0 16px 14px}.acts2 .btn{height:52px}.acts2>div{display:flex;justify-content:space-between;margin-top:4px}.acts2>div button{height:44px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--ink);padding:0 6px}.acts2>div i{width:18px;height:18px}
+.two2 .opt{margin-bottom:8px}
+/* 1 */
+.w1{position:absolute;inset:0;background:var(--bg)}
+.w1 img.hero{position:absolute;top:0;left:0;width:100%;height:500px;object-fit:cover;object-position:50% 12%}
+.w1 .panel{position:absolute;left:0;right:0;bottom:0;top:452px;background:var(--bg);border-radius:34px 34px 0 0;padding:40px 24px 0}
+.w1 .wren{position:absolute;top:-28px;left:24px;width:58px;height:58px}
+.w1 p{color:var(--mute);margin:8px 0 12px}
+.sample{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);text-align:left;font-size:15px;font-weight:600;margin-bottom:12px;color:var(--ink);min-height:56px}
+.sample .pg{flex:none;width:30px;height:38px;border:1px solid #9aa3ad;border-radius:3px;background:#fff;padding:5px 4px;display:flex;flex-direction:column;gap:3px}.sample .pg u{height:2px;background:var(--ink);display:block}.sample .pg u:nth-child(2){width:70%}.sample .pg s{flex:1;display:flex;align-items:flex-end;gap:2px}.sample .pg s b{flex:1;background:var(--ink)}
+.sample small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.priv{display:flex;gap:6px;justify-content:center;align-items:center;font-size:13px;color:var(--mute);margin-top:2px}.priv i{width:15px;height:15px}
+/* 3 */
+.hero3{position:relative;height:276px;background:#b9bfbd url(../photos/web/rest-blanket-mug-grey-wall.jpg) 50% 0/390px auto no-repeat;background-position:0 -124px}
+.hero3:after{content:"";position:absolute;inset:auto 0 0 0;height:170px;background:linear-gradient(rgba(22,38,59,0),rgba(22,38,59,.9) 70%)}
+.hero3 .date{position:absolute;z-index:2;top:60px;left:20px;font-size:15px;font-weight:600;color:#fff}.hero3 .help{z-index:2}
+.hero3 .help{position:absolute;top:50px;right:14px}
+.hero3 .nums{position:absolute;z-index:2;left:20px;right:20px;bottom:30px;display:flex;gap:22px;color:#fff}
+.hero3 .nums div{font-size:13px;line-height:1.25}.hero3 .nums b{display:block;font-family:var(--round);font-weight:300;font-size:36px;line-height:1;letter-spacing:-.5px}
+.hero3 .nums div+div{border-left:1px solid rgba(255,255,255,.45);padding-left:18px}
+.check{margin-top:-20px;position:relative;z-index:3;padding:14px 16px 16px}
+.greet{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mute);margin-bottom:8px}.greet .wren{width:36px;height:36px;box-shadow:none}
+.check h2{font-size:24px}
+.check .sub{font-size:15px;color:var(--mute);margin-top:2px}
+.dial{position:relative;display:flex;align-items:center;justify-content:space-between;margin:2px 0 0}
+.dial .st{width:48px;height:48px;border-radius:24px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;margin-top:36px}
+.dial .mid{position:absolute;left:0;right:0;top:44px;text-align:center;pointer-events:none}
+.dial .mid b{font-family:var(--round);font-weight:300;font-size:50px;line-height:1;display:block;letter-spacing:-1px}.dial .mid span{font-size:13px;color:var(--mute)}
+.nrow{display:flex;justify-content:space-between;margin:2px -4px 0}
+.nrow button{width:29px;height:44px;border-radius:12px;font-family:var(--round);font-size:16px;font-weight:500;color:var(--ink)}
+.nrow button.on{background:var(--ink);color:#fff}
+.anch{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:0 0 10px}
+.two{display:flex;flex-direction:column;gap:6px}.two .btn{height:50px}.two .btn.ghost{height:46px;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}.chip.opt:before{display:none}.chip.opt{justify-content:center;font-size:15px}.chip.opt.on{background:var(--ink);color:#fff;box-shadow:none}.hero3:before{content:'';position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(rgba(22,38,59,.55),rgba(22,38,59,0))}
+.saved{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:10px;color:var(--ink);font-weight:500}.saved i{color:var(--teal)}
+.tiles{display:flex;gap:10px;margin:0 16px 14px}.tile{flex:1;background:#fff;border-radius:20px;padding:14px;text-align:left;font-size:13px;color:var(--mute);min-height:86px;box-shadow:0 8px 24px rgba(22,38,59,.05)}.tile b{display:block;font-size:17px;color:var(--ink);font-weight:600;margin-top:2px}.tile .big{font-size:30px;color:var(--ink);font-weight:300}
+/* 5 */
+.title{padding:54px 20px 6px;display:flex;justify-content:space-between;align-items:center}.title h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.state{font-family:var(--serif);font-size:25px;line-height:1.2;padding:4px 20px 16px}.state b{font-weight:600}
+.card h3{margin-bottom:2px}
+.per{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:13px;color:var(--mute);position:relative;margin-top:6px}
+.per b{display:block;font-size:15px;color:var(--ink)}.per .gap{position:absolute;top:26px;font-family:var(--round);font-size:13px;color:var(--ink);background:#fff;padding:0 4px;transform:translateX(-50%)}
+.per:before{content:"";position:absolute;left:12%;right:12%;top:34px;border-top:1px solid var(--ink)}
+.per div{padding-bottom:26px}
+.hl{display:flex;gap:14px;align-items:center}.hl ul{list-style:none;font-size:15px;flex:1}.hl li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}.hl li:first-child{border:0}.hl li{gap:10px}.hl li b{font-family:var(--round);font-weight:600;white-space:nowrap}
+/* 6 */
+.doc .card{box-shadow:none;border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.facts div{background:#fff;padding:9px 12px;font-size:13px;color:var(--mute)}.facts b{display:block;color:var(--ink);font-size:16px;font-weight:600;line-height:1.25}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px 14px}
+.acts button{height:62px;border-radius:16px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.acts button+button{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.rs{display:flex;gap:16px;align-items:center}.rs p{font-size:15px;line-height:1.35}.rs p b{display:block;font-size:17px}
+.quote{font-family:var(--serif);font-size:17px;line-height:1.35;border-left:2px solid var(--ink);padding-left:12px;margin:6px 0}
+.quote small{display:block;font-family:-apple-system,system-ui;font-size:13px;color:var(--mute)}
+/* 7 */
+.res{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 0 10px}.res .v{font-family:var(--round);font-weight:300;font-size:46px;line-height:1;letter-spacing:-1px}.res .v small{font-size:17px;font-weight:500;letter-spacing:0;margin-left:4px}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--ink);border-radius:6px;padding:2px 6px;letter-spacing:.4px}
+</style></head>
+<body>
+<div class="band">
+ <div><h1>10 · Calm and premium</h1><p class="idea">An airy off-white room, one deep ink, thin precise marks. Arcs and segmented rings carry the daily number and Record strength; a quiet still-life photograph opens Today with no text on it, and her totals sit in a plain row below the check-in. Quiet enough to trust, exact enough to hand to a doctor.</p></div>
+ <div>
+  <p class="refs"><b>Modelled on:</b> Oura (refs/oura/sheet-1.jpg, sheet-2.jpg: arc gauge with the numeral inside it, serif headline over light grotesk, floating pill tab bar, two-up metric tiles) · Visible (refs/visible/sheet-1.jpg, sheet-2.jpg, 07-large.jpg: half-arc with one digit and "/12", 2W·1M·6M range switch, bar trends, a plain black-on-white PDF health summary with periods and treatments strips) · WHOOP (refs/whoop/sheet-1.jpg, sheet-2.jpg: ring with a thin metric list under it, digit right-aligned on every row) · ZOE (refs/zoe/sheet-1.jpg, sheet-2.jpg: light warm-grey page, white rounded cards, a character that speaks in a small card, "10 / 30" count on a photo). Photos are Pexels stand-ins, not cleared for the shipped app.</p>
+  <div class="sw" style="margin-top:8px">
+   <div><i style="background:#F6F4EF"></i>#F6F4EF page: airy off-white</div><div><i style="background:#16263B"></i>#16263B ink: text, charts, selected</div><div><i style="background:#C81E55"></i>#C81E55 raspberry: the one thing to tap (house accent, kept under 10%)</div><div><i style="background:#2B6E6A"></i>#2B6E6A teal: Record strength only</div><div><i style="background:#B5532F"></i>#B5532F terracotta diamond: bleeding</div><div><i style="background:linear-gradient(90deg,#D5DCE4,#16263B)"></i>#D5DCE4→#16263B pain 1 to 10, always with its digit</div>
+  </div>
+ </div>
+</div>
+<div class="row">
+
+<section class="ph" data-cap="Welcome <small>(photo: stand-in, not for release)</small>" data-sb="">
+ <div class="w1"><img class="hero" src="../photos/web/portrait-direct-white-top.jpg" alt="A woman in a white top, calm and direct">
+  <div class="panel"><img class="wren" src="../assets/wren-icon.svg" alt="Wren">
+   <h2>Your symptoms,<br>on the record.</h2>
+   <p>A minute a day. One clear page for your doctor.</p>
+   <button class="sample"><span class="pg"><u></u><u></u><s><b style="height:40%"></b><b style="height:40%"></b><b style="height:100%"></b></s></span><span>See a sample report first<small>No account needed</small></span><i data-ic="chev" style="margin-left:auto;width:18px"></i></button>
+   <button class="btn">Get started</button>
+   <button class="btn text">I have an account</button>
+   <div class="priv"><i data-ic="lock"></i>Your record is private to your account. No adverts.</div>
+  </div></div>
+</section>
+
+<section class="ph" data-cap="Onboarding question">
+ <div class="hd"><button class="ib" aria-label="Back"><i data-ic="back"></i></button><div class="prog">Question 2 of 7<div><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="skip">Skip</button></div>
+ <div class="pad" style="padding-top:4px">
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img class="wren wr" src="../assets/wren-glyph.svg" alt="Wren"><span class="lab">Wren asks</span></div>
+  <h2 style="margin-bottom:12px">What brings you here?</h2>
+  <div data-group="one">
+   <button class="opt on">Endometriosis</button>
+   <button class="opt">PCOS (now also called PMOS)</button>
+   <button class="opt">Both</button>
+   <button class="opt">I don't have a name for it yet</button>
+  </div>
+  <div class="why"><i data-ic="help"></i><span><b style="color:var(--ink)">Why we ask.</b> It decides which check-in questions come first. It does not change what Zeeba tells you.</span></div>
+ </div>
+ <div class="foot" style="position:absolute;left:0;right:0"><button class="btn">Continue</button></div>
+</section>
+
+<section class="ph" data-cap="Today, before the check-in" data-tab="today" data-sb="w">
+ <div class="band3" role="img" aria-label="A steaming mug and apples on a windowsill"></div>
+ <div class="dt3"><span><b>Thursday 24 September</b>Morning, Sam. I'm here when you're ready.</span><span style="display:flex;gap:6px"><button class="helpb" aria-label="Need help now?">Help</button><button class="av" aria-label="Profile: what we store, delete my data">S</button></span></div>
+ <div class="card check">
+  <h2>How's your body today?</h2>
+  <div class="sub">The worst your pain got in the last 24 hours.</div>
+  <div class="beads" data-pain><div data-beads></div><div class="mid"><b data-painout>–</b><span data-painword>Tap a number</span></div></div>
+  <div class="anch" style="margin:-4px 0 10px"><span>0 No pain</span><span>10 Worst pain you can imagine</span></div>
+  <div class="two"><button class="btn dis" data-save disabled>Save</button><button class="btn ghost">Good day, nothing to add</button></div>
+  <div class="saved" data-saved hidden><i data-ic="check"></i>Saved to your record. Add more if you'd like to.</div>
+ </div>
+ <div class="tot3"><button><b>28</b>days on your record</button><button><b>10</b>symptom days of the last 28</button><button><b>Today</b>Specialist clinic</button></div>
+ <div class="card"><h3 style="margin-bottom:10px">Add to your record</h3><div class="chips"><button class="chip"><i data-ic="tube"></i>Blood test</button><button class="chip"><i data-ic="pill"></i>Medicine</button><button class="chip"><i data-ic="drop"></i>Period</button><button class="chip"><i data-ic="cal"></i>Appointment</button><button class="chip">Contraception I'm on</button><button class="chip">Family history</button><button class="chip">Treatments tried</button></div></div>
+ <p class="safe">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.</p>
+</section>
+
+<section class="ph" data-cap="Where did it hurt?" data-zon="tummy-middle">
+ <div class="hd"><button class="ib" aria-label="Back"><i data-ic="back"></i></button><div class="prog">Optional · 1 of 8<div><i class="d"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="skip">Skip</button></div>
+ <div class="pad">
+  <p class="lab" style="display:flex;gap:6px;align-items:center;color:var(--ink)"><i data-ic="check" style="width:16px;height:16px;color:var(--teal)"></i>Saved: 9 out of 10 today</p>
+  <h2 style="margin:4px 0 2px">Where did it hurt?</h2>
+  <p class="lab" style="font-size:15px;margin-bottom:8px">Tap the picture or the list.</p>
+  <div data-closeup="300"></div>
+  <p class="lab" style="margin:8px 0 8px;color:var(--ink);font-weight:600" data-zsum></p>
+  <div class="chips" style="margin-bottom:10px">
+   <button class="chip" style="border-style:dashed">Same places as usual</button>
+   <button class="chip" data-zchip="tummy-right">Lower tummy, right</button><button class="chip" data-zchip="tummy-middle">Lower tummy, middle</button><button class="chip" data-zchip="tummy-left">Lower tummy, left</button><button class="chip" data-zchip="upper">Upper tummy or bloating</button><button class="chip" data-zchip="bladder">Bladder</button><button class="chip" data-zchip="deep">Vagina or deep inside</button><button class="chip" data-zchip="lower-back">Lower back</button><button class="chip" data-zchip="bottom">Bottom or back passage</button><button class="chip" data-zchip="hips">Hips</button><button class="chip" data-zchip="legs">Thighs or legs</button><button class="chip" data-zchip="chest">Chest</button><button class="chip" data-zchip="shoulder">Shoulder tip</button><button class="chip">A scar</button><button class="chip">Somewhere else</button><button class="chip">Nowhere in particular</button>
+  </div>
+  <div class="why" style="margin-bottom:12px"><i data-ic="help"></i><span><b style="color:var(--ink)">Why we ask.</b> Doctors often ask where it hurts. This saves you remembering.</span></div>
+ </div>
+ <div class="foot"><button class="btn">Next</button></div>
+</section>
+
+<section class="ph" data-cap="Evidence" data-tab="evidence">
+ <div class="title"><h1>Evidence</h1><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <p class="state" data-sent></p>
+ <div class="seg"><button class="on" data-range="4w">4 weeks</button><button data-range="3m">3 months</button><button data-range="1y">1 year</button></div>
+ <div class="card"><h3>Day by day</h3><p class="sum" data-for="4w">Each circle is a day you recorded symptoms. The number is your pain out of 10.</p><p class="sum" data-for="3m 1y">Symptom days by month. Darker means a higher number.</p><div data-chart="cal"></div>
+  <div class="leg"><b><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#5d6c7f"/></svg>pain, with its number</b><b><svg width="12" height="12"><path d="M6 1L11 6L6 11L1 6Z" fill="#fff" stroke="#B5532F" stroke-width="1.6"/></svg>bleeding</b><b><svg width="12" height="12"><path d="M6 1L11 6L6 11L1 6Z" fill="#B5532F" stroke="#B5532F" stroke-width="1.6"/></svg>heavy bleeding</b></div></div>
+ <div class="card"><h3>Pain and your period</h3><p class="sum" data-for="4w">3 of your 10 symptom days were also period days, 18 to 23 September.</p><p class="sum" data-for="3m">4 periods since 26 June. The highest number, 9 out of 10, was on 17 and 24 September.</p><p class="sum" data-for="1y">Symptom days in each month: July 4, August 4, September 10.</p><div data-chart="bars"></div><p class="lab" data-for="4w 3m">Bars: pain out of 10. Diamonds and blocks under the line: bleeding days.</p><p class="lab" data-for="1y">Bars: number of days with symptoms.</p></div>
+ <div class="card"><h3>Where it hurts</h3><p class="sum">Lower tummy on 10 of 10 symptom days. Legs on 4.</p><div class="hl"><div data-map="heat,96,crop"></div><ul><li>Lower tummy<b>10 days</b></li><li>Thighs or legs<b>4 days</b></li><li>Lower back (July)<b>1 day</b></li><li>Deep inside (August)<b>1 day</b></li></ul></div></div>
+ <div class="card"><h3>Days it stopped you</h3><p class="sum">Symptoms stopped you doing something on 7 of 28 days.</p><div data-chart="grid"></div><div class="leg"><span>28 August</span><span style="margin-left:auto">24 September</span></div></div>
+ <div class="card"><h3>Your periods</h3><p class="sum">4 periods started since 26 June, 28 days apart each time.</p><div class="per"><div><b>26 Jun</b></div><div><b>24 Jul</b></div><div><b>21 Aug</b></div><div><b>18 Sep</b></div><span class="gap" style="left:25%">28 days</span><span class="gap" style="left:50%">28 days</span><span class="gap" style="left:75%">28 days</span></div></div>
+ <div class="card"><h3>What you've tried</h3><p class="sum">3 treatments on your record.</p><div class="kv"><span><b>Pain relievers</b><br>since 2015</span><span>Help a little</span></div><div class="kv"><span><b>Birth control pills</b><br>June 2015 to June 2016</span><span>Did not help</span></div><div class="kv"><span><b>Cortisone injection</b><br>April 2019</span><span>Helped a little</span></div></div>
+ <div class="card"><h3>Days with nothing recorded</h3><p class="sum" style="margin:0">18 days with nothing recorded in the last 28.</p></div>
+ <div class="card"><h3 style="margin-bottom:4px">Add to your record</h3><button class="link"><i data-ic="tube"></i>Add a blood test result, if you have one<i data-ic="chev"></i></button><button class="link"><i data-ic="pen"></i>Add questions for your appointment, if you have any<i data-ic="chev"></i></button><button class="link"><i data-ic="chat"></i>Add what you were told in 2018, in your own words<i data-ic="chev"></i></button></div>
+ <div class="card"><button class="link"><i data-ic="chat"></i><span>Questions to ask your GP<small>The same for everyone</small></span><i data-ic="chev"></i></button><button class="link"><i data-ic="book"></i><span>What doctors look for<small>A reading page, the same for everyone. It does not use your results. NICE and NHS, 2023 to 2026</small></span><i data-ic="chev"></i></button></div>
+ <p class="safe">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.</p>
+</section>
+
+<section class="ph doc" data-cap="For my doctor" data-tab="doctor">
+ <div class="title"><h1>For my doctor</h1><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <div class="card" style="margin-top:4px"><p class="lab">1 · What I'd like from today</p><p style="font-size:15px;margin-bottom:10px">Not added yet. <u>Add your priority and up to 3 questions</u></p>
+  <p class="lab" style="border-top:1px solid var(--line);padding-top:10px">2 · In one line · Specialist clinic, 24 September 2026</p>
+  <p class="oneline">Pelvic pain and heavy periods for about 12 years.</p>
+  <div class="facts"><div>How long<b>About 12 years</b></div><div>Highest pain number<b>9 out of 10</b></div><div>How often, last 28 days<b>10 days, 7 at 7 or above</b></div><div>Effect on daily life<b>Stopped me on 7 days</b></div></div>
+  <p class="lab" style="margin-top:12px">Say this first</p><p style="font-size:16px;line-height:1.35">"I have had pain like this for about 12 years. In the last 28 days it stopped me on 7 days."</p></div>
+ <div class="acts2"><button class="btn ink"><i data-ic="pdf"></i>Save PDF</button><div><button><i data-ic="print"></i>Print</button><button><i data-ic="phone"></i>Show on my phone</button><button><i data-ic="share"></i>Share</button></div></div>
+ <div class="card"><h3>The last 28 days at a glance</h3><p class="sum">Pain on 10 days, bleeding on 6, stopped me on 7.</p><div data-chart="strips"></div></div>
+ <div class="card"><div class="rs"><div data-ring="5,7,92,9"></div><p><b>Record strength</b>5 of 7 parts of your record filled. Still to add: blood tests, your questions for today.</p></div></div>
+ <p class="lab pad" style="margin:4px 0 8px">Switch off anything you don't want to share today.</p>
+ <div class="card sec"><div class="sh"><span class="n">3</span><h3>Symptoms I have recorded</h3><button class="switch" aria-label="Include"></button></div><div class="kv"><span>Pelvic pain (lower tummy)</span><span>10 of the last 28 days</span></div><div class="kv"><span>Pain at 7 out of 10 or above</span><span>7 days</span></div><div class="kv"><span>Symptoms stopped me</span><span>7 days</span></div><div class="kv"><span>Heavy bleeding</span><span>Days 2 and 3 of each period</span></div><div class="kv"><span>Pain when I pee or poo, pain with sex</span><span>Not recorded yet</span></div><div class="hl s3map" style="margin-top:8px;border-top:1px solid var(--line);padding-top:10px"><div data-map="heat,88,crop"></div><ul><li>Lower tummy<b>10 days</b></li><li>Thighs or legs<b>4 days</b></li><li>Lower back<b>1 day</b></li><li>Deep inside<b>1 day</b></li></ul></div></div>
+ <div class="card sec"><div class="sh"><span class="n">4</span><h3>Pain and periods, last 3 months</h3><button class="switch" aria-label="Include"></button></div><p class="sum">18 symptom days since 26 June, highest 9 out of 10. 4 periods, 28 days apart.</p><div data-chart="bars" data-fixed="3m"></div><p class="lab">Bars: pain out of 10. Blocks under the line: bleeding days.</p></div>
+ <div class="card sec"><div class="sh"><span class="n">5</span><h3>Effect on daily life</h3><button class="switch" aria-label="Include"></button></div><p class="sum">Symptoms stopped me doing something on 7 of the last 28 days.</p><div data-chart="grid"></div><div class="leg"><span>28 August</span><span style="margin-left:auto">24 September</span></div></div>
+ <div class="card sec"><div class="sh"><span class="n">6</span><h3>What I've tried</h3><button class="switch" aria-label="Include"></button></div><div class="kv"><span><b>Pain relievers</b> since 2015</span><span>Help a little</span></div><div class="kv"><span><b>Birth control pills</b> June 2015 to June 2016</span><span>Did not help</span></div><div class="kv"><span><b>Cortisone injection</b> April 2019</span><span>Helped a little</span></div></div>
+ <div class="card sec"><div class="sh"><span class="n">7</span><h3>Periods and bleeding</h3><button class="switch" aria-label="Include"></button></div><div class="kv"><span>Periods started</span><span>26 Jun · 24 Jul · 21 Aug · 18 Sep</span></div><div class="kv"><span>Days between</span><span>28 · 28 · 28</span></div><div class="kv"><span>Heavy days</span><span>Days 2 and 3 of each</span></div></div>
+ <div class="card sec"><div class="sh"><span class="n">8</span><h3>Contraception and family history</h3><button class="switch" aria-label="Include"></button></div><p class="sum" style="margin:0">Not added yet. <u>Add contraception I'm on</u> · <u>Add family history</u></p></div>
+ <div class="card sec"><div class="sh"><span class="n">9</span><h3>Tests and scans I've had</h3><button class="switch" aria-label="Include"></button></div><button class="link"><span>Blood tests and hormones · 2 sample results<small>My number and the lab's range, as I copied them</small></span><i data-ic="chev"></i></button></div>
+ <div class="card sec"><div class="sh"><span class="n">10</span><h3>What I've been told before</h3><button class="switch" aria-label="Include"></button></div><p class="lab" style="margin-bottom:4px">In my words</p><p class="quote">"The ultrasound showed nothing. Maybe it could be in your mind."<small>GP, 2015</small></p><p class="quote">"We didn't find anything on the scan."<small>2018</small></p><p class="quote">"There are fibroids, and another problem with my bowel."<small>2020</small></p></div>
+
+ <p class="safe">Recorded by the patient in Zeeba Health, 26 June to 24 September 2026. Not a clinical record. Not checked by a clinician.<br>Zeeba can't diagnose.</p>
+</section>
+
+<section class="ph doc" data-cap="Blood tests and hormones">
+ <div class="hd"><button class="ib" aria-label="Back to For my doctor"><i data-ic="back"></i></button><div class="prog" style="font-size:15px;color:var(--ink);font-weight:600">For my doctor</div><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <div class="pad"><h2 style="margin-bottom:6px">Blood tests and hormones</h2><p class="lab" style="font-size:15px;margin-bottom:14px">Copy each result from your slip. Zeeba shows it as you wrote it. It never judges a result and does not use your results.</p></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Haemoglobin (FBC)</h3><span class="tag">SAMPLE</span></div>
+  <div class="res"><span class="v">108<small>g/L</small></span><button class="lab" style="height:44px;min-width:44px;text-decoration:underline;text-align:right">Edit</button></div>
+  <div class="kv"><span>Lab's range, as on my slip</span><span style="color:var(--ink)">115 to 165 g/L</span></div><div class="kv"><span>Date of test</span><span style="color:var(--ink)">3 September 2026</span></div><div class="kv"><span>On the pill at the time?</span><span style="color:var(--ink)">No</span></div>
+  <button class="tick on">My lab marked this outside its range</button></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Ferritin</h3><span class="tag">SAMPLE</span></div>
+  <div class="res"><span class="v">9<small>µg/L</small></span><button class="lab" style="height:44px;min-width:44px;text-decoration:underline;text-align:right">Edit</button></div>
+  <div class="kv"><span>Lab's range, as on my slip</span><span style="color:var(--ink)">13 to 150 µg/L</span></div><div class="kv"><span>Date of test</span><span style="color:var(--ink)">3 September 2026</span></div><div class="kv"><span>On the pill at the time?</span><span style="color:var(--ink)">No</span></div>
+  <button class="tick on">My lab marked this outside its range</button></div>
+ <div class="card"><button class="link"><i data-ic="book"></i><span>What doctors look for<small>A reading page, the same for everyone. It does not use your results.</small></span><i data-ic="chev"></i></button></div>
+ <p class="safe" style="padding-bottom:16px">Talk to a doctor before making medical decisions. Zeeba can't diagnose.</p>
+ <div class="foot"><button class="btn"><i data-ic="plus"></i>Add a result</button></div>
+</section>
+
+
+</div>
+<script>
+window.CFG={lo:'#D5DCE4',hi:'#16263B',ink:'#16263B',mute:'#5A6573',line:'#E3DFD6',bleed:'#B5532F',shape:'dot',barW:3,barR:1.5,w:318,skin:'#F1EFEA',skinLine:'#8C95A1',figStroke:1.6,ringCol:'#2B6E6A',ringGap:5,ringWeight:400,numFont:'ui-rounded,system-ui',docBar:'#16263B',monthW:26,
+ pre(p){const e=p.querySelector('[data-beads]');if(!e)return;const cx=163,cy=160,r=138;let o=`<path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="#E3DFD6" stroke-width="2"/>`;
+  for(let i=0;i<=10;i++){const a=Math.PI*i/10,x=cx-r*Math.cos(a),y=cy-r*Math.sin(a);o+=`<g class="bead" data-v="${i}" role="button" aria-label="${i} out of 10"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle class="c" cx="${x}" cy="${y}" r="18.500"/><text x="${x}" y="${y+5.500}">${i}</text></g>`}
+  e.innerHTML=`<svg width="326" height="184" viewBox="0 0 326 184">${o}</svg>`},
+ onPain(p,v){p.querySelectorAll('.bead').forEach(b=>b.classList.toggle('lit',+b.dataset.v<v))}};
+</script>
+<script>
+(function(){
+const C=Object.assign({lo:'#D5DCE4',hi:'#16263B',ink:'#16263B',mute:'#6A7380',line:'#E3E0DA',bleed:'#B5532F',sel:'#C81E55',bg:'#fff',shape:'dot',barW:4,barR:2,w:318,skin:'#EEF0F2',skinLine:'#9AA4AF',figStyle:'line',ringW:8,ringGap:5,ringCol:'#16263B'},window.CFG||{});
+const D=(m,d)=>new Date(2026,m-1,d),key=d=>(d.getMonth()+1)+'-'+d.getDate();
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PAIN={'7-8':4,'7-19':6,'7-25':5,'7-31':5,'8-9':7,'8-16':7,'8-22':7,'8-24':5,'9-2':8,'9-7':6,'9-11':6,'9-13':8,'9-15':6,'9-17':9,'9-19':7,'9-21':8,'9-23':8,'9-24':9};
+const BL=[[D(6,26),D(7,2)],[D(7,24),D(7,29)],[D(8,21),D(8,26)],[D(9,18),D(9,23)]];
+const bleed=d=>{for(const [a,b] of BL)if(d>=a&&d<=b){const n=Math.round((d-a)/864e5)+1;return(n==2||n==3)?2:1}return 0};
+const days=(a,b)=>{const o=[];for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))o.push(new Date(d));return o};
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,t)=>{a=hx(a);b=hx(b);return'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')'};
+const T=v=>Math.max(0,Math.min(1,(v-1)/8.5)),col=v=>mix(C.lo,C.hi,T(v)),tcol=v=>T(v)>.42?'#fff':C.ink;
+const svg=(w,h,inner,extra)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" ${extra||''} xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const dia=(x,y,r,heavy)=>`<path d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" fill="${heavy?C.bleed:C.bg}" stroke="${C.bleed}" stroke-width="1.6"/>`;
+const mark=(x,y,r,v)=>{const f=col(v);
+  if(C.shape=='square')return`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="${C.sqR||5}" fill="${f}"/>`;
+  if(C.shape=='blob')return`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="${r*.72}" fill="${f}"/>`;
+  return`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`};
+function cal4(){const W=C.w,L=44,s=(W-L)/7,rh=s+13,st=D(8,24);let o='';
+  'MTWTFSS'.split('').forEach((c,i)=>o+=`<text x="${L+i*s+s/2}" y="12" text-anchor="middle" font-size="11" font-weight="600" fill="${C.mute}">${c}</text>`);
+  for(let r=0;r<5;r++){const ws=new Date(2026,7,24+r*7);o+=`<text x="0" y="${22+r*rh+s/2+4}" font-size="11" fill="${C.mute}">${ws.getDate()} ${MON[ws.getMonth()]}</text>`;
+   for(let c=0;c<7;c++){const d=new Date(2026,7,24+r*7+c);if(d<D(8,28)||d>D(9,24))continue;const x=L+c*s+s/2,y=22+r*rh+s/2,p=PAIN[key(d)],b=bleed(d),R=s*.43;
+    if(p){o+=mark(x,y,R,p)+`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${tcol(p)}">${p}</text>`}
+    else o+=`<circle cx="${x}" cy="${y}" r="2.6" fill="${C.dotIdle||C.line}"/>`;
+    if(key(d)=='9-24')o+=`<circle cx="${x}" cy="${y}" r="${R+3}" fill="none" stroke="${C.ink}" stroke-width="1.4"/>`;
+    if(b)o+=dia(x,y+R+8,4.2,b==2)}}
+  return svg(W,22+5*rh,o)}
+function cal3(){const W=C.w,g=14,mw=(W-2*g)/3,s=mw/7;let o='';
+  [[7,'July','4 days · highest 6'],[8,'August','4 days · highest 7'],[9,'September','10 days · highest 9']].forEach(([m,n,cap],i)=>{const x0=i*(mw+g);
+   o+=`<text x="${x0}" y="12" font-size="13" font-weight="700" fill="${C.ink}">${n}</text>`;
+   const first=(D(m,1).getDay()+6)%7,nd=new Date(2026,m,0).getDate();
+   for(let d=1;d<=nd;d++){const dt=D(m,d);if(dt>D(9,24))break;const k=first+d-1,x=x0+(k%7)*s+s/2,y=24+Math.floor(k/7)*(s+3)+s/2,p=PAIN[key(dt)],b=bleed(dt);
+    if(p)o+=mark(x,y,s*.44,p);else o+=`<circle cx="${x}" cy="${y}" r="1.6" fill="${C.dotIdle||C.line}"/>`;
+    if(b)o+=`<rect x="${x-s*.4}" y="${y+s*.44+.6}" width="${s*.8}" height="${b==2?2.6:1.6}" fill="${C.bleed}"/>`}
+   o+=`<text x="${x0}" y="${24+6*(s+3)+12}" font-size="11.5" fill="${C.ink}">${cap}</text>`});
+  return svg(W,24+6*(s+3)+18,o)}
+function axis(W,H,top,L){let o='';[0,5,10].forEach(v=>{const y=top+H-v/10*H;o+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-width="1" ${v?'stroke-dasharray="2 3"':''}/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${C.mute}">${v}</text>`});return o}
+function bars4(){const W=C.w,L=20,H=96,top=18,ds=days(D(8,28),D(9,24)),s=(W-L)/28;let o=axis(W,H,top,L);
+  ds.forEach((d,i)=>{const x=L+i*s+s/2,p=PAIN[key(d)],b=bleed(d);
+   if(p){const h=p/10*H;o+=`<rect x="${x-C.barW/2}" y="${top+H-h}" width="${C.barW}" height="${h}" rx="${C.barR}" fill="${C.barFlat||col(p)}"/><text x="${x}" y="${top+H-h-4}" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ink}">${p}</text>`}
+   if(b)o+=dia(x,top+H+13,4,b==2);
+   if([0,10,20,27].includes(i))o+=`<text x="${x}" y="${top+H+38}" text-anchor="${i==0?'start':i==27?'end':'middle'}" font-size="11" fill="${C.mute}">${d.getDate()} ${MON[d.getMonth()]}</text>`});
+  o+=`<text x="${L}" y="${top+H+17}" font-size="11" fill="${C.bleed}" font-weight="600">Bleeding</text>`;
+  return svg(W,top+H+42,o)}
+function bars3(){const W=C.w,L=20,H=96,top=18,ds=days(D(6,26),D(9,24)),s=(W-L)/ds.length;let o=axis(W,H,top,L);
+  ds.forEach((d,i)=>{const x=L+i*s+s/2,p=PAIN[key(d)],b=bleed(d);
+   if(p){const h=p/10*H;o+=`<rect x="${x-1.5}" y="${top+H-h}" width="3" height="${h}" rx="1" fill="${C.barFlat||col(p)}"/>`;if(p==9||key(d)=='7-8')o+=`<text x="${Math.min(x,W-4)}" y="${top+H-h-4}" text-anchor="${key(d)=='9-24'?'end':'middle'}" font-size="11" font-weight="700" fill="${C.ink}">${p}</text>`}
+   if(b)o+=`<rect x="${x-s/2}" y="${top+H+7}" width="${s+.3}" height="${b==2?8:5}" fill="${C.bleed}"/>`;
+   if((d.getDate()==1&&d.getMonth()>6)||i==0)o+=`<text x="${x}" y="${top+H+38}" font-size="11" fill="${C.mute}">${i==0?'26 Jun':'1 '+MON[d.getMonth()]}</text>`});
+  return svg(W,top+H+42,o)}
+function bars12(){const W=C.w,L=20,H=96,top=18,s=(W-L)/12;let o='';[0,5,10].forEach(v=>{const y=top+H-v/10*H;o+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="${C.line}" ${v?'stroke-dasharray="2 3"':''}/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${C.mute}">${v}</text>`});
+  const v={6:4,7:4,8:10},w={6:6,7:7,8:9};for(let i=0;i<12;i++){const m=(9+i)%12,x=L+i*s+s/2;
+   if(v[m]){const h=v[m]/10*H;o+=`<rect x="${x-7}" y="${top+H-h}" width="14" height="${h}" rx="${C.barR+1}" fill="${col(w[m])}"/><text x="${x}" y="${top+H-h-4}" text-anchor="middle" font-size="11" font-weight="700" fill="${C.ink}">${v[m]}</text>`}
+   else if(i<9)o+=`<line x1="${x-5}" x2="${x+5}" y1="${top+H-3}" y2="${top+H-3}" stroke="${C.mute}" stroke-dasharray="2 2"/>`;
+   o+=`<text x="${x}" y="${top+H+16}" text-anchor="middle" font-size="11" fill="${C.mute}">${MON[m][0]}</text>`}
+  o+=`<text x="${L+4}" y="${top+30}" font-size="11.5" fill="${C.mute}">Your record starts on 26 June 2026</text>`;
+  return svg(W,top+H+22,o)}
+function grid28(){const W=C.w,n=14,g=4,s=(W-(n-1)*g)/n;let o='';const ds=days(D(8,28),D(9,24));
+  ds.forEach((d,i)=>{const x=(i%n)*(s+g),y=Math.floor(i/n)*(s+g),on=(PAIN[key(d)]||0)>=7;
+   o+=`<rect x="${x+.7}" y="${y+.7}" width="${s-1.4}" height="${s-1.4}" rx="${C.gridR||4}" fill="${on?C.ink:C.bg}" stroke="${on?C.ink:C.skinLine}" stroke-width="1.2"/>`;
+   if(on)o+=`<path d="M${x+s*.3} ${y+s*.3}L${x+s*.7} ${y+s*.7}M${x+s*.7} ${y+s*.3}L${x+s*.3} ${y+s*.7}" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`});
+  return svg(W,2*s+g,o)}
+function months(){const W=C.w,H=70,top=16,bw=C.monthW||34;let o='';[['July',4,6],['August',4,7],['September',10,9]].forEach(([n,dn,w],i)=>{const x=W/6+i*W/3,h=dn/10*H;
+  o+=`<rect x="${x-bw/2}" y="${top+H-h}" width="${bw}" height="${h}" rx="${C.barR+1}" fill="${C.docBar||col(w)}"/><text x="${x}" y="${top+H-h-5}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.ink}">${dn} days</text><text x="${x}" y="${top+H+17}" text-anchor="middle" font-size="13" font-weight="600" fill="${C.ink}">${n}</text><text x="${x}" y="${top+H+33}" text-anchor="middle" font-size="12" fill="${C.mute}">highest ${w}/10</text>`});
+  o+=`<line x1="0" x2="${W}" y1="${top+H}" y2="${top+H}" stroke="${C.ink}" stroke-width="1"/>`;return svg(W,top+H+38,o)}
+function strips(){const W=C.w,L=78,Rt=58,ds=days(D(8,28),D(9,24)),s=(W-L-Rt)/28,rh=24;let o='';
+  const rows=[['Pain',d=>PAIN[key(d)]?col(PAIN[key(d)]):null,'10 days'],['Bleeding',d=>bleed(d)?C.bleed:null,'6 days'],['Stopped me',d=>(PAIN[key(d)]||0)>=7?C.ink:null,'7 days'],['Medicines',d=>null,'not by day']];
+  rows.forEach(([n,f,t],r)=>{const y=r*rh;o+=`<text x="0" y="${y+13}" font-size="12.5" font-weight="600" fill="${C.ink}">${n}</text><rect x="${L}" y="${y+2}" width="${28*s}" height="15" rx="3" fill="${r==3?'none':C.stripBg||'#EEEBE4'}" ${r==3?`stroke="${C.mute}" stroke-dasharray="2 3"`:''}/><text x="${W}" y="${y+13}" text-anchor="end" font-size="12.5" fill="${C.ink}" font-weight="${r==3?400:700}">${t}</text>`;
+   ds.forEach((d,i)=>{const c=f(d);if(c){const hv=r==1&&bleed(d)==1;o+=`<rect x="${L+i*s+.5}" y="${y+(hv?7:2)}" width="${s-1}" height="${hv?10:15}" rx="1.500" fill="${c}"/>`}})});
+  o+=`<text x="${L}" y="${4*rh+10}" font-size="11" fill="${C.mute}">28 Aug</text><text x="${L+28*s}" y="${4*rh+10}" text-anchor="end" font-size="11" fill="${C.mute}">24 Sep</text>`;return svg(W,4*rh+14,o)}
+/* our own figure */
+const HALF_ARM='M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z',HALF_LEG='M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z',TORSO='M35 50Q60 43 85 50C87 70 80 88 79 104C78 120 87 130 86 148Q60 158 34 148C33 130 42 120 41 104C40 88 33 70 35 50Z';
+function shapes(a){return`<ellipse cx="60" cy="21" rx="12.5" ry="14.500" ${a}/><rect x="54" y="32" width="12" height="16" ${a}/><path d="${TORSO}" ${a}/><path d="${HALF_ARM}" ${a}/><path d="${HALF_LEG}" ${a}/><g transform="translate(120 0) scale(-1 1)"><path d="${HALF_ARM}" ${a}/><path d="${HALF_LEG}" ${a}/></g>`}
+function fig(back){let o=shapes(`fill="${C.skinLine}" stroke="${C.skinLine}" stroke-width="${C.figStroke||2.4}" stroke-linejoin="round"`)+shapes(`fill="${C.skin}"`);
+  const l=`stroke="${C.skinLine}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"`;
+  if(back)o+=`<path d="M60 50V132M47 62Q52 72 48 82M73 62Q68 72 72 82M46 150Q53 156 60 150Q67 156 74 150" ${l}/>`;
+  else o+=`<path d="M49 70Q54 74 59 70M61 70Q66 74 71 70M60 108v2M46 136Q60 150 74 136" ${l}/>`;return o}
+const LEGS='<ellipse cx="46" cy="190" rx="8" ry="24"/><ellipse cx="74" cy="190" rx="8" ry="24"/>';
+const ZF=[['shoulder','Shoulder tip','<circle cx="36" cy="54" r="5.500"/><circle cx="84" cy="54" r="5.500"/>'],['chest','Chest','<ellipse cx="60" cy="66" rx="14" ry="8"/>'],['upper','Upper tummy or bloating','<ellipse cx="60" cy="96" rx="14" ry="8.500"/>'],['tr','Lower tummy, your right','<circle cx="46.500" cy="118" r="6.800"/>'],['tc','Lower tummy, middle','<circle cx="60" cy="119" r="6.800"/>'],['tl','Lower tummy, your left','<circle cx="73.500" cy="118" r="6.800"/>'],['bladder','Bladder, low down','<ellipse cx="60" cy="132.500" rx="7" ry="4.800"/>'],['deep','Vagina or deep inside','<ellipse cx="60" cy="144" rx="6" ry="4.800"/>'],['legs','Thighs or legs',LEGS]];
+const ZB=[['shoulder','Shoulder tip','<circle cx="36" cy="54" r="5.500"/><circle cx="84" cy="54" r="5.500"/>'],['lback','Lower back','<ellipse cx="60" cy="110" rx="17" ry="8.500"/>'],['hips','Hips','<ellipse cx="42" cy="130" rx="6" ry="8"/><ellipse cx="78" cy="130" rx="6" ry="8"/>'],['bottom','Bottom or back passage','<ellipse cx="60" cy="141" rx="11" ry="8"/>'],['legs','Thighs or legs',LEGS]];
+const FIG2={"front": "<svg viewBox=\"28 4 144 468\" role=\"group\" aria-label=\"Body, front\">\n  <defs><clipPath id=\"f1-clip\"><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5 Z\"/><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5 Z\" transform=\"translate(200,0) scale(-1,1)\"/><ellipse cx=\"100\" cy=\"35\" rx=\"19.5\" ry=\"24.5\"/><\/clipPath><\/defs>\n  <g class=\"fig-body\"><ellipse cx=\"100\" cy=\"35\" rx=\"19.5\" ry=\"24.5\"/><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5\"/><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5\" transform=\"translate(200,0) scale(-1,1)\"/><\/g>\n  <g clip-path=\"url(#f1-clip)\"><g class=\"fig-zone \" data-zone=\"shoulder\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Shoulder tip\"><title>Shoulder tip<\/title><circle cx=\"57\" cy=\"98\" r=\"12\"/><circle cx=\"143\" cy=\"98\" r=\"12\"/><\/g><g class=\"fig-zone \" data-zone=\"chest\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Chest\"><title>Chest<\/title><rect x=\"72\" y=\"100\" width=\"56\" height=\"36\" rx=\"12\"/><\/g><g class=\"fig-zone \" data-zone=\"upper\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Upper tummy or bloating\"><title>Upper tummy or bloating<\/title><rect x=\"71\" y=\"140\" width=\"58\" height=\"38\" rx=\"12\"/><\/g><g class=\"fig-zone \" data-zone=\"tummy-right\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower tummy, your right\"><title>Lower tummy, your right<\/title><rect x=\"58\" y=\"182\" width=\"27\" height=\"36\" rx=\"9\"/><\/g><g class=\"fig-zone \" data-zone=\"tummy-middle\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower tummy, middle\"><title>Lower tummy, middle<\/title><rect x=\"87.5\" y=\"182\" width=\"25\" height=\"36\" rx=\"9\"/><\/g><g class=\"fig-zone \" data-zone=\"tummy-left\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower tummy, your left\"><title>Lower tummy, your left<\/title><rect x=\"115\" y=\"182\" width=\"27\" height=\"36\" rx=\"9\"/><\/g><g class=\"fig-zone \" data-zone=\"bladder\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Bladder, low down\"><title>Bladder, low down<\/title><rect x=\"84\" y=\"221\" width=\"32\" height=\"13\" rx=\"6.5\"/><\/g><g class=\"fig-zone \" data-zone=\"deep\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Vagina or deep inside\"><title>Vagina or deep inside<\/title><rect x=\"90\" y=\"236.5\" width=\"20\" height=\"12\" rx=\"6\"/><\/g><g class=\"fig-zone \" data-zone=\"hips\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Hips\"><title>Hips<\/title><rect x=\"54\" y=\"221\" width=\"27\" height=\"30\" rx=\"9\"/><rect x=\"119\" y=\"221\" width=\"27\" height=\"30\" rx=\"9\"/><\/g><g class=\"fig-zone \" data-zone=\"legs\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Thighs or legs\"><title>Thighs or legs<\/title><rect x=\"60\" y=\"262\" width=\"38\" height=\"84\" rx=\"12\"/><rect x=\"102\" y=\"262\" width=\"38\" height=\"84\" rx=\"12\"/><\/g><\/g>\n  <path class=\"fig-detail\" d=\"M78,126 Q86,137 96,129 M122,126 Q114,137 104,129 M100,178 v3.5 M82,236 Q92,246 100,249.5 Q108,246 118,236\"/>\n  <g class=\"fig-outline\"><ellipse cx=\"100\" cy=\"35\" rx=\"19.5\" ry=\"24.5\"/><path d=\"M108.5,58 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251\"/><path d=\"M108.5,58 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251\" transform=\"translate(200,0) scale(-1,1)\"/><\/g>\n <\/svg>", "back": "<svg viewBox=\"28 4 144 468\" role=\"group\" aria-label=\"Body, back\">\n  <defs><clipPath id=\"b1-clip\"><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5 Z\"/><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5 Z\" transform=\"translate(200,0) scale(-1,1)\"/><ellipse cx=\"100\" cy=\"35\" rx=\"19.5\" ry=\"24.5\"/><\/clipPath><\/defs>\n  <g class=\"fig-body\"><ellipse cx=\"100\" cy=\"35\" rx=\"19.5\" ry=\"24.5\"/><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5\"/><path d=\"M100,60 H108.5 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251 L100,249.5\" transform=\"translate(200,0) scale(-1,1)\"/><\/g>\n  <g clip-path=\"url(#b1-clip)\"><g class=\"fig-zone \" data-zone=\"shoulder\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Shoulder tip\"><title>Shoulder tip<\/title><circle cx=\"57\" cy=\"98\" r=\"12\"/><circle cx=\"143\" cy=\"98\" r=\"12\"/><\/g><g class=\"fig-zone \" data-zone=\"lower-back\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower back\"><title>Lower back<\/title><rect x=\"68\" y=\"158\" width=\"64\" height=\"44\" rx=\"12\"/><\/g><g class=\"fig-zone \" data-zone=\"hips\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Hips\"><title>Hips<\/title><rect x=\"54\" y=\"205\" width=\"24\" height=\"44\" rx=\"9\"/><rect x=\"122\" y=\"205\" width=\"24\" height=\"44\" rx=\"9\"/><\/g><g class=\"fig-zone \" data-zone=\"bottom\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Bottom or back passage\"><title>Bottom or back passage<\/title><rect x=\"81\" y=\"205\" width=\"38\" height=\"44\" rx=\"12\"/><\/g><g class=\"fig-zone \" data-zone=\"legs\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Thighs or legs\"><title>Thighs or legs<\/title><rect x=\"60\" y=\"262\" width=\"38\" height=\"84\" rx=\"12\"/><rect x=\"102\" y=\"262\" width=\"38\" height=\"84\" rx=\"12\"/><\/g><\/g>\n  <path class=\"fig-detail\" d=\"M100,62 V212 M80,104 Q88,118 82,134 M120,104 Q112,118 118,134 M100,212 V246 M66,246 Q84,258 100,246 Q116,258 134,246\"/>\n  <g class=\"fig-outline\"><ellipse cx=\"100\" cy=\"35\" rx=\"19.5\" ry=\"24.5\"/><path d=\"M108.5,58 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251\"/><path d=\"M108.5,58 C108.5,70 109,76 117,80 C129,85 142,86 146.5,99 C150,112 151,131 153,151 C155,173 159,196 162,216 C165,228 164.5,243 159,247 C153.5,249.5 151,238 151,226 C149,200 146,177 144,155 C142,139 140.5,126 137.5,116 C137,134 130.5,151 130,169 C130,188 141.5,205 142.5,228 C143.5,256 139,300 134,340 C132,356 134.5,372 133.5,392 C132.5,416 126.5,432 124.5,446 C124.5,456 128.5,461 126.5,466 H110.5 C108,458 111,448 111,440 C112,416 113.5,380 111.5,352 C110.5,318 106,281 101.5,251\" transform=\"translate(200,0) scale(-1,1)\"/><\/g>\n <\/svg>", "cfront": "<svg viewBox=\"30 -4 260 300\" role=\"group\" aria-label=\"Lower tummy close-up, front, close-up\">\n  <defs><clipPath id=\"pf1-clip\"><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236 Z\"/><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236 Z\" transform=\"translate(320,0) scale(-1,1)\"/><\/clipPath><\/defs>\n  <g class=\"fig-body\"><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\"/><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\" transform=\"translate(320,0) scale(-1,1)\"/><\/g>\n  <path class=\"fig-detail\" d=\"M160,70 v5 M88,196 Q118,236 160,236 Q202,236 232,196\"/>\n  <g clip-path=\"url(#pf1-clip)\"><g class=\"fig-zone \" data-zone=\"upper\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Upper tummy or bloating\"><title>Upper tummy or bloating<\/title><rect x=\"92\" y=\"14\" width=\"136\" height=\"58\" rx=\"22\"/><text class=\"fig-label\" x=\"160\" y=\"49\" text-anchor=\"middle\">Upper tummy<\/text><\/g><g class=\"fig-zone \" data-zone=\"tummy-right\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower tummy, your right\"><title>Lower tummy, your right<\/title><rect x=\"62\" y=\"84\" width=\"62\" height=\"74\" rx=\"22\"/><text class=\"fig-label\" x=\"93\" y=\"126\" text-anchor=\"middle\">Right<\/text><\/g><g class=\"fig-zone \" data-zone=\"tummy-middle\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower tummy, middle\"><title>Lower tummy, middle<\/title><rect x=\"130\" y=\"84\" width=\"60\" height=\"74\" rx=\"22\"/><text class=\"fig-label\" x=\"160\" y=\"126\" text-anchor=\"middle\">Middle<\/text><\/g><g class=\"fig-zone \" data-zone=\"tummy-left\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower tummy, your left\"><title>Lower tummy, your left<\/title><rect x=\"196\" y=\"84\" width=\"62\" height=\"74\" rx=\"22\"/><text class=\"fig-label\" x=\"227\" y=\"126\" text-anchor=\"middle\">Left<\/text><\/g><g class=\"fig-zone \" data-zone=\"bladder\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Bladder, low down\"><title>Bladder, low down<\/title><rect x=\"112\" y=\"168\" width=\"96\" height=\"36\" rx=\"18\"/><text class=\"fig-label\" x=\"160\" y=\"191\" text-anchor=\"middle\">Bladder<\/text><\/g><g class=\"fig-zone \" data-zone=\"deep\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Vagina or deep inside\"><title>Vagina or deep inside<\/title><rect x=\"104\" y=\"212\" width=\"112\" height=\"36\" rx=\"18\"/><text class=\"fig-label\" x=\"160\" y=\"235\" text-anchor=\"middle\">Deep inside<\/text><\/g><\/g>\n  <g class=\"fig-outline\"><path d=\"M238,0 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\"/><path d=\"M238,0 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\" transform=\"translate(320,0) scale(-1,1)\"/><\/g>\n <\/svg>", "cback": "<svg viewBox=\"30 -4 260 300\" role=\"group\" aria-label=\"Lower tummy close-up, back, close-up\">\n  <defs><clipPath id=\"pb1-clip\"><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236 Z\"/><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236 Z\" transform=\"translate(320,0) scale(-1,1)\"/><\/clipPath><\/defs>\n  <g class=\"fig-body\"><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\"/><path d=\"M160,0 H238 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\" transform=\"translate(320,0) scale(-1,1)\"/><\/g>\n  <path class=\"fig-detail\" d=\"M160,0 V112 M160,226 V252 M64,246 Q112,270 160,250 Q208,270 256,246\"/>\n  <g clip-path=\"url(#pb1-clip)\"><g class=\"fig-zone \" data-zone=\"lower-back\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Lower back\"><title>Lower back<\/title><rect x=\"70\" y=\"18\" width=\"180\" height=\"84\" rx=\"24\"/><text class=\"fig-label\" x=\"160\" y=\"66\" text-anchor=\"middle\">Lower back<\/text><\/g><g class=\"fig-zone \" data-zone=\"hips\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Hips\"><title>Hips<\/title><rect x=\"40\" y=\"114\" width=\"58\" height=\"96\" rx=\"22\"/><text class=\"fig-label\" x=\"69\" y=\"167\" text-anchor=\"middle\">Hip<\/text><rect x=\"222\" y=\"114\" width=\"58\" height=\"96\" rx=\"22\"/><text class=\"fig-label\" x=\"251\" y=\"167\" text-anchor=\"middle\">Hip<\/text><\/g><g class=\"fig-zone \" data-zone=\"bottom\" role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"Bottom or back passage\"><title>Bottom or back passage<\/title><rect x=\"106\" y=\"114\" width=\"108\" height=\"110\" rx=\"26\"/><text class=\"fig-label\" x=\"160\" y=\"174\" text-anchor=\"middle\">Bottom<\/text><\/g><\/g>\n  <g class=\"fig-outline\"><path d=\"M238,0 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\"/><path d=\"M238,0 C236,40 262,84 272,132 C280,176 276,236 268,300 H176 C174,276 168,252 160,236\" transform=\"translate(320,0) scale(-1,1)\"/><\/g>\n <\/svg>"};let figN=0;
+const CAP={front:['your right','Front','your left'],back:['your left','Back','your right'],cfront:['your right','Front','your left'],cback:['your left','Back','your right']};
+function fig2(spec,passive){return'<div class="fig'+(passive?' passive':'')+'">'+spec.split(',').map(x=>{const [k,w]=x.split(':');figN++;const sv=FIG2[k].replace(/(pf1|pb1|f1|b1)-clip/g,'$1-clip'+figN).replace(/class="fig-zone ?"/g,passive?'class="fig-zone"':'class="zone fig-zone"');return`<figure class="fig-fig${k[0]=='c'?' fig-inset':''}" data-kind="${k}" style="width:${w}px">${sv}<figcaption><span>${CAP[k][0]}</span><b>${CAP[k][1]}</b><span>${CAP[k][2]}</span></figcaption></figure>`}).join('')+'</div>'}
+function mapInput(w,on){return fig2('front:'+w+',back:'+w)}
+function mapHeat(w,crop){return fig2('front:'+w+',back:'+w,true)}
+function heatify(e,w,crop){const H={'tummy-right':[10,0],'tummy-middle':[10,1],'tummy-left':[10,0],legs:[4,1],'lower-back':[1,1],deep:[1,1]},sc=w/144,NS='http://www.w3.org/2000/svg';
+  e.querySelectorAll('svg').forEach(sv=>{if(crop)sv.setAttribute('viewBox','28 72 144 300');sv.querySelectorAll('.fig-zone').forEach(z=>{const h=H[z.dataset.zone];if(!h){z.style.display='none';return}const n=h[0],v=n==10?9.5:n==4?7.5:3;z.style.setProperty('--zone',col(v));
+   if(h[1])z.querySelectorAll('rect,circle').forEach(r=>{const t=document.createElementNS(NS,'text');const x=r.tagName=='rect'?+r.getAttribute('x')+r.getAttribute('width')/2:+r.getAttribute('cx'),y=r.tagName=='rect'?+r.getAttribute('y')+r.getAttribute('height')/2:+r.getAttribute('cy');const fs=12.5/sc;t.setAttribute('x',x);t.setAttribute('y',y+fs*.36);t.setAttribute('text-anchor','middle');t.setAttribute('class','fig-count');t.style.fontSize=fs+'px';t.style.fill=tcol(v);t.textContent=n;z.appendChild(t)})})})}
+function ring(n,of,size,sw,label){const r=(size-sw)/2,c=size/2,gap=C.ringGap,circ=2*Math.PI*r,seg=circ/of-gap;let o='';
+  for(let i=0;i<of;i++)o+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${i<n?C.ringCol:C.ringIdle||C.line}" stroke-width="${sw}" stroke-linecap="${C.ringCap||'butt'}" stroke-dasharray="${seg} ${circ-seg}" stroke-dashoffset="${-(i*(seg+gap))}" transform="rotate(-90 ${c} ${c})"/>`;
+  o+=`<text x="${c}" y="${c+(label?2:7)}" text-anchor="middle" font-size="${size*.26}" font-weight="${C.ringWeight||600}" fill="${C.ink}" style="font-family:${C.numFont||'inherit'}">${n}<tspan font-size="${size*.14}" font-weight="500"> of ${of}</tspan></text>`;
+  if(label)o+=`<text x="${c}" y="${c+size*.17}" text-anchor="middle" font-size="11" fill="${C.mute}">${label}</text>`;return svg(size,size,o)}
+const IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.400 1.400M17 17l1.400 1.400M5.6 18.4L7 17M17 7l1.400-1.400"/>',bars:'<path d="M5 20v-6M12 20V5M19 20v-10"/>',doc:'<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>',back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17v.2"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',pdf:'<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 20h14"/>',print:'<path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M6 12v8h12v-8"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',pill:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-40 12 12)"/><path d="M9.700 9.200l4.600 5.600"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',book:'<path d="M5 4h9a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM9 8h5"/>',pen:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',tube:'<path d="M9 3h6M10 3v7l-5 9a1.500 1.500 0 0 0 1.300 2.200h11.400A1.500 1.500 0 0 0 19 19l-5-9V3M8 15h8"/>',body:'<circle cx="12" cy="5" r="2.200"/><path d="M12 8v7M7 10h10M12 15l-3 6M12 15l3 6"/>',chat:'<path d="M5 5h14v11H10l-5 4z"/>',link:'<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>'};
+const R={cal:r=>r=='4w'?cal4():cal3(),bars:r=>r=='4w'?bars4():r=='3m'?bars3():bars12(),grid:()=>grid28(),strips:()=>strips(),months:()=>months()};
+const SENT={'4w':'Symptoms on <b>10 of the last 28 days</b>. 7 of those at 7 out of 10 or above.','3m':'Symptoms on <b>18 days since 26 June</b>. 10 of those at 7 out of 10 or above.','1y':'Your record starts on 26 June 2026. Symptoms on <b>18 days</b> so far. 10 of those at 7 out of 10 or above.'};
+const WORD=v=>'out of 10';
+function draw(root,range){root.querySelectorAll('[data-chart]').forEach(e=>{const f=R[e.dataset.chart];if(f)e.innerHTML=f(e.dataset.fixed||range||'4w')});root.querySelectorAll('[data-sent]').forEach(e=>e.innerHTML=SENT[range||'4w']);root.querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(range||'4w'))}
+window.Z={ZF,ZB,fig,fig2,col,tcol,ring,mapInput,mapHeat,svg,WORD,PAIN,mix};
+document.querySelectorAll('i[data-ic]').forEach(e=>e.innerHTML=`<svg viewBox="0 0 24 24">${IC[e.dataset.ic]||''}</svg>`);
+const SB='<span>9:41</span><span><svg viewBox="0 0 68 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.500" width="3" height="9.500" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M24 4.500a8 8 0 0 1 11 0l-1.500 1.600a5.800 5.800 0 0 0-8 0zM26.700 7.300a4.200 4.200 0 0 1 5.600 0L29.500 10.300z"/><rect x="42" y=".5" width="22" height="11" rx="3.200" fill="none" stroke="currentColor" opacity=".45"/><rect x="43.800" y="2.300" width="18.400" height="7.400" rx="1.800"/><rect x="65.300" y="4" width="1.700" height="4" rx=".8" opacity=".5"/></svg></span>';
+document.querySelectorAll('.ph').forEach((p,i)=>{const n=i+1,inner=p.innerHTML,tab=p.dataset.tab;
+  const tabs=tab?`<nav class="tabs">${[['today','sun','Today'],['evidence','bars','Evidence'],['doctor','doc','Doctor']].map(([k,ic,l])=>`<button class="${k==tab?'on':''}"><i data-ic="${ic}"><svg viewBox="0 0 24 24">${IC[ic]}</svg></i><span>${l}</span></button>`).join('')}</nav>`:'';
+  p.innerHTML=`<div class="screen"><div class="in"><div class="sb ${p.dataset.sb||''}">${SB}</div><div class="body">${inner}</div>${tab?'<div class="tabfade"></div>':''}${tabs}</div></div><div class="cap">${n} ${p.dataset.cap}</div>`;
+  if(window.CFG&&CFG.pre)CFG.pre(p,n);
+  p.querySelectorAll('[data-map]').forEach(e=>{const a=e.dataset.map.split(',');e.innerHTML=a[0]=='heat'?mapHeat(+a[1],a[2]=='crop'):mapInput(+a[1]);if(a[0]=='heat')heatify(e,+a[1],a[2]=='crop')});
+  p.querySelectorAll('[data-closeup]').forEach(e=>{const w=e.dataset.closeup||300;e.innerHTML=`<div class="seg cu-seg"><button class="on" data-side="cfront">Front</button><button data-side="cback">Back</button></div><div class="cu">${fig2('cfront:'+w)}${fig2('cback:'+w)}</div>`;const f=e.querySelectorAll('.fig');f[1].hidden=true;const bs=e.querySelectorAll('[data-side]');bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.toggle('on',x==b));f[0].hidden=i!=0;f[1].hidden=i!=1});if(/side=b/.test(location.search))bs[1].onclick()});
+  p.querySelectorAll('[data-ring]').forEach(e=>{const a=e.dataset.ring.split(',');e.innerHTML=ring(+a[0],+a[1],+a[2],+a[3],a[4])});
+  draw(p,'4w');
+  p.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{p.querySelectorAll('[data-range]').forEach(x=>x.classList.toggle('on',x==b));draw(p,b.dataset.range)});
+  /* zones */
+  const sel=new Set([...p.querySelectorAll('.zone.on')].map(z=>z.dataset.zone));(p.dataset.zon||'').split(',').filter(Boolean).forEach(x=>sel.add(x));
+  const zs=()=>{const on=[...sel];p.querySelectorAll('.zone').forEach(z=>z.classList.toggle('on',sel.has(z.dataset.zone)));p.querySelectorAll('[data-zchip]').forEach(c=>c.classList.toggle('on',sel.has(c.dataset.zchip)));p.querySelectorAll('[data-zsum]').forEach(e=>e.textContent=on.length?on.length+(on.length==1?' place chosen':' places chosen'):'Nothing chosen yet');if(window.CFG&&CFG.onZones)CFG.onZones(p,on)};
+  const tog=id=>{sel.has(id)?sel.delete(id):sel.add(id);zs()};
+  p.querySelectorAll('.zone').forEach(z=>z.onclick=()=>tog(z.dataset.zone));p.querySelectorAll('[data-zchip]').forEach(c=>c.onclick=()=>tog(c.dataset.zchip));if(p.querySelector('.zone,[data-zchip]'))zs();
+  /* single / multi choice */
+  p.querySelectorAll('[data-group]').forEach(g=>g.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(g.dataset.group=='one')g.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));o.classList.toggle('on',g.dataset.group=='one'?true:!o.classList.contains('on'))}));
+  p.querySelectorAll('.tick').forEach(t=>t.onclick=()=>t.classList.toggle('on'));
+  p.querySelectorAll('.switch').forEach(t=>{const c=t.closest('.sec'),row=c?(c.querySelector('.sh')||c):t;row.setAttribute('role','switch');row.onclick=()=>{t.classList.toggle('off');if(c)c.classList.toggle('offsec',t.classList.contains('off'))}});
+  /* pain */
+  let val=null;const setv=v=>{val=Math.max(0,Math.min(10,v));p.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',+b.dataset.v==val));p.querySelectorAll('[data-painout]').forEach(e=>e.textContent=val);p.querySelectorAll('[data-painword]').forEach(e=>e.textContent=WORD(val));p.querySelectorAll('[data-save]').forEach(b=>{b.disabled=false;b.classList.remove('dis');b.textContent=b.dataset.save||'Save'});p.querySelectorAll('[data-saved]').forEach(e=>e.hidden=true);if(window.CFG&&CFG.onPain)CFG.onPain(p,val)};
+  p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setv(+b.dataset.v));p.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setv((val==null?5:val)+(+b.dataset.step)));
+  p.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.textContent='Saved';p.querySelectorAll('[data-saved]').forEach(e=>e.hidden=false)});
+  if(window.CFG&&CFG.init)CFG.init(p,n);
+});
+if(/long/.test(location.search))document.body.classList.add('long');const m=location.search.match(/only=(\d)/);if(m){document.body.classList.add('only');const p=document.querySelectorAll('.ph')[m[1]-1];if(p)p.classList.add('show')}
+})();
+
+</script>
+</body></html>

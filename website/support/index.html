@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeeba Health — Support</title>
+  <meta name="description" content="Support, FAQ, and privacy information for the Zeeba Health app." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F2;
+      --surface: #FFFFFF;
+      --surface-soft: rgba(255, 255, 255, 0.72);
+      --ink: #333244;
+      --ink-soft: #5C5A70;
+      --ink-muted: #8A889E;
+      --border: rgba(51, 50, 68, 0.10);
+      --matcha: #4E9E5A;
+      --matcha-deep: #3A7A44;
+      --rose: #CB7575;
+      --shadow: 0 8px 32px rgba(51, 50, 68, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Jost', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .aurora {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .aurora .blob {
+      position: absolute; border-radius: 9999px; filter: blur(40px);
+    }
+    .aurora .b1 { top: -120px; left: -100px; width: 380px; height: 380px; background: rgba(141, 201, 143, 0.42); }
+    .aurora .b2 { top: -80px; right: -120px; width: 400px; height: 400px; background: rgba(237, 202, 202, 0.38); }
+    .aurora .b3 { bottom: -100px; left: 30%; width: 320px; height: 320px; background: rgba(187, 207, 232, 0.36); }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+    }
+    header { text-align: center; margin-bottom: 48px; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--matcha-deep);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: 48px;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+    .lede {
+      font-size: 17px;
+      color: var(--ink-soft);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 28px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      font-size: 26px;
+      margin-bottom: 16px;
+      letter-spacing: -0.2px;
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    p, li {
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+    p { margin-bottom: 12px; }
+    ul { padding-left: 20px; margin-bottom: 12px; }
+    li { margin-bottom: 6px; }
+    a {
+      color: var(--matcha-deep);
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(78, 158, 90, 0.35);
+      transition: border-color 0.15s ease;
+    }
+    a:hover { border-bottom-color: var(--matcha-deep); }
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(78, 158, 90, 0.08);
+      border: 1px solid rgba(78, 158, 90, 0.18);
+      border-radius: 16px;
+      margin-top: 4px;
+    }
+    .contact-row .label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--matcha-deep);
+      font-weight: 600;
+    }
+    .contact-row a {
+      font-size: 16px;
+      font-weight: 500;
+      border-bottom: none;
+    }
+    .faq details {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .faq details:last-child { border-bottom: none; }
+    .faq summary {
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 16px;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: '+';
+      font-size: 22px;
+      color: var(--ink-muted);
+      transition: transform 0.2s ease;
+    }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details > p, .faq details > ul {
+      margin-top: 10px;
+    }
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    footer p { font-size: 13px; color: var(--ink-muted); margin-bottom: 4px; }
+    @media (max-width: 600px) {
+      .container { padding: 40px 18px 64px; }
+      h1 { font-size: 36px; }
+      .card { padding: 22px 20px 18px; border-radius: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <main class="container">
+    <header>
+      <div class="eyebrow">Zeeba Health · Support</div>
+      <h1>We're here to help.</h1>
+      <p class="lede">Zeeba Health helps you put your symptoms into your own words and bring a clear summary to your doctor. If you're stuck, have a feature idea, or need help with your account, this page has you covered.</p>
+    </header>
+
+    <section class="card">
+      <h2>Contact us</h2>
+      <p>The fastest way to reach us is by email. We typically reply within one or two business days.</p>
+      <div class="contact-row">
+        <div>
+          <div class="label">Email</div>
+          <a href="mailto:zamaniziba18@gmail.com?subject=Zeeba%20Health%20Support">zamaniziba18@gmail.com</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card faq">
+      <h2>Frequently asked questions</h2>
+
+      <details>
+        <summary>I forgot my password. What do I do?</summary>
+        <p>Resetting a password by email isn't available in the app yet. Email <a href="mailto:zamaniziba18@gmail.com?subject=Zeeba%20Health%20password%20help">zamaniziba18@gmail.com</a> from the address you signed up with and we'll help you get back in. If you signed up with Apple or Google, use that button again on the sign-in screen.</p>
+      </details>
+
+      <details>
+        <summary>Sign in with Apple or Google isn't working. What should I do?</summary>
+        <p>Make sure you're on the latest version of Zeeba Health from the App Store and signed in to iCloud (for Apple) on your device. If it still doesn't work, email us so we can look into it.</p>
+      </details>
+
+      <details>
+        <summary>Does Zeeba Health diagnose conditions?</summary>
+        <p>No. Zeeba Health doesn't diagnose, name conditions or give medical advice. It helps you describe your symptoms clearly so you and your doctor can decide what to do next. If you feel very unwell, contact your doctor or emergency services.</p>
+      </details>
+
+      <details>
+        <summary>Why doesn't voice input work?</summary>
+        <p>Voice input uses Apple's speech recognition on your iPhone. Allow microphone and speech recognition access when asked, or turn them on in <strong>Settings → Zeeba Health</strong>. Your speech is turned into text on your phone; no audio is sent anywhere.</p>
+      </details>
+
+      <details>
+        <summary>How do I share my summary with my doctor?</summary>
+        <p>Open <strong>For my doctor</strong>, choose what to include, then tap <strong>Share PDF</strong>, print it, or show it on screen during your appointment.</p>
+      </details>
+
+      <details>
+        <summary>How do I delete my account and data?</summary>
+        <p>In the app, tap your avatar (top right), then <strong>Delete account</strong>. This permanently deletes your account and everything you've saved. For a copy of your data, email <a href="mailto:zamaniziba18@gmail.com?subject=Zeeba%20Health%20data%20request">zamaniziba18@gmail.com</a> from the address tied to your account.</p>
+      </details>
+
+      <details>
+        <summary>What devices does Zeeba Health support?</summary>
+        <p>Zeeba Health runs on iPhone and iPad with iOS / iPadOS 15.1 or later.</p>
+      </details>
+    </section>
+
+    <section class="card" id="privacy">
+      <h2>Privacy</h2>
+      <p>Your records are private to your account. We don't sell your information, show you ads, or track you across other apps and websites. Read the full <a href="https://api.zeebahealth.com/privacy">privacy policy</a> for what we store, who handles it and how to delete it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Reporting a bug</h2>
+      <p>Found something broken? Send us an email with:</p>
+      <ul>
+        <li>The device and iOS version you're using (e.g. iPhone 15 Pro, iOS 18.2).</li>
+        <li>The Zeeba Health version, found in <strong>Profile → Settings</strong>.</li>
+        <li>A short description of what you did and what went wrong. A screenshot helps a lot.</li>
+      </ul>
+      <p>We read every report.</p>
+    </section>
+
+    <footer>
+      <p>© <span id="year"></span> Zeeba Health. All rights reserved.</p>
+      <p>This page is for app support. To download Zeeba Health, visit the App Store.</p>
+    </footer>
+  </main>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

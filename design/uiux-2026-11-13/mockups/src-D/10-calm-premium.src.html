@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>10 Calm and premium · Zeeba Health</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*COMMON_CSS*/
+:root{--bg:#F6F4EF;--card:#fff;--ink:#16263B;--mute:#5A6573;--line:#E3DFD6;--acc:#C81E55;--teal:#2B6E6A;--bleed:#B5532F;--serif:"New York",ui-serif,Georgia,serif;--round:ui-rounded,"SF Pro Rounded",system-ui}
+.ph .screen{background:var(--bg)}
+.ph .body{color:var(--ink);font-size:17px;line-height:1.38}
+.ph h2{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.12;letter-spacing:-.2px}
+.ph h3{font-size:17px;font-weight:600}
+.lab{font-size:13px;color:var(--mute);letter-spacing:.2px}
+.pad{padding:0 20px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:0 16px 14px;box-shadow:0 1px 0 rgba(22,38,59,.04),0 8px 24px rgba(22,38,59,.05)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:27px;background:var(--acc);color:#fff;font-weight:600;font-size:17px}
+.btn.ink{background:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.text{background:none;color:var(--ink);height:48px;font-weight:600}
+.btn.dis{background:#D9D6CF;color:#5d5f63}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:50px 12px 0;height:98px}
+.hd .ib{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.hd .ib.o{background:#fff;box-shadow:0 1px 6px rgba(22,38,59,.08)}
+.hd .skip{font-size:17px;font-weight:600;color:var(--ink);padding:0 10px;height:44px}
+.prog{flex:1;margin:0 8px;text-align:center;font-size:13px;color:var(--mute)}
+.prog div{display:flex;gap:4px;margin-top:6px}.prog div i{flex:1;height:3px;border-radius:2px;background:#D8D4CB}.prog div i.d{background:var(--ink)}
+.wren{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;box-shadow:0 0 0 3px #fff}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;z-index:20;display:flex;gap:2px;padding:5px;border-radius:34px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(22,38,59,.16),0 0 0 1px rgba(22,38,59,.06)}
+.tabs button{width:104px;height:54px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:600;color:#5A6573}
+.tabs button.on{background:var(--ink);color:#fff}
+.tabs i{width:22px;height:22px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px;border-radius:18px;background:#fff;border:1.5px solid var(--line);font-size:17px;text-align:left;margin-bottom:9px;color:var(--ink)}
+.opt:before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #8C95A1}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.on:before{border:7px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;background:#fff;border:1.5px solid var(--line);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip i{width:18px;height:18px}
+.seg{display:flex;background:#EAE7E0;border-radius:14px;padding:3px;margin:0 16px 14px}
+.seg button{flex:1;height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(22,38,59,.12)}
+.why{font-size:15px;color:var(--mute);line-height:1.4;display:flex;gap:8px;margin-top:8px}
+.why i{width:18px;height:18px;margin-top:2px}
+.foot{position:sticky;bottom:0;padding:10px 20px 26px;background:linear-gradient(rgba(246,244,239,0),var(--bg) 22%);display:flex;flex-direction:column;gap:4px}
+.safe{font-size:13px;color:var(--mute);text-align:center;padding:6px 28px 120px;line-height:1.4}
+.figs{display:flex;justify-content:center;gap:18px}.figs div{display:flex;flex-direction:column;align-items:center}.figs span{font-size:13px;color:var(--mute);margin-top:2px}
+.sum{font-size:15px;color:var(--ink);line-height:1.35;margin-bottom:10px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px;align-items:center}
+.leg b{display:inline-flex;align-items:center;gap:5px;font-weight:500}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.kv:first-of-type{border-top:0}.kv span:last-child{text-align:right;color:var(--mute)}.kv b{font-weight:600}
+.link{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);font-size:16px;font-weight:500;width:100%;text-align:left;color:var(--ink)}
+.link:first-child{border-top:0}.link i:last-child{margin-left:auto;color:var(--mute);width:18px}.link small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.switch{flex:none;width:51px;height:31px;border-radius:16px;background:var(--ink);position:relative}.switch:after{content:"";position:absolute;top:2px;left:22px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.off{background:#C9C5BC}.switch.off:after{left:2px}
+.sec .sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.sec .sh h3{flex:1}.sec .sh .n{font-family:var(--round);font-size:13px;color:var(--mute);width:20px}
+.sec.offsec>*:not(.sh){display:none}.sec.offsec{opacity:.6}
+.tick{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;text-align:left;color:var(--ink)}
+.tick:before{content:"";flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--ink);background:#fff}
+.tick.on:before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.big{font-family:var(--round);font-weight:300;letter-spacing:-1px}
+
+.fig{--fig-line:#3B4656;--fig-skin:#F1EFEA;--zone:#DCE2E9;--zone-on:#16263B;--zone-text:#16263B}
+.opt{min-height:54px}.opt.on:before{border:2px solid var(--ink);background:radial-gradient(circle,var(--acc) 0 46%,#fff 52%)}
+.q2b{margin:6px 0 8px;font-size:15px;color:var(--ink);font-weight:600}
+.wren.wr{width:40px;height:40px}
+.band3{height:150px;background:#777 url(../photos/web/still-mug-apples-rain-window.jpg) 50% 60%/cover}
+.dt3{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 8px 20px}.dt3 span{font-size:15px;color:var(--mute);line-height:1.3}.dt3 b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+.card.check{margin-top:0;padding:16px 16px 16px}
+.beads{position:relative;height:186px;margin:2px 0 6px}
+.beads svg{display:block;margin:0 auto}
+.bead{cursor:pointer}.bead circle.c{fill:#fff;stroke:#9AA3AE;stroke-width:1.3}.bead text{font-size:16px;font-weight:500;fill:var(--ink);text-anchor:middle;font-family:ui-rounded,system-ui}
+.bead.lit circle.c{fill:#DDE3EA;stroke:#DDE3EA}.bead.on circle.c{fill:var(--ink);stroke:var(--ink)}.bead.on text{fill:#fff;font-weight:700}
+.beads .mid{position:absolute;left:0;right:0;top:84px;text-align:center;pointer-events:none}
+.beads .mid b{display:block;font-family:var(--round);font-weight:300;font-size:60px;line-height:1;letter-spacing:-1px}.beads .mid span{font-size:15px;color:var(--mute)}
+.tot3{display:flex;margin:0 16px 110px;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(22,38,59,.05)}
+.tot3 button{flex:1;padding:12px 10px 12px 14px;text-align:left;font-size:13px;color:var(--mute);line-height:1.25;min-height:76px}.tot3 button+button{border-left:1px solid var(--line)}
+.tot3 b{display:block;font-family:var(--round);font-weight:300;font-size:28px;line-height:1.1;color:var(--ink);letter-spacing:-.5px}
+.oneline{font-family:var(--serif);font-size:22px;line-height:1.2;margin-top:4px}
+.acts2{margin:0 16px 14px}.acts2 .btn{height:52px}.acts2>div{display:flex;justify-content:space-between;margin-top:4px}.acts2>div button{height:44px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--ink);padding:0 6px}.acts2>div i{width:18px;height:18px}
+.two2 .opt{margin-bottom:8px}
+/* 1 */
+.w1{position:absolute;inset:0;background:var(--bg)}
+.w1 img.hero{position:absolute;top:0;left:0;width:100%;height:500px;object-fit:cover;object-position:50% 12%}
+.w1 .panel{position:absolute;left:0;right:0;bottom:0;top:452px;background:var(--bg);border-radius:34px 34px 0 0;padding:40px 24px 0}
+.w1 .wren{position:absolute;top:-28px;left:24px;width:58px;height:58px}
+.w1 p{color:var(--mute);margin:8px 0 12px}
+.sample{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);text-align:left;font-size:15px;font-weight:600;margin-bottom:12px;color:var(--ink);min-height:56px}
+.sample .pg{flex:none;width:30px;height:38px;border:1px solid #9aa3ad;border-radius:3px;background:#fff;padding:5px 4px;display:flex;flex-direction:column;gap:3px}.sample .pg u{height:2px;background:var(--ink);display:block}.sample .pg u:nth-child(2){width:70%}.sample .pg s{flex:1;display:flex;align-items:flex-end;gap:2px}.sample .pg s b{flex:1;background:var(--ink)}
+.sample small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.priv{display:flex;gap:6px;justify-content:center;align-items:center;font-size:13px;color:var(--mute);margin-top:2px}.priv i{width:15px;height:15px}
+/* 3 */
+.hero3{position:relative;height:276px;background:#b9bfbd url(../photos/web/rest-blanket-mug-grey-wall.jpg) 50% 0/390px auto no-repeat;background-position:0 -124px}
+.hero3:after{content:"";position:absolute;inset:auto 0 0 0;height:170px;background:linear-gradient(rgba(22,38,59,0),rgba(22,38,59,.9) 70%)}
+.hero3 .date{position:absolute;z-index:2;top:60px;left:20px;font-size:15px;font-weight:600;color:#fff}.hero3 .help{z-index:2}
+.hero3 .help{position:absolute;top:50px;right:14px}
+.hero3 .nums{position:absolute;z-index:2;left:20px;right:20px;bottom:30px;display:flex;gap:22px;color:#fff}
+.hero3 .nums div{font-size:13px;line-height:1.25}.hero3 .nums b{display:block;font-family:var(--round);font-weight:300;font-size:36px;line-height:1;letter-spacing:-.5px}
+.hero3 .nums div+div{border-left:1px solid rgba(255,255,255,.45);padding-left:18px}
+.check{margin-top:-20px;position:relative;z-index:3;padding:14px 16px 16px}
+.greet{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mute);margin-bottom:8px}.greet .wren{width:36px;height:36px;box-shadow:none}
+.check h2{font-size:24px}
+.check .sub{font-size:15px;color:var(--mute);margin-top:2px}
+.dial{position:relative;display:flex;align-items:center;justify-content:space-between;margin:2px 0 0}
+.dial .st{width:48px;height:48px;border-radius:24px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;margin-top:36px}
+.dial .mid{position:absolute;left:0;right:0;top:44px;text-align:center;pointer-events:none}
+.dial .mid b{font-family:var(--round);font-weight:300;font-size:50px;line-height:1;display:block;letter-spacing:-1px}.dial .mid span{font-size:13px;color:var(--mute)}
+.nrow{display:flex;justify-content:space-between;margin:2px -4px 0}
+.nrow button{width:29px;height:44px;border-radius:12px;font-family:var(--round);font-size:16px;font-weight:500;color:var(--ink)}
+.nrow button.on{background:var(--ink);color:#fff}
+.anch{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:0 0 10px}
+.two{display:flex;flex-direction:column;gap:6px}.two .btn{height:50px}.two .btn.ghost{height:46px;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}.chip.opt:before{display:none}.chip.opt{justify-content:center;font-size:15px}.chip.opt.on{background:var(--ink);color:#fff;box-shadow:none}.hero3:before{content:'';position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(rgba(22,38,59,.55),rgba(22,38,59,0))}
+.saved{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:10px;color:var(--ink);font-weight:500}.saved i{color:var(--teal)}
+.tiles{display:flex;gap:10px;margin:0 16px 14px}.tile{flex:1;background:#fff;border-radius:20px;padding:14px;text-align:left;font-size:13px;color:var(--mute);min-height:86px;box-shadow:0 8px 24px rgba(22,38,59,.05)}.tile b{display:block;font-size:17px;color:var(--ink);font-weight:600;margin-top:2px}.tile .big{font-size:30px;color:var(--ink);font-weight:300}
+/* 5 */
+.title{padding:54px 20px 6px;display:flex;justify-content:space-between;align-items:center}.title h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.state{font-family:var(--serif);font-size:25px;line-height:1.2;padding:4px 20px 16px}.state b{font-weight:600}
+.card h3{margin-bottom:2px}
+.per{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:13px;color:var(--mute);position:relative;margin-top:6px}
+.per b{display:block;font-size:15px;color:var(--ink)}.per .gap{position:absolute;top:26px;font-family:var(--round);font-size:13px;color:var(--ink);background:#fff;padding:0 4px;transform:translateX(-50%)}
+.per:before{content:"";position:absolute;left:12%;right:12%;top:34px;border-top:1px solid var(--ink)}
+.per div{padding-bottom:26px}
+.hl{display:flex;gap:14px;align-items:center}.hl ul{list-style:none;font-size:15px;flex:1}.hl li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}.hl li:first-child{border:0}.hl li{gap:10px}.hl li b{font-family:var(--round);font-weight:600;white-space:nowrap}
+/* 6 */
+.doc .card{box-shadow:none;border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.facts div{background:#fff;padding:9px 12px;font-size:13px;color:var(--mute)}.facts b{display:block;color:var(--ink);font-size:16px;font-weight:600;line-height:1.25}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px 14px}
+.acts button{height:62px;border-radius:16px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.acts button+button{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.rs{display:flex;gap:16px;align-items:center}.rs p{font-size:15px;line-height:1.35}.rs p b{display:block;font-size:17px}
+.quote{font-family:var(--serif);font-size:17px;line-height:1.35;border-left:2px solid var(--ink);padding-left:12px;margin:6px 0}
+.quote small{display:block;font-family:-apple-system,system-ui;font-size:13px;color:var(--mute)}
+/* 7 */
+.res{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 0 10px}.res .v{font-family:var(--round);font-weight:300;font-size:46px;line-height:1;letter-spacing:-1px}.res .v small{font-size:17px;font-weight:500;letter-spacing:0;margin-left:4px}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--ink);border-radius:6px;padding:2px 6px;letter-spacing:.4px}
+</style></head>
+<body>
+<div class="band">
+ <div><h1>10 · Calm and premium</h1><p class="idea">An airy off-white room, one deep ink, thin precise marks. Arcs and segmented rings carry the daily number and Record strength; a quiet still-life photograph opens Today with no text on it, and her totals sit in a plain row below the check-in. Quiet enough to trust, exact enough to hand to a doctor.</p></div>
+ <div>
+  <p class="refs"><b>Modelled on:</b> Oura (refs/oura/sheet-1.jpg, sheet-2.jpg: arc gauge with the numeral inside it, serif headline over light grotesk, floating pill tab bar, two-up metric tiles) · Visible (refs/visible/sheet-1.jpg, sheet-2.jpg, 07-large.jpg: half-arc with one digit and "/12", 2W·1M·6M range switch, bar trends, a plain black-on-white PDF health summary with periods and treatments strips) · WHOOP (refs/whoop/sheet-1.jpg, sheet-2.jpg: ring with a thin metric list under it, digit right-aligned on every row) · ZOE (refs/zoe/sheet-1.jpg, sheet-2.jpg: light warm-grey page, white rounded cards, a character that speaks in a small card, "10 / 30" count on a photo). Photos are Pexels stand-ins, not cleared for the shipped app.</p>
+  <div class="sw" style="margin-top:8px">
+   <div><i style="background:#F6F4EF"></i>#F6F4EF page: airy off-white</div><div><i style="background:#16263B"></i>#16263B ink: text, charts, selected</div><div><i style="background:#C81E55"></i>#C81E55 raspberry: the one thing to tap (house accent, kept under 10%)</div><div><i style="background:#2B6E6A"></i>#2B6E6A teal: Record strength only</div><div><i style="background:#B5532F"></i>#B5532F terracotta diamond: bleeding</div><div><i style="background:linear-gradient(90deg,#D5DCE4,#16263B)"></i>#D5DCE4→#16263B pain 1 to 10, always with its digit</div>
+  </div>
+ </div>
+</div>
+<div class="row">
+
+<section class="ph" data-cap="Welcome <small>(photo: stand-in, not for release)</small>" data-sb="">
+ <div class="w1"><img class="hero" src="../photos/web/portrait-direct-white-top.jpg" alt="A woman in a white top, calm and direct">
+  <div class="panel"><img class="wren" src="../assets/wren-icon.svg" alt="Wren">
+   <h2>Your symptoms,<br>on the record.</h2>
+   <p>A minute a day. One clear page for your doctor.</p>
+   <button class="sample"><span class="pg"><u></u><u></u><s><b style="height:40%"></b><b style="height:40%"></b><b style="height:100%"></b></s></span><span>See a sample report first<small>No account needed</small></span><i data-ic="chev" style="margin-left:auto;width:18px"></i></button>
+   <button class="btn">Get started</button>
+   <button class="btn text">I have an account</button>
+   <div class="priv"><i data-ic="lock"></i>Your record is private to your account. No adverts.</div>
+  </div></div>
+</section>
+
+<section class="ph" data-cap="Onboarding question">
+ <div class="hd"><button class="ib" aria-label="Back"><i data-ic="back"></i></button><div class="prog">Question 2 of 7<div><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="skip">Skip</button></div>
+ <div class="pad" style="padding-top:4px">
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img class="wren wr" src="../assets/wren-glyph.svg" alt="Wren"><span class="lab">Wren asks</span></div>
+  <h2 style="margin-bottom:12px">What brings you here?</h2>
+  <div data-group="one">
+   <button class="opt on">Endometriosis</button>
+   <button class="opt">PCOS (now also called PMOS)</button>
+   <button class="opt">Both</button>
+   <button class="opt">I don't have a name for it yet</button>
+  </div>
+  <div class="why"><i data-ic="help"></i><span><b style="color:var(--ink)">Why we ask.</b> It decides which check-in questions come first. It does not change what Zeeba tells you.</span></div>
+ </div>
+ <div class="foot" style="position:absolute;left:0;right:0"><button class="btn">Continue</button></div>
+</section>
+
+<section class="ph" data-cap="Today, before the check-in" data-tab="today" data-sb="w">
+ <div class="band3" role="img" aria-label="A steaming mug and apples on a windowsill"></div>
+ <div class="dt3"><span><b>Thursday 24 September</b>Morning, Sam. I'm here when you're ready.</span><span style="display:flex;gap:6px"><button class="helpb" aria-label="Need help now?">Help</button><button class="av" aria-label="Profile: what we store, delete my data">S</button></span></div>
+ <div class="card check">
+  <h2>How's your body today?</h2>
+  <div class="sub">The worst your pain got in the last 24 hours.</div>
+  <div class="beads" data-pain><div data-beads></div><div class="mid"><b data-painout>–</b><span data-painword>Tap a number</span></div></div>
+  <div class="anch" style="margin:-4px 0 10px"><span>0 No pain</span><span>10 Worst pain you can imagine</span></div>
+  <div class="two"><button class="btn dis" data-save disabled>Save</button><button class="btn ghost">Good day, nothing to add</button></div>
+  <div class="saved" data-saved hidden><i data-ic="check"></i>Saved to your record. Add more if you'd like to.</div>
+ </div>
+ <div class="tot3"><button><b>28</b>days on your record</button><button><b>10</b>symptom days of the last 28</button><button><b>Today</b>Specialist clinic</button></div>
+ <div class="card"><h3 style="margin-bottom:10px">Add to your record</h3><div class="chips"><button class="chip"><i data-ic="tube"></i>Blood test</button><button class="chip"><i data-ic="pill"></i>Medicine</button><button class="chip"><i data-ic="drop"></i>Period</button><button class="chip"><i data-ic="cal"></i>Appointment</button><button class="chip">Contraception I'm on</button><button class="chip">Family history</button><button class="chip">Treatments tried</button></div></div>
+ <p class="safe">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.</p>
+</section>
+
+<section class="ph" data-cap="Where did it hurt?" data-zon="tummy-middle">
+ <div class="hd"><button class="ib" aria-label="Back"><i data-ic="back"></i></button><div class="prog">Optional · 1 of 8<div><i class="d"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="skip">Skip</button></div>
+ <div class="pad">
+  <p class="lab" style="display:flex;gap:6px;align-items:center;color:var(--ink)"><i data-ic="check" style="width:16px;height:16px;color:var(--teal)"></i>Saved: 9 out of 10 today</p>
+  <h2 style="margin:4px 0 2px">Where did it hurt?</h2>
+  <p class="lab" style="font-size:15px;margin-bottom:8px">Tap the picture or the list.</p>
+  <div data-closeup="300"></div>
+  <p class="lab" style="margin:8px 0 8px;color:var(--ink);font-weight:600" data-zsum></p>
+  <div class="chips" style="margin-bottom:10px">
+   <button class="chip" style="border-style:dashed">Same places as usual</button>
+   <button class="chip" data-zchip="tummy-right">Lower tummy, right</button><button class="chip" data-zchip="tummy-middle">Lower tummy, middle</button><button class="chip" data-zchip="tummy-left">Lower tummy, left</button><button class="chip" data-zchip="upper">Upper tummy or bloating</button><button class="chip" data-zchip="bladder">Bladder</button><button class="chip" data-zchip="deep">Vagina or deep inside</button><button class="chip" data-zchip="lower-back">Lower back</button><button class="chip" data-zchip="bottom">Bottom or back passage</button><button class="chip" data-zchip="hips">Hips</button><button class="chip" data-zchip="legs">Thighs or legs</button><button class="chip" data-zchip="chest">Chest</button><button class="chip" data-zchip="shoulder">Shoulder tip</button><button class="chip">A scar</button><button class="chip">Somewhere else</button><button class="chip">Nowhere in particular</button>
+  </div>
+  <div class="why" style="margin-bottom:12px"><i data-ic="help"></i><span><b style="color:var(--ink)">Why we ask.</b> Doctors often ask where it hurts. This saves you remembering.</span></div>
+ </div>
+ <div class="foot"><button class="btn">Next</button></div>
+</section>
+
+<section class="ph" data-cap="Evidence" data-tab="evidence">
+ <div class="title"><h1>Evidence</h1><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <p class="state" data-sent></p>
+ <div class="seg"><button class="on" data-range="4w">4 weeks</button><button data-range="3m">3 months</button><button data-range="1y">1 year</button></div>
+ <div class="card"><h3>Day by day</h3><p class="sum" data-for="4w">Each circle is a day you recorded symptoms. The number is your pain out of 10.</p><p class="sum" data-for="3m 1y">Symptom days by month. Darker means a higher number.</p><div data-chart="cal"></div>
+  <div class="leg"><b><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#5d6c7f"/></svg>pain, with its number</b><b><svg width="12" height="12"><path d="M6 1L11 6L6 11L1 6Z" fill="#fff" stroke="#B5532F" stroke-width="1.6"/></svg>bleeding</b><b><svg width="12" height="12"><path d="M6 1L11 6L6 11L1 6Z" fill="#B5532F" stroke="#B5532F" stroke-width="1.6"/></svg>heavy bleeding</b></div></div>
+ <div class="card"><h3>Pain and your period</h3><p class="sum" data-for="4w">3 of your 10 symptom days were also period days, 18 to 23 September.</p><p class="sum" data-for="3m">4 periods since 26 June. The highest number, 9 out of 10, was on 17 and 24 September.</p><p class="sum" data-for="1y">Symptom days in each month: July 4, August 4, September 10.</p><div data-chart="bars"></div><p class="lab" data-for="4w 3m">Bars: pain out of 10. Diamonds and blocks under the line: bleeding days.</p><p class="lab" data-for="1y">Bars: number of days with symptoms.</p></div>
+ <div class="card"><h3>Where it hurts</h3><p class="sum">Lower tummy on 10 of 10 symptom days. Legs on 4.</p><div class="hl"><div data-map="heat,96,crop"></div><ul><li>Lower tummy<b>10 days</b></li><li>Thighs or legs<b>4 days</b></li><li>Lower back (July)<b>1 day</b></li><li>Deep inside (August)<b>1 day</b></li></ul></div></div>
+ <div class="card"><h3>Days it stopped you</h3><p class="sum">Symptoms stopped you doing something on 7 of 28 days.</p><div data-chart="grid"></div><div class="leg"><span>28 August</span><span style="margin-left:auto">24 September</span></div></div>
+ <div class="card"><h3>Your periods</h3><p class="sum">4 periods started since 26 June, 28 days apart each time.</p><div class="per"><div><b>26 Jun</b></div><div><b>24 Jul</b></div><div><b>21 Aug</b></div><div><b>18 Sep</b></div><span class="gap" style="left:25%">28 days</span><span class="gap" style="left:50%">28 days</span><span class="gap" style="left:75%">28 days</span></div></div>
+ <div class="card"><h3>What you've tried</h3><p class="sum">3 treatments on your record.</p><div class="kv"><span><b>Pain relievers</b><br>since 2015</span><span>Help a little</span></div><div class="kv"><span><b>Birth control pills</b><br>June 2015 to June 2016</span><span>Did not help</span></div><div class="kv"><span><b>Cortisone injection</b><br>April 2019</span><span>Helped a little</span></div></div>
+ <div class="card"><h3>Days with nothing recorded</h3><p class="sum" style="margin:0">18 days with nothing recorded in the last 28.</p></div>
+ <div class="card"><h3 style="margin-bottom:4px">Add to your record</h3><button class="link"><i data-ic="tube"></i>Add a blood test result, if you have one<i data-ic="chev"></i></button><button class="link"><i data-ic="pen"></i>Add questions for your appointment, if you have any<i data-ic="chev"></i></button><button class="link"><i data-ic="chat"></i>Add what you were told in 2018, in your own words<i data-ic="chev"></i></button></div>
+ <div class="card"><button class="link"><i data-ic="chat"></i><span>Questions to ask your GP<small>The same for everyone</small></span><i data-ic="chev"></i></button><button class="link"><i data-ic="book"></i><span>What doctors look for<small>A reading page, the same for everyone. It does not use your results. NICE and NHS, 2023 to 2026</small></span><i data-ic="chev"></i></button></div>
+ <p class="safe">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.</p>
+</section>
+
+<section class="ph doc" data-cap="For my doctor" data-tab="doctor">
+ <div class="title"><h1>For my doctor</h1><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <div class="card" style="margin-top:4px"><p class="lab">1 · What I'd like from today</p><p style="font-size:15px;margin-bottom:10px">Not added yet. <u>Add your priority and up to 3 questions</u></p>
+  <p class="lab" style="border-top:1px solid var(--line);padding-top:10px">2 · In one line · Specialist clinic, 24 September 2026</p>
+  <p class="oneline">Pelvic pain and heavy periods for about 12 years.</p>
+  <div class="facts"><div>How long<b>About 12 years</b></div><div>Highest pain number<b>9 out of 10</b></div><div>How often, last 28 days<b>10 days, 7 at 7 or above</b></div><div>Effect on daily life<b>Stopped me on 7 days</b></div></div>
+  <p class="lab" style="margin-top:12px">Say this first</p><p style="font-size:16px;line-height:1.35">"I have had pain like this for about 12 years. In the last 28 days it stopped me on 7 days."</p></div>
+ <div class="acts2"><button class="btn ink"><i data-ic="pdf"></i>Save PDF</button><div><button><i data-ic="print"></i>Print</button><button><i data-ic="phone"></i>Show on my phone</button><button><i data-ic="share"></i>Share</button></div></div>
+ <div class="card"><h3>The last 28 days at a glance</h3><p class="sum">Pain on 10 days, bleeding on 6, stopped me on 7.</p><div data-chart="strips"></div></div>
+ <div class="card"><div class="rs"><div data-ring="5,7,92,9"></div><p><b>Record strength</b>5 of 7 parts of your record filled. Still to add: blood tests, your questions for today.</p></div></div>
+ <p class="lab pad" style="margin:4px 0 8px">Switch off anything you don't want to share today.</p>
+<!--DOCSECTIONS-->
+ <p class="safe">Recorded by the patient in Zeeba Health, 26 June to 24 September 2026. Not a clinical record. Not checked by a clinician.<br>Zeeba can't diagnose.</p>
+</section>
+
+<section class="ph doc" data-cap="Blood tests and hormones">
+ <div class="hd"><button class="ib" aria-label="Back to For my doctor"><i data-ic="back"></i></button><div class="prog" style="font-size:15px;color:var(--ink);font-weight:600">For my doctor</div><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <div class="pad"><h2 style="margin-bottom:6px">Blood tests and hormones</h2><p class="lab" style="font-size:15px;margin-bottom:14px">Copy each result from your slip. Zeeba shows it as you wrote it. It never judges a result and does not use your results.</p></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Haemoglobin (FBC)</h3><span class="tag">SAMPLE</span></div>
+  <div class="res"><span class="v">108<small>g/L</small></span><button class="lab" style="height:44px;min-width:44px;text-decoration:underline;text-align:right">Edit</button></div>
+  <div class="kv"><span>Lab's range, as on my slip</span><span style="color:var(--ink)">115 to 165 g/L</span></div><div class="kv"><span>Date of test</span><span style="color:var(--ink)">3 September 2026</span></div><div class="kv"><span>On the pill at the time?</span><span style="color:var(--ink)">No</span></div>
+  <button class="tick on">My lab marked this outside its range</button></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Ferritin</h3><span class="tag">SAMPLE</span></div>
+  <div class="res"><span class="v">9<small>µg/L</small></span><button class="lab" style="height:44px;min-width:44px;text-decoration:underline;text-align:right">Edit</button></div>
+  <div class="kv"><span>Lab's range, as on my slip</span><span style="color:var(--ink)">13 to 150 µg/L</span></div><div class="kv"><span>Date of test</span><span style="color:var(--ink)">3 September 2026</span></div><div class="kv"><span>On the pill at the time?</span><span style="color:var(--ink)">No</span></div>
+  <button class="tick on">My lab marked this outside its range</button></div>
+ <div class="card"><button class="link"><i data-ic="book"></i><span>What doctors look for<small>A reading page, the same for everyone. It does not use your results.</small></span><i data-ic="chev"></i></button></div>
+ <p class="safe" style="padding-bottom:16px">Talk to a doctor before making medical decisions. Zeeba can't diagnose.</p>
+ <div class="foot"><button class="btn"><i data-ic="plus"></i>Add a result</button></div>
+</section>
+
+
+</div>
+<script>
+window.CFG={lo:'#D5DCE4',hi:'#16263B',ink:'#16263B',mute:'#5A6573',line:'#E3DFD6',bleed:'#B5532F',shape:'dot',barW:3,barR:1.5,w:318,skin:'#F1EFEA',skinLine:'#8C95A1',figStroke:1.6,ringCol:'#2B6E6A',ringGap:5,ringWeight:400,numFont:'ui-rounded,system-ui',docBar:'#16263B',monthW:26,
+ pre(p){const e=p.querySelector('[data-beads]');if(!e)return;const cx=163,cy=160,r=138;let o=`<path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="#E3DFD6" stroke-width="2"/>`;
+  for(let i=0;i<=10;i++){const a=Math.PI*i/10,x=cx-r*Math.cos(a),y=cy-r*Math.sin(a);o+=`<g class="bead" data-v="${i}" role="button" aria-label="${i} out of 10"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle class="c" cx="${x}" cy="${y}" r="18.500"/><text x="${x}" y="${y+5.500}">${i}</text></g>`}
+  e.innerHTML=`<svg width="326" height="184" viewBox="0 0 326 184">${o}</svg>`},
+ onPain(p,v){p.querySelectorAll('.bead').forEach(b=>b.classList.toggle('lit',+b.dataset.v<v))}};
+</script>
+<script>
+/*COMMON_JS*/
+</script>
+</body></html>

@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 Report first · Zeeba Health</title>
+<style>
+:root{
+  --page:#F6F3EF; --paper:#FFFFFF; --ink:#16323A; --sub:#4B6168; --line:#D9DEDC; --teal:#0B4F5C; --teal-2:#0F6674; --mint:#DDF1EC; --blush:#F6E9E6;
+  --plum:#5B2A6E; --plum-2:#C9A9D3; --plum-3:#E6D6EA; --bleed:#C2452D;
+  --font:-apple-system,"SF Pro Text",system-ui,sans-serif; --serif:"New York",ui-serif,Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:#E9E5DF;font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+body{padding:18px 24px 24px;min-width:2990px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left}
+.band{display:flex;gap:28px;align-items:flex-start;margin-bottom:14px;max-width:2942px}
+.band h1{font-size:25px;font-family:var(--serif);color:var(--teal);white-space:nowrap}
+.band .idea{font-size:14px;color:#33484E;line-height:1.4;max-width:560px;margin-top:4px}
+.band .src{font-size:12.5px;color:#33484E;line-height:1.5;flex:1}
+.band .src b{color:var(--ink)}
+.sw-row{display:grid;grid-template-columns:repeat(4,auto);gap:6px 14px;font-size:12px;color:#33484E}
+.sw-row span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sw-row i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.14);flex:none}
+.row{display:flex;gap:16px}
+.unit{flex:none}
+.cap{max-width:406px;line-height:1.3;font-size:14px;font-weight:600;color:#33484E;text-align:center;margin-top:10px}
+.phone{position:relative;width:406px;height:860px;border-radius:56px;background:#1C1C1E;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.screen{position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--page)}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 110px}
+.status{position:absolute;top:0;left:0;right:0;height:44px;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:600;font-size:16px;background:var(--teal);color:#fff}
+.status svg{height:12px}
+body.only{min-width:0;padding:10px 12px}
+body.only .band,body.only .cap{display:none}
+/* type */
+.serif{font-family:var(--serif)}
+.title{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15;color:var(--teal);letter-spacing:-.2px}
+.h{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--teal);margin:26px 0 10px}
+.b{font-size:17px;line-height:1.45}
+.s{font-size:17px;line-height:1.35;color:var(--sub)}
+.lab{font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#3A5057}
+.num{font-family:var(--serif);font-weight:700}
+/* teal header band */
+.hd{background:var(--teal);color:#fff;margin:0 -18px 18px;padding:4px 18px 16px;position:relative}
+.hd .bar{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.hd .bar .mid{font-size:17px;font-weight:600;position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.hd button.ic{min-width:44px;height:44px;display:inline-flex;align-items:center;gap:4px;font-size:17px;font-weight:500}
+.hd button.ic svg{width:18px;height:18px}
+.hd h2{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15;margin-top:2px}
+.hd .helpb{height:44px;padding:0 14px;border-radius:18px;border:1.5px solid rgba(255,255,255,.7);font-size:15px;font-weight:600;display:inline-flex;align-items:center}
+.pills{display:flex;background:rgba(255,255,255,.14);border-radius:22px;padding:3px;margin-top:12px}
+.pills button{flex:1;min-height:44px;border-radius:20px;text-align:center;font-size:15px;font-weight:600;color:#fff}
+.pills button.on{background:#F6E9E6;color:var(--teal)}
+.prog{display:flex;gap:4px;margin-top:10px}
+.prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.prog i.on{background:#9BE0D2}
+.wren{border-radius:50%;object-fit:cover;flex:none;background:#FFB58D}
+/* surfaces */
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(22,50,58,.08)}
+.panel{border-radius:14px;padding:16px;margin-bottom:14px}
+.mint{background:var(--mint)}.blush{background:var(--blush)}
+.paper{background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(22,50,58,.12),0 10px 24px rgba(22,50,58,.10),0 5px 0 -2px #fff,0 6px 1px -2px rgba(22,50,58,.25);margin-bottom:16px;position:relative}
+.paper .head{background:var(--mint);margin:8px 8px 0;border-radius:6px;padding:12px 14px}
+.paper .rule{border-top:1px solid rgba(11,79,92,.25);margin:8px 0}
+.paper .body{padding:12px 22px 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:26px;background:var(--teal);color:#fff;font-size:17px;font-weight:600}
+.btn.off{background:#D5DAD8;color:#4B6168;cursor:default}
+.btn.line{background:none;border:1.5px solid var(--teal);color:var(--teal)}
+.btn svg{width:20px;height:20px}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 28px;background:var(--page);box-shadow:0 -1px 0 var(--line);z-index:6}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;box-shadow:0 -1px 0 var(--line);display:flex;padding:8px 8px 22px;z-index:6}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#3A5057}
+.tabbar svg{width:24px;height:24px}
+.tabbar .on{color:var(--teal);font-weight:700}
+.tabbar .on svg{background:var(--mint);border-radius:14px;width:52px;height:28px;padding:2px 14px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 16px;width:100%;border:1.5px solid var(--teal);border-radius:12px;margin-bottom:8px;font-size:17px;font-weight:500;color:var(--teal);background:#fff}
+.opt small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.opt i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--teal);flex:none;display:grid;place-items:center}
+.opt.on{background:var(--teal);color:#fff}
+.opt.on small{color:#CFE7E3}
+.opt.on i{background:#fff;border-color:#fff}
+.opt.on i::after{content:"";width:10px;height:5px;border-left:2.5px solid var(--teal);border-bottom:2.5px solid var(--teal);transform:rotate(-45deg) translateY(-1px)}
+.why{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:16px;line-height:1.4;color:#33484E}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.kv span:first-child{color:var(--sub)}
+.kv span:last-child{font-weight:600;text-align:right;white-space:nowrap}
+.say{font-family:var(--serif);font-size:23px;font-weight:700;line-height:1.25;color:var(--teal)}
+.foot{font-size:13px;color:var(--sub);line-height:1.4;margin:16px 0 0;text-align:center}
+.sw{width:51px;height:44px;position:relative;flex:none;background:none}
+.sw::before{content:"";position:absolute;left:0;right:0;top:6.5px;height:31px;border-radius:16px;background:#C9CFCD}
+.sw::after{content:"";position:absolute;top:8.5px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.sw.on::before{background:var(--teal)}.sw.on::after{left:22px}
+.sec{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sec .tx{flex:1;min-width:0}
+.sec .tx b{display:block;font-family:var(--serif);font-size:17px;color:var(--teal)}
+.sec .tx span{display:block;font-size:15px;color:var(--sub);margin-top:1px}
+.sec .n{font-family:var(--serif);font-size:15px;color:var(--sub);width:16px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;width:100%}
+.check i{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--teal);flex:none;display:grid;place-items:center;background:#fff}
+.check.on i{background:var(--teal)}
+.check.on i::after{content:"";width:12px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.link{display:flex;align-items:center;justify-content:space-between;min-height:52px;width:100%;font-size:17px;font-weight:600;color:var(--teal);border-top:1px solid var(--line)}
+.link:first-child{border-top:0}
+.link svg{width:16px;height:16px}
+/* pain: rising bars you can tap, with 56 px + and - keys as the main input */
+.rise{display:flex;align-items:flex-end;gap:4px;height:58px;margin:10px 0 0}
+.rise span{flex:1;height:100%;display:flex;align-items:flex-end}
+.rise span i{display:block;width:100%;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--plum)}
+.rise span.below i,.rise span.on i{background:var(--plum-2)}
+.rise span.on i{background:var(--plum)}
+.stepper{display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px}
+.stepper .k{flex:none;width:64px;height:56px;border-radius:28px;border:1.5px solid var(--teal);color:var(--teal);display:grid;place-items:center;background:#fff}
+.stepper .k svg{width:24px;height:24px}
+.pv-empty{font-size:17px;font-weight:600;color:var(--plum)}
+.pv-set{display:none;align-items:baseline;gap:8px;color:var(--plum)}
+.picked .pv-empty{display:none}.picked .pv-set{display:flex}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin-bottom:12px}
+.avatar{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff}
+.row2{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}
+.row2 span:first-child{color:#3A5057}
+.row2 span:last-child{font-weight:600;text-align:right;white-space:nowrap}
+.textlink{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;color:var(--teal);font-size:16px;font-weight:600;text-decoration:underline}
+.saved-note{display:none;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:26px;background:var(--mint);color:var(--teal);font-size:17px;font-weight:600}
+.saved-note svg{width:20px;height:20px}
+.saved .saved-note{display:flex}.saved .presave{display:none}
+.seg7{display:flex;gap:4px}
+.seg7 i{flex:1;height:8px;border-radius:4px;background:var(--teal)}
+.seg7 i.no{background:#fff;box-shadow:inset 0 0 0 1.5px #4B6168}
+.seg3{display:flex;gap:8px}.seg3 .chip{flex:1;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--teal);color:var(--teal);font-size:16px;font-weight:500;display:inline-flex;align-items:center;gap:6px;background:#fff}
+.chip.on{background:var(--teal);color:#fff}
+.chip.on::before{content:"";width:12px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translateY(-2px)}
+.zone{fill:rgba(255,255,255,.85);stroke:var(--plum);stroke-width:1.2;cursor:pointer}
+.zone.on{fill:var(--plum)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin-top:10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.rnd{width:56px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--teal)}
+.rnd svg{width:44px;height:36px;padding:7px 11px;border:1.5px solid var(--teal);border-radius:18px}
+.acts{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px}
+.acts .btn{min-height:50px;font-size:15px;gap:5px}
+.acts .btn svg{width:18px;height:18px}
+.photo{border-radius:14px;overflow:hidden;position:relative;margin-bottom:14px}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<!--SYMBOLS-->
+
+<div class="band">
+  <div>
+    <h1>03 · Report first</h1>
+    <p class="idea">The doctor report is the hero. The app opens on the paper page she is building, and every entry visibly lands on it. Grown-up teal, serif headings, calm editorial pacing, photographs used like a magazine uses them.</p>
+  </div>
+  <div class="src"><b>Modelled on:</b> Balance (refs/balance/06-large.jpg and 06-report-crop.jpg the Health Report: a paper sheet with a mint header block, serif name, small-caps labels in two columns, a dot-grid chart on a tinted panel; sheet-1.jpg teal header band, serif titles, full-width tinted answer rows, pill Save beside an outlined second button; sheet-2.jpg pill tabs inside the header; sheet-3.jpg serif over colour) · Health &amp; Her (refs/health-and-her/sheet-1.jpg greeting in the coloured header, soft tinted panels per topic) · Peppy (refs/peppy/sheet-1.jpg real photographs as article openers, quiet lists with chevrons) · Elektra (refs/elektra/grid.jpg serif headlines, a "progress report" shown as a document inside the app).</div>
+  <div class="sw-row">
+    <span><i style="background:#0B4F5C"></i>#0B4F5C header and things you tap</span><span><i style="background:#F6F3EF"></i>#F6F3EF page</span><span><i style="background:#DDF1EC"></i>#DDF1EC report panels</span><span><i style="background:#16323A"></i>#16323A text</span>
+    <span><i style="background:#5B2A6E"></i>#5B2A6E pain 7–10</span><span><i style="background:#C9A9D3"></i>#C9A9D3 pain 4–6</span><span><i style="background:#E6D6EA"></i>#E6D6EA pain 1–3</span><span><i style="background:#C2452D"></i>#C2452D period (drop shape)</span>
+  </div>
+</div>
+
+<div class="row">
+
+<!-- 1 WELCOME -->
+<div class="unit"><div class="phone"><div class="screen" style="background:#10262B">
+  <div class="status" style="background:none"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>
+  <img src="../photos/web/record-phone-and-notebook.jpg" alt="Hands with a pen over an open notebook and a phone, at a wooden desk by a window" style="position:absolute;inset:0 0 auto 0;width:100%;height:540px;object-fit:cover;object-position:50% 40%">
+  <div style="position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(rgba(16,38,43,.55),rgba(16,38,43,0))"></div>
+  <div style="position:absolute;left:0;right:0;top:250px;height:294px;background:linear-gradient(rgba(16,38,43,0),#10262B 86%)"></div>
+  <div style="position:absolute;left:24px;right:24px;top:392px;color:#fff">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><img class="wren" src="../assets/wren-icon.svg" alt="Wren, the Zeeba guide" style="width:44px;height:44px;border:2px solid #fff"><span class="lab" style="color:#CFE7E3">Zeeba Health</span></div>
+    <h2 class="serif" style="font-size:36px;line-height:1.1;font-weight:700">Your symptoms,<br>on the record.</h2>
+    <p class="b" style="margin-top:10px;color:#E4EEEC">Build one clear report, a minute a day. Hand it to your doctor.</p>
+  </div>
+  <div class="dock" style="background:none;box-shadow:none;padding-bottom:22px">
+    <button class="textlink" style="color:#fff;justify-content:flex-start;margin-bottom:6px">See a sample report first</button>
+    <button class="btn" style="background:#fff;color:var(--teal)">Get started</button>
+    <button class="btn line" style="border-color:rgba(255,255,255,.7);color:#fff;margin-top:8px">I have an account</button>
+    <p style="display:flex;gap:6px;justify-content:center;align-items:center;font-size:14px;color:#CFE7E3;margin-top:12px"><svg width="15" height="15"><use href="#i-lock"/></svg>Your record is private to your account. No adverts.</p>
+  </div>
+</div></div><div class="cap">1 Welcome · photo: stand-in, not for release</div></div>
+
+<!-- 2 ONBOARDING -->
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>
+  <div data-q="a">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="hd" style="padding-bottom:12px">
+      <div class="bar"><button class="ic"><svg><use href="#i-back"/></svg>Back</button><span class="mid">About you · 2 of 6</span><button class="helpb">Help</button></div>
+      <div class="prog" role="img" aria-label="Question 2 of 6"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img class="wren" src="../assets/wren-icon.svg" alt="Wren" style="width:40px;height:40px"><span class="lab">Wren asks</span></div>
+    <h2 class="title" style="margin-bottom:14px">What brings you here?</h2>
+    <div>
+      <button class="opt on" data-choice><span>Endometriosis</span><i></i></button>
+      <button class="opt" data-choice><span>PCOS<small>now also called PMOS</small></span><i></i></button>
+      <button class="opt" data-choice><span>Both</span><i></i></button>
+      <button class="opt" data-choice><span>I don't have a name for it yet</span><i></i></button>
+    </div>
+    <p class="why"><b>Why we ask.</b> It decides which check-in questions come first. It does not change what Zeeba tells you.</p>
+  </div>
+  <div class="dock"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn line">Skip</button><button class="btn" data-next data-goto="b">Continue</button></div></div>
+  </div>
+  <div data-q="b" hidden>
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="hd" style="padding-bottom:12px">
+      <div class="bar"><button class="ic" data-goto="a"><svg><use href="#i-back"/></svg>Back</button><span class="mid">About you · 2 of 6</span><button class="helpb">Help</button></div>
+      <div class="prog" role="img" aria-label="Question 2 of 6"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><img class="wren" src="../assets/wren-icon.svg" alt="Wren" style="width:40px;height:40px"><span class="lab">Wren asks</span></div>
+    <h2 class="title" style="margin-bottom:14px">Has a doctor told you that you have it?</h2>
+    <div>
+      <button class="opt" data-choice><span>Yes, a doctor has told me</span><i></i></button>
+      <button class="opt on" data-choice><span>No, or not yet</span><i></i></button>
+    </div>
+    <p class="why"><b>Why we ask.</b> Your doctor will want to know what has been confirmed so far.</p>
+  </div>
+  <div class="dock"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn line">Skip</button><button class="btn" data-next>Continue</button></div></div>
+  </div>
+</div></div><div class="cap">2 Onboarding question · after sign-up and consent · Continue opens the follow-up question in the same phone</div></div>
+
+<!-- 3 TODAY -->
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>
+  <div class="scroll">
+    <div class="hd" style="padding-bottom:58px;margin-bottom:-50px">
+      <div class="bar"><h2 style="margin:0;font-size:22px;white-space:nowrap">Good morning, Sam</h2><div style="display:flex;gap:8px"><button class="helpb">Help</button><button class="avatar" aria-label="Profile">S</button></div></div>
+    </div>
+    <button class="paper" style="display:block;width:100%;margin-bottom:12px">
+      <div class="head" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="serif" style="font-weight:700;font-size:19px;color:var(--teal);white-space:nowrap">Your report</span><span style="display:inline-flex;align-items:center;gap:2px;font-weight:600;color:var(--teal);font-size:16px">Open<svg width="16" height="16"><use href="#i-chev"/></svg></span></div>
+        <div class="rule"></div>
+        <p style="font-size:16px;font-weight:600;color:var(--ink)">28 days on your record · 18 notes</p>
+        <div class="seg7" role="img" aria-label="5 of 7 parts filled" style="margin:8px 0 6px"><i></i><i></i><i></i><i></i><i></i><i class="no"></i><i class="no"></i></div>
+        <p class="s" style="color:var(--ink)">5 of 7 parts of your record filled. Still to add: blood tests, your questions.</p>
+      </div>
+    </button>
+    <div class="card" style="padding:14px 16px 6px;margin-bottom:12px">
+      <p class="lab" style="margin-bottom:2px">Add today to your report</p>
+      <h3 class="serif" style="font-size:22px;color:var(--teal);line-height:1.2">How's your body today?</h3>
+      <p class="s" style="margin-top:2px">Think about the worst your pain got in the last 24 hours.</p>
+      <div class="rise" data-painset role="img" aria-label="Bars from 0 to 10 that fill to your number"><span data-pain="0"><i style="height:6px"></i></span><span data-pain="1"><i style="height:11px"></i></span><span data-pain="2"><i style="height:16px"></i></span><span data-pain="3"><i style="height:21px"></i></span><span data-pain="4"><i style="height:26px"></i></span><span data-pain="5"><i style="height:31px"></i></span><span data-pain="6"><i style="height:36px"></i></span><span data-pain="7"><i style="height:41px"></i></span><span data-pain="8"><i style="height:46px"></i></span><span data-pain="9"><i style="height:51px"></i></span><span data-pain="10"><i style="height:58px"></i></span></div>
+      <div class="ends" style="margin:4px 0 0"><span>0 = no pain</span><span>10 = worst pain you can imagine</span></div>
+      <div class="stepper">
+        <button class="k" data-step="-1" aria-label="One lower"><svg><use href="#i-minus"/></svg></button>
+        <div><span class="pv-empty num" style="font-size:30px;color:#9AA6A4">0 to 10</span><span class="pv-set"><span class="num" data-pain-out style="font-size:40px;line-height:1"></span><span data-pain-word style="font-size:16px;font-weight:600">out of 10</span></span></div>
+        <button class="k" data-step="1" aria-label="One higher"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="presave">
+        <button class="btn off" data-save disabled>Save</button>
+        <button class="textlink">Good day, nothing to add</button>
+      </div>
+      <div class="saved-note" style="margin-bottom:10px"><svg><use href="#i-tick"/></svg>Saved. Today is on your report.</div>
+    </div>
+    <div class="photo" style="height:92px;margin-bottom:70px">
+      <img src="../photos/web/still-daffodils-tea.jpg" alt="Daffodils in a jug and a cup of tea on a windowsill" style="object-position:50% 38%">
+      <div style="position:absolute;inset:0;padding:0 16px;background:linear-gradient(90deg,rgba(16,38,43,.88) 42%,rgba(16,38,43,0) 78%);color:#fff;display:flex;flex-direction:column;justify-content:center"><p class="lab" style="color:#CFE7E3">Milestone</p><p class="serif" style="font-size:20px;font-weight:700">28 days on your record</p></div>
+    </div>
+    <h3 class="h">Add to your record</h3>
+    <div class="card" style="padding:2px 16px">
+      <button class="link">Blood test<svg><use href="#i-plus"/></svg></button><button class="link">Medicine<svg><use href="#i-plus"/></svg></button><button class="link">Appointment<svg><use href="#i-plus"/></svg></button><button class="link">Period<svg><use href="#i-plus"/></svg></button><button class="link">Contraception I'm on<svg><use href="#i-plus"/></svg></button><button class="link">Family history<svg><use href="#i-plus"/></svg></button><button class="link">Treatments tried<svg><use href="#i-plus"/></svg></button>
+    </div>
+    <p class="foot">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.<br>Need to talk to someone now? Samaritans 116 123, or text Shout on 85258.</p>
+  </div>
+  <div class="tabbar"><button class="on"><svg><use href="#i-sun"/></svg>Today</button><button><svg><use href="#i-bars"/></svg>Evidence</button><button><svg><use href="#i-doc"/></svg>Doctor</button></div>
+</div></div><div class="cap">3 Today, before the check-in (tap + or −) · photo: stand-in, not for release</div></div>
+
+<!-- 4 WHERE -->
+<div class="unit"><div class="phone"><div class="screen" data-zones-init="tummy-middle,legs">
+  <div class="status"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="hd" style="padding-bottom:12px">
+      <div class="bar"><button class="ic"><svg><use href="#i-back"/></svg>Back</button><span class="mid">A little more · 1 of 7</span><button class="helpb">Help</button></div>
+      <div class="prog" role="img" aria-label="Question 1 of 7"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <p class="s" style="color:var(--teal);font-weight:600;margin-bottom:2px">9 out of 10 saved. The rest is optional.</p>
+    <h2 class="title">Where did it hurt?</h2>
+    <p class="s" style="margin:4px 0 12px">Tap the drawing or the list. Choose as many as you like.</p>
+    <div class="seg3" style="margin-bottom:10px"><button class="on chip" data-side="front">Front</button><button class=" chip" data-side="back">Back</button></div>
+    <div class="panel mint" style="padding:28px 12px 26px">
+      <div data-side-panel="front" style="min-height:300px;display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:end"><div data-draw="fig:cf"></div><div data-draw="fig:wf"></div></div>
+      <div data-side-panel="back" hidden style="min-height:300px;display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:end"><div data-draw="fig:cb"></div><div data-draw="fig:wb"></div></div>
+    </div>
+    <p class="s" data-zone-out style="margin:0 0 40px;font-weight:600;color:var(--ink)">2 chosen: Lower tummy, middle, Thighs or legs</p>
+    <div class="chips">
+      <button class="chip" data-zone="tummy-middle">Lower tummy, middle</button><button class="chip" data-zone="legs">Thighs or legs</button><button class="chip" data-zone="tummy-right">Lower tummy, right</button><button class="chip" data-zone="tummy-left">Lower tummy, left</button><button class="chip" data-zone="upper">Upper tummy or bloating</button><button class="chip" data-zone="bladder">Bladder</button><button class="chip" data-zone="deep">Vagina or deep inside</button><button class="chip" data-zone="lower-back">Lower back</button><button class="chip" data-zone="bottom">Bottom or back passage</button><button class="chip" data-zone="hips">Hips</button><button class="chip" data-zone="chest">Chest</button><button class="chip" data-zone="shoulder">Shoulder tip</button><button class="chip">A scar</button><button class="chip">Somewhere else</button><button class="chip">Nowhere in particular</button><button class="chip">Same places as usual</button>
+    </div>
+  </div>
+  <div class="dock"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="btn line">Skip</button><button class="btn">Next</button></div></div>
+</div></div><div class="cap">4 Check-in follow-up: Where did it hurt?</div></div>
+
+<!-- 5 EVIDENCE -->
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>
+  <div class="scroll">
+    <div class="hd">
+      <div class="bar"><h2 style="margin:0">Evidence</h2><div style="display:flex;gap:8px"><button class="helpb">Help</button><button class="avatar" aria-label="Profile">S</button></div></div>
+      <p style="font-size:14px;color:#CFE7E3;margin-top:2px">28 Aug to 24 Sep · 18 days with nothing recorded</p>
+      <div class="pills" role="tablist"><button class="on" data-range="4w">4 weeks</button><button data-range="3m">3 months</button><button data-range="1y">1 year</button></div>
+    </div>
+    <div data-panel="4w">
+      <p class="say" style="font-size:21px;margin-bottom:12px">Symptoms on 10 of the last 28 days. 7 of those at 7 out of 10 or above.</p>
+      <div class="panel mint">
+        <p class="lab">Pain and your period</p>
+        <p class="s" style="font-weight:600;color:var(--ink);margin:2px 0 8px">3 of your 10 symptom days were also period days. Dots show your number, 0 to 10.</p>
+        <div data-draw="dotMatrix"></div>
+        
+      </div>
+      <div class="card" style="margin-bottom:60px;padding:12px 16px">
+        <p class="lab">Days it stopped you</p>
+        <p class="s" style="font-weight:600;color:var(--ink);margin:2px 0 8px">7 of 28 days. A filled square is a day it stopped you.</p>
+        <div data-draw="stoppedGrid"></div>
+      </div>
+      <div class="card">
+        <p class="lab">Day by day</p>
+        <p class="b" style="font-weight:600;margin:4px 0 12px">Your highest numbers were 9, on 17 and 24 September.</p>
+        <div data-draw="calDots"></div>
+        <div class="legend"><span><i style="background:#E6D6EA;color:#16323A">1</i>1 to 3</span><span><i style="background:#C9A9D3;color:#16323A">5</i>4 to 6</span><span><i style="background:#5B2A6E;color:#fff">8</i>7 to 10</span><span><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 1C9 5 11 7 11 9.5a5 5 0 0 1-10 0C1 7 3 5 6 1z" fill="#C2452D"/></svg>period day</span><span><i style="background:#EDEAE5"></i>no entry</span></div>
+      </div>
+      <div class="card">
+        <p class="lab">What you noted most</p>
+        <p class="b" style="font-weight:600;margin:4px 0 10px">Sharp pain and squeezing pain, 5 days each.</p>
+        <div data-draw="tickRows"></div>
+      </div>
+      <div class="card">
+        <p class="lab">Where it hurts</p>
+        <p class="b" style="font-weight:600;margin:4px 0 6px">Lower tummy on all 10 days. Thighs or legs on 4.</p>
+        <div style="display:flex;align-items:center;gap:12px"><div data-draw="fig:wf:heat" style="width:88px;flex:none"></div><div style="flex:1"><div class="kv" style="border:0"><span>Lower tummy</span><span>10 days</span></div><div class="kv"><span>Thighs or legs</span><span>4 days</span></div></div></div>
+      </div>
+    </div>
+    <div data-panel="3m 1y" hidden>
+      <p class="lab" style="margin-bottom:6px">26 June to 24 September 2026 · your record began on 26 June</p>
+      <p class="say" style="margin-bottom:16px">Symptoms on 18 of the last 91 days. 10 of those at 7 out of 10 or above.</p>
+      <div class="panel mint"><p class="lab">Month by month</p><p class="b" style="font-weight:600;margin:4px 0 10px">Highest number each month: 6 in July, 7 in August, 9 in September.</p><div data-draw="monthBars"></div></div>
+      <div class="panel blush"><p class="lab">Your periods</p><p class="b" style="font-weight:600;margin:4px 0 4px">4 periods recorded. 28 days between each start.</p>
+        <div class="kv" style="border:0"><span>26 June to 2 July</span><span>first on record</span></div><div class="kv"><span>24 to 29 July</span><span>28 days later</span></div><div class="kv"><span>21 to 26 August</span><span>28 days later</span></div><div class="kv"><span>18 to 23 September</span><span>28 days later</span></div></div>
+      <div class="card"><p class="lab">Days it stopped you</p><p class="b" style="font-weight:600;margin-top:4px">12 of 91 days: 2 in July, 3 in August, 7 in September.</p></div>
+    </div>
+    <h3 class="h">Add to your record</h3>
+    <div class="card" style="padding:2px 16px"><button class="link">Add a blood test result, if you have one<svg><use href="#i-chev"/></svg></button><button class="link">Write your questions for today<svg><use href="#i-chev"/></svg></button></div>
+    <h3 class="h">Reading</h3>
+    <div class="photo" style="height:120px"><img src="../photos/web/still-daisies-pen-letters.jpg" alt="A fountain pen on letters beside a jar of daisies" style="object-position:50% 62%"></div>
+    <div class="card" style="padding:2px 16px"><p class="lab" style="padding-top:12px">The same for everyone</p><button class="link" style="border-top:0">Questions to ask your GP<svg><use href="#i-chev"/></svg></button><button class="link">What doctors look for<svg><use href="#i-chev"/></svg></button></div>
+    <p class="foot">Zeeba can't diagnose. These are counts of what you recorded.</p>
+  </div>
+  <div class="tabbar"><button><svg><use href="#i-sun"/></svg>Today</button><button class="on"><svg><use href="#i-bars"/></svg>Evidence</button><button><svg><use href="#i-doc"/></svg>Doctor</button></div>
+</div></div><div class="cap">5 Evidence (the range pills work)</div></div>
+
+<!-- 6 DOCTOR -->
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>
+  <div class="scroll" style="padding-bottom:170px">
+    <div class="hd" style="padding-bottom:60px;margin-bottom:-48px"><div class="bar"><h2 style="margin:0">For my doctor</h2><div style="display:flex;gap:8px"><button class="helpb">Help</button><button class="avatar" aria-label="Profile">S</button></div></div></div>
+    <div class="paper">
+      <div class="head">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="serif" style="font-weight:700;font-size:16px;color:var(--teal);white-space:nowrap">Zeeba Health</span><span class="s" style="font-size:14px;color:var(--ink);white-space:nowrap">24 September 2026</span></div>
+        <div class="rule"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="serif" style="font-weight:700;font-size:24px;color:var(--teal)">Sam</span><span class="s" style="color:var(--ink)">For: Specialist clinic, today</span></div>
+        <p class="s" style="font-size:14px;margin-top:2px;color:var(--ink)">Sam's own record · recorded by the patient · not a clinical record</p>
+        <div class="rule"></div>
+        <p class="lab">In one line</p>
+        <p class="serif" style="font-size:19px;font-weight:700;line-height:1.3;color:var(--ink);margin-top:2px">Pelvic pain and heavy periods for about 12 years.</p>
+        <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px">
+          <div><div class="num" style="font-size:22px">10 <span style="font-size:13px;font-family:var(--font);font-weight:600">of 28</span></div><div class="s" style="font-size:14px;color:var(--ink)">days with symptoms</div></div>
+          <div><div class="num" style="font-size:22px">7</div><div class="s" style="font-size:14px;color:var(--ink)">days at 7 out of 10 or above</div></div>
+          <div><div class="num" style="font-size:22px">7</div><div class="s" style="font-size:14px;color:var(--ink)">days it stopped me</div></div>
+        </div>
+      </div>
+      <div class="body">
+        <p class="lab">Say this first</p>
+        <p class="b" style="margin-top:2px">"I have had pain like this for about 12 years. In the last 4 weeks it stopped me on 7 days."</p>
+        <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
+          <p class="lab">Record strength</p><p class="s" style="color:var(--ink);font-weight:600;margin:2px 0 8px">5 of 7 parts of your record filled</p>
+          <div class="seg7" role="img" aria-label="5 of 7 parts filled"><i></i><i></i><i></i><i></i><i></i><i class="no"></i><i class="no"></i></div>
+          <p class="s" style="margin-top:6px">Still to add: blood tests, your questions for today.</p>
+        </div>
+        <p class="s" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;color:#3A5057"><span>Recorded by the patient</span><span>Page 1 of 3</span></p>
+      </div>
+    </div>
+    <div class="paper" style="margin-top:64px">
+      <div class="body" style="padding-top:16px">
+        <p class="lab">Page 2 · In this report</p>
+        <p class="s" style="margin:2px 0 8px">Switch a part off to leave it out today.</p>
+        <div class="sec"><span class="n">1</span><div class="tx"><b>What I'd like from today</b><span>Printed first · add your questions</span></div><button class="sw on" role="switch" aria-checked="true" aria-label="Include"></button></div>
+        <div class="sec"><span class="n">2</span><div class="tx"><b>Pain levels</b><span>18 days · highest 9 · by month</span></div><button class="sw on" role="switch" aria-checked="true" aria-label="Include"></button></div>
+        <div class="sec"><span class="n">3</span><div class="tx"><b>Where in my body</b><span>Lower tummy 10 days · legs 4</span></div><button class="sw on" role="switch" aria-checked="true" aria-label="Include"></button></div>
+        <div class="sec"><span class="n">4</span><div class="tx"><b>Medicines and treatments</b><span>3 tried since 2015</span></div><button class="sw on" role="switch" aria-checked="true" aria-label="Include"></button></div>
+        <div class="sec"><span class="n">5</span><div class="tx"><b>Bleeding and cycle</b><span>4 periods · 28 days between starts</span></div><button class="sw on" role="switch" aria-checked="true" aria-label="Include"></button></div>
+        <div class="sec"><span class="n">6</span><div class="tx"><b>Blood tests and hormones</b><span>Not added yet</span></div><button class="sw" role="switch" aria-checked="false" aria-label="Include"></button></div>
+        <div class="sec"><span class="n">7</span><div class="tx"><b>What I've been told before</b><span>2015, 2018, 2020</span></div><button class="sw on" role="switch" aria-checked="true" aria-label="Include"></button></div>
+        <p class="s" style="font-size:13px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px">Recorded by the patient in Zeeba Health, 26 June to 24 September 2026. Not a clinical record. Not checked by a clinician. Zeeba can't diagnose.</p>
+      </div>
+    </div>
+  </div>
+  <div class="dock" style="bottom:84px;padding:10px 12px 12px"><div style="display:flex;gap:8px;align-items:center"><button class="btn" style="flex:1"><svg><use href="#i-doc"/></svg>Save PDF</button><button class="rnd" aria-label="Print"><svg><use href="#i-print"/></svg><span>Print</span></button><button class="rnd" aria-label="Show on my phone"><svg><use href="#i-phone"/></svg><span>Show</span></button><button class="rnd" aria-label="Share a link"><svg><use href="#i-share"/></svg><span>Share</span></button></div></div>
+  <div class="tabbar"><button><svg><use href="#i-sun"/></svg>Today</button><button><svg><use href="#i-bars"/></svg>Evidence</button><button class="on"><svg><use href="#i-doc"/></svg>Doctor</button></div>
+</div></div><div class="cap">6 For my doctor</div></div>
+
+<!-- 7 BLOOD TESTS -->
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>
+  <div class="scroll">
+    <div class="hd" style="padding-bottom:58px;margin-bottom:-50px">
+      <div class="bar"><button class="ic"><svg><use href="#i-back"/></svg>Report</button><button class="helpb">Help</button></div>
+      <h2 style="font-size:24px">Blood tests and hormones</h2>
+    </div>
+    <div class="paper">
+      <div class="head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px"><p class="s" style="color:var(--ink)"><b>Sample.</b> Zeeba shows what you typed and never judges it.</p><button class="btn" style="width:auto;min-height:44px;padding:0 16px;font-size:16px;white-space:nowrap"><svg><use href="#i-plus"/></svg>Add</button></div>
+      <div class="body" style="padding:8px 16px 6px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><p class="serif" style="font-size:19px;font-weight:700;color:var(--teal)">Haemoglobin (FBC)</p><button style="color:var(--teal);font-weight:600;font-size:16px;text-decoration:underline;min-height:44px;padding-left:16px">Edit</button></div>
+        <p style="margin:-4px 0 6px"><span class="num" style="font-size:34px">108</span> <span style="font-weight:600;font-size:17px">g/L</span></p>
+        <div class="row2"><span>Lab's range, as I copied it</span><span>115 to 165 g/L</span></div>
+        <div class="row2"><span>Date · on the pill?</span><span>3 September 2026 · no</span></div>
+        <button class="check on" role="checkbox" aria-checked="true" style="border-top:1px solid var(--line)"><i></i>My lab marked this outside its range</button>
+        <div style="border-top:2px solid var(--line);margin:0 0 6px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><p class="serif" style="font-size:19px;font-weight:700;color:var(--teal)">Ferritin</p><button style="color:var(--teal);font-weight:600;font-size:16px;text-decoration:underline;min-height:44px;padding-left:16px">Edit</button></div>
+        <p style="margin:-4px 0 6px"><span class="num" style="font-size:34px">9</span> <span style="font-weight:600;font-size:17px">µg/L</span></p>
+        <div class="row2"><span>Lab's range, as I copied it</span><span>13 to 150 µg/L</span></div>
+        <div class="row2"><span>Date · on the pill?</span><span>3 September 2026 · no</span></div>
+        <button class="check on" role="checkbox" aria-checked="true" style="border-top:1px solid var(--line)"><i></i>My lab marked this outside its range</button>
+        <p class="s" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0 4px;color:#3A5057"><span>Part 6 of your report</span><span>2 results</span></p>
+      </div>
+    </div>
+    <button class="panel blush" style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;margin-top:96px"><span><span class="s" style="display:block;color:var(--ink)">A reading page, the same for everyone. It does not use your results.</span><span class="serif" style="display:block;font-size:20px;font-weight:700;color:var(--teal);margin-top:2px">What doctors look for</span></span><svg width="18" height="18" style="color:var(--teal)"><use href="#i-chev"/></svg></button>
+    <p class="foot">Zeeba keeps your own record. It can't diagnose and it is not medical advice. Talk to a doctor before making medical decisions.</p>
+  </div>
+  <div class="tabbar"><button><svg><use href="#i-sun"/></svg>Today</button><button><svg><use href="#i-bars"/></svg>Evidence</button><button class="on"><svg><use href="#i-doc"/></svg>Doctor</button></div>
+</div></div><div class="cap">7 Blood tests and hormones</div></div>
+
+</div>
+<script>
+var T = {
+  ink:'#16323A', sub:'#4B6168', grid:'#B9C6C3', empty:'#EDEAE5', tick:'#B9C1BF', dot:'#A9C9C3',
+  bleed:'#C2452D', bleedText:'#9A3521', stop:'#0B4F5C', tickOn:'#5B2A6E',
+  figLine:'#16323A', figSkin:'#FBF8F4', zone:'#E6D6EA', zoneOn:'#5B2A6E', zoneText:'#16323A', heatText4:'#16323A',
+  numFont:'-apple-system,\'SF Pro Text\',system-ui,sans-serif', gridR:4, monthW:40,
+  ringColor:'#0B4F5C', ringTrack:'#D9DEDC',
+  pain:function(v){ return v >= 7 ? ['#5B2A6E','#fff'] : v >= 4 ? ['#C9A9D3','#16323A'] : ['#E6D6EA','#16323A']; },
+  heat:function(n){ return n >= 7 ? '#5B2A6E' : n >= 4 ? '#C9A9D3' : '#E6D6EA'; }
+};
+/*COMMON_JS*/
+</script>
+</body>
+</html>

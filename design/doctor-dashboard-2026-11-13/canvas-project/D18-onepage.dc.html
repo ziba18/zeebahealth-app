@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: clinician one-pager</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 14px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<article aria-label="The summary your doctor sees" style="background: #FFFFFF; border-radius: 20px; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #000000; padding-bottom: 8px">
+<span style="font-size: 17px; font-weight: 700">Sam · symptom summary</span>
+<span style="font-size: 12px; color: #6C6C72">28 Aug – 24 Sep 2026</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div><div style="font-size: 26px; font-weight: 700; letter-spacing: -0.4px">10<span style="font-size: 14px; font-weight: 400; color: #6C6C72"> / 28</span></div><div style="font-size: 12px; line-height: 15px; color: #6C6C72">days with symptoms</div></div>
+<div><div style="font-size: 26px; font-weight: 700; letter-spacing: -0.4px">7</div><div style="font-size: 12px; line-height: 15px; color: #6C6C72">days at 7/10 or worse</div></div>
+<div><div style="font-size: 26px; font-weight: 700; letter-spacing: -0.4px">6</div><div style="font-size: 12px; line-height: 15px; color: #6C6C72">days of bleeding</div></div>
+</div>
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: #6C6C72; margin-bottom: 6px">PAIN OUT OF 10, BY DAY</div>
+<div role="img" aria-label="Pain by day for 28 days with a dashed line at 7; seven days reach it." style="height: 100px; position: relative; border-bottom: 1px solid #C7C7CC">
+<div style="position: absolute; left: 0; right: 0; top: 30px; border-top: 1.5px dashed #8E8E93"></div>
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 3px; align-items: end">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="28"><span style="height: {{d.h}}; border-radius: 3px 3px 0 0; background: {{d.c}}"></span></sc-for>
+</div>
+</div>
+<div role="img" aria-label="Bleeding on six days in a row near the start." style="display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 3px; margin-top: 4px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="28"><span style="height: 6px; border-radius: 2px; background: {{d.bleed}}"></span></sc-for>
+</div>
+<div style="display: flex; gap: 12px; margin-top: 8px; font-size: 12px; color: #3A3A3C"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #C81E55"></span>7/10 or worse</span><span style="display: flex; align-items: center; gap: 5px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #EE9BB3"></span>Below 7</span><span style="display: flex; align-items: center; gap: 5px"><span style="width: 9px; height: 9px; border-radius: 3px; background: #2A6FDB"></span>Bleeding</span></div>
+</div>
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.5px; color: #6C6C72; margin-bottom: 6px">WHERE, OUT OF 10 SYMPTOM DAYS</div>
+<div style="display: grid; grid-template-columns: 124px minmax(0, 1fr) 24px; gap: 6px 8px; align-items: center; font-size: 14px">
+<span>Lower tummy, centre</span><span style="height: 12px; background: #C81E55; border-radius: 0 4px 4px 0"></span><span style="font-weight: 700; text-align: right">10</span>
+<span>Legs</span><span style="height: 12px; display: block"><span style="display: block; height: 12px; width: 40%; background: #C81E55; border-radius: 0 4px 4px 0"></span></span><span style="font-weight: 700; text-align: right">4</span>
+</div>
+</div>
+</article>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; position: absolute; left: 20px; bottom: 100px; width: 350px">
+<button style="height: 54px; border: 0; border-radius: 27px; background: #FFFFFF; color: #000000; font: 600 17px -apple-system, system-ui, sans-serif">Show on screen</button>
+<button style="height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share PDF</button>
+</div>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = [0,5,0,0,8,9,0,0,0,4,7,0,0,0,0,8,7,0,0,6,0,0,0,0,0,0,8,9];
+return { days: p.map(function (v, i) { return { h: (v * 10) + 'px', c: v >= 7 ? '#C81E55' : '#EE9BB3', bleed: i >= 2 && i <= 7 ? '#2A6FDB' : '#E9E9EE' }; }) };
+}
+}
+</script>
+</body>
+</html>

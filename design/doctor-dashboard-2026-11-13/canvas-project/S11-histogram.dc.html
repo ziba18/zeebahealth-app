@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: which numbers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 16px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">HOW STRONG · 10 SYMPTOM DAYS</p>
+<h2 style="margin: 4px 0 14px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">8 out of 10 was my most common number.</h2>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 22px 16px 14px">
+<div role="img" aria-label="Number of days at each pain score. One day each at 4, 5 and 6. Two days at 7, three at 8, two at 9." style="height: 170px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; align-items: end; border-bottom: 1px solid #C7C7CC">
+<sc-for list="{{bins}}" as="b" hint-placeholder-count="10">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-size: 13px; font-weight: 600">{{b.label}}</span>
+<div style="width: 100%; height: {{b.h}}; background: {{b.c}}; border-radius: 4px 4px 0 0"></div>
+</div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 6px; font-size: 13px; font-weight: 600; text-align: center; color: #3A3A3C"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+<div style="text-align: center; font-size: 12px; color: #6C6C72; margin-top: 2px">Pain out of 10</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #EFEFF2; font-size: 13px; color: #3A3A3C">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C81E55"></span>7 or above · 7 days</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #EE9BB3"></span>Below 7 · 3 days</span>
+</div>
+</section>
+<p style="margin: 12px 4px 0; font-size: 13px; line-height: 18px; color: #6C6C72">The number above each column is how many days had that score.</p>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var n = [0,0,0,1,1,1,2,3,2,0];
+return { bins: n.map(function (v, i) { return { h: (v * 44) + 'px', c: i >= 6 ? '#C81E55' : '#EE9BB3', label: v ? String(v) : '' }; }) };
+}
+}
+</script>
+</body>
+</html>

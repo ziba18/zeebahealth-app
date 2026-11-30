@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: Flo style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#D6336C}a:hover{color:#A82454}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: linear-gradient(180deg, #F3E3EC 0%, #EADCF8 100%); color: #2B2140; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 62px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 11px; font-weight: 700; color: #6B5E85">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+<div><div>{{d.wd}}</div><div style="margin: 6px auto 0; width: 34px; height: 34px; border-radius: 17px; background: {{d.bg}}; color: {{d.fg}}; border: {{d.bd}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 15px">{{d.n}}</div></div>
+</sc-for>
+</div>
+<div style="width: 268px; height: 268px; margin: 4px auto 0; border-radius: 134px; background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #FFF4F7 60%, #FBDCE6 100%); box-shadow: 0 20px 40px -18px rgba(214,51,108,0.45), inset 0 0 0 10px rgba(255,255,255,0.7); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<div style="font-size: 17px; font-weight: 600">Symptoms on</div>
+<div style="font-size: 56px; line-height: 60px; font-weight: 800; letter-spacing: -1px">10 days</div>
+<div style="font-size: 15px; color: #6B5E85">of the last 28</div>
+<button style="margin-top: 14px; height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: #F0527F; color: #FFFFFF; font: 700 15px -apple-system, system-ui, sans-serif">Share my report</button>
+</div>
+<div style="font-size: 18px; font-weight: 700; margin-top: 2px">My insights · last 28 days</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFFFFF; border: 2px solid #F0527F; border-radius: 16px; overflow: hidden"><div style="padding: 10px 10px 6px; font-size: 13px; font-weight: 700">Strong pain</div><div style="background: #FBDCE6; padding: 12px 10px; font-size: 24px; font-weight: 800">7 <span style="font-size: 13px; font-weight: 600">days</span></div></div>
+<div style="background: #FFFFFF; border: 2px solid #9B7BE0; border-radius: 16px; overflow: hidden"><div style="padding: 10px 10px 6px; font-size: 13px; font-weight: 700">Stopped me</div><div style="background: #E6DBFA; padding: 12px 10px; font-size: 24px; font-weight: 800">7 <span style="font-size: 13px; font-weight: 600">days</span></div></div>
+<div style="background: #FFFFFF; border: 2px solid #2BB3A3; border-radius: 16px; overflow: hidden"><div style="padding: 10px 10px 6px; font-size: 13px; font-weight: 700">Bleeding</div><div style="background: #D3F2EE; padding: 12px 10px; font-size: 24px; font-weight: 800">6 <span style="font-size: 13px; font-weight: 600">days</span></div></div>
+</div>
+<section style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; border: 4px solid #F0527F; box-sizing: border-box"></span><div style="flex: 1"><div style="font-size: 16px; font-weight: 700">Average pain 7.5 out of 10</div><div style="font-size: 13px; color: #6B5E85">Up from 6.2 the month before</div></div><span style="color: #6B5E85">›</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; border: 4px solid #9B7BE0; box-sizing: border-box"></span><div style="flex: 1"><div style="font-size: 16px; font-weight: 700">Lower tummy on all 10 days</div><div style="font-size: 13px; color: #6B5E85">Legs as well on 4</div></div><span style="color: #6B5E85">›</span></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var wd = ['F', 'S', 'S', 'M', 'T', 'W', 'T'], n = [18, 19, 20, 21, 22, 23, 24], p = [0, 7, 0, 8, 0, 8, 9];
+return { week: n.map(function (x, i) { var hi = p[i] > 0, today = i === 6; return { wd: wd[i], n: String(x), bg: today ? '#F0527F' : hi ? '#FBDCE6' : 'transparent', fg: today ? '#FFFFFF' : '#2B2140', bd: !today && i < 6 ? '1.5px dashed #F0527F' : '0' }; }) };
+}
+}
+</script>
+</body>
+</html>

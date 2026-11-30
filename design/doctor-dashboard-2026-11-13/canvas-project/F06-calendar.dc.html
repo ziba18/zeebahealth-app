@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: calendar heat map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 16px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">28 AUG – 24 SEP</p>
+<h2 style="margin: 4px 0 14px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">Symptoms on 10 of the last 28 days.</h2>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 16px">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 12px; font-weight: 600; color: #6C6C72; text-align: center; margin-bottom: 8px"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+<div role="img" aria-label="Calendar of 28 August to 24 September. Ten days are shaded for symptoms, seven of them dark for 7 out of 10 or worse. A blue dot marks six bleeding days." style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+<div style="height: 42px; border-radius: 10px; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: 600">
+<span>{{c.n}}</span>
+<span style="width: 6px; height: 6px; border-radius: 3px; background: {{c.dot}}; box-shadow: 0 0 0 1.5px {{c.ring}}"></span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #EFEFF2; font-size: 13px; color: #3A3A3C">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C81E55"></span>7/10 or worse · 7</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #F6C9D6"></span>Below 7 · 3</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2A6FDB"></span>Bleeding · 6</span>
+</div>
+</section>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = [0,5,0,0,8,9,0,0,0,4,7,0,0,0,0,8,7,0,0,6,0,0,0,0,0,0,8,9];
+var cells = [];
+for (var b = 0; b < 4; b++) cells.push({ n: '', bg: 'transparent', fg: '#000000', dot: 'transparent', ring: 'transparent' });
+p.forEach(function (v, i) {
+var n = i < 4 ? 28 + i : i - 3, bleed = i >= 2 && i <= 7;
+cells.push({ n: String(n), bg: v >= 7 ? '#C81E55' : v ? '#F6C9D6' : '#F2F2F7', fg: v >= 7 ? '#FFFFFF' : v ? '#000000' : '#6C6C72', dot: bleed ? '#2A6FDB' : 'transparent', ring: bleed ? '#FFFFFF' : 'transparent' });
+});
+for (var e = 0; e < 3; e++) cells.push({ n: '', bg: 'transparent', fg: '#000000', dot: 'transparent', ring: 'transparent' });
+return { cells: cells };
+}
+}
+</script>
+</body>
+</html>

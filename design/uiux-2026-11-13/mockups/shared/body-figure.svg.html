@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Zeeba body figure (shared)</title>
+<!--
+USAGE (agent D, 13 Nov 2026). Our own drawing; zones follow research/01-clinical.md section 10.3.
+1. Copy the <style> block and one or both <svg> elements into your file; recolour with the five CSS variables on .bf.
+2. Add class "on" to a .bf-zone to select it (the script at the bottom shows the toggle); for a heat map set style="fill:..." on the zone and put a <text> digit on it.
+3. The picture is drawn facing her, so "your right" sits on the left of the front view; keep the Front / Back labels and a tappable list of the same zone names as the 44 px alternative (zones are small).
+-->
+<style>
+.bf{--bf-skin:#F1EFEA;--bf-line:#8C95A1;--bf-zone:rgba(255,255,255,.75);--bf-zone-line:#5A6573;--bf-on:#C81E55;display:inline-flex;gap:24px;font:13px -apple-system,system-ui,sans-serif;color:#5A6573}
+.bf figure{margin:0;display:flex;flex-direction:column;align-items:center}
+.bf-out{fill:var(--bf-line);stroke:var(--bf-line);stroke-width:1.6;stroke-linejoin:round}  /* outline pass */
+.bf-fill{fill:var(--bf-skin)}                                                           /* fill pass, hides inner joins */
+.bf-detail{fill:none;stroke:var(--bf-line);stroke-width:1;stroke-linecap:round;opacity:.8}
+.bf-zone{fill:var(--bf-zone);stroke:var(--bf-zone-line);stroke-width:1.1;stroke-dasharray:2.5 2;cursor:pointer}
+.bf-zone.on{fill:var(--bf-on);stroke:var(--bf-on);stroke-dasharray:none}
+</style>
+<div class="bf">
+ <figure><svg viewBox="0 0 120 280" width="180" height="420" role="group" aria-label="Body, front">
+  <ellipse class="bf-out" cx="60" cy="21" rx="12.5" ry="14.5"/><rect class="bf-out" x="54" y="32" width="12" height="16"/><path class="bf-out" d="M35 50Q60 43 85 50C87 70 80 88 79 104C78 120 87 130 86 148Q60 158 34 148C33 130 42 120 41 104C40 88 33 70 35 50Z"/><path class="bf-out" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-out" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/><g transform="translate(120 0) scale(-1 1)"><path class="bf-out" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-out" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/></g><ellipse class="bf-fill" cx="60" cy="21" rx="12.5" ry="14.5"/><rect class="bf-fill" x="54" y="32" width="12" height="16"/><path class="bf-fill" d="M35 50Q60 43 85 50C87 70 80 88 79 104C78 120 87 130 86 148Q60 158 34 148C33 130 42 120 41 104C40 88 33 70 35 50Z"/><path class="bf-fill" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-fill" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/><g transform="translate(120 0) scale(-1 1)"><path class="bf-fill" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-fill" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/></g>
+  <path class="bf-detail" d="M49 70Q54 74 59 70M61 70Q66 74 71 70M60 108v2M46 136Q60 150 74 136"/>
+  <g class="bf-zone" data-zone="shoulder" role="button" aria-label="Shoulder tip"><title>Shoulder tip</title><circle cx="36" cy="54" r="5.5"/><circle cx="84" cy="54" r="5.5"/></g>
+  <g class="bf-zone" data-zone="chest" role="button" aria-label="Chest"><title>Chest</title><ellipse cx="60" cy="66" rx="14" ry="8"/></g>
+  <g class="bf-zone" data-zone="upper" role="button" aria-label="Upper tummy or bloating"><title>Upper tummy or bloating</title><ellipse cx="60" cy="96" rx="14" ry="8.5"/></g>
+  <g class="bf-zone" data-zone="tummy-right" role="button" aria-label="Lower tummy, your right"><title>Lower tummy, your right</title><circle cx="46.5" cy="118" r="6.800"/></g>
+  <g class="bf-zone" data-zone="tummy-middle" role="button" aria-label="Lower tummy, middle"><title>Lower tummy, middle</title><circle cx="60" cy="119" r="6.800"/></g>
+  <g class="bf-zone" data-zone="tummy-left" role="button" aria-label="Lower tummy, your left"><title>Lower tummy, your left</title><circle cx="73.500" cy="118" r="6.800"/></g>
+  <g class="bf-zone" data-zone="bladder" role="button" aria-label="Bladder, low down"><title>Bladder, low down</title><ellipse cx="60" cy="132.500" rx="7" ry="4.800"/></g>
+  <g class="bf-zone" data-zone="deep" role="button" aria-label="Vagina or deep inside"><title>Vagina or deep inside</title><ellipse cx="60" cy="144" rx="6" ry="4.800"/></g>
+  <g class="bf-zone" data-zone="legs" role="button" aria-label="Thighs or legs"><title>Thighs or legs</title><ellipse cx="46" cy="190" rx="8" ry="24"/><ellipse cx="74" cy="190" rx="8" ry="24"/></g>
+ </svg><figcaption>Front</figcaption></figure>
+ <figure><svg viewBox="0 0 120 280" width="180" height="420" role="group" aria-label="Body, back">
+  <ellipse class="bf-out" cx="60" cy="21" rx="12.5" ry="14.5"/><rect class="bf-out" x="54" y="32" width="12" height="16"/><path class="bf-out" d="M35 50Q60 43 85 50C87 70 80 88 79 104C78 120 87 130 86 148Q60 158 34 148C33 130 42 120 41 104C40 88 33 70 35 50Z"/><path class="bf-out" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-out" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/><g transform="translate(120 0) scale(-1 1)"><path class="bf-out" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-out" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/></g><ellipse class="bf-fill" cx="60" cy="21" rx="12.5" ry="14.5"/><rect class="bf-fill" x="54" y="32" width="12" height="16"/><path class="bf-fill" d="M35 50Q60 43 85 50C87 70 80 88 79 104C78 120 87 130 86 148Q60 158 34 148C33 130 42 120 41 104C40 88 33 70 35 50Z"/><path class="bf-fill" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-fill" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/><g transform="translate(120 0) scale(-1 1)"><path class="bf-fill" d="M35 50C25 51 21 60 21 73L17 128C16 141 27 142 28.5 131L37 80Z"/><path class="bf-fill" d="M34 142C32 170 37 196 39.5 214C41 232 42 250 43 265C44 274 55.5 274 55.5 265C56.500 240 58.500 200 60 150L60 142Z"/></g>
+  <path class="bf-detail" d="M60 50V132M47 62Q52 72 48 82M73 62Q68 72 72 82M46 150Q53 156 60 150Q67 156 74 150"/>
+  <g class="bf-zone" data-zone="shoulder" role="button" aria-label="Shoulder tip"><title>Shoulder tip</title><circle cx="36" cy="54" r="5.5"/><circle cx="84" cy="54" r="5.5"/></g>
+  <g class="bf-zone" data-zone="lower-back" role="button" aria-label="Lower back"><title>Lower back</title><ellipse cx="60" cy="110" rx="17" ry="8.5"/></g>
+  <g class="bf-zone" data-zone="hips" role="button" aria-label="Hips"><title>Hips</title><ellipse cx="42" cy="130" rx="6" ry="8"/><ellipse cx="78" cy="130" rx="6" ry="8"/></g>
+  <g class="bf-zone" data-zone="bottom" role="button" aria-label="Bottom or back passage"><title>Bottom or back passage</title><ellipse cx="60" cy="141" rx="11" ry="8"/></g>
+  <g class="bf-zone" data-zone="legs" role="button" aria-label="Thighs or legs"><title>Thighs or legs</title><ellipse cx="46" cy="190" rx="8" ry="24"/><ellipse cx="74" cy="190" rx="8" ry="24"/></g>
+ </svg><figcaption>Back</figcaption></figure>
+</div>
+<script>
+document.querySelectorAll('.bf-zone').forEach(z=>z.onclick=()=>{const on=!z.classList.contains('on');document.querySelectorAll('.bf-zone[data-zone="'+z.dataset.zone+'"]').forEach(x=>x.classList.toggle('on',on))});
+</script>

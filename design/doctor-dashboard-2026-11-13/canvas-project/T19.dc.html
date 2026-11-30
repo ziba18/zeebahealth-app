@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: Gentler Streak style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#E4572E}a:hover{color:#B8421F}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: linear-gradient(180deg, #CFEFE0 0%, #EAF7EF 30%, #FFFFFF 62%); color: #0F2A3D; font-family: -apple-system, 'SF Pro Rounded', system-ui, 'Helvetica Neue', sans-serif; padding: 64px 18px 0; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px">Hi Sam,</span><span style="font-size: 13px; background: #FFFFFF; border-radius: 14px; padding: 5px 12px; font-weight: 600">12 weeks ⌄</span></div>
+<h1 style="margin: 4px 0 0; font-size: 28px; line-height: 33px; font-weight: 800; letter-spacing: -0.3px">More symptom days than your usual</h1>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 21px">For ten weeks you had about one symptom day a week. The last two weeks had four each. That is worth showing your doctor.</p>
+<svg role="img" aria-label="Symptom days per week for 12 weeks. A green band marks your usual 0 to 2 days. The last two weeks rise above it to 4." viewBox="0 0 354 190" width="354" height="190" style="display: block; margin-top: 14px">
+<rect x="0" y="96" width="354" height="74" fill="#2FBF71" fill-opacity="0.28"></rect>
+<line x1="0" y1="170" x2="354" y2="170" stroke="#0F2A3D" stroke-opacity="0.25" stroke-width="1"></line>
+<g stroke="#F2B63C" stroke-width="5" stroke-linecap="round"><line x1="0" y1="180" x2="354" y2="180" stroke-dasharray="14 12"></line></g>
+<polyline points="12,133 42,170 72,133 102,133 132,133 162,133 192,133 222,96 252,133 282,133 312,22 342,22" fill="none" stroke="#0F2A3D" stroke-width="2"></polyline>
+<g fill="#0F2A3D"><circle cx="12" cy="133" r="3"></circle><circle cx="42" cy="170" r="3"></circle><circle cx="72" cy="133" r="3"></circle><circle cx="102" cy="133" r="3"></circle><circle cx="132" cy="133" r="3"></circle><circle cx="162" cy="133" r="3"></circle><circle cx="192" cy="133" r="3"></circle><circle cx="222" cy="96" r="3"></circle><circle cx="252" cy="133" r="3"></circle><circle cx="282" cy="133" r="3"></circle></g>
+<circle cx="312" cy="22" r="6" fill="#E4572E"></circle><circle cx="342" cy="22" r="8" fill="#E4572E" stroke="#FFFFFF" stroke-width="3"></circle>
+<text x="6" y="112" font-size="11" fill="#1E7A46" font-weight="700">YOUR USUAL</text><text x="336" y="12" font-size="12" fill="#0F2A3D" font-weight="700" text-anchor="end">4 days</text>
+</svg>
+<div style="display: flex; gap: 8px; margin-top: 12px"><span style="background: #FFF1EC; color: #B8421F; font-size: 14px; font-weight: 700; border-radius: 16px; padding: 8px 14px">Above your usual</span><span style="background: #F2F4F6; font-size: 14px; font-weight: 600; border-radius: 16px; padding: 8px 14px">Sept</span><span style="background: #F2F4F6; font-size: 14px; font-weight: 600; border-radius: 16px; padding: 8px 14px">Aug</span></div>
+<div style="font-size: 18px; font-weight: 800; margin: 20px 0 8px">The last 28 days</div>
+<section style="background: #FFFFFF; border-radius: 20px; box-shadow: 0 8px 24px -14px rgba(15,42,61,0.35); padding: 4px 16px">
+<div style="display: flex; align-items: center; gap: 12px; height: 60px; border-bottom: 1px solid #EEF1F3"><div style="flex: 1"><div style="font-size: 20px; font-weight: 800">7.5<span style="font-size: 13px; font-weight: 600"> out of 10</span></div><div style="font-size: 13px; color: #B8421F; font-weight: 700">● Higher than before (6.2)</div></div><span style="font-size: 13px; color: #5B6B77">Average pain ›</span></div>
+<div style="display: flex; align-items: center; gap: 12px; height: 60px"><div style="flex: 1"><div style="font-size: 20px; font-weight: 800">7<span style="font-size: 13px; font-weight: 600"> of 10 days</span></div><div style="font-size: 13px; color: #5B6B77; font-weight: 700">● It stopped me doing things</div></div><span style="font-size: 13px; color: #5B6B77">In my words ›</span></div>
+</section>
+<button style="height: 54px; border: 0; border-radius: 27px; background: #0F2A3D; color: #FFFFFF; font: 700 17px -apple-system, system-ui, sans-serif; margin-top: 18px">Share with my doctor</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

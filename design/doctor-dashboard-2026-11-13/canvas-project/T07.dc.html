@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: Daylio style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0C7A43}a:hover{color:#095C33}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #22B573; color: #1F2A24; font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, 'Helvetica Neue', sans-serif; padding: 62px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; color: #FFFFFF; text-align: center">For my doctor</h1>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px"><span style="font-size: 20px; font-weight: 800">September</span><span style="font-size: 13px; color: #5C6B62">10 symptom days</span></div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 11px; font-weight: 700; color: #5C6B62; text-align: center; margin-bottom: 6px"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+<div role="img" aria-label="September calendar. Ten days are coloured for symptoms; seven of them red for 7 out of 10 or worse." style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+<div style="height: 40px; border-radius: 12px; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{c.t}}</div>
+</sc-for>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 16px">
+<div style="font-size: 16px; font-weight: 800; margin-bottom: 12px">Pain count · last 28 days</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center">
+<div><span style="display: flex; width: 58px; height: 58px; margin: 0 auto; border-radius: 29px; background: #FF5A5F; color: #FFFFFF; font-size: 24px; font-weight: 800; align-items: center; justify-content: center">7</span><div style="font-size: 13px; font-weight: 700; margin-top: 6px; color: #C22F35">7/10 or worse</div></div>
+<div><span style="display: flex; width: 58px; height: 58px; margin: 0 auto; border-radius: 29px; background: #FFB020; color: #1F2A24; font-size: 24px; font-weight: 800; align-items: center; justify-content: center">3</span><div style="font-size: 13px; font-weight: 700; margin-top: 6px; color: #8A5A00">below 7</div></div>
+<div><span style="display: flex; width: 58px; height: 58px; margin: 0 auto; border-radius: 29px; background: #E4EBE7; color: #1F2A24; font-size: 24px; font-weight: 800; align-items: center; justify-content: center">18</span><div style="font-size: 13px; font-weight: 700; margin-top: 6px; color: #5C6B62">no note</div></div>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 16px">
+<div style="font-size: 16px; font-weight: 800; margin-bottom: 10px">Often together</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="background: #E8F8F0; border-radius: 16px; padding: 7px 12px; font-size: 14px; font-weight: 700">Lower tummy ×10</span>
+<span style="background: #E8F8F0; border-radius: 16px; padding: 7px 12px; font-size: 14px; font-weight: 700">Stopped me ×7</span>
+<span style="background: #E8F8F0; border-radius: 16px; padding: 7px 12px; font-size: 14px; font-weight: 700">Legs ×4</span>
+<span style="background: #E8F8F0; border-radius: 16px; padding: 7px 12px; font-size: 14px; font-weight: 700">Bleeding ×3</span>
+</div>
+</section>
+<button style="height: 54px; border: 0; border-radius: 27px; background: #FFFFFF; color: #0C7A43; font: 800 17px ui-rounded, -apple-system, system-ui, sans-serif">Share with my doctor</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var pain = {2: 8, 7: 6, 11: 6, 13: 8, 15: 6, 17: 9, 19: 7, 21: 8, 23: 8, 24: 9};
+var cells = [{ t: '', bg: 'transparent', fg: '#1F2A24' }];
+for (var d = 1; d <= 30; d++) {
+var v = pain[d];
+cells.push({ t: v ? String(v) : String(d), bg: v >= 7 ? '#FF5A5F' : v ? '#FFB020' : d <= 24 ? '#E4EBE7' : '#F5F7F6', fg: v >= 7 ? '#FFFFFF' : v ? '#1F2A24' : d <= 24 ? '#5C6B62' : '#B4BFB9' });
+}
+return { cells: cells };
+}
+}
+</script>
+</body>
+</html>

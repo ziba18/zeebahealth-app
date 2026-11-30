@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: bright and simple</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 1700px; box-sizing: border-box; position: relative; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 60px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.5px">For my doctor</h1>
+<span aria-hidden="true" style="width: 46px; height: 46px; border-radius: 23px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px">S</span>
+</div>
+<section style="background: #FFFFFF; border-radius: 28px; overflow: hidden; box-shadow: 0 18px 30px -22px rgba(60,40,30,0.45)">
+<div style="position: relative; height: 236px">
+<img src="/_blob/1370232ed9521e23cc925f43a82bf9d0" alt="A woman wrapped in a blanket on a sofa, holding a mug" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+<div style="position: absolute; left: 14px; top: 14px; height: 36px; padding: 0 14px; border-radius: 18px; background: rgba(255,255,255,0.92); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #C81E55"></span>Appointment today</div>
+</div>
+<div style="padding: 18px 20px 20px">
+<h2 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.4px">Symptoms on <span style="color: #C81E55">10 of the last 28 days.</span></h2>
+<p style="margin: 6px 0 0; font-size: 17px; line-height: 23px; color: #3A3A3C">7 of them at 7 out of 10 or worse. That is twice as many days as the month before.</p>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 18px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: #C81E55">SYMPTOM DAYS</span>
+<div role="group" aria-label="Time range" style="display: flex; background: #EFEFF4; border-radius: 16px; padding: 3px">
+<button aria-pressed="{{is4}}" onClick="{{pick4}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 13px; background: {{bg4}}; color: #000000; font: 600 13px -apple-system, system-ui, sans-serif; white-space: nowrap; box-shadow: {{sh4}}; cursor: pointer">4 weeks</button>
+<button aria-pressed="{{is3}}" onClick="{{pick3}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 13px; background: {{bg3}}; color: #000000; font: 600 13px -apple-system, system-ui, sans-serif; white-space: nowrap; box-shadow: {{sh3}}; cursor: pointer">3 months</button>
+</div>
+</div>
+<h3 style="margin: 10px 0 0; font-size: 21px; line-height: 26px; font-weight: 800; letter-spacing: -0.2px">{{headline}}</h3>
+<div role="img" aria-label="{{chartAria}}" style="display: flex; gap: 14px; align-items: flex-end; justify-content: space-around; height: 214px; margin-top: 6px; padding: 0 6px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; flex: 1">
+<div style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 6px">{{b.value}}</div>
+<div style="position: relative; width: 54px; height: {{b.h}}; border-radius: 24px; background: {{b.bg}}; box-shadow: {{b.sh}}"><span style="position: absolute; left: 11px; top: 10px; width: 10px; height: 40%; border-radius: 5px; background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0))"></span></div>
+</div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 14px; justify-content: space-around; padding: 12px 6px 0; text-align: center">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="4">
+<div style="flex: 1"><div style="font-size: 15px; font-weight: 700">{{b.label}}</div><div style="font-size: 12px; color: #6C6C72">{{b.sub}}</div></div>
+</sc-for>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 14px; display: flex; gap: 16px; align-items: stretch">
+<img src="/_blob/033d0de980582889b3fc7d7273b99371" alt="A woman by a window holding a cup" style="width: 124px; height: 190px; border-radius: 20px; object-fit: cover; object-position: 50% 45%">
+<div style="display: flex; flex-direction: column; justify-content: center; padding-right: 6px">
+<div style="font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: #C81E55">IN MY WORDS</div>
+<p style="margin: 8px 0 10px; font-family: 'New York', ui-serif, 'Iowan Old Style', Georgia, serif; font-style: italic; font-size: 21px; line-height: 28px">“I had to leave work and go home.”</p>
+<div style="display: flex; align-items: center; gap: 8px"><span style="height: 28px; padding: 0 11px; border-radius: 14px; background: #C81E55; color: #FFFFFF; font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-weight: 800; font-size: 15px; display: flex; align-items: center">8/10</span><span style="font-size: 14px; color: #6C6C72">Wed 23 Sep</span></div>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFFFFF; border-radius: 22px; padding: 16px"><div style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-size: 36px; line-height: 38px; font-weight: 800; color: #C81E55">7 <span style="font-size: 16px; color: #000000">of 10</span></div><div style="font-size: 14px; line-height: 19px; color: #3A3A3C; margin-top: 4px">days it stopped me doing things</div></div>
+<div style="background: #FFFFFF; border-radius: 22px; padding: 16px"><div style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-size: 36px; line-height: 38px; font-weight: 800; color: #C81E55">6 <span style="font-size: 16px; color: #000000">days</span></div><div style="font-size: 14px; line-height: 19px; color: #3A3A3C; margin-top: 4px">of bleeding, 18 to 23 Sep</div></div>
+</div>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 14px; display: flex; gap: 14px; align-items: center">
+<img src="/_blob/91a8a60b03a0fe367dcbb3fed475136a" alt="A doctor at her desk" style="width: 84px; height: 84px; border-radius: 20px; object-fit: cover; object-position: 38% 30%">
+<div>
+<div style="font-size: 19px; line-height: 24px; font-weight: 800">Your report is ready</div>
+<div style="font-size: 14px; color: #6C6C72; margin-top: 2px">3 pages · 18 notes since 26 Jun</div>
+</div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<button style="height: 56px; border: 0; border-radius: 28px; background: #C81E55; color: #FFFFFF; font: 700 17px -apple-system, system-ui, sans-serif; box-shadow: 0 10px 18px -8px rgba(200,30,85,0.6)">Share with my doctor</button>
+<button style="height: 52px; border: 0; border-radius: 26px; background: #FCE1E9; color: #C81E55; font: 700 17px -apple-system, system-ui, sans-serif">Show on my screen</button>
+</div>
+<p style="margin: 0; text-align: center; font-size: 13px; color: #6C6C72">Evidence, never a diagnosis.</p>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.86); border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 10px 28px rgba(0,0,0,0.10); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; box-sizing: border-box; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; display: flex; align-items: center; justify-content: center; border-radius: 27px">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; display: flex; align-items: center; justify-content: center; border-radius: 27px">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; display: flex; align-items: center; justify-content: center; border-radius: 27px; background: #FCE1E9">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this;
+var months = this.state && this.state.range === 'm';
+var lo = { bg: 'linear-gradient(180deg, #FFC9D8 0%, #F7A8BF 50%, #EE8AA8 100%)', sh: 'inset 5px 6px 10px rgba(255,255,255,0.5), inset -6px -8px 12px rgba(170,40,80,0.2), 0 14px 16px -8px rgba(230,110,150,0.5)' };
+var hi = { bg: 'linear-gradient(180deg, #F0527F 0%, #D92C63 50%, #B81550 100%)', sh: 'inset 5px 6px 10px rgba(255,255,255,0.4), inset -6px -8px 12px rgba(100,0,35,0.32), 0 14px 16px -8px rgba(200,30,85,0.55)' };
+var data = months
+? [['July', '4', 4, 10, lo, 'none at 7+'], ['August', '4', 4, 10, lo, '3 at 7+'], ['September', '10', 10, 10, hi, '7 at 7+']]
+: [['28 Aug', '1', 1, 4, lo, 'week from'], ['4 Sep', '1', 1, 4, lo, 'week from'], ['11 Sep', '4', 4, 4, hi, 'week from'], ['18 Sep', '4', 4, 4, hi, 'week from']];
+return {
+is4: months ? 'false' : 'true', is3: months ? 'true' : 'false',
+bg4: months ? 'transparent' : '#FFFFFF', bg3: months ? '#FFFFFF' : 'transparent',
+sh4: months ? 'none' : '0 1px 3px rgba(0,0,0,0.14)', sh3: months ? '0 1px 3px rgba(0,0,0,0.14)' : 'none',
+pick4: function () { self.setState({ range: 'w' }); },
+pick3: function () { self.setState({ range: 'm' }); },
+headline: months ? '4 days in July, 10 in September.' : '8 of the 10 days came in the last two weeks.',
+chartAria: months ? 'Symptom days by month: July 4, August 4, September 10.' : 'Symptom days by week: 1, 1, 4 and 4.',
+bars: data.map(function (d) { return { label: d[0], value: d[1], h: Math.round(24 + (d[2] / d[3]) * 126) + 'px', bg: d[4].bg, sh: d[4].sh, sub: d[5] }; })
+};
+}
+}
+</script>
+</body>
+</html>

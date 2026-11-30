@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 Gentle and tidy · Zeeba Health</title>
+<style>
+/*KITCSS*/
+:root{--bg:#FBF6F3;--ink:#1B1F5E;--ink2:#565A82;--line:#E7E4EC;--sky:#E6F1F4;--blush:#FBE6E2;--rasp:#C81E55;--pa:#D6EAEE;--pb:#9FCBD2;--pc:#2C7783;--pd:#134852;--moon:#A8382F;--bar:#58B5B0}
+.scr{background:linear-gradient(180deg,#FCEFEC 0,#FBF6F3 180px,#F3F7F8 100%);color:var(--ink);font-size:17px;line-height:1.4}
+.pad{padding:0 18px}
+.card{background:#fff;border-radius:20px;box-shadow:0 2px 12px rgba(27,31,94,.07);padding:16px}
+.mut{color:var(--ink2)}.sm{font-size:17px}
+h2.q{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.2px}
+.hd{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;margin-bottom:8px}
+.hd:before{content:"";width:4px;height:20px;border-radius:2px;background:var(--bar);flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:27px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;text-align:center}
+.btn.w{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.off,.btn:disabled{background:#E4E3EA;color:#5F6077}
+.btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.skip{display:flex;justify-content:center;align-items:center;min-height:48px;width:100%;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.hint{display:flex;gap:10px;align-items:center;background:var(--sky);border-radius:16px;padding:10px 12px;font-size:16px;line-height:1.35}
+.hint img{width:52px;height:52px;border-radius:16px;flex:none;background:#FBE6E2}
+.hint svg{width:20px;height:20px;flex:none;stroke:var(--ink2);fill:none;stroke-width:1.8}
+.lnk{color:var(--rasp);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* top bars */
+.top{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 10px}
+.top b{font-size:17px;font-weight:700}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.ib svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dots{display:flex;gap:7px;align-items:center;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#D5D3E0}.dots i.on{background:var(--ink);width:22px;border-radius:4px}.dots i.dn{background:var(--bar)}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 24px;background:linear-gradient(rgba(243,247,248,0),#F4F7F8 24%)}
+/* welcome */
+.hero{position:absolute;inset:0 0 auto 0;height:520px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:40% 30%;transform:scale(1.25);transform-origin:40% 45%}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:150px;background:linear-gradient(rgba(251,246,243,0),#FBF6F3)}
+.wel{position:absolute;left:14px;right:14px;bottom:20px;background:#fff;border-radius:28px;box-shadow:0 6px 30px rgba(27,31,94,.14);padding:22px 18px 16px}
+.wel .wr{position:absolute;top:16px;right:16px;width:56px;height:56px;border-radius:20px;background:#FBE6E2}
+.wel h1{font-size:30px;line-height:1.12;font-weight:600;letter-spacing:-.4px}
+.trust{display:flex;gap:6px;margin:12px 0 14px}
+.trust span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;text-align:center;line-height:1.2;background:#F5F7F9;border-radius:12px;padding:8px 2px}
+.trust svg{width:20px;height:20px;stroke:var(--pc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.samp{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;margin-top:2px}
+/* options */
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 16px;border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(27,31,94,.06);font-size:17px;font-weight:600;margin-bottom:10px;border:1.5px solid transparent}
+.opt i{width:24px;height:24px;border-radius:50%;border:1.5px solid #9D9FBA;flex:none;display:grid;place-items:center}
+.opt.on{border-color:var(--ink);background:#F4F5FB}
+.opt.on i{background:var(--ink);border-color:var(--ink)}
+.opt.on i:after,.pill.on:before{content:"";width:9px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+/* today */
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin:0 10px 12px;position:relative}
+.wd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 6px;border-radius:16px;min-height:86px}
+.wd small{font-size:13px;color:var(--ink2);font-weight:600}
+.wd b{font-size:16px;font-weight:600}
+.wd.td{background:#fff;box-shadow:0 2px 10px rgba(27,31,94,.1)}
+.wd.td b{color:var(--rasp)}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
+.dot.p-0{width:8px;height:8px;margin:10px;background:#D9D7E3}
+.dot.todo{background:#fff;border:1.5px dashed var(--rasp);color:var(--rasp);font-size:16px}
+.p-a{background:var(--pa);fill:var(--pa);color:var(--ink)}.p-b{background:var(--pb);fill:var(--pb);color:#0E2F36}.p-c{background:var(--pc);fill:var(--pc);color:#fff}.p-d{background:var(--pd);fill:var(--pd);color:#fff}
+.bl{width:12px;height:12px;fill:none;stroke:var(--moon);stroke-width:1.5}.bl.hv{fill:var(--moon)}.bl-sp{height:12px}
+.read{display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px}
+.read .n{text-align:center;flex:1}
+.read .n b{font-size:46px;font-weight:300;line-height:1;font-family:ui-rounded,"SF Pro Rounded",system-ui}
+.read .n span{display:block;font-size:15px;color:var(--ink2);font-weight:600}
+.stp{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:26px;font-weight:400;line-height:1;background:#fff}
+.scale{position:relative;height:56px;margin:4px -4px 0}
+.scale svg.wedge{position:absolute;inset:0;width:100%;height:100%}
+.scale .ks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(11,1fr)}
+.key{display:grid;place-items:center;height:56px}
+.key u{text-decoration:none;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;box-shadow:0 1px 3px rgba(27,31,94,.2)}
+.key.on u{width:34px;height:34px;background:var(--pd);color:#fff;font-size:16px;box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.25);position:relative;z-index:2}
+.anch{display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:var(--ink2);margin:4px 0 12px}
+.after{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--pc);font-size:16px;margin-top:10px}.after[hidden]{display:none}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 4px}
+.three div{text-align:center;padding:0 6px;border-left:1px solid var(--line);font-size:13px;color:var(--ink2);font-weight:600;line-height:1.25}
+.three div:first-child{border:0}
+.three b{display:block;font-size:22px;font-weight:600;color:var(--ink);font-family:ui-rounded,system-ui;line-height:1.15}
+.three b.t{font-size:16px;line-height:1.2;padding:3px 0 4px;font-family:inherit;font-weight:700}
+.addr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.addr button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;font-weight:600;text-align:center;line-height:1.15;min-height:76px}
+.addr i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.addr svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.safe{font-size:15px;color:var(--ink2);text-align:center;padding:14px 26px 110px;line-height:1.4}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:82px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 20px 0;z-index:4}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:600;color:#6B6E90;height:50px}
+.tab svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--ink);font-weight:800}.tab.on svg{stroke-width:2.3}
+.tab.on:after{content:"";width:18px;height:3px;border-radius:2px;background:var(--rasp);margin-top:-1px}
+.fab{position:absolute;right:16px;bottom:96px;height:52px;padding:0 18px 0 14px;border-radius:26px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 6px 16px rgba(27,31,94,.3);z-index:5}
+.fab svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* follow-up */
+.ftabs{display:flex;gap:4px;padding:0 12px 10px;overflow:hidden}
+.ftabs span{padding:8px 11px;border-radius:14px;font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.ftabs span.on{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 2px 8px rgba(27,31,94,.08)}
+.maps{display:flex;justify-content:center;gap:18px}
+.maps figure{text-align:center}.maps figcaption{font-size:15px;font-weight:700;color:var(--ink2)}
+.bm{width:116px;height:auto;display:block}
+.bm-fig *{fill:#F3E9E6}
+.bm-z{cursor:pointer}
+:root{--bm-line:#B9A9A6}.bm-z circle,.bm-z ellipse{fill:rgba(255,255,255,.85);stroke:#5B5F86;stroke-width:1.1;stroke-dasharray:2.5 2}
+.bm-z.on circle,.bm-z.on ellipse{fill:var(--pc);stroke:var(--pd);stroke-dasharray:none}
+.bm-n{font:700 13px ui-rounded,system-ui;fill:#fff}.bm-s{font:600 13px -apple-system,system-ui;fill:var(--ink2)}
+.pills{display:flex;flex-wrap:wrap;gap:8px 7px;margin-top:10px}
+.pill{min-height:44px;border-radius:22px;border:1.5px solid #9D9FBA;background:#fff;padding:0 13px;font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.pill.on:before{width:8px;height:4px;margin:0 2px 3px 0}
+.pill.alt{border-style:dashed;color:var(--ink2)}
+/* evidence */
+.say{background:#fff;border-radius:20px;padding:14px 16px;margin:0 18px 12px;font-size:20px;line-height:1.3;font-weight:500;box-shadow:0 2px 12px rgba(27,31,94,.07)}
+.say b{font-weight:800}
+.seg{display:flex;margin:0 18px 14px;border:1.5px solid var(--ink);border-radius:23px;overflow:hidden;background:#fff}
+.seg button{flex:1;min-height:44px;font-weight:700;font-size:16px;text-align:center;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.ch{margin:0 18px 14px}
+.ch .sum{font-size:16px;margin:-2px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:8px}
+.cal-h{text-align:center;font-size:13px;font-weight:700;color:var(--ink2);padding:3px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#F7F8FA}
+.cal-c{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:62px;padding:2px 0 3px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal-c.ble{background:#FDF1EF}
+.cal-d{font-size:13px;color:var(--ink2);font-weight:600;align-self:flex-start;padding-left:4px;white-space:nowrap}
+.cal .dot{width:27px;height:27px}
+.cal .dot.p-0{width:6px;height:6px;margin:10.500px;background:#E2E0EA}
+.lg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--ink2);margin-top:10px;align-items:center;font-weight:600}
+.lg span{display:inline-flex;align-items:center;gap:5px}.lg i{width:15px;height:15px;border-radius:50%}
+.pb{width:100%;height:auto;display:block}
+.pb-g{stroke:var(--line)}.pb-t{font:600 13px -apple-system,system-ui;fill:var(--ink2)}.pb-v{font:700 13px -apple-system,system-ui;fill:var(--ink)}
+.stpg .stp,.stp{}
+div.stp{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;width:auto;height:auto;border:0;background:none;border-radius:0}
+div.stp i{aspect-ratio:1;border-radius:50%;border:1.5px solid #B9BACD;display:grid;place-items:center}
+div.stp i.on{background:var(--ink);border-color:var(--ink)}
+div.stp svg{width:9px;height:9px;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.where{display:flex;gap:12px;align-items:center}.where .bm{width:104px}
+.rk{flex:1;font-size:16px}.rk div{margin-bottom:8px}.rk u{display:block;height:10px;border-radius:5px;background:var(--pc);margin-top:3px}
+.row{}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}
+.li:first-of-type{border-top:0}.li b{font-weight:700}.li em{font-style:normal;color:var(--ink2);font-size:15px;text-align:right}
+.mds{display:flex;flex-wrap:wrap;gap:3px;flex:1;margin-left:8px}.mds .dot{width:23px;height:23px;font-size:13px}
+/* doctor notebook */
+.doc{background:#F3F4F7}
+.nb{background:#fff;border-radius:6px 16px 16px 6px;border-left:6px solid var(--ink);box-shadow:0 2px 10px rgba(27,31,94,.08);padding:12px 14px}
+.nb dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px}
+.nb dt{color:var(--ink2)}.nb dd{font-weight:700}
+.lab{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ink2);margin:0 0 4px}
+.one{font-size:16.5px;line-height:1.3;font-weight:600}
+.rs{display:flex;align-items:center;gap:12px}
+.rs .seg7{display:flex;gap:3px;flex:none}.rs .seg7 i{width:14px;height:26px;border-radius:4px;border:1.5px solid var(--ink)}.rs .seg7 i.f{background:var(--ink)}
+.mg{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:4px}
+.mg th,.mg td{border:1px solid #B9BBCB;height:24px;text-align:center;padding:0;font-weight:700}
+.mg th{font-weight:600;color:var(--ink2);font-size:13px;background:#F5F6F9}
+.mg th.l,.mg td.l{width:76px;text-align:left;padding-left:5px;font-size:13px;font-weight:600;color:var(--ink);background:#F5F6F9;line-height:1.05}
+.mg td.x{background:#fff}
+.sec{display:flex;align-items:center;gap:10px;min-height:56px;padding:7px 0;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec .n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.sec .tx{flex:1;min-width:0}.sec .tx b{display:block;font-size:16px;font-weight:700}.sec .tx span{display:block;font-size:15px;color:var(--ink2);line-height:1.25}
+.swt{width:50px;height:30px;border-radius:15px;background:#C6C7D4;position:relative;flex:none}
+.swt:after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.swt[aria-checked=true]{background:var(--ink)}.swt[aria-checked=true]:after{left:22px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .btn{min-height:48px;font-size:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}.tbl tr:first-child td{border-top:0}
+.tbl td:first-child{color:var(--ink2);width:52%}.tbl td:last-child{font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.5px;border:1.5px solid var(--ink2);color:var(--ink2);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px;font-size:16px;font-weight:600;width:100%}
+.tick i{width:24px;height:24px;border-radius:7px;border:2px solid var(--ink);display:grid;place-items:center;flex:none}
+.tick[aria-checked=true] i{background:var(--ink)}
+.tick[aria-checked=true] i:after{content:"";width:10px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+
+.tcal .cal{border:0}.tcal .cal-h{border:0;background:none;padding:0 0 2px}.tcal .cal-c{border:0;min-height:62px;border-radius:12px;gap:0;padding:2px 0}
+.tcal .cal-c.ble{background:none}.tcal .cal-d{align-self:center;padding:0;font-size:16px;color:var(--ink)}.tcal .cal .dot{width:28px;height:28px;font-size:16px}.tcal .cal .dot.p-0{width:6px;height:6px;margin:11px}
+.tcal .bl{width:12px;height:12px;position:absolute;right:2px;bottom:10px}.tcal .cal-c{position:relative}.tcal .bl-sp{display:none}
+.tcal .cal-c.today{background:#fff;box-shadow:0 0 0 2px var(--rasp);border-radius:12px 12px 0 0}.tcal .cal-c.today .cal-d{color:var(--rasp);font-weight:800}
+.tcal .cal-c.today .dot{background:none;border:1.5px dashed var(--rasp);color:var(--rasp);width:28px;height:28px;margin:0;font-size:16px}
+.tcal .cal-c.today .dot.p-a,.tcal .cal-c.today .dot.p-b,.tcal .cal-c.today .dot.p-c,.tcal .cal-c.today .dot.p-d{border:0;color:#fff}.tcal .cal-c.today .dot.p-a{background:var(--pa);color:var(--ink)}.tcal .cal-c.today .dot.p-b{background:var(--pb);color:#0E2F36}.tcal .cal-c.today .dot.p-c{background:var(--pc)}.tcal .cal-c.today .dot.p-d{background:var(--pd)}
+.card.open{margin-top:10px;position:relative;border:2px solid var(--rasp);padding:14px 14px 14px}
+.card.open:before{content:"";position:absolute;right:26px;top:-9px;width:14px;height:14px;background:#fff;border-left:2px solid var(--rasp);border-top:2px solid var(--rasp);transform:rotate(45deg)}
+.tk{border-top:1px solid var(--line);padding-top:8px}.tl{font-size:16px;font-weight:700}
+.toks{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px}
+.toks button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;text-align:center;min-height:58px;border-radius:12px;padding-top:4px;color:var(--ink2)}
+.toks i{width:34px;height:34px;border-radius:50%;background:#F5F1F0;display:grid;place-items:center}
+.toks svg{fill:none;stroke:var(--moon);stroke-width:1.4}
+.toks .m0 svg{width:13px;height:13px;stroke:#8E90AE;stroke-dasharray:2 2}.toks .m1 svg{width:11px;height:11px}.toks .m2 svg{width:15px;height:15px}.toks .m3 svg{width:19px;height:19px;fill:#EFB7B2}.toks .m4 svg{width:24px;height:24px;fill:var(--moon)}
+.toks button.on{background:#fff;color:var(--ink);font-weight:800}.toks button.on i{box-shadow:0 0 0 2px var(--ink)}
+.read .n span{font-size:13px}
+.med{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:16px}.med:first-of-type{border-top:0}
+.med i{width:34px;height:34px;border-radius:10px;background:#F1F2F6;display:grid;place-items:center;flex:none}.med svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.med b{display:block}.med span{color:var(--ink2);font-size:15px}.med em{font-style:normal;margin-left:auto;font-weight:700;font-size:15px;text-align:right;white-space:nowrap;border:1.5px solid var(--ink);border-radius:8px;padding:2px 7px}
+
+.big{text-align:right;line-height:1;white-space:nowrap}.big b{font:300 40px ui-rounded,"SF Pro Rounded",system-ui}.big span{font-size:13px;color:var(--ink2);font-weight:600;margin-left:3px}
+.k2{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 0;margin:8px -2px 0;background:linear-gradient(90deg,#EEF4F6,#DCE9ED);border-radius:26px;padding:3px 2px}
+.k2 .key{height:46px}.k2 .key u{width:42px;height:42px;font-size:17px;box-shadow:0 1px 3px rgba(27,31,94,.18)}
+.k2 .key.on u{width:44px;height:44px;font-size:19px;background:var(--pd);color:#fff;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.25)}
+.kend{display:grid;place-items:center;font-size:13px;line-height:1.1;text-align:center;color:var(--ink2);font-weight:700}
+.mgw{margin:6px -8px 0}
+.mg{font-size:15px}.mg th,.mg td{height:32px}.mg th{font-size:13px}
+.mg th.l,.mg td.l{width:82px;font-size:13px;font-weight:500;padding-left:8px;white-space:nowrap}
+.mg td.pn{background:var(--pc);color:#fff;font-size:15px}.mg td.pn.d{background:var(--pd)}.mg td.pn.b{background:var(--pb);color:#0E2F36}
+.mg td.bd{color:#8E2A22;font-weight:800;letter-spacing:-1.5px;font-size:16px}.mg td.ft{background:#fff}
+.mg + .mg{margin-top:8px}
+.fig{--fig-line:#3B3F6B;--fig-skin:#F7EEEA;--zone:#DCEBEF;--zone-on:#2C7783;--zone-text:#1B1F5E}
+.figc{padding:10px 8px 8px}
+.sides{border:1.5px solid var(--ink);border-radius:23px;overflow:hidden;background:#fff;gap:0}.sides button{color:var(--ink)}.sides button.on{background:var(--ink);color:#fff}
+.zl{display:flex;flex-wrap:wrap;gap:7px 6px;margin-top:10px}.zl .pill{padding:0 11px}
+.card.open.up{margin-top:0}.card.open.up:before{display:none}.tcal .cal-c.today{border-radius:12px}
+.pb-t{font-size:14px!important}.pb-v{font-size:14px!important}
+.tcal .bl{position:static!important;width:11px!important;height:11px!important}.tcal .bl-sp{display:block!important;height:11px}.tcal .cal-c{min-height:70px!important;gap:1px!important}
+.nb dl{font-size:16px}.one{font-size:17px}.med{font-size:16px}.sec .tx b{font-size:17px}.tbl{font-size:16px}
+.zl .pill{font-size:15px!important;padding:0 10px!important}.zl{gap:6px 5px!important}
+</style></head>
+<body>
+<div class="band">
+ <div class="t"><h1>08 · Gentle and tidy <small>what Japanese women's-health and pain apps do, in UK English</small></h1>
+ <p>A calendar-centred home with one soft card per job, Wren small at the edge with one kind line, and a "notebook for the doctor" laid out like the paper booklet Japanese patients hand over at every clinic, with a clinic-style month grid.</p>
+ <p style="font-size:13px;color:#666">Photographs are Pexels stand-ins for the mockup, not cleared for the shipped app.</p></div>
+ <div class="m"><b>Modelled on:</b> Luna Luna (refs/lunaluna/sheet-1.jpg = 02.jpg three facts side by side, navy on white, 03.jpg big-cell calendar with crescent moons for period days; sheet-3.jpg = 08.jpg ticked filter pills, 07.jpg next clinic visit on the home card) ·
+ Sofy Be (refs/sofy-be/sheet-1.jpg = 01.jpg week strip + dark pill button, 03.jpg record sheet with tabs along the top; sheet-2.jpg = 05.jpg report that starts with a sentence) ·
+ Zutool (refs/zutool/sheet-2.jpg = 05.jpg pain scale on an arrow that widens, bar-led headings; 06.jpg pain note) ·
+ Sofy Girl (refs/sofy-girl/sheet-1.jpg character pinned on "today", pale-blue hint strip) · Pair Care (refs/paircare/sheet-2.jpg round shortcut icons, one row per category) ·
+ EPARK medication notebook (refs/epark-okusuri/sheet-1.jpg fixed header + itemised list) · Asken (refs/asken/sheet-1.jpg, used as the warning: the character must never score her) ·
+ <b>The month grid on phone 6</b> is laid out like the monthly diary a university hospital endometriosis clinic asks patients to bring (source in NOTES-C.md), filled from Sam's September entries.</div>
+ <div class="sw">
+  <span><i style="background:#1B1F5E"></i>#1B1F5E navy · text and main buttons</span>
+  <span><i style="background:#C81E55"></i>#C81E55 raspberry · today, links (small)</span>
+  <span><i style="background:#2C7783"></i>#D6EAEE → #134852 teal · pain 0–10, with its digit</span>
+  <span><i style="background:#A8382F"></i>#A8382F brick moon · period days (filled = heavy)</span>
+  <span><i style="background:#E6F1F4"></i>#E6F1F4 pale blue · hints and "why we ask"</span>
+  <span><i style="background:#58B5B0"></i>#58B5B0 · heading bars only</span>
+ </div>
+</div>
+
+<div class="row" style="display:flex;gap:16px">
+<!-- 1 -->
+<div class="ph"><div class="fr"><div class="scr">
+ <div class="hero"><img src="../photos/web/rest-sofa-shawl-tea.jpg" alt="A woman in a shawl on a daybed with a pot of tea, in a sunlit room"></div>
+ <!--SB-->
+ <div class="bd">
+  <div class="wel">
+   <img class="wr" src="../assets/wren-wave.svg" alt="Wren">
+   <h1>Your symptoms,<br>on the record.</h1>
+   <p class="mut" style="margin-top:6px">A notebook for your body, ready for your doctor.</p>
+   <div class="trust"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private to<br>your account</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>No adverts,<br>no shop</span><span><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Yours to keep<br>or delete</span></div>
+   <button class="btn">Get started</button>
+   <div style="height:8px"></div>
+   <button class="btn w">I have an account</button>
+   <button class="samp lnk">See a sample report first</button>
+  </div>
+ </div>
+</div></div><div class="cap">1 Welcome (photo: stand-in, not for release)</div></div>
+
+<!-- 2 -->
+<div class="ph"><div class="fr"><div class="scr">
+ <!--SB-->
+ <div class="bd">
+  <div class="top"><button class="ib" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" aria-label="Question 2 of 6"><i class="dn"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><button class="ib" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17v.500"/></svg></button></div>
+  <div class="pad">
+   <p class="sm mut" style="font-weight:700;margin:6px 0 2px">Question 2 of 6</p>
+   <h2 class="q">What brings you here?</h2>
+   <p class="sm mut" style="margin:4px 0 14px">In your own words. Pick one.</p>
+   <div data-pick>
+    <button class="opt"><i></i>Endometriosis</button>
+    <button class="opt"><i></i>PCOS (now also called PMOS)</button>
+    <button class="opt"><i></i>Both</button>
+    <button class="opt on"><i></i>I don't have a name for it yet</button>
+   </div>
+   <div class="hint" style="margin-top:6px"><img src="../assets/wren-calm.svg" alt="Wren"><span><b>Why we ask.</b> It decides which check-in questions come first. It does not change what Zeeba tells you. You can change it any time.</span></div>
+  </div>
+  <div class="foot"><button class="btn">Next</button><button class="skip">Skip this question</button></div>
+ </div>
+</div></div><div class="cap">2 Onboarding question</div></div>
+
+<!-- 3 -->
+<div class="ph"><div class="fr"><div class="scr">
+ <!--SB-->
+ <div class="bd">
+  <div class="top"><button class="ib" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button><b>September 2026</b><button class="ib" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17v.500"/></svg></button></div>
+  <div class="pad">
+   <div class="card open up" id="ci">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="hd" style="margin-bottom:2px">Today · How's your body?</div><p class="mut" style="font-size:15px;margin-left:13px">Worst pain in the last 24 hours</p></div><div class="big"><b data-num></b><span data-word></span></div></div>
+    <div class="k2"><button class="key" data-v="0"><u>0</u></button><button class="key" data-v="1"><u>1</u></button><button class="key" data-v="2"><u>2</u></button><button class="key" data-v="3"><u>3</u></button><button class="key" data-v="4"><u>4</u></button><button class="key" data-v="5"><u>5</u></button><button class="key" data-v="6"><u>6</u></button><button class="key" data-v="7"><u>7</u></button><button class="key" data-v="8"><u>8</u></button><button class="key" data-v="9"><u>9</u></button><button class="key" data-v="10"><u>10</u></button></div>
+    <div class="anch" style="margin:2px 2px 8px"><span>0 = no pain</span><span>10 = worst pain</span></div>
+    <button class="btn off" data-save disabled style="margin-top:8px;min-height:50px">Save</button>
+    <button class="skip" style="min-height:44px">Good day, nothing to add</button>
+    <div class="after" data-after hidden>Saved. It's in your notebook for the doctor.</div>
+   </div>
+   <div class="card tcal" style="padding:10px 8px 6px;margin-top:10px"><div data-k="cal" data-shape="moon" id="tcal"></div></div>
+   <div class="hint" style="margin-top:12px;background:#fff;box-shadow:0 2px 12px rgba(27,31,94,.07)"><img src="../assets/wren-happy.svg" alt="Wren"><span id="wsay">Hello, Sam. One number is plenty today.</span></div>
+   <div class="card three" style="margin-top:12px"><div><b>28</b>days on your record</div><div><b class="t">Specialist clinic</b>appointment today</div><div><b>5 of 7</b>parts of your record filled</div></div>
+   <div class="card" style="margin-top:12px"><div class="hd">Add to your record</div>
+    <div class="addr"><button><i style="background:#FBE6E2"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg></i>Blood test</button><button><i style="background:#E6F1F4"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3.500"/><path d="M12 9v7"/></svg></i>Medicine</button><button><i style="background:#F3EBDD"><svg viewBox="0 0 24 24"><path d="M15 4 A8 8 0 1 0 20 15 A7 7 0 0 1 15 4Z"/></svg></i>Period</button><button><i style="background:#E9E9F5"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>More</button></div></div>
+  </div>
+  <p class="safe">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.<br><b style="text-decoration:underline">Need to talk to someone now? Samaritans 116 123 · Shout, text 85258</b></p>
+ </div>
+ <nav class="tabs"><button class="tab on"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Today</button><button class="tab"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Evidence</button><button class="tab"><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4"/></svg>Doctor</button></nav>
+</div></div><div class="cap">3 Today: one question first, the month beneath (tap a number)</div></div>
+
+<!-- 4 -->
+<div class="ph"><div class="fr"><div class="scr">
+ <!--SB-->
+ <div class="bd" data-map data-side="front">
+  <div class="top"><button class="ib" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>A little more, if you like</b><button class="ib" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/></svg></button></div>
+  <div class="ftabs" aria-label="Step 2 of 5"><span>1 Bleeding</span><span class="on">2 Where</span><span>3 What like</span><span>4 Daily life</span><span>5 Medicine</span></div>
+  <div class="pad">
+   <h2 class="q" style="font-size:22px">Where does it hurt?</h2>
+   <p class="mut" style="margin:0 0 6px;font-size:15px">Tap the picture or the words. <b data-count></b>.</p>
+   <div class="sides" data-pick><button class="on" data-side="front" aria-pressed="true">Front</button><button data-side="back" aria-pressed="false">Back</button></div>
+   <div class="card figc"><div class="fig">
+    <figure class="fig-fig fig-inset s-front"><!--FIG cfront u1 on=tummy-middle--><figcaption><span>your right</span><b>Front</b><span>your left</span></figcaption></figure>
+    <figure class="fig-fig fig-whole s-front"><!--FIG front u2 crop on=tummy-middle,legs--><figcaption style="justify-content:center"><b>All</b></figcaption></figure>
+    <figure class="fig-fig fig-inset s-back"><!--FIG cback u3--><figcaption><span>your left</span><b>Back</b><span>your right</span></figcaption></figure>
+    <figure class="fig-fig fig-whole s-back"><!--FIG back u4 crop on=legs--><figcaption style="justify-content:center"><b>All</b></figcaption></figure>
+   </div></div>
+   <div class="zl"><button class="pill" data-chip="tummy-middle,tummy-left,tummy-right">Lower tummy</button><button class="pill" data-chip="upper">Upper tummy</button><button class="pill" data-chip="bladder">Bladder</button><button class="pill" data-chip="deep">Deep inside</button><button class="pill" data-chip="hips">Hips</button><button class="pill" data-chip="legs">Legs</button><button class="pill" data-chip="chest">Chest</button><button class="pill" data-chip="shoulder">Shoulder tip</button><button class="pill" data-chip="lower-back">Lower back</button><button class="pill" data-chip="bottom">Bottom</button><button class="pill alt">Same as usual</button><button class="pill alt">Nowhere in particular</button></div>
+  </div>
+  <div class="foot" style="display:flex;gap:10px;align-items:center"><button class="skip" style="width:auto;padding:0 14px;flex:none">Skip</button><button class="btn">Save and next</button></div>
+ </div>
+</div></div><div class="cap">4 Check-in follow-up: where does it hurt?</div></div>
+
+<!-- 5 -->
+<div class="ph"><div class="fr"><div class="scr">
+ <!--SB-->
+ <div class="bd" data-range="4w">
+  <div class="top"><button class="ib" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button><b>Evidence</b><button class="ib" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17v.500"/></svg></button></div>
+  <p class="say r-4w">Symptoms on <b>10 of the last 28 days</b>. 7 of those at 7 out of 10 or above.</p>
+  <p class="say r-3m">Symptoms on <b>18 days since 26 June</b>. 10 of those at 7 out of 10 or above.</p>
+  <div class="seg" data-rs><button class="on" data-r="4w" aria-pressed="true">4 weeks</button><button data-r="3m">3 months</button><button data-r="1y">1 year</button></div>
+  <p class="r-1y sm mut" style="padding:0 20px 12px">Your record starts on 26 June 2026, so this is everything so far.</p>
+  <div class="card ch r-4w"><div class="hd">Day by day</div><p class="sum mut">Your highest number was 9, on 17 and 24 September. 18 days with nothing recorded.</p><div data-k="cal" data-shape="moon"></div>
+   <div class="lg"><span><i class="p-b"></i>4 to 6</span><span><i class="p-c"></i>7 to 8</span><span><i class="p-d"></i>9 to 10</span><span><svg class="bl" viewBox="0 0 14 14"><path d="M9.500 1.500 A6 6 0 1 0 12.500 9.500 A5 5 0 0 1 9.500 1.500Z"/></svg>period</span><span><svg class="bl hv" viewBox="0 0 14 14"><path d="M9.500 1.500 A6 6 0 1 0 12.500 9.500 A5 5 0 0 1 9.500 1.500Z"/></svg>heavy</span></div></div>
+  <div class="card ch r-3m"><div class="hd">Month by month</div><p class="sum mut">Each circle is one day you recorded, with its number.</p>
+   <div class="li"><b>July</b><div class="mds"><span class="dot p-b">4</span><span class="dot p-b">6</span><span class="dot p-b">5</span><span class="dot p-b">5</span></div><em>4 days</em></div>
+   <div class="li"><b>August</b><div class="mds"><span class="dot p-c">7</span><span class="dot p-c">7</span><span class="dot p-c">7</span><span class="dot p-b">5</span></div><em>4 days</em></div>
+   <div class="li"><b>Sep</b><div class="mds"><span class="dot p-c">8</span><span class="dot p-b">6</span><span class="dot p-b">6</span><span class="dot p-c">8</span><span class="dot p-b">6</span><span class="dot p-d">9</span><span class="dot p-c">7</span><span class="dot p-c">8</span><span class="dot p-c">8</span><span class="dot p-d">9</span></div><em>10 days</em></div></div>
+  <div class="card ch r-4w"><div class="hd">Pain and your period</div><p class="sum mut">Your period ran 18 to 23 September. 3 of your 10 symptom days were also period days (19, 21 and 23 September).</p><div data-k="bars" data-shape="moon" data-rx="6"></div><p class="mut" style="font-size:13px;margin-top:4px">Bars: pain 0 to 10. Moons underneath: period days, filled = heavy.</p></div>
+  <div class="card ch"><div class="hd">Where it hurts</div><p class="sum mut">Lower tummy on 10 of 10 days. Legs on 4.</p>
+   <div class="where"><figure class="fig-fig" style="width:104px;flex:none"><!--FIG front u5 on=tummy-left,tummy-right counts=tummy-middle:10,legs:4--></figure>
+   <div class="rk"><div><b>Lower tummy</b> · 10 days<u style="width:100%"></u></div><div><b>Legs</b> · 4 days<u style="width:40%"></u></div><div class="r-3m"><b>Lower back</b> · 1 day, July<u style="width:10%"></u></div><div class="r-3m"><b>Deep inside or bottom</b> · 1 day, August<u style="width:10%"></u></div></div></div></div>
+  <div class="card ch r-4w"><div class="hd">Days it stopped you</div><p class="sum mut">It stopped you doing something on 7 of 28 days: the filled circles. Sample placement.</p><div data-k="stopped"></div></div>
+  <div class="card ch"><div class="hd">Your periods</div><p class="sum mut">4 periods recorded. 28 days between each start.</p>
+   <div class="li"><b>26 June</b><em>first on record</em></div><div class="li"><b>24 July</b><em>28 days later</em></div><div class="li"><b>21 August</b><em>28 days later</em></div><div class="li"><b>18 September</b><em>28 days later</em></div></div>
+  <div class="card ch"><div class="li"><b>What doctors look for</b><em>the same for everyone. It does not use your results. ›</em></div><div class="li"><b>Questions to ask your GP</b><em>›</em></div></div>
+  <p class="safe">Zeeba can't diagnose. These are counts of what you recorded.</p>
+ </div>
+ <nav class="tabs"><button class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Today</button><button class="tab on"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Evidence</button><button class="tab"><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4"/></svg>Doctor</button></nav>
+</div></div><div class="cap">5 Evidence (range switch works)</div></div>
+
+<!-- 6 -->
+<div class="ph"><div class="fr"><div class="scr doc">
+ <!--SB-->
+ <div class="bd">
+  <div class="top"><button class="ib" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></button><b>For my doctor</b><button class="ib" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17v.500"/></svg></button></div>
+  <div class="pad">
+   <div class="nb">
+    <dl><dt>Notebook of</dt><dd>Sam</dd><dt>For</dt><dd>Specialist clinic · 24 Sep 2026</dd><dt>Covers</dt><dd>26 June to 24 Sep 2026</dd></dl>
+    <div style="border-top:1px solid var(--line);margin:9px 0 8px"></div>
+    <p class="lab">In one line</p>
+    <p class="one">Pelvic pain and heavy periods for about 12 years. Last 28 days: symptoms on 10 days, 7 at 7 out of 10 or above, stopped me on 7 days.</p>
+   </div>
+   <div class="nb" style="margin-top:10px">
+    <p class="lab">September 2026, day by day</p>
+    <p class="sm mut" style="font-size:15px;line-height:1.3">+ lighter bleeding, ++ heavy · number = highest pain that day, 0 to 10 · ✓ stopped me (* sample placement)</p>
+    <div id="mgrid"></div>
+   </div>
+   <div class="acts"><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Save PDF</button><button class="btn w"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z"/></svg>Print</button><button class="btn w"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/></svg>Share</button></div>
+   <div class="card rs" style="margin-top:10px;padding:12px 14px"><div class="seg7" role="img" aria-label="5 of 7"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div><div class="sm"><b>Record strength: 5 of 7 parts filled.</b><br><span class="mut">Still empty: blood tests, your questions.</span></div></div>
+   <div class="nb" style="margin-top:10px"><p class="lab">Medicines notebook</p>
+    <div class="med"><i><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3.5"/><path d="M12 9v7"/></svg></i><div><b>Birth control pills</b><span>June 2015 to June 2016</span></div><em>Did not help</em></div>
+    <div class="med"><i><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3.5"/><path d="M12 9v7"/></svg></i><div><b>Pain relievers</b><span>Since 2015</span></div><em>Help a little</em></div>
+    <div class="med"><i><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3.5"/><path d="M12 9v7"/></svg></i><div><b>Cortisone injection</b><span>April 2019</span></div><em>Helped a little</em></div>
+   </div>
+   <p class="lab" style="margin:14px 4px 0">Choose what goes in for this appointment</p>
+   <div class="card" style="margin-top:6px;padding:4px 14px">
+    <div class="sec"><span class="n">1</span><span class="tx"><b>What I'd like from today</b><span>Add your questions · printed first</span></span><button class="swt" data-sw role="switch" aria-checked="false" aria-label="Include"></button></div>
+    <div class="sec"><span class="n">2</span><span class="tx"><b>Pain levels</b><span>Jul 4 days, highest 6 · Aug 4, highest 7 · Sep 10, highest 9</span></span><button class="swt" data-sw role="switch" aria-checked="true" aria-label="Include"></button></div>
+    <div class="sec"><span class="n">3</span><span class="tx"><b>Where in my body</b><span>Lower tummy 10 days · legs 4 days</span></span><button class="swt" data-sw role="switch" aria-checked="true" aria-label="Include"></button></div>
+    <div class="sec"><span class="n">4</span><span class="tx"><b>Medicines and treatments</b><span>3 tried since 2015 · in my words: did not help, help a little, helped a little</span></span><button class="swt" data-sw role="switch" aria-checked="true" aria-label="Include"></button></div>
+    <div class="sec"><span class="n">5</span><span class="tx"><b>Bleeding and cycle</b><span>4 periods · 28 days apart · heavy on days 2 to 3</span></span><button class="swt" data-sw role="switch" aria-checked="true" aria-label="Include"></button></div>
+    <div class="sec"><span class="n">6</span><span class="tx"><b>Blood tests and hormones</b><span>Nothing added yet · add a result</span></span><button class="swt" data-sw role="switch" aria-checked="false" aria-label="Include"></button></div>
+    <div class="sec"><span class="n">7</span><span class="tx"><b>What I've been told before</b><span>2015, 2018, 2020 · 3 appointments</span></span><button class="swt" data-sw role="switch" aria-checked="true" aria-label="Include"></button></div>
+   </div>
+   <div class="nb" style="margin-top:10px"><p class="lab">Say this first</p><p>"I have had pain like this for about 12 years. I'd like to show you one page of what I recorded."</p></div>
+   <p class="safe" style="padding-bottom:110px">Recorded by the patient in Zeeba Health, 26 June to 24 September 2026. Not a clinical record. Not checked by a clinician. Zeeba can't diagnose.</p>
+  </div>
+ </div>
+ <nav class="tabs"><button class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Today</button><button class="tab"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Evidence</button><button class="tab on"><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4"/></svg>Doctor</button></nav>
+</div></div><div class="cap">6 For my doctor: the notebook page with a clinic-style month grid</div></div>
+
+<!-- 7 -->
+<div class="ph"><div class="fr"><div class="scr doc">
+ <!--SB-->
+ <div class="bd">
+  <div class="top"><button class="ib" aria-label="Back to For my doctor"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Blood tests and hormones</b><button class="ib" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17v.500"/></svg></button></div>
+  <div class="pad">
+   <div class="hint" style="margin-bottom:10px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.500" stroke-linecap="round"/></svg><span>Copy the numbers from your lab slip. Zeeba shows them as you typed them and never judges a result.</span></div>
+   <div class="nb">
+    <p class="lab">3 September 2026 · from my lab slip</p>
+    <b style="font-size:18px">Haemoglobin (FBC)</b><span class="tag">SAMPLE</span>
+    <table class="tbl" style="margin-top:4px"><tr><td>My number</td><td style="font-size:22px">108 g/L</td></tr><tr><td>Lab's range, as on my slip</td><td>115 to 165 g/L</td></tr><tr><td>On the pill at the time?</td><td>No</td></tr></table>
+    <button class="tick" data-sw role="checkbox" aria-checked="true"><i></i>My lab marked this outside its range</button>
+   </div>
+   <div class="nb" style="margin-top:10px">
+    <p class="lab">3 September 2026 · from my lab slip</p>
+    <b style="font-size:18px">Ferritin</b><span class="tag">SAMPLE</span>
+    <table class="tbl" style="margin-top:4px"><tr><td>My number</td><td style="font-size:22px">9 µg/L</td></tr><tr><td>Lab's range, as on my slip</td><td>13 to 150 µg/L</td></tr><tr><td>On the pill at the time?</td><td>No</td></tr></table>
+    <button class="tick" data-sw role="checkbox" aria-checked="true"><i></i>My lab marked this outside its range</button>
+   </div>
+   <div style="height:12px"></div>
+   <button class="btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a result</button>
+   <div class="card" style="margin-top:12px;padding:6px 14px"><div class="li" style="min-height:48px"><b>What doctors look for</b><em>the same for everyone. It does not use your results. ›</em></div></div>
+   <p class="safe">Talk to a doctor before making medical decisions. Zeeba can't diagnose.</p>
+  </div>
+ </div>
+ <nav class="tabs"><button class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Today</button><button class="tab"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Evidence</button><button class="tab on"><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4"/></svg>Doctor</button></nav>
+</div></div><div class="cap">7 Blood tests and hormones</div></div>
+</div>
+<script>
+/*KITJS*/
+K.wire();
+(function(){const c=document.querySelectorAll('#tcal .cal-c');const t=c[c.length-1];t.classList.add('today');t.querySelector('.cal-d').textContent='Today';const d=t.querySelector('.dot');d.className='dot';d.textContent='+'})();
+K.pain(document.getElementById('ci'),v=>{document.getElementById('wsay').textContent="Noted. Save when you're ready.";const d=document.querySelector('#tcal .today .dot');d.textContent=v;d.className='dot '+K.band(v||1)});
+(function(){const S={};K.days.filter(x=>x.m==8).forEach(x=>S[x.d]=x);let h='<div class="mgw">';
+ [[1,15],[16,30]].forEach(([a,b])=>{const ds=[];for(let d=a;d<=b;d++)ds.push(S[d]||{d,ft:1});
+  const row=(l,f)=>'<tr><td class="l">'+l+'</td>'+ds.map(x=>x.ft?'<td class="ft"></td>':f(x)).join('')+'</tr>';
+  h+='<table class="mg"><tr><th class="l">Sep</th>'+ds.map(x=>`<th>${x.d}</th>`).join('')+'</tr>'+
+   row('Bleeding',x=>`<td class="bd">${x.bleed?(x.heavy?'++':'+'):''}</td>`)+
+   row('Tummy pain',x=>x.pain?`<td class="pn ${x.pain>=9?'d':x.pain>=7?'':'b'}">${x.pain}</td>`:'<td></td>')+
+   row('Stopped me*',x=>`<td>${x.pain>=7?'✓':''}</td>`)+
+   row('Painkillers',x=>'<td class="x"></td>')+'</table>'});
+ document.getElementById('mgrid').innerHTML=h+'</div><p class="mut" style="font-size:13px;margin-top:6px;line-height:1.3">Filled in by the patient. Legs also hurt on 4 of these days. Painkillers are not recorded day by day yet. Days after 24 September are blank.</p>'})();
+</script>
+</body></html>

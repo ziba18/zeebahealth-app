@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: Robinhood style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#E0245E}a:hover{color:#B81C4C}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #FFFFFF; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 66px 0 0; display: flex; flex-direction: column">
+<div style="padding: 0 22px">
+<div style="font-size: 26px; font-weight: 500">Average pain</div>
+<div style="font-size: 54px; line-height: 60px; font-weight: 500; letter-spacing: -1.5px">7.5<span style="font-size: 26px; color: #6C6C72"> /10</span></div>
+<div style="font-size: 15px; font-weight: 600; margin-top: 2px"><span style="color: #E0245E">▲ 1.3 (21%)</span> <span style="font-weight: 400; color: #6C6C72">than the 28 days before</span></div>
+</div>
+<svg role="img" aria-label="Pain for each of 18 notes since 26 June, rising from 4 to 9" viewBox="0 0 390 220" width="390" height="220" style="display: block; margin-top: 18px">
+<line x1="0" y1="96" x2="390" y2="96" stroke="#C7C7CC" stroke-width="1" stroke-dasharray="2 5"></line>
+<polyline points="20,178 62,138 85,158 108,158 142,118 169,118 192,118 199,158 234,98 253,138 268,138 276,98 284,138 291,78 299,118 307,98 314,98 362,78" fill="none" stroke="#E0245E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<circle cx="362" cy="78" r="10" fill="#E0245E" fill-opacity="0.2"></circle><circle cx="362" cy="78" r="5" fill="#E0245E"></circle>
+</svg>
+<div role="group" aria-label="Time range" style="display: flex; justify-content: space-between; padding: 6px 22px 0; font-size: 13px; font-weight: 700">
+<button style="height: 32px; padding: 0 10px; border: 0; background: transparent; color: #E0245E; font: inherit">1W</button>
+<button style="height: 32px; padding: 0 10px; border: 0; background: transparent; color: #E0245E; font: inherit">1M</button>
+<button aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: #E0245E; color: #FFFFFF; font: inherit">3M</button>
+<button style="height: 32px; padding: 0 10px; border: 0; background: transparent; color: #E0245E; font: inherit">ALL</button>
+</div>
+<div style="padding: 22px 22px 0">
+<div style="font-size: 22px; font-weight: 500; margin-bottom: 4px">My record · last 28 days</div>
+<div style="display: flex; align-items: center; height: 62px; border-bottom: 1px solid #E5E5EA"><div style="flex: 1"><div style="font-size: 16px; font-weight: 600">Symptom days</div><div style="font-size: 13px; color: #6C6C72">was 5</div></div><svg aria-hidden="true" viewBox="0 0 70 26" width="70" height="26"><polyline points="2,22 24,22 46,4 68,4" fill="none" stroke="#E0245E" stroke-width="2"></polyline></svg><span style="margin-left: 14px; min-width: 64px; height: 32px; border-radius: 6px; background: #E0245E; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">10</span></div>
+<div style="display: flex; align-items: center; height: 62px; border-bottom: 1px solid #E5E5EA"><div style="flex: 1"><div style="font-size: 16px; font-weight: 600">Days at 7/10 or worse</div><div style="font-size: 13px; color: #6C6C72">was 3</div></div><svg aria-hidden="true" viewBox="0 0 70 26" width="70" height="26"><polyline points="2,22 24,22 46,14 68,3" fill="none" stroke="#E0245E" stroke-width="2"></polyline></svg><span style="margin-left: 14px; min-width: 64px; height: 32px; border-radius: 6px; background: #E0245E; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">7</span></div>
+<div style="display: flex; align-items: center; height: 62px; border-bottom: 1px solid #E5E5EA"><div style="flex: 1"><div style="font-size: 16px; font-weight: 600">Days it stopped me</div><div style="font-size: 13px; color: #6C6C72">of 10 symptom days</div></div><span style="margin-left: 14px; min-width: 64px; height: 32px; border-radius: 6px; background: #000000; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">7</span></div>
+<button style="width: 100%; height: 52px; border: 0; border-radius: 26px; background: #000000; color: #FFFFFF; font: 700 16px -apple-system, system-ui, sans-serif; margin-top: 22px">Share with my doctor</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

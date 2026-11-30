@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: touch to read a day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 14px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<div role="group" aria-label="Time range" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #E3E3E8; border-radius: 12px; padding: 3px; margin-bottom: 16px">
+<button aria-pressed="true" style="height: 38px; border: 0; border-radius: 10px; background: #FFFFFF; color: #000000; font: 600 15px -apple-system, system-ui, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,0.12)">4 weeks</button>
+<button aria-pressed="false" style="height: 38px; border: 0; border-radius: 10px; background: transparent; color: #3A3A3C; font: 600 15px -apple-system, system-ui, sans-serif">3 months</button>
+</div>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">{{selDate}}</p>
+<div style="display: flex; align-items: baseline; gap: 8px; margin: 2px 0 12px">
+<span style="font-size: 44px; line-height: 48px; font-weight: 700; letter-spacing: -1px">{{selValue}}</span>
+<span style="font-size: 17px; color: #6C6C72">{{selUnit}}</span>
+</div>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 16px 12px 14px">
+<div style="height: 200px; position: relative; border-bottom: 1px solid #C7C7CC">
+<div style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px solid #EFEFF2"></div>
+<div style="position: absolute; left: 0; right: 0; top: 100px; border-top: 1px solid #EFEFF2"></div>
+<div style="position: absolute; left: 0; right: 0; top: 60px; border-top: 1.5px dashed #8E8E93"></div>
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); align-items: stretch">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="28">
+<button aria-label="{{b.aria}}" onClick="{{b.pick}}" style="border: 0; padding: 0 1.5px; background: {{b.col}}; display: flex; align-items: flex-end; cursor: pointer">
+<span style="display: block; width: 100%; height: {{b.h}}; background: {{b.c}}; border-radius: 3px 3px 0 0"></span>
+</button>
+</sc-for>
+</div>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #6C6C72"><span>28 Aug</span><span>4 Sep</span><span>11 Sep</span><span>18 Sep</span><span>24 Sep</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #EFEFF2; font-size: 13px; color: #3A3A3C">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C81E55"></span>7/10 or worse</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #EE9BB3"></span>Below 7</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; border-top: 1.5px dashed #8E8E93"></span>7/10 line</span>
+</div>
+</section>
+<p style="margin: 12px 4px 0; font-size: 13px; line-height: 18px; color: #6C6C72">Touch any day to read its number. 7 of the last 28 days were at 7/10 or worse.</p>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this;
+var p = [0,5,0,0,8,9,0,0,0,4,7,0,0,0,0,8,7,0,0,6,0,0,0,0,0,0,8,9];
+var wd = ['FRI', 'SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU'];
+var sel = (this.state && this.state.sel != null) ? this.state.sel : 27;
+function date(i) { return wd[i % 7] + ' ' + (i < 4 ? (28 + i) + ' AUG' : (i - 3) + ' SEP'); }
+return {
+selDate: date(sel),
+selValue: p[sel] ? p[sel] + '/10' : 'No note',
+selUnit: p[sel] ? (p[sel] >= 7 ? 'at or above the 7/10 line' : 'below the 7/10 line') : '',
+bars: p.map(function (v, i) {
+return { h: (v * 20) + 'px', c: v >= 7 ? '#C81E55' : '#EE9BB3', col: i === sel ? '#F2F2F7' : 'transparent',
+aria: date(i) + ': ' + (v ? v + ' out of 10' : 'no note'), pick: function () { self.setState({ sel: i }); } };
+})
+};
+}
+}
+</script>
+</body>
+</html>

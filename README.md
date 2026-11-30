@@ -11,6 +11,8 @@
   Current work is on the `design/chatgpt-neutral` branch.
 </div>
 
+**Taking over the code?** Start with [`docs/TECH-HANDOVER.md`](docs/TECH-HANDOVER.md).
+
 ---
 
 ## What the app does

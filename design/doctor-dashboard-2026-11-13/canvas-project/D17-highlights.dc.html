@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: highlights</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 6px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0 0 14px; font-size: 15px; color: #6C6C72">Three things my record shows.</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<section style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px">
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">HOW STRONG</p>
+<h2 style="margin: 2px 0 10px; font-size: 17px; line-height: 22px; font-weight: 600">Pain reached 7 out of 10 or worse on 7 of the last 28 days.</h2>
+<div role="img" aria-label="Pain by day for 28 days; seven columns reach 7 or above." style="height: 66px; display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 3px; align-items: end; border-bottom: 1px solid #C7C7CC">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="28"><span style="height: {{d.h}}; border-radius: 3px 3px 0 0; background: {{d.c}}"></span></sc-for>
+</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px">
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">WHEN</p>
+<h2 style="margin: 2px 0 10px; font-size: 17px; line-height: 22px; font-weight: 600">5 of those 7 days came when I was not bleeding.</h2>
+<div role="img" aria-label="Of the 7 worst days: 2 while bleeding, 5 while not." style="display: flex; gap: 2px; height: 32px">
+<div style="flex: 2 1 0; background: #2A6FDB; border-radius: 7px 3px 3px 7px; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</div>
+<div style="flex: 5 1 0; background: #E9E9EE; border-radius: 3px 7px 7px 3px; color: #3A3A3C; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">5</div>
+</div>
+<div style="display: flex; gap: 14px; margin-top: 8px; font-size: 13px; color: #3A3A3C"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2A6FDB"></span>Bleeding</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #E9E9EE"></span>Not bleeding</span></div>
+</section>
+<section style="background: #FFFFFF; border-radius: 18px; padding: 14px 16px">
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">THE TREND</p>
+<h2 style="margin: 2px 0 10px; font-size: 17px; line-height: 22px; font-weight: 600">10 symptom days in the last 4 weeks, 8 in the 9 before.</h2>
+<div role="img" aria-label="Days with symptoms per week over 13 weeks: about one a week, then 3, 2, 3, 2." style="height: 66px; display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; align-items: end; border-bottom: 1px solid #C7C7CC">
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="13"><span style="height: {{w.h}}; border-radius: 3px 3px 0 0; background: {{w.c}}"></span></sc-for>
+</div>
+</section>
+</div>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = [0,5,0,0,8,9,0,0,0,4,7,0,0,0,0,8,7,0,0,6,0,0,0,0,0,0,8,9];
+var c = [1,0,1,1,1,1,1,1,1,3,2,3,2];
+return {
+days: p.map(function (v) { return { h: (v * 7) + 'px', c: v >= 7 ? '#C81E55' : '#EE9BB3' }; }),
+weeks: c.map(function (v, i) { return { h: (v * 21) + 'px', c: i >= 9 ? '#C81E55' : '#EE9BB3' }; })
+};
+}
+}
+</script>
+</body>
+</html>

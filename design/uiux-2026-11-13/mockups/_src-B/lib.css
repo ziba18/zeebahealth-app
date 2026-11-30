@@ -1,0 +1,49 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#E9E9EE}
+body{font:17px/1.35 -apple-system,"SF Pro Text",system-ui,sans-serif;color:#1c1c1e;padding:16px 20px;min-width:2978px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.band{display:flex;gap:36px;align-items:flex-start;height:132px;margin-bottom:12px;background:#fff;border-radius:18px;padding:14px 22px;overflow:hidden}
+.band h1{font-size:25px;line-height:1.1;letter-spacing:-.4px;white-space:nowrap}
+.band .idea{font-size:14px;color:#444;max-width:560px;margin-top:6px;line-height:1.35}
+.band .mod{font-size:12.5px;color:#333;max-width:900px;line-height:1.42}
+.band .mod b{font-weight:650}
+.band .sws{display:flex;gap:10px;margin-left:auto}
+.band .sw{width:112px;font-size:11.5px;line-height:1.25;color:#333}
+.band .sw i{display:block;height:44px;border-radius:10px;margin-bottom:5px;border:1px solid rgba(0,0,0,.1)}
+.band .sw b{display:block;font-weight:650}
+.row{display:flex;gap:16px;align-items:flex-start}
+.pw{width:406px;flex:none}
+.phone{width:406px;height:860px;border-radius:56px;padding:8px;background:#16161a;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.screen{width:390px;height:844px;border-radius:48px;overflow:hidden;position:relative;background:var(--bg,#fff)}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-top:44px;padding-bottom:104px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.sb.lt{color:#fff}.sb{position:absolute;top:0;left:0;right:0;height:44px;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:8px 30px 0 34px;font-weight:600;font-size:15px;pointer-events:none}
+.sb svg{display:block}
+.cap{text-align:center;font-size:13px;font-weight:600;margin-top:8px;color:#3a3a3c}
+body.only{min-width:0;padding:8px;background:#E9E9EE}
+body.only .band{display:none}
+body.only .pw:not(.show){display:none}
+body.full .phone{height:auto}
+body.full .screen{height:auto;min-height:844px}
+body.full .scroll{position:relative}
+.zn{cursor:pointer}
+.zn .zs{fill:var(--zoff);stroke:var(--zline);stroke-width:1}
+.zn.on .zs{fill:var(--zon);stroke:var(--zon);stroke-dasharray:none}
+.zn .ck{display:none;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.zn.on .ck{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tscrim{position:absolute;left:0;right:0;bottom:0;height:128px;background:linear-gradient(transparent,var(--bg) 42%);z-index:7;pointer-events:none}
+body.full .tscrim{display:none}
+svg text{font-variant-numeric:lining-nums tabular-nums}
+.bm{width:100%}.bm .fig{--fig-line:var(--b-line);--fig-skin:var(--b-skin);--zone:var(--b-zone);--zone-on:var(--b-on);--zone-text:var(--b-text)}.bm .fig{flex-wrap:nowrap;gap:12px;justify-content:center;align-items:flex-end}
+.bm .fig-fig{width:84px;flex:none}.bm .fig-fig.fig-inset{width:212px}
+.bm .fig-fig:not(.fig-inset) figcaption{justify-content:center}.bm .fig-fig:not(.fig-inset) figcaption span{display:none}.bm .fig-fig:not(.fig-inset) figcaption b{font-size:12px;font-weight:600}
+.bm .fig-fig figcaption span{font-size:12px}.bm .fig-fig figcaption b{font-size:13px}
+.bm[data-view=front] .vb,.bm[data-view=back] .vf{display:none}
+.bmt{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.bmt button{height:44px;min-width:104px;padding:0 18px;font-weight:650;font-size:15px;border-radius:var(--bmr,22px);box-shadow:inset 0 0 0 1.5px var(--b-line,#555);color:inherit}
+.bmt button.on{background:var(--b-on);color:#fff;box-shadow:none}
+.bmc .fig{--fig-line:var(--b-line);--fig-skin:var(--b-skin);--zone:transparent;--zone-text:var(--b-text);justify-content:center;gap:30px;flex-wrap:nowrap}
+.bmc .fig-fig{width:124px;flex:none}.bmc .fig-zone{cursor:default}.bmc .fig-fig figcaption{justify-content:center}.bmc .fig-fig figcaption span{display:none}.bmc .fig-fig figcaption b{font-size:13px}
+svg text{font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:'lnum' 1,'tnum' 1!important}
+.fig-count{font-size:16px}

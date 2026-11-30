@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UX 19: my view and the doctor's view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#D6336C}a:hover{color:#A82454}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: linear-gradient(180deg, #F3E3EC 0%, #EADCF8 100%); color: #2B2140; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif">
+<div style="position: relative; height: 300px; overflow: hidden; border-radius: 0 0 32px 32px">
+<img src="/_blob/4a326eb3d336b5049666cf1d25a28a0e" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,16,8,0.5) 0%, rgba(40,16,8,0.12) 32%, rgba(40,16,8,0.86) 100%)"></div>
+<div style="position: absolute; left: 20px; right: 20px; top: 58px; display: flex; justify-content: space-between; align-items: center; color: #FFFFFF"><span style="font-size: 17px; font-weight: 700">For my doctor</span><span style="font-size: 13px; background: rgba(255,255,255,0.22); border-radius: 14px; padding: 5px 12px">28 Aug – 24 Sep</span></div>
+<svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" style="position: absolute; left: 14px; top: 160px"><g fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 64 64)">
+<circle cx="64" cy="64" r="56" stroke="rgba(255,255,255,0.3)"></circle><circle cx="64" cy="64" r="56" stroke="#FF5C93" stroke-dasharray="125.7 351.9" style="opacity: {{o0}}"></circle>
+<circle cx="64" cy="64" r="43" stroke="rgba(255,255,255,0.3)"></circle><circle cx="64" cy="64" r="43" stroke="#FFA91F" stroke-dasharray="189.1 270.2" style="opacity: {{o1}}"></circle>
+<circle cx="64" cy="64" r="30" stroke="rgba(255,255,255,0.3)"></circle><circle cx="64" cy="64" r="30" stroke="#2FCFC0" stroke-dasharray="131.9 188.5" style="opacity: {{o2}}"></circle>
+</g></svg>
+<div role="tablist" aria-label="Choose a number" style="position: absolute; left: 154px; right: 14px; top: 162px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ms}}" as="m" hint-placeholder-count="3">
+<button role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="height: 40px; border: {{m.bd}}; border-radius: 12px; background: {{m.bg}}; color: {{m.fg}}; display: flex; align-items: center; gap: 8px; padding: 0 10px; font: 600 14px -apple-system, system-ui, sans-serif; text-align: left; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{m.c}}"></span><span style="font-size: 18px; font-weight: 700; min-width: 22px">{{m.v}}</span><span style="flex: 1">{{m.name}}</span></button>
+</sc-for>
+</div>
+</div>
+<div>
+<div style="padding: 14px 16px 0">
+<div role="tablist" aria-label="Who is looking" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #E6DBF3; border-radius: 14px; padding: 3px">
+<sc-for list="{{modes}}" as="t" hint-placeholder-count="2"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; border: 0; border-radius: 11px; background: {{t.bg}}; box-shadow: {{t.sh}}; color: #2B2140; font: 600 15px -apple-system, system-ui, sans-serif; cursor: pointer">{{t.name}}</button></sc-for>
+</div>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 6px 16px; margin-top: 14px">
+<sc-for list="{{ms}}" as="m" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid #F1EAF8"><span style="width: 12px; height: 12px; border-radius: 6px; background: {{m.c}}"></span><span style="font-size: 26px; font-weight: 800; min-width: 34px">{{m.v}}</span><span style="flex: 1; font-size: 16px; font-weight: 600">{{m.name}}<span style="display: block; font-size: 13px; font-weight: 400; color: #6B5E85">{{m.of}}</span></span></div></sc-for>
+<p style="margin: 12px 0; font-family: 'New York', ui-serif, Georgia, serif; font-style: italic; font-size: 18px; line-height: 24px">“I had to leave work and go home.”</p>
+</section>
+</div>
+<sc-if value="{{ doc }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Doctor's view" style="position: absolute; inset: 0; background: #FFFFFF; color: #000000; padding: 56px 22px 0; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.8px">SYMPTOM SUMMARY</span><button onClick="{{mine}}" style="height: 44px; padding: 0 16px; border: 1.5px solid #000000; border-radius: 22px; background: #FFFFFF; color: #000000; font: 600 15px -apple-system, system-ui, sans-serif; cursor: pointer">Back to my view</button></div>
+<h1 style="margin: 12px 0 2px; font-size: 26px; font-weight: 800">Sam</h1>
+<div style="font-size: 14px; color: #3A3A3C">28 Aug – 24 Sep 2026 · 18 notes since 26 Jun</div>
+<div style="border-top: 2px solid #000000; margin-top: 14px">
+<sc-for list="{{docRows}}" as="r" hint-placeholder-count="6"><div style="display: flex; justify-content: space-between; align-items: baseline; min-height: 52px; border-bottom: 1px solid #C7C7CC; font-size: 17px"><span>{{r.k}}</span><span style="font-size: 22px; font-weight: 800">{{r.v}}</span></div></sc-for>
+</div>
+<p style="margin: 16px 0 0; font-size: 17px; line-height: 24px">“I couldn’t move around or stand without help.” <span style="color: #3A3A3C">24 Sep, 9 out of 10.</span></p>
+<p style="margin: 18px 0 0; font-size: 13px; color: #3A3A3C">Recorded by the patient. Evidence, never a diagnosis.</p>
+</section>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this, st = this.state || {};
+var M = [
+{name: 'Symptom days', v: '10', of: 'of 28 days', c: '#FF5C93', head: 'Symptoms on 10 of the last 28 days.', sub: 'Twice as many as the 28 days before, when it was 5.', bars: [1,1,4,4], about: 'A symptom day is any day you wrote a note.', q: 'How often?'},
+{name: 'At 7/10 or worse', v: '7', of: 'of 10 symptom days', c: '#FFA91F', head: '7 of your 10 symptom days were at 7 out of 10 or worse.', sub: 'Average 7.5. The worst was 9, on 17 and 24 Sep.', bars: [1,0,2,4], about: 'You pick the number yourself each time you record.', q: 'How bad?'},
+{name: 'Stopped me', v: '7', of: 'of 10 symptom days', c: '#2FCFC0', head: 'On 7 days it stopped you doing things.', sub: '\u201cI had to leave work and go home.\u201d Wed 23 Sep', bars: [1,0,2,4], about: 'Counted when you answer yes to \u201cDid it stop you doing things?\u201d', q: 'What does it stop?'}];
+var sel = st.sel == null ? 0 : st.sel, pickExtra = {}, dim = true;
+var W = ['28 Aug', '4 Sep', '11 Sep', '18 Sep'];
+function set(o) { return function () { self.setState(o); }; }
+var doc = st.doc == null ? true : st.doc; dim = false;
+
+var cur = M[sel];
+var R = {
+cur: cur, o0: !dim || sel === 0 ? 1 : 0.35, o1: !dim || sel === 1 ? 1 : 0.35, o2: !dim || sel === 2 ? 1 : 0.35,
+ms: M.map(function (m, i) { var on = dim && i === sel; return { v: m.v, name: m.name, c: m.c, q: m.q, head: m.head, sub: m.sub, of: m.of, about: m.about, on: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.14)', fg: on ? '#2B2140' : '#FFFFFF', bd: '0', pick: function () { self.setState(Object.assign({ sel: i }, pickExtra)); } }; }),
+bars: cur.bars.map(function (b, i) { return { h: (b * 26 + 4) + 'px', c: cur.c, l: W[i], n: String(b) }; })
+};
+R.doc = doc; R.mine = set({ doc: false });
+R.modes = ['My view', 'Doctor’s view'].map(function (n, i) { var on = (i === 1) === doc; return { name: n, on: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', sh: on ? '0 1px 3px rgba(0,0,0,0.14)' : 'none', pick: set({ doc: i === 1 }) }; });
+R.docRows = [{ k: 'Days with symptoms', v: '10 of 28' }, { k: 'Days at 7/10 or worse', v: '7' }, { k: 'Average pain', v: '7.5 / 10' }, { k: 'Worst day', v: '9 / 10' }, { k: 'Days it stopped activity', v: '7' }, { k: 'Days of bleeding', v: '6' }];
+
+return R;
+}
+}
+</script>
+</body>
+</html>

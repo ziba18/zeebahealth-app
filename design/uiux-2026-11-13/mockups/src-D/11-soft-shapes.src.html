@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>11 Soft and reassuring · Zeeba Health · Zeeba Health</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*COMMON_CSS*/
+:root{--bg:#F6F4EF;--card:#fff;--ink:#16263B;--mute:#5A6573;--line:#E3DFD6;--acc:#C81E55;--teal:#2B6E6A;--bleed:#B5532F;--serif:"New York",ui-serif,Georgia,serif;--round:ui-rounded,"SF Pro Rounded",system-ui}
+.ph .screen{background:var(--bg)}
+.ph .body{color:var(--ink);font-size:17px;line-height:1.38}
+.ph h2{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.12;letter-spacing:-.2px}
+.ph h3{font-size:17px;font-weight:600}
+.lab{font-size:13px;color:var(--mute);letter-spacing:.2px}
+.pad{padding:0 20px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:0 16px 14px;box-shadow:0 1px 0 rgba(22,38,59,.04),0 8px 24px rgba(22,38,59,.05)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:27px;background:var(--acc);color:#fff;font-weight:600;font-size:17px}
+.btn.ink{background:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.text{background:none;color:var(--ink);height:48px;font-weight:600}
+.btn.dis{background:#D9D6CF;color:#5d5f63}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:50px 12px 0;height:98px}
+.hd .ib{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.hd .ib.o{background:#fff;box-shadow:0 1px 6px rgba(22,38,59,.08)}
+.hd .skip{font-size:17px;font-weight:600;color:var(--ink);padding:0 10px;height:44px}
+.prog{flex:1;margin:0 8px;text-align:center;font-size:13px;color:var(--mute)}
+.prog div{display:flex;gap:4px;margin-top:6px}.prog div i{flex:1;height:3px;border-radius:2px;background:#D8D4CB}.prog div i.d{background:var(--ink)}
+.wren{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;box-shadow:0 0 0 3px #fff}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;z-index:20;display:flex;gap:2px;padding:5px;border-radius:34px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(22,38,59,.16),0 0 0 1px rgba(22,38,59,.06)}
+.tabs button{width:104px;height:54px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:600;color:#5A6573}
+.tabs button.on{background:var(--ink);color:#fff}
+.tabs i{width:22px;height:22px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px;border-radius:18px;background:#fff;border:1.5px solid var(--line);font-size:17px;text-align:left;margin-bottom:9px;color:var(--ink)}
+.opt:before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid #8C95A1}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.on:before{border:7px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;background:#fff;border:1.5px solid var(--line);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip i{width:18px;height:18px}
+.seg{display:flex;background:#EAE7E0;border-radius:14px;padding:3px;margin:0 16px 14px}
+.seg button{flex:1;height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(22,38,59,.12)}
+.why{font-size:15px;color:var(--mute);line-height:1.4;display:flex;gap:8px;margin-top:8px}
+.why i{width:18px;height:18px;margin-top:2px}
+.foot{position:sticky;bottom:0;padding:10px 20px 26px;background:linear-gradient(rgba(246,244,239,0),var(--bg) 22%);display:flex;flex-direction:column;gap:4px}
+.safe{font-size:13px;color:var(--mute);text-align:center;padding:6px 28px 120px;line-height:1.4}
+.figs{display:flex;justify-content:center;gap:18px}.figs div{display:flex;flex-direction:column;align-items:center}.figs span{font-size:13px;color:var(--mute);margin-top:2px}
+.sum{font-size:15px;color:var(--ink);line-height:1.35;margin-bottom:10px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px;align-items:center}
+.leg b{display:inline-flex;align-items:center;gap:5px;font-weight:500}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.kv:first-of-type{border-top:0}.kv span:last-child{text-align:right;color:var(--mute)}.kv b{font-weight:600}
+.link{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);font-size:16px;font-weight:500;width:100%;text-align:left;color:var(--ink)}
+.link:first-child{border-top:0}.link i:last-child{margin-left:auto;color:var(--mute);width:18px}.link small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.switch{flex:none;width:51px;height:31px;border-radius:16px;background:var(--ink);position:relative}.switch:after{content:"";position:absolute;top:2px;left:22px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.off{background:#C9C5BC}.switch.off:after{left:2px}
+.sec .sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.sec .sh h3{flex:1}.sec .sh .n{font-family:var(--round);font-size:13px;color:var(--mute);width:20px}
+.sec.offsec>*:not(.sh){display:none}.sec.offsec{opacity:.6}
+.tick{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;text-align:left;color:var(--ink)}
+.tick:before{content:"";flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--ink);background:#fff}
+.tick.on:before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.big{font-family:var(--round);font-weight:300;letter-spacing:-1px}
+
+.fig{--fig-line:#3B4656;--fig-skin:#F1EFEA;--zone:#DCE2E9;--zone-on:#16263B;--zone-text:#16263B}
+.opt{min-height:54px}.opt.on:before{border:2px solid var(--ink);background:radial-gradient(circle,var(--acc) 0 46%,#fff 52%)}
+.q2b{margin:6px 0 8px;font-size:15px;color:var(--ink);font-weight:600}
+.wren.wr{width:40px;height:40px}
+.band3{height:150px;background:#777 url(../photos/web/still-mug-apples-rain-window.jpg) 50% 60%/cover}
+.dt3{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 8px 20px}.dt3 span{font-size:15px;color:var(--mute);line-height:1.3}.dt3 b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+.card.check{margin-top:0;padding:16px 16px 16px}
+.beads{position:relative;height:186px;margin:2px 0 6px}
+.beads svg{display:block;margin:0 auto}
+.bead{cursor:pointer}.bead circle.c{fill:#fff;stroke:#9AA3AE;stroke-width:1.3}.bead text{font-size:16px;font-weight:500;fill:var(--ink);text-anchor:middle;font-family:ui-rounded,system-ui}
+.bead.lit circle.c{fill:#DDE3EA;stroke:#DDE3EA}.bead.on circle.c{fill:var(--ink);stroke:var(--ink)}.bead.on text{fill:#fff;font-weight:700}
+.beads .mid{position:absolute;left:0;right:0;top:84px;text-align:center;pointer-events:none}
+.beads .mid b{display:block;font-family:var(--round);font-weight:300;font-size:60px;line-height:1;letter-spacing:-1px}.beads .mid span{font-size:15px;color:var(--mute)}
+.tot3{display:flex;margin:0 16px 110px;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(22,38,59,.05)}
+.tot3 button{flex:1;padding:12px 10px 12px 14px;text-align:left;font-size:13px;color:var(--mute);line-height:1.25;min-height:76px}.tot3 button+button{border-left:1px solid var(--line)}
+.tot3 b{display:block;font-family:var(--round);font-weight:300;font-size:28px;line-height:1.1;color:var(--ink);letter-spacing:-.5px}
+.oneline{font-family:var(--serif);font-size:22px;line-height:1.2;margin-top:4px}
+.acts2{margin:0 16px 14px}.acts2 .btn{height:52px}.acts2>div{display:flex;justify-content:space-between;margin-top:4px}.acts2>div button{height:44px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--ink);padding:0 6px}.acts2>div i{width:18px;height:18px}
+.two2 .opt{margin-bottom:8px}
+/* 1 */
+.w1{position:absolute;inset:0;background:var(--bg)}
+.w1 img.hero{position:absolute;top:0;left:0;width:100%;height:500px;object-fit:cover;object-position:50% 12%}
+.w1 .panel{position:absolute;left:0;right:0;bottom:0;top:452px;background:var(--bg);border-radius:34px 34px 0 0;padding:40px 24px 0}
+.w1 .wren{position:absolute;top:-28px;left:24px;width:58px;height:58px}
+.w1 p{color:var(--mute);margin:8px 0 12px}
+.sample{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);text-align:left;font-size:15px;font-weight:600;margin-bottom:12px;color:var(--ink);min-height:56px}
+.sample .pg{flex:none;width:30px;height:38px;border:1px solid #9aa3ad;border-radius:3px;background:#fff;padding:5px 4px;display:flex;flex-direction:column;gap:3px}.sample .pg u{height:2px;background:var(--ink);display:block}.sample .pg u:nth-child(2){width:70%}.sample .pg s{flex:1;display:flex;align-items:flex-end;gap:2px}.sample .pg s b{flex:1;background:var(--ink)}
+.sample small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.priv{display:flex;gap:6px;justify-content:center;align-items:center;font-size:13px;color:var(--mute);margin-top:2px}.priv i{width:15px;height:15px}
+/* 3 */
+.hero3{position:relative;height:276px;background:#b9bfbd url(../photos/web/rest-blanket-mug-grey-wall.jpg) 50% 0/390px auto no-repeat;background-position:0 -124px}
+.hero3:after{content:"";position:absolute;inset:auto 0 0 0;height:170px;background:linear-gradient(rgba(22,38,59,0),rgba(22,38,59,.9) 70%)}
+.hero3 .date{position:absolute;z-index:2;top:60px;left:20px;font-size:15px;font-weight:600;color:#fff}.hero3 .help{z-index:2}
+.hero3 .help{position:absolute;top:50px;right:14px}
+.hero3 .nums{position:absolute;z-index:2;left:20px;right:20px;bottom:30px;display:flex;gap:22px;color:#fff}
+.hero3 .nums div{font-size:13px;line-height:1.25}.hero3 .nums b{display:block;font-family:var(--round);font-weight:300;font-size:36px;line-height:1;letter-spacing:-.5px}
+.hero3 .nums div+div{border-left:1px solid rgba(255,255,255,.45);padding-left:18px}
+.check{margin-top:-20px;position:relative;z-index:3;padding:14px 16px 16px}
+.greet{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mute);margin-bottom:8px}.greet .wren{width:36px;height:36px;box-shadow:none}
+.check h2{font-size:24px}
+.check .sub{font-size:15px;color:var(--mute);margin-top:2px}
+.dial{position:relative;display:flex;align-items:center;justify-content:space-between;margin:2px 0 0}
+.dial .st{width:48px;height:48px;border-radius:24px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;margin-top:36px}
+.dial .mid{position:absolute;left:0;right:0;top:44px;text-align:center;pointer-events:none}
+.dial .mid b{font-family:var(--round);font-weight:300;font-size:50px;line-height:1;display:block;letter-spacing:-1px}.dial .mid span{font-size:13px;color:var(--mute)}
+.nrow{display:flex;justify-content:space-between;margin:2px -4px 0}
+.nrow button{width:29px;height:44px;border-radius:12px;font-family:var(--round);font-size:16px;font-weight:500;color:var(--ink)}
+.nrow button.on{background:var(--ink);color:#fff}
+.anch{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:0 0 10px}
+.two{display:flex;flex-direction:column;gap:6px}.two .btn{height:50px}.two .btn.ghost{height:46px;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}.chip.opt:before{display:none}.chip.opt{justify-content:center;font-size:15px}.chip.opt.on{background:var(--ink);color:#fff;box-shadow:none}.hero3:before{content:'';position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(rgba(22,38,59,.55),rgba(22,38,59,0))}
+.saved{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:10px;color:var(--ink);font-weight:500}.saved i{color:var(--teal)}
+.tiles{display:flex;gap:10px;margin:0 16px 14px}.tile{flex:1;background:#fff;border-radius:20px;padding:14px;text-align:left;font-size:13px;color:var(--mute);min-height:86px;box-shadow:0 8px 24px rgba(22,38,59,.05)}.tile b{display:block;font-size:17px;color:var(--ink);font-weight:600;margin-top:2px}.tile .big{font-size:30px;color:var(--ink);font-weight:300}
+/* 5 */
+.title{padding:54px 20px 6px;display:flex;justify-content:space-between;align-items:center}.title h1{font-size:15px;font-weight:600;letter-spacing:.2px}
+.state{font-family:var(--serif);font-size:25px;line-height:1.2;padding:4px 20px 16px}.state b{font-weight:600}
+.card h3{margin-bottom:2px}
+.per{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:13px;color:var(--mute);position:relative;margin-top:6px}
+.per b{display:block;font-size:15px;color:var(--ink)}.per .gap{position:absolute;top:26px;font-family:var(--round);font-size:13px;color:var(--ink);background:#fff;padding:0 4px;transform:translateX(-50%)}
+.per:before{content:"";position:absolute;left:12%;right:12%;top:34px;border-top:1px solid var(--ink)}
+.per div{padding-bottom:26px}
+.hl{display:flex;gap:14px;align-items:center}.hl ul{list-style:none;font-size:15px;flex:1}.hl li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}.hl li:first-child{border:0}.hl li{gap:10px}.hl li b{font-family:var(--round);font-weight:600;white-space:nowrap}
+/* 6 */
+.doc .card{box-shadow:none;border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.facts div{background:#fff;padding:9px 12px;font-size:13px;color:var(--mute)}.facts b{display:block;color:var(--ink);font-size:16px;font-weight:600;line-height:1.25}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px 14px}
+.acts button{height:62px;border-radius:16px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.acts button+button{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.rs{display:flex;gap:16px;align-items:center}.rs p{font-size:15px;line-height:1.35}.rs p b{display:block;font-size:17px}
+.quote{font-family:var(--serif);font-size:17px;line-height:1.35;border-left:2px solid var(--ink);padding-left:12px;margin:6px 0}
+.quote small{display:block;font-family:-apple-system,system-ui;font-size:13px;color:var(--mute)}
+/* 7 */
+.res{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 0 10px}.res .v{font-family:var(--round);font-weight:300;font-size:46px;line-height:1;letter-spacing:-1px}.res .v small{font-size:17px;font-weight:500;letter-spacing:0;margin-left:4px}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--ink);border-radius:6px;padding:2px 6px;letter-spacing:.4px}
+/* ---- 11 overrides ---- */
+:root{--bg:#FFF5E9;--ink:#3A2440;--mute:#6A566F;--line:#F1E0D0;--teal:#2F7D5B;--bleed:#0F6F78;--serif:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;--peach:#FFD7B5;--sage:#FFD7B5;--honey:#FFD7B5;--lilac:#FFD7B5}
+.ph .body{font-size:18.500px;line-height:1.4}
+.ph .body>*{position:relative;z-index:1}
+.ph .body:before{content:"";position:absolute;z-index:0;top:-150px;left:-70px;right:-70px;height:330px;border-radius:50%;background:var(--peach)}
+.ph:nth-child(2) .body:before{background:var(--sage)}.ph:nth-child(4) .body:before{background:var(--honey);height:300px}.ph:nth-child(5) .body:before{background:var(--lilac);height:420px}
+.ph.doc .body:before,.ph:nth-child(1) .body:before,.ph:nth-child(3) .body:before{display:none}
+.ph.doc .screen{background:#FBF8F4}
+.ph h2{font-weight:700;font-size:32px;line-height:1.1;letter-spacing:-.3px}
+.ph h3{font-family:var(--serif);font-size:20px;font-weight:700}
+.lab{font-size:15px}
+.card{border-radius:30px;box-shadow:none;padding:20px}
+.btn{height:60px;border-radius:30px;font-size:19px;font-weight:700;font-family:var(--serif)}
+.btn.dis{background:#EADFD3;color:#6A566F}
+.hd .skip{font-size:18px;font-family:var(--serif);font-weight:700;background:#fff;border-radius:22px;padding:0 16px}
+.hd .ib{background:#fff}
+.prog{color:var(--ink);font-weight:600}.prog div i{height:6px;border-radius:3px;background:rgba(58,36,64,.18)}.prog div i.d{background:var(--ink)}
+.wren{width:60px;height:60px}
+.opt{min-height:64px;border-radius:32px;border:0;font-size:18px;font-weight:600;padding:10px 20px;margin-bottom:10px;box-shadow:0 2px 0 rgba(58,36,64,.06)}
+.opt:before{width:26px;height:26px;border:2px solid #9B88A1}
+.opt.on{background:var(--peach);box-shadow:inset 0 0 0 2.5px var(--ink)}.opt.on:before{border:8px solid var(--ink)}
+.chip{min-height:50px;border-radius:25px;border:0;font-size:16px;font-weight:600;padding:0 17px;box-shadow:0 2px 0 rgba(58,36,64,.06)}
+.chip.on,.chip.opt.on{background:var(--ink);color:#fff}
+.seg{border-radius:28px;background:rgba(255,255,255,.7);padding:4px}.seg button{height:48px;border-radius:24px;font-size:16px;font-family:var(--serif);font-weight:700}.seg button.on{background:var(--ink);color:#fff;box-shadow:none}
+.why{font-size:16px;background:rgba(255,255,255,.75);border-radius:20px;padding:12px 14px;margin-top:12px}
+.foot{background:linear-gradient(rgba(255,245,233,0),var(--bg) 22%)}
+.tabs{left:0;right:0;transform:none;bottom:0;border-radius:30px 30px 0 0;padding:8px 20px 24px;background:#fff;justify-content:space-between;box-shadow:0 -6px 24px rgba(58,36,64,.08);backdrop-filter:none}
+.tabs button{width:108px;height:58px;border-radius:29px;color:#6A566F;font-size:13px;font-family:var(--serif);font-weight:700}.tabs button.on{background:var(--peach);color:var(--ink)}
+.sum{font-size:16px}
+.kv,.hl ul,.link{font-size:16px}
+.title{padding-top:56px}.title h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:-.3px}
+.state{font-size:25px;font-weight:600;line-height:1.22}.state b{font-weight:800}
+.switch{background:var(--teal)}
+.tick:before{border-radius:9px;width:28px;height:28px;border-width:2px}
+.safe{font-size:14px;padding-bottom:130px}
+.doc .card{border:1.5px solid #E9DDCF}
+.facts{border-radius:20px}.acts button{border-radius:24px;height:66px;font-family:var(--serif);font-weight:700}
+.quote{font-family:-apple-system,system-ui;border-left:4px solid var(--peach);border-radius:2px}
+.res .v{font-weight:600;letter-spacing:-.5px}.tag{border-radius:10px;padding:3px 8px}
+.per:before{border-top:2px dotted var(--ink)}
+/* 1 */
+.s1{position:absolute;inset:0;background:var(--bg)}
+.s1 img.hero{position:absolute;top:0;left:0;width:100%;height:520px;object-fit:cover;object-position:50% 30%}
+.s1 .hillp{position:absolute;left:-60px;right:-60px;top:430px;height:414px;border-radius:50% 50% 0 0/120px 120px 0 0;background:var(--bg)}
+.s1 .in1{position:absolute;left:0;right:0;top:404px;bottom:0;padding:0 24px;text-align:center}
+.s1 .wren{width:76px;height:76px;box-shadow:0 0 0 5px var(--bg)}
+.s1 h2{margin:8px 0 6px;font-size:33px}.s1 p{color:var(--mute);font-size:17px;margin-bottom:12px}
+.s1 .sample{border:0;border-radius:24px;margin-bottom:10px;font-size:16px;font-family:var(--serif);font-weight:700}
+.s1 .btn.text{height:46px}
+/* 3 */
+.t3{height:176px;background:#888 url(../photos/web/still-mug-apples-rain-window.jpg) 50% 62%/cover;position:relative}
+.t3:after{content:"";position:absolute;left:-60px;right:-60px;bottom:-70px;height:120px;border-radius:50%;background:var(--bg)}
+.t3 .pill{position:absolute;top:52px;left:16px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.92);font-size:15px;font-weight:700;display:flex;align-items:center;font-family:var(--serif)}
+.t3 .hb{position:absolute;top:48px;right:14px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.g3{display:flex;gap:12px;align-items:center;padding:0 20px;margin:-26px 0 12px}.g3 .wren{box-shadow:0 0 0 4px var(--bg)}
+.g3 b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1}.g3 span{font-size:16px;color:var(--mute)}
+.c3 h3{font-size:24px;line-height:1.15}.c3 .sub{font-size:16px;color:var(--mute);margin:2px 0 12px}
+.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 6px;justify-items:center}
+.dots button{width:48px;height:48px;border-radius:50%;background:#FFEBDA;font-family:var(--serif);font-size:20px;font-weight:700;color:var(--ink)}
+.dots button.on{background:var(--ink);color:#fff;transform:scale(1.12);box-shadow:0 0 0 4px var(--peach)}
+.dots .lbl{grid-column:span 1;font-size:13px;color:var(--mute);align-self:center;line-height:1.1;text-align:center}
+.c3 .anch{margin:8px 2px 12px;font-size:14px}
+.c3 .btn.ghost{border:2px solid var(--ink);height:54px;font-size:17px;margin-top:8px}
+.rows3{margin:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.rows3 button{display:flex;align-items:center;gap:14px;background:#fff;border-radius:28px;padding:12px 16px;min-height:76px;text-align:left;font-size:15px;color:var(--mute);width:100%}
+.rows3 b{display:block;font-family:var(--serif);font-size:19px;color:var(--ink)}
+.rows3 .bl{flex:none;width:52px;height:52px;border-radius:46% 54% 50% 50%/55% 48% 52% 45%;display:flex;align-items:center;justify-content:center;color:var(--ink);font-family:var(--serif);font-weight:800;font-size:22px}
+.rows3 i:last-child{margin-left:auto;color:var(--mute);width:18px}
+
+/* ---- round 2: own layouts ---- */
+.opt{min-height:58px}.opt.on:before{border:2px solid var(--ink);background:radial-gradient(circle,var(--ink) 0 46%,#fff 52%)}
+.q2b{font-size:17px}.wren.wr{width:52px;height:52px}
+.ph:nth-child(3) .screen{background:var(--peach)}.ph:nth-child(3) .tabfade{background:linear-gradient(rgba(255,215,181,0),var(--peach) 62%)}
+.first{min-height:754px;padding:52px 24px 0}
+.hello{display:flex;align-items:center;gap:12px;margin-bottom:14px}.hello .wren{width:72px;height:72px;box-shadow:0 0 0 4px #fff}.hello b{display:block;font-family:var(--serif);font-size:24px;line-height:1.1}.hello span{font-size:16px;color:#5a4560}
+.hello .hb{margin-left:auto;width:56px;height:56px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center}
+.q11{font-size:36px!important;line-height:1.06!important}
+.sub11{font-size:18px;color:#5a4560;margin:6px 0 14px}
+.pad11{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
+.pad11 button{width:66px;height:66px;border-radius:50%;background:#fff;font-family:var(--serif);font-size:26px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 rgba(58,36,64,.08)}
+.pad11 button.on{background:var(--ink);color:#fff;box-shadow:0 0 0 5px #fff}
+.pad11 .mean{grid-column:span 1;align-self:center;text-align:center;font-size:15px;line-height:1.15;color:var(--ink);font-weight:700;font-family:var(--serif)}
+.anch11{display:flex;justify-content:space-between;font-size:16px;color:#5a4560;margin:10px 4px 12px}
+.first .btn.ghost{border:2px solid var(--ink);height:58px;margin-top:10px;background:rgba(255,255,255,.5)}
+.first .btn.dis{background:#EFC9A8;color:#5a4560}
+.first .saved{font-size:17px;justify-content:center}
+.rows3 button{min-height:84px}.rows3 .ph11{flex:none;width:56px;height:56px;border-radius:18px;background:#888 url(../photos/web/still-mug-apples-rain-window.jpg) 60% 60%/cover}
+/* 4 */
+.fig6{background:#fff;border-radius:30px;padding:12px 0 8px;margin:6px 0 12px}
+.z6{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.z6 button{min-height:58px;border-radius:29px;background:#fff;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 rgba(58,36,64,.06);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+.z6 button.on{background:var(--ink);color:#fff}.z6 button.on:before{content:"";width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.z6 .wide{grid-column:span 2;background:transparent;box-shadow:inset 0 0 0 2px rgba(58,36,64,.35)}
+/* 5 */
+.ev1{min-height:754px}.ev1 .cal11{background:#fff;border-radius:30px;margin:0 16px;padding:16px 16px 14px}
+.ph:nth-child(5) .card{padding:22px 20px;margin-bottom:18px}
+/* 6 */
+.showcard{border:0!important;background:#fff;padding:22px 20px!important}
+.showcard .big1{font-family:var(--serif);font-size:25px;font-weight:700;line-height:1.15;margin:4px 0 10px}
+.showcard .kv{font-size:18px;padding:12px 0}.showcard .kv span:last-child{color:var(--ink);font-weight:700}
+.showcard .btn{margin-top:14px}
+.showcard .more{display:flex;justify-content:space-around;margin-top:4px}.showcard .more button{min-height:56px;font-size:17px;font-weight:700;font-family:var(--serif);color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 10px}
+.list6{padding:6px 20px!important}
+.list6 .r{display:flex;align-items:center;gap:12px;min-height:66px;border-top:1.5px solid #F1E6DA;font-size:18px;font-weight:600}.list6 .r:first-child{border-top:0}
+.list6 .r span{flex:1;line-height:1.2}.list6 .r small{display:block;font-size:15px;font-weight:400;color:var(--mute)}
+.list6 .r.offsec{opacity:.55}
+
+.fig{--fig-line:#3A2440;--fig-skin:#FFE6D2;--zone:#fff;--zone-on:#3A2440;--zone-text:#3A2440}.fig6{padding:14px 0 10px}.fig6 .fig{gap:10px}.ph:nth-child(4) .hd{height:92px}
+
+.fig6 figcaption{justify-content:center}.fig6 figcaption span{display:none}.fig6 figcaption b{font-size:15px}
+
+.hello{gap:10px}.hello .wren{width:60px;height:60px}.hello b{font-size:22px}.hello span{font-size:15px;white-space:nowrap}.hello .hb{width:48px;height:48px}.list6 .r{cursor:pointer}
+
+</style></head>
+<body>
+<div class="band">
+ <div><h1>11 · Soft and reassuring</h1><p class="idea">For the worst pain day and the least confident user. One question on a full peach field, very large round targets (56 px and up), 18 px type, a faceless photograph only on the welcome. Each screen shows one thing above the fold. Nothing small, nothing sharp, nothing to work out.</p></div>
+ <div>
+  <p class="refs"><b>Modelled on:</b> Headspace (refs/headspace/sheet-1.jpg, sheet-2.jpg: curved colour horizon behind every screen, heavy rounded type, fat pill buttons, plain 3-tab bar with a soft highlight) · Calm (refs/calm/sheet-1.jpg: one full-bleed quiet photograph, a single short line on it, pill filters) · Daylio (refs/daylio/sheet-1.jpg, sheet-2.jpg: "How are you?" answered with one row of big round buttons, month of rounded pixels, counts) · Moody Month (refs/moody-month/sheet-1.jpg: still-life photo card on the daily check-in, calm sea-glass field) · Juno (refs/juno/sheet-1.jpg, sheet-2.jpg: character speaks in a white rounded bubble, day-by-day fat rounded bars with a Last 7 · 30 · 90 pill switch, cream "Your symptom report" card, white rounded rows on a colour field). Photos are Pexels stand-ins (still-lifes, no faces).</p>
+  <div class="sw" style="margin-top:8px">
+   <div><i style="background:#FFF5E9"></i>#FFF5E9 cream page</div><div><i style="background:#FFD7B5"></i>#FFD7B5 peach field behind every question</div><div><i style="background:#3A2440"></i>#3A2440 aubergine ink: text, charts</div><div><i style="background:#C81E55"></i>#C81E55 raspberry: the one main button</div><div><i style="background:#2F7D5B"></i>#2F7D5B green: Record strength, switches</div><div><i style="background:#0F6F78"></i>#0F6F78 teal diamond: bleeding</div><div><i style="background:linear-gradient(90deg,#EBD9EE,#4A1F5C)"></i>#EBD9EE→#4A1F5C pain 1 to 10, with its digit</div>
+  </div>
+ </div>
+</div>
+
+<div class="row">
+
+<section class="ph" data-cap="Welcome <small>(photo: stand-in, not for release)</small>" data-sb="w">
+ <div class="s1"><img class="hero" src="../photos/web/anon-hands-mug-knit-lap.jpg" alt="A woman in a knitted jumper holding a mug in her lap, face out of frame"><div class="hillp"></div>
+  <div class="in1"><img class="wren" src="../assets/wren-icon.svg" alt="Wren">
+   <h2>Your symptoms,<br>on the record.</h2>
+   <p>A minute a day. One clear page for your doctor.</p>
+   <button class="sample"><span class="pg"><u></u><u></u><s><b style="height:40%"></b><b style="height:40%"></b><b style="height:100%"></b></s></span><span style="text-align:left">See a sample report first<small style="font-family:-apple-system,system-ui">No account needed</small></span><i data-ic="chev" style="margin-left:auto;width:18px"></i></button>
+   <button class="btn">Get started</button>
+   <button class="btn text">I have an account</button>
+   <div class="priv"><i data-ic="lock"></i>Your record is private to your account. No adverts.</div>
+  </div></div>
+</section>
+
+
+<section class="ph" data-cap="Onboarding question">
+ <div class="hd"><button class="ib" aria-label="Back"><i data-ic="back"></i></button><div class="prog">Question 2 of 7<div><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="skip">Skip</button></div>
+ <div class="pad" style="padding-top:4px">
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img class="wren wr" src="../assets/wren-icon.svg" alt="Wren"><span class="lab">Wren asks</span></div>
+  <h2 style="margin-bottom:12px">What brings you here?</h2>
+  <div data-group="one">
+   <button class="opt on">Endometriosis</button>
+   <button class="opt">PCOS (now also called PMOS)</button>
+   <button class="opt">Both</button>
+   <button class="opt">I don't have a name for it yet</button>
+  </div>
+  <div class="why"><i data-ic="help"></i><span><b style="color:var(--ink)">Why we ask.</b> It decides which check-in questions come first. It does not change what Zeeba tells you.</span></div>
+ </div>
+ <div class="foot" style="position:absolute;left:0;right:0"><button class="btn">Continue</button></div>
+</section>
+
+<section class="ph" data-cap="Today, before the check-in" data-tab="today">
+ <div class="first">
+  <div class="hello"><img class="wren" src="../assets/wren-icon.svg" alt="Wren"><div><b>Hello, Sam</b><span>Thu 24 September</span></div><button class="helpb" aria-label="Need help now?">Help</button><button class="av" style="width:48px;height:48px;border-radius:24px" aria-label="Profile: what we store, delete my data">S</button></div>
+  <h2 class="q11">How's your body today?</h2>
+  <p class="sub11">The worst your pain got since yesterday.</p>
+  <div class="pad11" data-pain><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button><span class="mean"><b data-painout style="font-size:26px;display:block;line-height:1"></b><span data-painword>Tap a number</span></span></div>
+  <div class="anch11"><span>0 No pain</span><span>10 Worst pain you can imagine</span></div>
+  <button class="btn dis" data-save disabled>Save</button>
+  <div class="saved" data-saved hidden><i data-ic="check"></i>Saved to your record.</div>
+  <button class="btn ghost">Good day, nothing to add</button>
+ </div>
+ <div class="rows3">
+  <button><span class="ph11" role="img" aria-label="A mug and apples on a windowsill"></span><span><b>28 days on your record</b>It only goes up</span><i data-ic="chev"></i></button>
+  <button><span class="bl" style="background:var(--peach)"><i data-ic="cal"></i></span><span><b>Specialist clinic, today</b>Your page for the doctor is ready</span><i data-ic="chev"></i></button>
+  <button><span class="bl" style="background:var(--peach)"><i data-ic="plus"></i></span><span><b>Add to your record</b>Blood test, medicine, period, appointment, contraception I'm on, family history, treatments tried</span><i data-ic="chev"></i></button>
+ </div>
+ <p class="safe">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.</p>
+</section>
+
+
+<section class="ph" data-cap="Where did it hurt?">
+ <div class="hd"><button class="ib" aria-label="Back"><i data-ic="back"></i></button><div class="prog">Optional · 1 of 8<div><i class="d"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="skip">Skip</button></div>
+ <div class="pad">
+  <h2 style="margin:6px 0 2px">Where did it hurt?</h2>
+  <div class="fig6" data-fig6></div>
+  <div class="z6"><button data-zchip="tummy">Lower tummy</button><button data-zchip="lback">Lower back</button><button data-zchip="deep">Deep inside</button><button data-zchip="bladder">Bladder</button><button data-zchip="bottom">Bottom</button><button data-zchip="legs">Legs</button><button class="wide">Somewhere else</button><button class="wide">Nowhere in particular</button></div>
+  <div class="why" style="margin-bottom:12px"><i data-ic="help"></i><span><b style="color:var(--ink)">Why we ask.</b> Doctors often ask where it hurts. This saves you remembering.</span></div>
+ </div>
+ <div class="foot"><button class="btn">Next</button></div>
+</section>
+
+
+<section class="ph" data-cap="Evidence" data-tab="evidence">
+ <div class="ev1">
+  <div class="title"><h1>Evidence</h1><button class="helpb" aria-label="Need help now?">Help</button></div>
+  <p class="state" data-sent></p>
+  <div class="seg"><button class="on" data-range="4w">4 weeks</button><button data-range="3m">3 months</button><button data-range="1y">1 year</button></div>
+  <div class="cal11"><div data-chart="cal"></div>
+   <p class="sum" style="margin:8px 0 0" data-for="4w">Each square is a day you recorded symptoms. The number is your pain out of 10.</p><p class="sum" style="margin:8px 0 0" data-for="3m 1y">Days you recorded symptoms, by month. Darker means a higher number.</p>
+   <div class="leg"><b><svg width="12" height="12"><path d="M6 1L11 6L6 11L1 6Z" fill="#fff" stroke="#0F6F78" stroke-width="1.6"/></svg>bleeding</b><b><svg width="12" height="12"><path d="M6 1L11 6L6 11L1 6Z" fill="#0F6F78" stroke="#0F6F78" stroke-width="1.6"/></svg>heavy bleeding</b></div></div>
+ </div>
+ <div class="card"><h3>Pain and your period</h3><p class="sum" data-for="4w">3 of your 10 symptom days were also period days, 18 to 23 September.</p><p class="sum" data-for="3m">4 periods since 26 June. The highest number, 9 out of 10, was on 17 and 24 September.</p><p class="sum" data-for="1y">Symptom days in each month: July 4, August 4, September 10.</p><div data-chart="bars"></div><p class="lab" data-for="4w 3m">Bars: pain out of 10. Diamonds and blocks under the line: bleeding days.</p><p class="lab" data-for="1y">Bars: number of days with symptoms.</p></div>
+ <div class="card"><h3>Where it hurts</h3><p class="sum">Lower tummy on 10 of 10 symptom days. Legs on 4.</p><div class="hl"><div data-map="heat,96,crop"></div><ul><li>Lower tummy<b>10 days</b></li><li>Thighs or legs<b>4 days</b></li><li>Lower back (July)<b>1 day</b></li><li>Deep inside (August)<b>1 day</b></li></ul></div></div>
+ <div class="card"><h3>Days it stopped you</h3><p class="sum">Symptoms stopped you doing something on 7 of 28 days.</p><div data-chart="grid"></div><div class="leg"><span>28 August</span><span style="margin-left:auto">24 September</span></div></div>
+ <div class="card"><h3>Your periods</h3><p class="sum">4 periods started since 26 June, 28 days apart each time.</p><div class="per"><div><b>26 Jun</b></div><div><b>24 Jul</b></div><div><b>21 Aug</b></div><div><b>18 Sep</b></div><span class="gap" style="left:25%">28 days</span><span class="gap" style="left:50%">28 days</span><span class="gap" style="left:75%">28 days</span></div></div>
+ <div class="card"><h3>What you've tried</h3><p class="sum">3 treatments on your record.</p><div class="kv"><span><b>Pain relievers</b><br>since 2015</span><span>Help a little</span></div><div class="kv"><span><b>Birth control pills</b><br>June 2015 to June 2016</span><span>Did not help</span></div><div class="kv"><span><b>Cortisone injection</b><br>April 2019</span><span>Helped a little</span></div></div>
+ <div class="card"><h3>Days with nothing recorded</h3><p class="sum" style="margin:0">18 days with nothing recorded in the last 28.</p></div>
+ <div class="card"><h3 style="margin-bottom:4px">Add to your record</h3><button class="link"><i data-ic="tube"></i>Add a blood test result, if you have one<i data-ic="chev"></i></button><button class="link"><i data-ic="pen"></i>Add questions for your appointment, if you have any<i data-ic="chev"></i></button><button class="link"><i data-ic="chat"></i>Add what you were told in 2018, in your own words<i data-ic="chev"></i></button></div>
+ <div class="card"><button class="link"><i data-ic="chat"></i><span>Questions to ask your GP<small>The same for everyone</small></span><i data-ic="chev"></i></button><button class="link"><i data-ic="book"></i><span>What doctors look for<small>A reading page, the same for everyone. It does not use your results. NICE and NHS, 2023 to 2026</small></span><i data-ic="chev"></i></button></div>
+
+ <p class="safe">Zeeba can't diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.</p>
+</section>
+
+
+<section class="ph doc" data-cap="For my doctor" data-tab="doctor">
+ <div class="title"><h1>For my doctor</h1><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <div class="card showcard"><p class="lab">Show my doctor · Specialist clinic, today</p>
+  <p class="big1">Pelvic pain and heavy periods for about 12 years.</p>
+  <div class="kv"><span>Symptoms, last 28 days</span><span>10 days</span></div><div class="kv"><span>Highest pain number</span><span>9 out of 10</span></div><div class="kv"><span>Days at 7 or above</span><span>7 days</span></div><div class="kv"><span>Stopped me</span><span>7 days</span></div>
+  <button class="btn ink"><i data-ic="pdf"></i>Save PDF</button>
+  <div class="more"><button>Print</button><button>Show on my phone</button><button>Share</button></div></div>
+ <div class="card"><div class="rs"><div data-ring="5,7,92,9"></div><p><b>Record strength</b>5 of 7 parts of your record filled. Still to add: blood tests, your questions for today.</p></div></div>
+ <p class="lab pad" style="margin:4px 0 8px;font-size:17px">What goes in. Switch off anything you don't want to share today.</p>
+ <div class="card list6">
+  <div class="r sec"><span>1 What I'd like from today<small>Not added yet</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>2 In one line<small>Pain and heavy periods, about 12 years</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>3 Symptoms I have recorded<small>Lower tummy pain on 10 days</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>4 Pain and periods, last 3 months<small>18 symptom days, 4 periods</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>5 Effect on daily life<small>Stopped me on 7 days</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>6 What I've tried<small>3 treatments</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>7 Periods and bleeding<small>28 days apart, 3 times</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>8 Contraception and family history<small>Not added yet</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>9 Tests and scans I've had<small>2 sample blood results</small></span><button class="switch" aria-label="Include"></button></div>
+  <div class="r sec"><span>10 What I've been told before<small>In my words: 2015, 2018, 2020</small></span><button class="switch" aria-label="Include"></button></div>
+ </div>
+ <p class="safe">Recorded by the patient in Zeeba Health, 26 June to 24 September 2026. Not a clinical record. Not checked by a clinician.<br>Zeeba can't diagnose.</p>
+</section>
+
+
+<section class="ph doc" data-cap="Blood tests and hormones">
+ <div class="hd"><button class="ib" aria-label="Back to For my doctor"><i data-ic="back"></i></button><div class="prog" style="font-size:15px;color:var(--ink);font-weight:600">For my doctor</div><button class="helpb" aria-label="Need help now?">Help</button></div>
+ <div class="pad"><h2 style="margin-bottom:6px">Blood tests and hormones</h2><p class="lab" style="font-size:15px;margin-bottom:14px">Copy each result from your slip. Zeeba shows it as you wrote it. It never judges a result and does not use your results.</p></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Haemoglobin (FBC)</h3><span class="tag">SAMPLE</span></div>
+  <div class="res"><span class="v">108<small>g/L</small></span><button class="lab" style="height:44px;min-width:44px;text-decoration:underline;text-align:right">Edit</button></div>
+  <div class="kv"><span>Lab's range, as on my slip</span><span style="color:var(--ink)">115 to 165 g/L</span></div><div class="kv"><span>Date of test</span><span style="color:var(--ink)">3 September 2026</span></div><div class="kv"><span>On the pill at the time?</span><span style="color:var(--ink)">No</span></div>
+  <button class="tick on">My lab marked this outside its range</button></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Ferritin</h3><span class="tag">SAMPLE</span></div>
+  <div class="res"><span class="v">9<small>µg/L</small></span><button class="lab" style="height:44px;min-width:44px;text-decoration:underline;text-align:right">Edit</button></div>
+  <div class="kv"><span>Lab's range, as on my slip</span><span style="color:var(--ink)">13 to 150 µg/L</span></div><div class="kv"><span>Date of test</span><span style="color:var(--ink)">3 September 2026</span></div><div class="kv"><span>On the pill at the time?</span><span style="color:var(--ink)">No</span></div>
+  <button class="tick on">My lab marked this outside its range</button></div>
+ <div class="card"><button class="link"><i data-ic="book"></i><span>What doctors look for<small>A reading page, the same for everyone. It does not use your results.</small></span><i data-ic="chev"></i></button></div>
+ <p class="safe" style="padding-bottom:16px">Talk to a doctor before making medical decisions. Zeeba can't diagnose.</p>
+ <div class="foot"><button class="btn"><i data-ic="plus"></i>Add a result</button></div>
+</section>
+
+
+
+
+</div>
+<script>
+window.CFG={lo:'#EBD9EE',hi:'#4A1F5C',ink:'#3A2440',mute:'#6A566F',line:'#EFE0D2',bleed:'#0F6F78',shape:'blob',barW:8,barR:4,w:318,skin:'#FFE3CC',skinLine:'#E0A47C',figStroke:3,ringCol:'#2F7D5B',ringGap:13,ringCap:'round',ringWeight:800,numFont:'ui-rounded,system-ui',docBar:'#3A2440',monthW:44,gridR:8,dotIdle:'#E3D2C4',stripBg:'#F6EBDD',
+ MAP:{tummy:['tummy-right','tummy-middle','tummy-left'],lback:['lower-back'],deep:['deep'],bladder:['bladder'],bottom:['bottom'],legs:['legs']},
+ pre(p){const e=p.querySelector('[data-fig6]');if(!e)return;e.innerHTML=Z.fig2('front:106,back:106',true);e.querySelectorAll('.fig-zone').forEach(z=>{if(!Object.values(CFG.MAP).flat().includes(z.dataset.zone))z.style.display='none'});p.dataset.zon='tummy'},
+ onZones(p,on){const keys=on.flatMap(k=>CFG.MAP[k]||[]);p.querySelectorAll('[data-fig6] .fig-zone').forEach(z=>z.classList.toggle('on',keys.includes(z.dataset.zone)))}};
+
+</script>
+<script>
+/*COMMON_JS*/
+</script>
+</body></html>

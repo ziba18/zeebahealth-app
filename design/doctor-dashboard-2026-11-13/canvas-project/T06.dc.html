@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: Google Health style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0B57D0}a:hover{color:#0842A0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #EEF3FC; color: #1B1B1F; font-family: 'Google Sans', 'Product Sans', -apple-system, system-ui, 'Helvetica Neue', sans-serif; padding: 62px 16px 0; display: flex; flex-direction: column; gap: 12px; position: relative">
+<div style="text-align: center; font-size: 20px; font-weight: 500">For my doctor</div>
+<div style="display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: center">
+<div style="position: relative; width: 170px; height: 170px">
+<svg role="img" aria-label="Donut: symptoms on 36 percent of the last 28 days" viewBox="0 0 170 170" width="170" height="170"><g fill="none" stroke-width="26" transform="rotate(-90 85 85)"><circle cx="85" cy="85" r="70" stroke="#C9DBFA"></circle><circle cx="85" cy="85" r="70" stroke="#4A7DE8" stroke-linecap="round" stroke-dasharray="157 439.8"></circle></g></svg>
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><div style="font-size: 34px; font-weight: 500">36%</div><div style="font-size: 12px; color: #44474E">10 of 28 days</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="background: #7DE0D0; border-radius: 22px 22px 8px 8px; padding: 9px 14px"><div style="font-size: 12px">At 7/10 or worse</div><div style="font-size: 20px; font-weight: 600">7 days</div></div>
+<div style="background: #B7E89A; border-radius: 8px; padding: 9px 14px"><div style="font-size: 12px">Stopped me</div><div style="font-size: 20px; font-weight: 600">7 days</div></div>
+<div style="background: #D9C8FA; border-radius: 8px 8px 22px 22px; padding: 9px 14px"><div style="font-size: 12px">Bleeding</div><div style="font-size: 20px; font-weight: 600">6 days</div></div>
+</div>
+</div>
+<section style="background: #FFFFFF; border-radius: 28px; padding: 16px">
+<span style="display: inline-block; background: #D3E3FD; border-radius: 10px; padding: 3px 10px; font-size: 12px; font-weight: 500">Symptoms</span>
+<h2 style="margin: 8px 0 4px; font-size: 20px; font-weight: 500">Twice as many symptom days</h2>
+<p style="margin: 0 0 12px; font-size: 14px; line-height: 20px; color: #44474E">You recorded symptoms on 10 days, up from 5 in the 28 days before. Average pain rose from 6.2 to 7.5.</p>
+<div style="background: #F0F4F9; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 12px"><div style="flex: 1"><div style="font-size: 15px; font-weight: 500">Worst day: 9 out of 10</div><div style="font-size: 12px; color: #44474E">Thu 24 Sep · today</div></div><span style="font-size: 20px; color: #44474E">›</span></div>
+</section>
+<section style="background: #FFFFFF; border-radius: 28px; padding: 16px">
+<div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 500"><span>Symptom days by week</span><a href="#" style="font-size: 13px; text-decoration: none">All metrics</a></div>
+<div role="img" aria-label="Symptom days per week: 1, 1, 4, 4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: end; height: 110px; margin-top: 12px">
+<div style="height: 30px; background: #C9DBFA; border-radius: 15px"></div><div style="height: 30px; background: #C9DBFA; border-radius: 15px"></div><div style="height: 104px; background: #4A7DE8; border-radius: 15px"></div><div style="height: 104px; background: #4A7DE8; border-radius: 15px"></div>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; text-align: center; font-size: 12px; color: #44474E; margin-top: 6px"><span>28 Aug · 1</span><span>4 Sep · 1</span><span>11 Sep · 4</span><span>18 Sep · 4</span></div>
+</section>
+<button aria-label="Share with my doctor" style="position: absolute; right: 16px; bottom: 26px; height: 56px; padding: 0 22px; border: 0; border-radius: 18px; background: #0B57D0; color: #FFFFFF; font: 500 16px 'Google Sans', -apple-system, system-ui, sans-serif; box-shadow: 0 6px 14px rgba(11,87,208,0.35)">Share with my doctor</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
