@@ -9,7 +9,9 @@ not a secret is in this repository. Secrets are not, and never should be: the ow
 2. `CLAUDE.md`: the owner's decisions and standing rules, newest first. Written for Claude Code, and the fastest
    way to learn what has been approved, rejected and promised. Older sections are history.
 3. `WORKLOG.md`: dated detail behind every decision.
-4. `design/HANDOVER.md` and `design/BRAND.md`: design system, Wren, colour and type.
+4. `design/HANDOVER.md` and `design/BRAND.md`: design system, Wren, colour and type. Both were written on 9–11 Nov
+   and the look has changed since (ChatGPT-neutral palette, knitted Wren, light mode only): where they disagree
+   with `CLAUDE.md` or the code, the code is right.
 5. `docs/compliance/DPIA.md` and `backend/app/routers/legal.py` (the live privacy page): what the app may and
    may not do with health data. The privacy page must stay true to the code.
 
@@ -20,6 +22,8 @@ not a secret is in this repository. Secrets are not, and never should be: the ow
 | Mobile app (Expo SDK 58, React Native, TypeScript) | `app/`, `components/zeeba/`, `lib/`, `constants/`, `stores/`, `hooks/`, `types/` | Screens are file-routed under `app/`. Current branch `design/chatgpt-neutral`, merged into `main`. |
 | API server (Python, FastAPI, SQLAlchemy, Alembic) | `backend/` | Independent of the app's language: a Flutter app talks to the same HTTP API. Run locally with `API_DOCS=1` and open `/docs` for the full OpenAPI description. |
 | Database schema | `backend/alembic/versions/` | Run `alembic upgrade head` by hand; deploys do not run it. |
+| API description | `docs/openapi.json` | Every endpoint with request and response shapes, exported from the server on 30 Nov 2026. Use it to generate or hand-write the Flutter API client. Re-export after server changes. |
+| Server wiring | `infra/` | Firebase forwarding config and the Cloud Run settings (no secrets). |
 | Website | `website/` | Static HTML on Vercel. Its database objects: `website/database.sql`. |
 | Support page (older copy) | `support-site/` | |
 | Logos, icons, Wren, body map | `assets/`, `design/logo/`, `design/gpt-images-2026-11-23/` | App icon is `assets/icon.png`. Wren is `assets/wren/wren-knitted.png`. |
@@ -62,6 +66,19 @@ Not in git, by design. Ask for access to each account rather than for copied pas
   sources is `design/uiux-2026-11-13/photos/CATALOGUE.md`. They are not cleared for a shipped app.
 - Two third-party reports saved as text in the doctor-dashboard folder.
 - The agents' office and the dissertation, which are in separate private repositories and are not app code.
+
+## Old material you can ignore
+
+Kept for history; none of it describes the current app.
+
+- `MVP.md`, `design/PORT_PLAN.md`, `design/KIT.md`, `design/SPRINT_LOG.md`, `design/lovable-reference/`,
+  `reports/`, and the screenshots under `research_notes/Zeeba Health design research/` (September–October designs).
+- `algorithms/`: old cycle-phase maths, used only by the Friends screen, which is switched off. Do not port it.
+- `design/friend-review/shots/`: app screenshots from 18 Nov, before the current look. For the current look run
+  `npm run preview:web`.
+- `support-site/`: same page as `website/support/`.
+- The ~300 `claude/*` branches: work by automated agents up to 1 Nov. Everything in use is on `main`.
+- Dark and tinted iOS icons, the Android monochrome icon and the splash image still show an older Wren.
 
 ## Moving to Flutter: things that are easy to break
 
