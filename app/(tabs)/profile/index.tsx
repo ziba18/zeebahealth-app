@@ -17,7 +17,6 @@ import { useAuthStore } from '../../../stores/authStore';
 import { useRecordsStore } from '../../../stores/recordsStore';
 import { isHumanName } from '../../../lib/humanName';
 import { IS_PREVIEW } from '../../../lib/preview/flag';
-import { FRIENDS_ENABLED } from '../../../lib/features';
 import { canAppLock, isAppLockOn, setAppLock } from '../../../lib/appLock';
 import { cancelAllScheduledNotifications } from '../../../lib/notifications';
 import { openLegal } from '../../../components/auth/LegalLinks';
@@ -163,14 +162,6 @@ export default function ProfileScreen() {
               detail="Ask for Face ID, Touch ID or your passcode when Zeeba Health opens"
               value={lockOn}
               onChange={async (v) => { setLockOn(await setAppLock(v)); }}
-            />
-          ) : null}
-          {FRIENDS_ENABLED ? (
-            <GroupRow
-              icon="users"
-              label="Friends"
-              detail="Share only your cycle phase with people you invite"
-              onPress={() => router.push('/(tabs)/profile/friends' as any)}
             />
           ) : null}
           <GroupRow

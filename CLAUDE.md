@@ -1,5 +1,13 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-11-30): handover to a new developer, and repo clean-up (owner)
+The owner is handing the technology to a developer who will move the app from React Native to Flutter. His guide is
+`docs/TECH-HANDOVER.md`; also new: `website/` (zeebahealth.com, was outside git), `docs/openapi.json`, `infra/`,
+`.env.example` files. Removed the same day at the owner's request: `MVP.md`, `design/KIT.md`, `design/PORT_PLAN.md`,
+`design/SPRINT_LOG.md`, `design/lovable-reference/`, `reports/`, `research_notes/Zeeba Health design research/`,
+`support-site/`, `algorithms/`, the Friends screen, and all `claude/*` branches on GitHub (a backup bundle is in
+`~/zeeba-backups/`). Older sections below that name those files are history.
+
 ## NEWEST (2026-11-29): say "health", not "women's health" (owner)
 Owner: "I want to keep the naming: health instead of women health. It doesn't mean I'm excluding women but just to
 fit in a broader spectrum." In the name, taglines, README, store text and general descriptions write "health".
