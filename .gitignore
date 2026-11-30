@@ -57,3 +57,19 @@ supabase/.temp
 design/uiux-2026-11-13/refs/
 design/uiux-2026-11-13/gallery/
 design/uiux-2026-11-13/mockups/shots/
+
+# Stock photographs used as stand-ins in mock-ups (Pexels / Unsplash). Not ours to republish;
+# sources are listed in design/uiux-2026-11-13/photos/CATALOGUE.md
+design/uiux-2026-11-13/photos/*.jpg
+design/uiux-2026-11-13/photos/web/
+design/doctor-dashboard-2026-11-13/photos/
+# Full text of other organisations' reports, saved for reading only
+design/doctor-dashboard-2026-11-13/appg2020.txt
+design/doctor-dashboard-2026-11-13/euk2024.txt
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Stock photographs copied into shared mock-up folders
+design/uiux-2026-11-13/share-2026-11-17/**/photos/

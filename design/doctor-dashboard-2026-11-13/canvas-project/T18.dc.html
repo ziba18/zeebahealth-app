@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: minimal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C2456B}a:hover{color:#9A3353}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #FFFFFF; color: #111111; font-family: 'Inter', -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 70px 24px 0; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #6B6B6B"><span>For my doctor</span><span>28 Aug – 24 Sep</span></div>
+<div style="margin-top: 44px; font-size: 96px; line-height: 92px; font-weight: 300; letter-spacing: -4px">10<span style="font-size: 30px; letter-spacing: 0; color: #6B6B6B"> / 28</span></div>
+<div style="font-size: 17px; margin-top: 8px">days with symptoms</div>
+<div role="img" aria-label="28 days as ticks; 10 marked" style="display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 4px; align-items: end; height: 44px; margin-top: 30px">
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="28"><span style="height: {{t.h}}; background: {{t.c}}"></span></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #6B6B6B; margin-top: 6px"><span>28 Aug</span><span>24 Sep</span></div>
+<div style="margin-top: 34px; border-top: 1px solid #E6E6E6">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 56px; align-items: center; height: 56px; border-bottom: 1px solid #E6E6E6; font-size: 15px"><span>At 7/10 or worse</span><svg aria-hidden="true" viewBox="0 0 70 20" width="70" height="20"><polyline points="2,17 24,17 46,10 68,3" fill="none" stroke="#C2456B" stroke-width="1.5"></polyline></svg><span style="text-align: right; font-weight: 600">7 days</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 56px; align-items: center; height: 56px; border-bottom: 1px solid #E6E6E6; font-size: 15px"><span>Average pain</span><svg aria-hidden="true" viewBox="0 0 70 20" width="70" height="20"><polyline points="2,16 35,10 68,4" fill="none" stroke="#C2456B" stroke-width="1.5"></polyline></svg><span style="text-align: right; font-weight: 600">7.5</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 56px; align-items: center; height: 56px; border-bottom: 1px solid #E6E6E6; font-size: 15px"><span>Stopped me doing things</span><span></span><span style="text-align: right; font-weight: 600">7 days</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 56px; align-items: center; height: 56px; border-bottom: 1px solid #E6E6E6; font-size: 15px"><span>Bleeding</span><span></span><span style="text-align: right; font-weight: 600">6 days</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 56px; align-items: center; height: 56px; border-bottom: 1px solid #E6E6E6; font-size: 15px"><span>Previous 28 days</span><span></span><span style="text-align: right; color: #6B6B6B">5 days</span></div>
+</div>
+<button style="height: 48px; border: 0; border-radius: 8px; background: #111111; color: #FFFFFF; font: 500 15px 'Inter', -apple-system, system-ui, sans-serif; margin-top: 28px">Share with my doctor</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = [0,0,0,0,0,8,0,0,0,0,6,0,0,0,6,0,8,0,6,0,9,0,7,0,8,0,8,9];
+return { ticks: p.map(function (v) { return { h: (v ? v * 4 + 8 : 6) + 'px', c: v >= 7 ? '#C2456B' : v ? '#E3A5B8' : '#E6E6E6' }; }) };
+}
+}
+</script>
+</body>
+</html>

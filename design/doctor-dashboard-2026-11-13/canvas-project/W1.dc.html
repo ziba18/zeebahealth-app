@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: what she walks in with</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#D6336C}a:hover{color:#A82454}
+</style>
+</helmet>
+<div style="width: 390px; height: 3340px; box-sizing: border-box; overflow: hidden; position: relative; background: linear-gradient(180deg, #F3E3EC 0%, #EADCF8 50%, #F6F0FB 100%); color: #2B2140; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif">
+<div style="position: relative; height: 470px; overflow: hidden; border-radius: 0 0 40px 40px">
+<img src="/_blob/4a326eb3d336b5049666cf1d25a28a0e" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,16,8,0.45) 0%, rgba(40,16,8,0.08) 28%, rgba(40,16,8,0.82) 62%, rgba(40,16,8,0.94) 100%)"></div>
+<div style="position: absolute; left: 20px; right: 20px; top: 58px; display: flex; justify-content: space-between; align-items: center; color: #FFFFFF"><span style="font-size: 30px; font-weight: 800; letter-spacing: -0.4px">For my doctor</span><span style="font-size: 13px; background: rgba(255,255,255,0.22); border-radius: 14px; padding: 5px 12px">Appointment today</span></div>
+<div style="position: absolute; left: 24px; right: 24px; bottom: 26px; color: #FFFFFF">
+<h1 style="margin: 0; font-family: 'New York', ui-serif, 'Iowan Old Style', Georgia, serif; font-size: 30px; line-height: 36px; font-weight: 400">About 12 years of pain. Three appointments. Today is the fourth.</h1>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 21px; opacity: 0.95">This time you walk in with 18 dated notes and your answers ready.</p>
+</div>
+</div>
+<div style="padding: 20px 16px 0">
+<div style="font-size: 22px; font-weight: 800">What your doctor will ask</div>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 20px; color: #6B5E85">Your answers, filled in from your own notes.</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{qs}}" as="q" hint-placeholder-count="9">
+<section style="background: {{q.bg}}; border: {{q.bd}}; border-radius: 20px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: #6B5E85"><span>{{q.q}}</span><span aria-hidden="true">›</span></div>
+<div style="font-size: 19px; line-height: 25px; font-weight: 700; margin-top: 4px">{{q.a}}</div>
+<div style="font-size: 14px; line-height: 20px; color: #6B5E85; margin-top: 2px">{{q.e}}</div>
+</section>
+</sc-for>
+</div>
+<div style="font-size: 22px; font-weight: 800; margin-top: 26px">What you were told before</div>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 20px; color: #6B5E85">In your words, from your appointment notes.</p>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 6px 16px">
+<sc-for list="{{told}}" as="t" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid #F1EAF8">
+<div style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-size: 19px; font-weight: 700">{{t.y}}</div>
+<div><div style="font-size: 13px; font-weight: 700; color: #6B5E85">{{t.who}}</div><p style="margin: 4px 0 0; font-family: 'New York', ui-serif, Georgia, serif; font-style: italic; font-size: 18px; line-height: 24px">{{t.said}}</p><div style="font-size: 13px; color: #6B5E85; margin-top: 4px">{{t.done}}</div></div>
+</div>
+</sc-for>
+</section>
+<div style="font-size: 22px; font-weight: 800; margin-top: 26px">Say this first</div>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 20px; color: #6B5E85">Thirty seconds, built from your record. Change any word.</p>
+<section style="background: #2B2140; color: #FFFFFF; border-radius: 22px; padding: 20px">
+<p style="margin: 0; font-family: 'New York', ui-serif, Georgia, serif; font-size: 21px; line-height: 29px">“I’ve had this pain for about twelve years. In the last four weeks it was there on 10 days, and on 7 of them it was 7 out of 10 or worse. It is not only during my period, and it has made me leave work.”</p>
+<div style="display: flex; gap: 8px; margin-top: 16px"><button style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: rgba(255,255,255,0.16); color: #FFFFFF; font: 600 15px -apple-system, system-ui, sans-serif">Edit</button><button style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: rgba(255,255,255,0.16); color: #FFFFFF; font: 600 15px -apple-system, system-ui, sans-serif">Read it large</button></div>
+</section>
+<div style="font-size: 22px; font-weight: 800; margin-top: 26px">Before you leave the room</div>
+<p style="margin: 4px 0 12px; font-size: 14px; line-height: 20px; color: #6B5E85">Your questions. Tick them off as they are answered.</p>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 0 16px">
+<sc-for list="{{asks}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid #F1EAF8"><span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #CDBFE0; box-sizing: border-box"></span><span style="flex: 1; font-size: 17px; line-height: 22px">{{a.t}}</span></div>
+</sc-for>
+<div style="min-height: 52px; display: flex; align-items: center; font-size: 16px; font-weight: 600; color: #D6336C">+ Add a question</div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 22px">
+<button style="height: 56px; border: 0; border-radius: 28px; background: #F0527F; color: #FFFFFF; font: 700 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<button style="height: 54px; border: 0; border-radius: 27px; background: #FFFFFF; color: #2B2140; font: 700 17px -apple-system, system-ui, sans-serif">Show on my screen</button>
+</div>
+<p style="margin: 14px 0 0; text-align: center; font-size: 13px; color: #6B5E85">Evidence, never a diagnosis.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3340}}'>
+class Component extends DCLogic {
+renderVals() {
+var Q = [
+['How long has this been going on?', 'About 12 years.', 'From your note on 11 Sep.'],
+['How often is it?', '10 of the last 28 days.', '18 notes since 26 June. Twice as many days as the month before.'],
+['How bad does it get?', '7 out of 10 or worse on 7 days.', 'Worst 9, on 17 and 24 Sep. Average 7.5.'],
+['Is it only during your period?', 'No. 4 of my 7 worst days were outside my period.', 'Bleeding 18 to 23 Sep. Pain at 8 or 9 on 2, 13, 17 and 24 Sep.'],
+['How heavy is the bleeding?', 'Heavy on 2 of 6 days this period.', '“Had to change every hour.” 22 Aug.'],
+['Does it stop you doing things?', 'Yes, on 7 of 10 days.', 'Work comes up in 5 notes. “I had to leave work and go home.”'],
+['Pain opening your bowels or passing urine?', 'Yes, both.', 'Bowels around my period, 22 Aug. Passing urine, 25 Jul.'],
+['What have you tried, and did it help?', 'Pill: no. Painkillers: a little. Injections: a little.', 'A procedure in 2020 eased it for a while, then it came back.'],
+['Pain during or after sex?', 'Not in your notes yet.', 'Doctors often ask this. Add it if it applies to you.']];
+return {
+qs: Q.map(function (q, i) { var gap = i === 8; return { q: q[0], a: q[1], e: q[2], bg: gap ? 'transparent' : '#FFFFFF', bd: gap ? '2px dashed #C9B7DD' : '2px solid transparent' }; }),
+told: [
+{ y: '2015', who: 'GP', said: '“The ultrasound showed nothing. Maybe it could be in your mind.”', done: 'Ultrasound. Birth control pills and pain relievers.' },
+{ y: '2018', who: 'Different clinic', said: '“We didn’t find anything on the scan.”', done: 'Another ultrasound. Pain relievers.' },
+{ y: '2020', who: 'Hospital clinic', said: '“There are fibroids, and another problem with my bowel.”', done: 'A procedure. The pain eased, then came back.' },
+{ y: 'Today', who: 'Specialist clinic', said: 'Add what you are told after the appointment.', done: '' }],
+asks: [{ t: 'What do you think could be causing this?' }, { t: 'What happens next, and when?' }, { t: 'If today’s tests come back clear, what then?' }]
+};
+}
+}
+</script>
+</body>
+</html>

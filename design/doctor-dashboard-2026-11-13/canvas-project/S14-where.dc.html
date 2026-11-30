@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: where</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 16px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">WHERE I FELT IT · 10 SYMPTOM DAYS</p>
+<h2 style="margin: 4px 0 14px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">Lower tummy on all 10 symptom days. Legs on 4.</h2>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 18px">
+<div role="img" aria-label="Lower tummy, centre: 10 of 10 symptom days.">
+<div style="display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 8px"><span style="font-weight: 600">Lower tummy, centre</span><span style="font-weight: 700">10 days</span></div>
+<div style="height: 22px; background: #E9E9EE; border-radius: 6px; overflow: hidden"><div style="height: 100%; width: 100%; background: #C81E55"></div></div>
+</div>
+<div role="img" aria-label="Legs: 4 of 10 symptom days.">
+<div style="display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 8px"><span style="font-weight: 600">Legs</span><span style="font-weight: 700">4 days</span></div>
+<div style="height: 22px; background: #E9E9EE; border-radius: 6px; overflow: hidden"><div style="height: 100%; width: 40%; background: #C81E55; border-radius: 0 5px 5px 0"></div></div>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 11px; color: #6C6C72; margin-top: -8px"><span>0</span><span>5</span><span>10 days</span></div>
+</section>
+<p style="margin: 18px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">ON THE SAME DAYS</p>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 16px">
+<div role="img" aria-label="Ten symptom days in a row. All ten have lower tummy pain. Four of them also have leg pain." style="display: grid; grid-template-columns: 96px repeat(10, minmax(0, 1fr)); gap: 6px 4px; align-items: center; font-size: 13px">
+<span>Lower tummy</span>
+<sc-for list="{{tummy}}" as="d" hint-placeholder-count="10"><span style="height: 20px; border-radius: 5px; background: {{d.c}}"></span></sc-for>
+<span>Legs</span>
+<sc-for list="{{legs}}" as="d" hint-placeholder-count="10"><span style="height: 20px; border-radius: 5px; background: {{d.c}}"></span></sc-for>
+</div>
+<div style="font-size: 12px; color: #6C6C72; margin-top: 10px">One square is one symptom day, oldest on the left.</div>
+</section>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var legs = [0,1,1,0,0,1,0,0,0,1];
+return { tummy: legs.map(function () { return { c: '#C81E55' }; }), legs: legs.map(function (v) { return { c: v ? '#C81E55' : '#E9E9EE' }; }) };
+}
+}
+</script>
+</body>
+</html>

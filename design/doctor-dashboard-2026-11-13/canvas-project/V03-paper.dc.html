@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: the page itself</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 64px 20px 0">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px">
+<h1 style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<button style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #FFFFFF; color: #C81E55; font: 600 15px -apple-system, system-ui, sans-serif">Edit</button>
+</div>
+<article aria-label="Page 1 of the report" style="background: #FFFFFF; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); margin: 0 14px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; height: 452px; box-sizing: border-box">
+<div>
+<div style="font-size: 17px; font-weight: 700">Symptom summary — Sam</div>
+<div style="font-size: 11px; color: #6C6C72; margin-top: 2px">24 Jun–24 Sep 2026 · For a GP appointment · Made 24 Sep 2026</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1.5px solid #000000; border-bottom: 1px solid #D8D8DE; padding: 10px 0">
+<div><div style="font-size: 20px; font-weight: 700">18 / 91</div><div style="font-size: 10px; color: #6C6C72">days with a note</div></div>
+<div><div style="font-size: 20px; font-weight: 700">7</div><div style="font-size: 10px; color: #6C6C72">days at 7/10 or worse, last 28</div></div>
+<div><div style="font-size: 20px; font-weight: 700">6</div><div style="font-size: 10px; color: #6C6C72">days of bleeding, last 28</div></div>
+</div>
+<div>
+<div style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: #6C6C72; margin-bottom: 6px">DAY BY DAY, LAST 13 WEEKS</div>
+<div role="img" aria-label="Thirteen weeks of days, darker where the number was higher" style="display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="91">
+<div style="height: 11px; border-radius: 2px; background: {{c.c}}"></div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: #6C6C72">WHERE</div>
+<div style="font-size: 12px">Lower tummy, centre · 10 days</div>
+<div style="font-size: 12px">Legs · 4 days</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: #6C6C72">WHAT I’VE TRIED</div>
+<div style="font-size: 12px">Cortisone injections at the emergency department</div>
+<div style="font-size: 12px">Birth control pills</div>
+</div>
+</article>
+<p style="margin: 14px 0 0; text-align: center; font-size: 13px; color: #6C6C72">Page 1 of 3 · this is exactly what your doctor gets</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
+<button style="height: 56px; border: 0; border-radius: 28px; background: #FFFFFF; color: #000000; font: 600 17px -apple-system, system-ui, sans-serif">Show on screen</button>
+<button style="height: 56px; border: 0; border-radius: 28px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share PDF</button>
+</div>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var on = {3:2,9:3,16:2,22:3,30:2,37:3,44:2,52:3,63:2,65:3,67:3,72:2,73:3,78:3,79:3,82:2,86:3,89:3};
+var col = ['#E9E9EE', '#E9E9EE', '#9A9AA2', '#1C1C1E'];
+var cells = [];
+for (var r = 0; r < 7; r++) for (var w = 0; w < 13; w++) { var i = w * 7 + r; cells.push({ c: col[on[i] || 0] }); }
+return { cells: cells };
+}
+}
+</script>
+</body>
+</html>

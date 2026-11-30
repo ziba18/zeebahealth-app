@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13c Flagship first run · Zeeba Health</title>
+<style>
+:root{
+  --canvas:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --sub:#636366; --line:#E5E5EA; --fill:#EFEFF4;
+  --accent:#C81E55; --accent-soft:#FBE8EE;
+  --pain1:#D6D5F7; --pain2:#8E8CE6; --pain3:#3F3CA8; --bleed:#E0492F; --bleed-text:#B5341D; --green:#34C759;
+  --font:-apple-system,"SF Pro Text",system-ui,sans-serif; --round:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:#E9E9EE;font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+body{padding:18px 24px 24px;min-width:2990px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+/* reference band */
+.band{display:flex;gap:28px;align-items:flex-start;margin-bottom:14px;max-width:2942px}
+.band h1{font-size:24px;letter-spacing:-.3px;white-space:nowrap}
+.band .idea{font-size:14px;color:#3A3A3C;line-height:1.4;max-width:560px;margin-top:4px}
+.band .src{font-size:12.5px;color:#3A3A3C;line-height:1.5;flex:1}
+.band .src b{color:#1C1C1E}
+.sw-row{display:grid;grid-template-columns:repeat(4,auto);gap:6px 14px;font-size:12px;color:#3A3A3C}
+.sw-row span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sw-row i{width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.12);flex:none}
+.row{display:flex;gap:16px}
+.unit{flex:none}
+.cap{max-width:406px;line-height:1.3;font-size:14px;font-weight:600;color:#3A3A3C;text-align:center;margin-top:10px}
+.phone{position:relative;width:406px;height:860px;border-radius:56px;background:#1C1C1E;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.screen{position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--canvas)}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:44px 16px 120px}
+.status{position:absolute;top:0;left:0;right:0;height:44px;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:600;font-size:16px;font-family:var(--round)}
+.status svg{height:12px}
+.status.blur{background:rgba(242,242,247,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.only{min-width:0;padding:10px 12px;background:#E9E9EE}
+body.only .band,body.only .cap{display:none}
+/* type */
+.large{font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.1}
+.t1{font-size:28px;font-weight:700;letter-spacing:-.3px;line-height:1.15}
+.t2{font-size:22px;font-weight:700;letter-spacing:-.2px;line-height:1.2}
+.h{font-size:20px;font-weight:700;letter-spacing:-.2px;margin:26px 4px 10px}
+.b{font-size:17px;line-height:1.35}
+.s{font-size:15px;line-height:1.35;color:var(--sub)}
+.c{font-size:14px;line-height:1.35;color:var(--sub)}
+.num{font-family:var(--round);font-weight:700;letter-spacing:-.5px}
+/* components */
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}
+.kick{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;margin-bottom:8px}
+.kick svg{width:18px;height:18px}
+.kick .r{margin-left:auto;font-weight:400;color:var(--sub);font-size:13px;display:flex;align-items:center;gap:2px}
+.kick .r svg{width:14px;height:14px;color:#AEAEB2}
+.k-pain{color:#3F3CA8}.k-bleed{color:var(--bleed-text)}.k-ink{color:var(--ink)}.k-acc{color:var(--accent)}.k-teal{color:#0B7285}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;font-weight:600}
+.btn.off{background:#E5E5EA;color:#6C6C70;cursor:default}
+.btn.ink{background:var(--ink)}
+.btn.quiet{background:var(--fill);color:var(--ink)}
+.btn.text{background:none;color:var(--accent);min-height:48px}
+.btn svg{width:20px;height:20px}
+.list{background:var(--card);border-radius:22px;margin-bottom:12px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;position:relative;width:100%;text-align:left}
+.li + .li::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}
+.li.noicon + .li.noicon::before{left:16px}
+.card .li + .li::before{left:0}
+.li .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--fill);color:var(--ink)}
+.li .ic svg{width:19px;height:19px}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:block;font-size:17px;font-weight:500}
+.li .tx span{display:block;font-size:14px;color:var(--sub);margin-top:1px;line-height:1.3}
+.chev{width:16px;height:16px;color:#AEAEB2;flex:none}
+.radio{width:26px;height:26px;border-radius:50%;border:2px solid #C7C7CC;flex:none;display:grid;place-items:center}
+.on > .radio{border-color:var(--accent);background:var(--accent)}
+.on > .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.sw{width:51px;height:31px;border-radius:16px;background:#D1D1D6;position:relative;flex:none;transition:none}
+.sw::before{content:"";position:absolute;inset:-7px 0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.sw.on{background:var(--green)}.sw.on::after{left:22px}
+.seg{display:flex;background:#E3E3E8;border-radius:11px;padding:2px;margin-bottom:14px}
+.seg button{flex:1;min-height:44px;border-radius:9px;font-size:15px;font-weight:500}
+.seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:48px;margin:0 -4px 6px}
+.circ{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.circ svg{width:20px;height:20px}
+.nav .mid{font-size:17px;font-weight:600}
+.link{color:var(--accent);font-size:17px;font-weight:500;min-height:44px;padding:0 6px;display:inline-flex;align-items:center}
+.top{display:flex;align-items:flex-start;justify-content:space-between;margin:10px 4px 14px}
+.top .acts{display:flex;gap:8px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.wren{border-radius:50%;object-fit:cover;flex:none;background:#FFB58D}
+.tabbar{position:absolute;left:16px;right:16px;bottom:22px;height:66px;border-radius:33px;background:rgba(255,255,255,.78);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 28px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.08);display:flex;padding:5px;z-index:6}
+.tabbar button{flex:1;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#636366}
+.tabbar svg{width:24px;height:24px}
+.tabbar .on{background:var(--accent-soft);color:var(--accent)}
+.fade{position:absolute;left:0;right:0;bottom:0;height:118px;background:linear-gradient(rgba(242,242,247,0),rgba(242,242,247,.96) 55%,#F2F2F7);z-index:5;pointer-events:none}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;background:linear-gradient(rgba(242,242,247,0),var(--canvas) 22%);z-index:6}
+.foot{font-size:13px;color:var(--sub);text-align:center;line-height:1.4;margin:18px 16px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:#fff;font-size:16px;font-weight:500;display:inline-flex;align-items:center;gap:6px;border:1.5px solid transparent}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:#8E1240;font-weight:600}
+.chip.on::before{content:"";width:14px;height:8px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(-45deg) translateY(-2px);margin-right:2px}
+.zone{fill:rgba(255,255,255,.8);stroke:#3F3CA8;stroke-width:1.2;stroke-dasharray:2.5 2;cursor:pointer}
+.zone.on{fill:#3F3CA8;stroke:#3F3CA8;stroke-dasharray:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin-top:10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;font-family:var(--round)}
+.say{font-size:19px;font-weight:600;line-height:1.3;letter-spacing:-.2px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;text-align:left;width:100%}
+.check i{width:26px;height:26px;border-radius:7px;border:2px solid #AEAEB2;flex:none;display:grid;place-items:center}
+.check.on i{background:var(--ink);border-color:var(--ink)}
+.check.on i::after{content:"";width:12px;height:6px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.kv span:first-child{color:var(--sub)}
+.kv span:last-child{font-weight:600;text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.4px;padding:3px 8px;border-radius:6px;background:var(--fill);color:#48484A}
+/* pain control */
+.pain-big{display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px}
+.pain-big .num{font-size:64px;line-height:1;min-width:84px;text-align:center}
+.pain-big .of{font-size:22px;color:var(--sub);font-weight:600}
+.step{width:52px;height:52px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.step svg{width:24px;height:24px}
+.sl{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+.sl input{flex:1;min-width:0;height:48px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#3F3CA8 var(--p,0%),#DDDCF6 var(--p,0%)) center/100% 14px no-repeat;border-radius:7px;cursor:pointer}
+.sl input::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:none}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.12)}
+.helpb{height:44px;padding:0 16px;border-radius:22px;background:#fff;font-size:16px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pv{height:66px;display:flex;align-items:center;justify-content:center;margin-top:6px}
+.pv-empty{font-size:20px;font-weight:600;color:#3F3CA8}
+.pv-set{display:none;align-items:baseline}
+.picked .pv-empty{display:none}.picked .pv-set{display:flex}
+.track{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#E4E3F8,#C9C7F2);margin:16px 15px 6px}
+.track b{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1);display:grid;place-items:center;font-size:15px;color:#3F3CA8}
+.screen:not(.picked) .track b::after{content:"";width:12px;height:12px;border-radius:50%;background:#C9C7F2}
+.track div{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#8E8CE6,#3F3CA8);width:0}
+.digits{display:flex;margin-top:2px}
+.digits button{flex:1;height:44px;font-family:var(--round);font-size:16px;font-weight:600;color:var(--sub);position:relative}
+.digits button.on{color:#3F3CA8;font-weight:800}
+
+.digits button span{position:relative}
+.anchors{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin:0 2px 14px}
+.saved-note{display:none;align-items:center;gap:8px;font-size:16px;font-weight:600;min-height:54px;justify-content:center;background:#EAF7EE;color:#1B6B34;border-radius:16px}
+.saved-note svg{width:20px;height:20px}
+.screen:not(.picked) [data-pain-out]{color:#C7C7CC}
+.saved .saved-note{display:flex}.saved .presave{display:none}
+.pill-word{font-size:15px;font-weight:600;color:#3F3CA8}
+.prog{display:flex;gap:4px;flex:1;margin:0 12px}
+.prog i{flex:1;height:5px;border-radius:3px;background:#D1D1D6}
+.prog i.on{background:var(--accent)}
+.bubble{background:#fff;border-radius:22px 22px 22px 6px;padding:14px 16px;flex:1}
+.paper{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.14);padding:9px 10px;width:96px;flex:none}
+.paper u{display:block;height:4px;border-radius:2px;background:#D1D1D6;margin-bottom:5px;text-decoration:none}
+.paper u.d{background:#1C1C1E;width:70%}
+.paper .bars{display:flex;align-items:flex-end;gap:3px;height:26px;margin:6px 0}
+.paper .bars b{flex:1;background:#8E8CE6;border-radius:2px}
+</style><style>
+/* ---- 13 flagship additions ---- */
+body{min-width:2990px}
+.wren{background:none;border-radius:0}
+.seg button{min-height:44px}
+.li .tx span{font-size:15px}
+.row + .row{margin-top:34px}
+.rowhead{font-size:17px;font-weight:700;margin:26px 0 12px;color:#1C1C1E}
+.rowhead span{font-weight:400;color:#3A3A3C}
+.fs{min-height:800px}
+.wash{position:absolute;inset:0 0 auto 0;height:210px;background:linear-gradient(160deg,#FCE3EA 0%,#F6E6F4 45%,rgba(242,242,247,0) 78%);pointer-events:none}
+.dock2{display:flex;gap:10px}
+.dock2 .btn.quiet{width:112px;flex:none}
+.fade{height:96px}
+/* arc pain control */
+.arc{position:relative;width:334px;height:208px;margin:8px auto 0}
+.arc button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;border:1.5px solid #6C6C70;font:700 18px var(--round);color:#1C1C1E}
+.arc button.on{background:#3F3CA8;border-color:#3F3CA8;color:#fff;box-shadow:0 4px 12px rgba(63,60,168,.35)}
+.arc .hero{position:absolute;left:62px;right:62px;bottom:6px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;pointer-events:none}
+.arc .hero .n{font:800 84px/0.95 var(--round);letter-spacing:-2px;color:#1C1C1E}
+.arc .hero .o{font-size:17px;font-weight:600;color:#3A3A3C;margin-top:2px}
+.arc .hero .ask{font-size:20px;font-weight:500;color:#3A3A3C;line-height:1.2;padding-bottom:30px}
+.arc.set .ask,.arc:not(.set) .n,.arc:not(.set) .o{display:none}
+.anch{display:flex;justify-content:space-between;font-size:13px;color:#48484A;margin:6px 2px 10px}
+/* record parts bar */
+.parts{display:flex;gap:4px;margin:8px 0 6px}
+.parts i{flex:1;height:8px;border-radius:4px;background:#fff;border:1.5px solid #636366}
+.parts i.on{background:#1C1C1E;border-color:#1C1C1E}
+/* paper (doctor) */
+.paperpg{background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.08);overflow:hidden;margin-bottom:12px}
+.paperpg .hd{background:#EEEEF2;padding:12px 14px 12px;border-bottom:1px solid #D1D1D6}
+.paperpg .bd{padding:12px 14px}
+.lab{font-size:13px;font-weight:700;color:#48484A;letter-spacing:.2px;margin-bottom:2px}
+.four{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-top:10px}
+.four div{padding:0 8px;border-left:1px solid #D1D1D6}
+.four div:first-child{padding-left:0;border:0}
+.four b{display:block;font:700 26px/1 var(--round)}
+.four span{display:block;font-size:13px;color:#3A3A3C;line-height:1.25;margin-top:3px}
+.mgo{display:flex;margin-top:6px;border-left:1px solid #C7C7CC}
+.mgl{width:113px;box-sizing:border-box;flex:none;border-top:1.5px solid #1C1C1E;border-right:1.5px solid #1C1C1E}
+.mgl span{display:flex;align-items:center;height:31px;padding-left:6px;font:600 14px var(--font);border-bottom:1px solid #C7C7CC}
+.mgw{overflow-x:auto;flex:1;min-width:0}
+.mg{display:grid;grid-template-columns:repeat(24,27px);width:648px;font-size:13px;border-top:1.5px solid #1C1C1E}
+.mg > *{border-right:1px solid #C7C7CC;border-bottom:1px solid #C7C7CC;height:31px;display:grid;place-items:center;font:600 14px var(--round);color:#1C1C1E;background:#fff}
+
+.mg .p{background:#3F3CA8;color:#fff;font-weight:800;font-size:15px}
+.mg .p.m{background:#C9C7F2;color:#1C1C1E}
+.mg svg{width:14px;height:17px}
+.acts3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.acts3 button{min-height:46px;font-size:17px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;color:#1C1C1E;border:1.5px solid #6C6C70;border-radius:14px}
+.acts3 svg{width:19px;height:19px}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:7}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F2F2F7;border-radius:28px 28px 0 0;padding:10px 16px 30px;z-index:8;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.grab{width:38px;height:5px;border-radius:3px;background:#C7C7CC;margin:0 auto 10px}
+.note{background:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.notif{background:rgba(255,255,255,.92);border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.read p{font-size:17px;line-height:1.42;margin-bottom:12px}
+.read h4{font-size:19px;font-weight:700;margin:16px 0 6px}
+.telrow{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px;position:relative;width:100%;text-align:left}
+.telrow + .telrow::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}
+.telrow b{font-size:17px;font-weight:600;display:block}
+.telrow span{font-size:15px;color:#48484A;display:block;line-height:1.25}
+.telrow.hint{min-height:44px;padding-top:2px}
+.telrow.hint::before{display:none}
+.telrow.hint b{font-size:16px;color:var(--accent)}
+.telrow span{font-size:14.5px}
+.telrow .tel{margin-left:auto;font:800 20px var(--round);color:var(--accent);white-space:nowrap}
+.chip{font-size:15px;padding:0 9px;gap:3px}
+.chips{gap:4px}
+.chip.on{background:#ECEBFB;border-color:#3F3CA8;color:#27247A}
+.chip.on::before{border-color:#3F3CA8}
+.fig{--fig-line:#3A3A3C;--fig-skin:#F6F1EC;--zone:#E3E2F3;--zone-on:#3F3CA8;--zone-text:#1C1C1E;display:block;gap:0}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig .fig-label{font-size:15.5px}
+.fig.big svg{overflow:hidden}
+.gl{font-size:13px;font-weight:700;color:#48484A;margin:3px 4px 1px;line-height:16px}
+.fig.heat .fig-zone{cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center}
+.cal .wd{font-size:13px;color:#48484A;font-weight:600}
+.cal .d{font-size:12px;color:#48484A;height:58px}
+.cal .d i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;margin:2px auto 0;font:800 14px var(--round);font-style:normal;color:#fff}
+.cal .d i.m{color:#1C1C1E}
+.cal .d i.e{background:none;border:1.5px dashed #C7C7CC}
+.cal .d svg{width:10px;height:12px;display:block;margin:1px auto 0}
+.c{font-size:14px}
+.lab{font-size:15px}
+.four span{font-size:15px}
+.paperpg .c{font-size:16px;line-height:1.3}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.foot{font-size:15px}
+.tabbar button{font-size:12px}
+.kick .r{font-size:15px}
+.anch{font-size:14px;margin:4px 2px 8px}
+.helplink{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#1C1C1E;text-decoration:underline;text-underline-offset:3px}
+.legend{font-size:14px}
+.radio{border-color:#6C6C70}
+.check i{border-color:#6C6C70}
+.parts i{border-color:#6C6C70}
+.sw{background:#6C6C70}
+.band .c{font-size:13px}
+</style><style>
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;margin-top:4px;text-align:center}
+.mcal i{font-style:normal;font-size:13px;font-weight:600;color:#48484A;height:22px}
+.mcal button{height:44px;font:600 18px var(--round);border-radius:22px;display:grid;place-items:center}
+.mcal button.on{background:var(--accent);color:#fff}
+.mcal button.fut{color:#AEAEB2}
+.addb{min-height:36px;padding:0 14px;border-radius:18px;font-size:16px;font-weight:600;display:inline-flex;align-items:center}
+
+body{min-width:2564px}
+.row + .row{margin-top:26px}
+.pager{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+.pager i{width:8px;height:8px;border-radius:4px;background:#C7C7CC}.pager i.on{width:24px;background:var(--accent)}
+.demo .arc button{pointer-events:none}
+.field{display:block;margin:4px 0 0}
+.inp{display:flex;align-items:center;height:60px;border-radius:16px;background:#fff;border:2px solid var(--accent);padding:0 16px;font-size:22px;font-weight:600;margin-top:6px}
+.inp i{width:2px;height:28px;background:var(--accent);margin-left:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{min-height:88px;border-radius:18px;background:#fff;border:2px solid transparent;display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;font-size:17px;font-weight:600;line-height:1.2;position:relative}
+.tile svg{width:38px;height:38px;flex:none;padding:7px;border-radius:12px;background:var(--fill);color:#1C1C1E}
+.tile.on{border-color:var(--accent);background:var(--accent-soft)}
+.tile.on svg{background:#fff;color:var(--accent)}
+.tile.on::after{content:"";position:absolute;top:8px;right:10px;width:12px;height:6px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(-45deg)}
+.c{font-size:14px}
+.tag{font-size:13px}
+.link{min-width:44px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="i-sig"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="26" y="1" width="22" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="28" y="3" width="18" height="7" rx="2"/></g>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20v-6M12 20V5M18 20v-9"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 12h5M9.5 16h5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4l-6 6 6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.5-6.3 6-10.5z"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M9.7 9.3l4.6 5.4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-4 4 4M6 11.5H5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-1"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3.5h10V8M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 5 8h14a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 19 17h-2"/><rect x="7" y="13.5" width="10" height="7" rx="1"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.2"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.2 2h11.6A1.3 1.3 0 0 0 19 19l-5.5-9.5v-6M8 15h8"/></symbol>
+    <symbol id="i-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.3"/><path d="M6.5 10.5c3.5-1.5 7.5-1.5 11 0M12 9.5v6M12 15.5l-2.5 5.5M12 15.5l2.5 5.5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-6L8.5 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5h4l2.5-6 4 11 2.5-5h5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20"/></symbol>
+  </defs>
+</svg><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="t-pain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></symbol>
+<symbol id="t-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3c3.5 4.3 6 7.4 6 10.6a6 6 0 0 1-12 0C6 10.4 8.5 7.3 12 3z"/></symbol>
+<symbol id="t-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9.5 15.5h.01M14.5 15.5h.01"/></symbol>
+<symbol id="t-tired" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="t-skin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M6 9c1.5-4 6-5.5 9-4 2 1 3 2.5 3.5 4M9.5 13h.01M14.5 13h.01M10 16.5h4"/></symbol>
+<symbol id="t-mood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.6 1.2A4 4 0 0 1 17 18.5z"/></symbol>
+<symbol id="t-loo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h3v8M4.5 11.5h15a7 7 0 0 1-5 6.7V21H9.5v-2.8a7 7 0 0 1-5-6.7z"/></symbol>
+<symbol id="t-baby" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0zM12 11V3a8 8 0 0 1 8 8"/><circle cx="8" cy="20.5" r="1.2"/><circle cx="16" cy="20.5" r="1.2"/></symbol>
+</defs></svg>
+<div class="band">
+  <div><h1>13c · Flagship first run</h1><p class="idea">The complete first run in the flagship look, for a woman who is not confident with a phone: one thing per screen, big targets, a picture and a word on every choice, Wren asking in plain words, and the report shown before any account. Fourteen phones, read left to right; phones 13 and 14 (third row) come between 11 and 12 in the run.</p></div>
+  <div class="src"><b>Modelled on:</b> Flo (refs/flo/sheet-1.jpg one confident two-line headline over a single rounded card on a soft wash, used for the three intro cards; sheet-2.jpg choices as a grid of large tiles, each a picture with a word and a tick when chosen, used for "What bothers you most?") · Duolingo (refs/duolingo/sheet-1.jpg a progress bar across the top of every step, the character with a speech bubble asking the question, one full-width button fixed at the bottom) · Noom (refs/noom/sheet-1.jpg the real chart and the real plan shown inside the pitch, so value comes before sign-up: intro cards 2 and 3) · Headspace (refs/headspace/sheet-1.jpg very few words per screen, big rounded blocks, a calm character) · Apple Health (refs/apple-health/sheet-1.jpg grouped white rows with a radio on grey, one question and one button) · 13-zeeba-flagship.html by designer E (styles, arc control, parts bar, welcome and consent copied unchanged). Patterns only. <b>Order:</b> welcome, 3 intro cards, sign-up, consent, then questions 1 to 6; questions 5 "When did your last period start?" and 6 "Do you have a doctor's appointment coming up?" are phones 13 and 14 in the third row and come between phones 11 and 12; then the first entry (phone 12). Wording from research/01-clinical.md 10.2 and LEGAL-CHECK.md section A. Photograph is a faceless stand-in, not for release.</div>
+</div>
+<div class="row">
+<div class="unit"><div class="phone"><div class="screen" style="background:#fff" data-status="light">
+  <div role="img" aria-label="A woman seen from behind, looking out of a window" style="position:absolute;left:0;top:0;width:100%;height:336px;background:#E8DDD6 url(../photos/web/anon-window-red-dress.jpg) no-repeat;background-size:420px auto;background-position:-30px -70px"></div>
+  <div style="position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0))"></div>
+  <div style="position:absolute;left:0;right:0;top:284px;height:54px;background:linear-gradient(rgba(255,255,255,0),#fff 92%)"></div>
+  <div style="position:absolute;left:24px;top:58px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:6px 14px 6px 6px;box-shadow:0 2px 10px rgba(0,0,0,.15)"><img src="../assets/wren-glyph.svg" alt="" style="width:32px;height:32px"><b style="font-size:17px">Zeeba Health</b></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;top:344px;background:#fff;padding:0 24px">
+    <img src="../assets/wren-wave.svg" alt="Wren, the Zeeba guide, waving" style="position:absolute;right:12px;top:-104px;width:112px;height:112px">
+    <h2 style="font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.04;margin-top:14px">Your symptoms,<br>on the record.</h2>
+    <p class="b" style="color:#3A3A3C;margin-top:12px;font-size:19px;line-height:1.35">A minute a day builds a clear, dated record to take to your doctor.</p>
+    <button class="li" style="margin-top:20px;background:var(--canvas);border-radius:18px;padding:10px 14px;min-height:72px">
+      <div class="paper" style="width:44px;padding:5px 6px;box-shadow:0 1px 4px rgba(0,0,0,.18)"><u class="d"></u><u></u><div class="bars" style="height:14px;margin:3px 0"><b style="height:50%;background:#3F3CA8"></b><b style="height:70%;background:#3F3CA8"></b><b style="height:100%;background:#3F3CA8"></b></div><u style="margin:0"></u></div>
+      <div class="tx"><b>See a sample report first</b><span>No account needed</span></div>
+      <svg class="chev"><use href="#i-chev"/></svg>
+    </button>
+    <button class="btn" style="margin-top:16px;min-height:58px">Get started</button>
+    <button class="btn text" style="min-height:52px;margin-top:4px">I have an account</button>
+    <p style="font-size:14px;display:flex;gap:6px;justify-content:center;align-items:center;color:#48484A"><svg width="15" height="15"><use href="#i-lock"/></svg>Private to your account. No adverts.</p>
+  </div>
+</div></div><div class="cap">1 Welcome · photo: no face in frame (stand-in, not for release)</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="wash" style="height:300px"></div>
+  <div class="scroll" style="padding:44px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:48px"><button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button><button class="link" style="color:#1C1C1E;font-weight:600">Skip</button></div>
+    <h2 style="font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.08;margin:10px 4px 6px">Record in<br>a minute a day</h2>
+    <p class="b" style="color:#3A3A3C;margin:0 4px 16px">One number, 0 to 10. Everything else is optional.</p>
+    <div class="card demo" style="padding:14px 12px 12px"><span class="tag">EXAMPLE</span><h3 class="t2" style="padding:6px 4px 0">How's your body today?</h3>
+      <div class="arc" data-arc data-value="6" data-demo></div><div class="anch"><span>0 = no pain</span><span>10 = worst pain you can imagine</span></div>
+      <div class="btn" style="pointer-events:none">Save</div></div>
+    <div style="display:flex;align-items:center;gap:2px;margin-left:-8px"><img src="../assets/wren-calm.svg" alt="Wren" style="width:64px;height:64px"><p class="b" style="font-weight:600">Two taps on a hard day. That is enough.</p></div>
+  </div>
+  <div class="dock" style="background:var(--canvas)">
+    <div class="pager" role="img" aria-label="Card 1 of 3"><i class="on"></i><i class=""></i><i class=""></i></div>
+    <button class="btn">Next</button>
+    <p style="font-size:14px;text-align:center;color:#48484A;margin-top:8px">1 of 3</p>
+  </div>
+</div></div><div class="cap">2 Intro 1 of 3 · the real check-in, shown as an example</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="wash" style="height:300px"></div>
+  <div class="scroll" style="padding:44px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:48px"><button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button><button class="link" style="color:#1C1C1E;font-weight:600">Skip</button></div>
+    <h2 style="font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.08;margin:10px 4px 6px">See it<br>add up</h2>
+    <p class="b" style="color:#3A3A3C;margin:0 4px 16px">Your days, counted and drawn. Nothing is guessed.</p>
+    <div class="card" style="padding:14px 14px 10px"><span class="tag">SAMPLE RECORD</span>
+      <p class="say" style="margin:8px 0 10px">Sam's record: symptoms on <span class="num">10</span> of the last <span class="num">28</span> days.</p>
+      <svg viewBox="0 0 310 160" width="100%" role="img" aria-label="Bars of the number given each day, 0 to 10, with period days marked underneath" style="display:block;font-family:ui-rounded,system-ui"><line x1="22" x2="306" y1="120.0" y2="120.0" stroke="#D1D1D6"/><text x="16" y="124.0" text-anchor="end" font-size="13" fill="#48484A">0</text><line x1="22" x2="306" y1="68.0" y2="68.0" stroke="#D1D1D6"/><text x="16" y="72.0" text-anchor="end" font-size="13" fill="#48484A">5</text><line x1="22" x2="306" y1="16.0" y2="16.0" stroke="#D1D1D6"/><text x="16" y="20.0" text-anchor="end" font-size="13" fill="#48484A">10</text><rect x="74.2" y="36.8" width="7.2" height="83.2" rx="3.6" fill="#3F3CA8"/><text x="77.8" y="32.8" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">8</text><rect x="124.9" y="57.6" width="7.2" height="62.4" rx="3.6" fill="#8E8CE6"/><text x="128.5" y="53.6" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">6</text><rect x="165.5" y="57.6" width="7.2" height="62.4" rx="3.6" fill="#8E8CE6"/><text x="169.1" y="53.6" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">6</text><rect x="185.8" y="36.8" width="7.2" height="83.2" rx="3.6" fill="#3F3CA8"/><text x="189.4" y="32.8" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">8</text><rect x="206.0" y="57.6" width="7.2" height="62.4" rx="3.6" fill="#8E8CE6"/><text x="209.6" y="53.6" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">6</text><rect x="226.3" y="26.4" width="7.2" height="93.6" rx="3.6" fill="#3F3CA8"/><text x="229.9" y="22.4" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">9</text><path d="M240.1 146.4C243.7 150.0 243.0 153.6 240.1 153.6C237.2 153.6 236.5 150.0 240.1 146.4Z" fill="#E0492F"/><rect x="246.6" y="47.2" width="7.2" height="72.8" rx="3.6" fill="#3F3CA8"/><text x="250.2" y="43.2" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">7</text><path d="M250.2 144.8C255.4 150.0 254.4 155.2 250.2 155.2C246.1 155.2 245.0 150.0 250.2 144.8Z" fill="#E0492F"/><path d="M260.4 144.8C265.6 150.0 264.5 155.2 260.4 155.2C256.2 155.2 255.2 150.0 260.4 144.8Z" fill="#E0492F"/><rect x="266.9" y="36.8" width="7.2" height="83.2" rx="3.6" fill="#3F3CA8"/><text x="270.5" y="32.8" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">8</text><path d="M270.5 146.4C274.1 150.0 273.4 153.6 270.5 153.6C267.6 153.6 266.9 150.0 270.5 146.4Z" fill="#E0492F"/><path d="M280.6 146.4C284.2 150.0 283.5 153.6 280.6 153.6C277.8 153.6 277.0 150.0 280.6 146.4Z" fill="#E0492F"/><rect x="287.2" y="36.8" width="7.2" height="83.2" rx="3.6" fill="#3F3CA8"/><text x="290.8" y="32.8" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">8</text><path d="M290.8 146.4C294.4 150.0 293.7 153.6 290.8 153.6C287.9 153.6 287.2 150.0 290.8 146.4Z" fill="#E0492F"/><rect x="297.3" y="26.4" width="7.2" height="93.6" rx="3.6" fill="#3F3CA8"/><text x="300.9" y="22.4" text-anchor="middle" font-size="13" font-weight="700" fill="#1C1C1E">9</text><text x="22" y="136" font-size="13" fill="#48484A">28 Aug</text><text x="306" y="136" text-anchor="end" font-size="13" font-weight="700" fill="#1C1C1E">24 Sep</text><text x="22" y="154" font-size="13" font-weight="600" fill="#B5341D">Period</text></svg>
+      <p class="b" style="margin-top:6px;color:#3A3A3C;font-size:16px;line-height:1.3">The number given each day, 0 to 10. Drops are period days.</p></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="card" style="margin:0;padding:12px 14px"><span class="num" style="font-size:30px">7</span><p class="b" style="line-height:1.25">days at 7 out of 10 or above</p></div><div class="card" style="margin:0;padding:12px 14px"><span class="num" style="font-size:30px">7</span><p class="b" style="line-height:1.25">days it stopped me</p></div></div>
+  </div>
+  <div class="dock" style="background:var(--canvas)">
+    <div class="pager" role="img" aria-label="Card 2 of 3"><i class=""></i><i class="on"></i><i class=""></i></div>
+    <button class="btn">Next</button>
+    <p style="font-size:14px;text-align:center;color:#48484A;margin-top:8px">2 of 3</p>
+  </div>
+</div></div><div class="cap">3 Intro 2 of 3 · a real chart from the sample record</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="wash" style="height:300px"></div>
+  <div class="scroll" style="padding:44px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:center;height:48px"><button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button><button class="link" style="color:#1C1C1E;font-weight:600">Skip</button></div>
+    <h2 style="font-size:34px;font-weight:800;letter-spacing:-.6px;line-height:1.08;margin:10px 4px 6px">Hand your doctor<br>one clear page</h2>
+    <p class="b" style="color:#3A3A3C;margin:0 4px 16px">PDF, print, or show it on your phone.</p>
+    <div class="paperpg" style="transform:rotate(-1.2deg);margin:6px 2px 14px">
+      <div class="hd"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">Sam</b><span class="tag" style="background:#1C1C1E;color:#fff">SAMPLE REPORT</span></div><p style="font-size:14px;color:#3A3A3C;margin-top:2px">For: Specialist clinic, 24 September 2026<br>Recorded by the patient. Not a clinical record.</p></div>
+      <div class="bd"><p class="lab">In one line, in my words</p><p style="font-size:18px;font-weight:700;line-height:1.25">Pelvic pain and heavy periods for about 12 years.</p>
+        <div class="four"><div><b>10</b><span>days with symptoms</span></div><div><b>7</b><span>days at 7 or above</span></div><div><b>7</b><span>days it stopped me</span></div></div>
+        <p style="font-size:14px;color:#3A3A3C;margin-top:6px">Last 28 days, as I recorded them.</p><p class="lab" style="margin-top:10px">Pain and periods, last 28 days</p><svg viewBox="0 0 310 110" width="100%" role="img" aria-label="Bars of the number given each day, 0 to 10, with period days marked underneath" style="display:block;font-family:ui-rounded,system-ui"><line x1="22" x2="306" y1="70.0" y2="70.0" stroke="#D1D1D6"/><text x="16" y="74.0" text-anchor="end" font-size="13" fill="#48484A">0</text><line x1="22" x2="306" y1="43.0" y2="43.0" stroke="#D1D1D6"/><text x="16" y="47.0" text-anchor="end" font-size="13" fill="#48484A">5</text><line x1="22" x2="306" y1="16.0" y2="16.0" stroke="#D1D1D6"/><text x="16" y="20.0" text-anchor="end" font-size="13" fill="#48484A">10</text><rect x="74.2" y="26.8" width="7.2" height="43.2" rx="3.6" fill="#3F3CA8"/><rect x="124.9" y="37.6" width="7.2" height="32.4" rx="3.6" fill="#8E8CE6"/><rect x="165.5" y="37.6" width="7.2" height="32.4" rx="3.6" fill="#8E8CE6"/><rect x="185.8" y="26.8" width="7.2" height="43.2" rx="3.6" fill="#3F3CA8"/><rect x="206.0" y="37.6" width="7.2" height="32.4" rx="3.6" fill="#8E8CE6"/><rect x="226.3" y="21.4" width="7.2" height="48.6" rx="3.6" fill="#3F3CA8"/><path d="M240.1 96.4C243.7 100.0 243.0 103.6 240.1 103.6C237.2 103.6 236.5 100.0 240.1 96.4Z" fill="#E0492F"/><rect x="246.6" y="32.2" width="7.2" height="37.8" rx="3.6" fill="#3F3CA8"/><path d="M250.2 94.8C255.4 100.0 254.4 105.2 250.2 105.2C246.1 105.2 245.0 100.0 250.2 94.8Z" fill="#E0492F"/><path d="M260.4 94.8C265.6 100.0 264.5 105.2 260.4 105.2C256.2 105.2 255.2 100.0 260.4 94.8Z" fill="#E0492F"/><rect x="266.9" y="26.8" width="7.2" height="43.2" rx="3.6" fill="#3F3CA8"/><path d="M270.5 96.4C274.1 100.0 273.4 103.6 270.5 103.6C267.6 103.6 266.9 100.0 270.5 96.4Z" fill="#E0492F"/><path d="M280.6 96.4C284.2 100.0 283.5 103.6 280.6 103.6C277.8 103.6 277.0 100.0 280.6 96.4Z" fill="#E0492F"/><rect x="287.2" y="26.8" width="7.2" height="43.2" rx="3.6" fill="#3F3CA8"/><path d="M290.8 96.4C294.4 100.0 293.7 103.6 290.8 103.6C287.9 103.6 287.2 100.0 290.8 96.4Z" fill="#E0492F"/><rect x="297.3" y="21.4" width="7.2" height="48.6" rx="3.6" fill="#3F3CA8"/><text x="22" y="86" font-size="13" fill="#48484A">28 Aug</text><text x="306" y="86" text-anchor="end" font-size="13" font-weight="700" fill="#1C1C1E">24 Sep</text><text x="22" y="104" font-size="13" font-weight="600" fill="#B5341D">Period</text></svg></div></div>
+    <p class="b" style="text-align:center;color:#3A3A3C">You can see this before you sign up.</p>
+  </div>
+  <div class="dock" style="background:var(--canvas)">
+    <div class="pager" role="img" aria-label="Card 3 of 3"><i class=""></i><i class=""></i><i class="on"></i></div>
+    <button class="btn">Get started</button>
+    <p style="font-size:14px;text-align:center;color:#48484A;margin-top:8px">3 of 3</p>
+  </div>
+</div></div><div class="cap">4 Intro 3 of 3 · the sample report itself, before any account</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="wash"></div>
+  <div class="scroll" style="padding:44px 20px 30px">
+    <div style="display:flex;align-items:center;height:48px"><button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button></div>
+    <div style="display:flex;align-items:flex-end;gap:4px;margin:8px 0 6px -10px"><img src="../assets/wren-wave.svg" alt="Wren" style="width:92px;height:92px"><h2 class="large" style="padding-bottom:10px">Make your<br>account</h2></div>
+    <div class="note" style="margin-bottom:18px"><svg width="22" height="22" style="flex:none;margin-top:1px;color:#48484A"><use href="#i-lock"/></svg><p class="b" style="line-height:1.35"><b>Why an account.</b> So your record is kept safe and you can get it back.</p></div>
+    <button class="btn" style="background:#000;font-size:19px;min-height:56px"><span style="font-family:-apple-system,'SF Pro Text';font-size:22px;margin-top:-3px">&#63743;</span>Continue with Apple</button>
+    <button class="btn" style="background:#fff;color:#1F1F1F;border:1px solid #747775;font-size:19px;min-height:56px;margin-top:12px"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 23.5z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4l3.8-3z"/><path fill="#EA4335" d="M12 5.1c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3C6.5 7.1 9 5.1 12 5.1z"/></svg>Continue with Google</button>
+    <div style="display:flex;align-items:center;gap:12px;margin:18px 4px;color:#48484A;font-size:16px"><i style="flex:1;height:1px;background:#C7C7CC"></i>or<i style="flex:1;height:1px;background:#C7C7CC"></i></div>
+    <button class="btn quiet" style="background:#fff;min-height:56px;font-size:19px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg>Continue with email</button>
+    <p class="b" style="text-align:center;margin-top:18px">Already have one? <button class="link" style="padding:0;font-weight:600">Sign in</button></p>
+    <p style="font-size:17px;color:#3A3A3C;text-align:center;line-height:1.4;margin-top:16px">Private to your account. No adverts.<br>Next, we ask before storing any health information.<br><u style="color:var(--accent);text-underline-offset:3px">Terms</u> · <u style="color:var(--accent);text-underline-offset:3px">Privacy policy</u></p>
+  </div>
+</div></div><div class="cap">5 Sign up · Apple first, then Google, then email</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px;padding-top:40px">
+    <div class="nav" style="margin-bottom:0">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Before your first question</p><div class="prog" style="margin:0"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <h2 class="t2" style="margin:2px 4px 4px">Your health information</h2>
+    <p class="b" style="margin:0 4px 6px;font-size:16px;line-height:1.28">To keep your record, Zeeba Health needs to store health information that you choose to enter:</p>
+    <div class="card" style="padding:6px 16px;margin-bottom:6px">
+      <ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.28">
+        <li>symptoms, pain levels, where on the body</li><li>periods and bleeding</li><li>medicines</li><li>blood test and hormone results</li><li>appointment notes, notes for your doctor</li><li>mood, sex-related pain, fertility and family history, if you choose to answer those questions</li>
+      </ul>
+    </div>
+    <p class="b" style="margin:0 4px 6px;font-size:16px;line-height:1.28"><b>Who is responsible.</b> Zeeba Health is run by [legal company name], the data controller.</p>
+    <p class="b" style="margin:0 4px 6px;font-size:16px;line-height:1.28"><b>Who sees it.</b> It is private to your account. We use it only to show your record and make your summary. We do not sell it or use it for advertising or research. The companies that store it for us may not use it for anything else.</p>
+    <p class="b" style="margin:0 4px 0;font-size:16px;line-height:1.28"><b>How to withdraw.</b> Any time, in Profile, then Delete my account and record. You can download a copy first. <u style="color:var(--accent);font-weight:600;text-underline-offset:3px">Read the privacy policy</u></p>
+    <div class="card" style="padding:0 14px;margin:8px 0 0">
+      <button class="check" data-consent style="min-height:52px;align-items:center;font-weight:600;line-height:1.25;font-size:16px"><i></i>I agree to Zeeba Health storing the health information I enter, as described above.</button>
+      <button class="check" data-consent style="border-top:1px solid var(--line);min-height:44px;font-size:16px"><i></i>I confirm I am 18 or over.</button>
+    </div>
+  </div>
+  <div class="dock"><div class="dock2">
+    <button class="btn quiet">Not now</button><button class="btn off" data-agree disabled>Agree and continue</button>
+  </div><p style="font-size:14px;color:#3A3A3C;text-align:center;margin-top:6px;line-height:1.3">Not now: you can look around, but nothing you enter is saved.</p></div>
+</div></div><div class="cap">6 Consent, on its own screen, before any health question · controller name is a placeholder</div></div>
+</div>
+<div class="row">
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="nav">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Question 1 of 6</p><div class="prog" style="margin:0" role="img" aria-label="Question 1 of 6"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:flex-end;margin:12px 0 14px">
+      <img src="../assets/wren-wave.svg" alt="Wren" style="width:84px;height:84px;margin:0 -6px -6px -10px">
+      <div class="bubble"><p class="b" style="margin-bottom:2px;color:#48484A">Hello, I am Wren.</p><h2 class="t1">What should we call you?</h2></div>
+    </div>
+    <label class="field"><span class="c" style="color:#48484A;font-weight:600">Your first name or a nickname</span><span class="inp">Sam<i></i></span></label>
+    <button class="chip" style="margin-top:10px;min-height:48px;font-size:17px;padding:0 16px">I'd rather not say</button>
+    <div class="note" style="margin-top:12px">
+      <svg width="22" height="22" style="flex:none;margin-top:1px;color:#48484A"><use href="#i-help"/></svg>
+      <p class="b" style="line-height:1.35"><b>Why we ask.</b> So this feels like yours. It goes on your report only if you want it to.</p>
+    </div>
+    <div role="img" aria-label="A fountain pen on letters beside a jar of daisies" style="height:214px;border-radius:22px;margin-top:14px;background:url(../photos/web/still-daisies-pen-letters.jpg) 50% 68%/cover"></div>
+  </div>
+  <div class="dock"><div class="dock2"><button class="btn quiet">Skip</button><button class="btn" data-next>Continue</button></div></div>
+</div></div><div class="cap">7 Question 1 of 6 · the only typing in the first run, and it can be skipped · photo: stand-in, not for release</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="nav">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Question 2 of 6</p><div class="prog" style="margin:0" role="img" aria-label="Question 2 of 6"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:flex-end;margin:12px 0 14px">
+      <img src="../assets/wren-calm.svg" alt="Wren" style="width:84px;height:84px;margin:0 -6px -6px -10px">
+      <div class="bubble"><p class="b" style="margin-bottom:2px;color:#48484A">Nice to meet you, Sam.</p><h2 class="t1">What brings you here?</h2></div>
+    </div>
+    <p class="b" style="margin:0 4px 10px;color:#3A3A3C">Use your own words for it. Pick one.</p><div class="list"><button class="li noicon on" data-choice style="min-height:62px"><div class="tx"><b>Endometriosis</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:62px"><div class="tx"><b>PCOS</b><span>now also called PMOS</span></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:62px"><div class="tx"><b>Both</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:62px"><div class="tx"><b>I don't have a name for it yet</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:62px"><div class="tx"><b>Something else</b></div><span class="radio"></span></button></div>
+    <div class="note" style="margin-top:12px">
+      <svg width="22" height="22" style="flex:none;margin-top:1px;color:#48484A"><use href="#i-help"/></svg>
+      <p class="b" style="line-height:1.35"><b>Why we ask.</b> It decides which check-in questions come first. It does not change what Zeeba tells you.</p>
+    </div>
+  </div>
+  <div class="dock"><div class="dock2"><button class="btn quiet">Skip</button><button class="btn" data-next>Continue</button></div></div>
+</div></div><div class="cap">8 Question 2 of 6 · her own words, one tap</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="nav">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Question 2 of 6 · one more</p><div class="prog" style="margin:0" role="img" aria-label="Question 2 of 6 · one more"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:flex-end;margin:12px 0 14px">
+      <img src="../assets/wren-calm.svg" alt="Wren" style="width:84px;height:84px;margin:0 -6px -6px -10px">
+      <div class="bubble"><h2 class="t1">Has a doctor told you that you have it?</h2></div>
+    </div>
+    <div class="list"><button class="li noicon" data-choice style="min-height:62px"><div class="tx"><b>Yes, a doctor has told me</b></div><span class="radio"></span></button><button class="li noicon on" data-choice style="min-height:62px"><div class="tx"><b>No, or not yet</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:62px"><div class="tx"><b>I'm not sure</b></div><span class="radio"></span></button></div>
+    <div class="note" style="margin-top:12px">
+      <svg width="22" height="22" style="flex:none;margin-top:1px;color:#48484A"><use href="#i-help"/></svg>
+      <p class="b" style="line-height:1.35"><b>Why we ask.</b> Your doctor will want to know what has been confirmed so far.</p>
+    </div><div role="img" aria-label="A hand holding a cup of tea among blankets; no face in frame" style="height:196px;border-radius:22px;margin-top:14px;background:url(../photos/web/rest-tea-in-bed-hand.jpg) 50% 46%/cover"></div>
+  </div>
+  <div class="dock"><div class="dock2"><button class="btn quiet">Skip</button><button class="btn" data-next>Continue</button></div></div>
+</div></div><div class="cap">9 Follow-up to question 2 · its own screen · photo: stand-in, not for release</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="nav">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Question 3 of 6</p><div class="prog" style="margin:0" role="img" aria-label="Question 3 of 6"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;margin:4px 0 8px -8px"><img src="../assets/wren-calm.svg" alt="Wren" style="width:60px;height:60px"><div><h2 class="t2">What bothers you most?</h2><p class="b" style="color:#3A3A3C">Pick up to 3. <b data-count>3 of 3 chosen</b></p></div></div>
+    <div class="tiles" data-max="3"><button class="tile on" data-multi><svg><use href="#t-pain"/></svg><span>Pain</span></button><button class="tile on" data-multi><svg><use href="#t-drop"/></svg><span>Heavy bleeding</span></button><button class="tile" data-multi><svg><use href="#t-cal"/></svg><span>Irregular or missing periods</span></button><button class="tile on" data-multi><svg><use href="#t-tired"/></svg><span>Tiredness</span></button><button class="tile" data-multi><svg><use href="#t-skin"/></svg><span>Skin or hair changes</span></button><button class="tile" data-multi><svg><use href="#t-mood"/></svg><span>Mood</span></button><button class="tile" data-multi><svg><use href="#t-loo"/></svg><span>Bowel or bladder (poo or pee)</span></button><button class="tile" data-multi><svg><use href="#t-baby"/></svg><span>Trying for a baby</span></button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="chip" style="flex:1;justify-content:center;min-height:48px;font-size:16px">Something else</button><button class="chip" style="flex:1.2;justify-content:center;min-height:48px;font-size:16px">Nothing in particular</button></div>
+    <p class="b" style="margin:10px 4px 0;line-height:1.3"><b>Why we ask.</b> Doctors often ask about this. We put it at the top of your report.</p>
+  </div>
+  <div class="dock"><div class="dock2"><button class="btn quiet">Skip</button><button class="btn" data-next>Continue</button></div></div>
+</div></div><div class="cap">10 Question 3 of 6 · large tiles with a picture and a word</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="nav">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Question 4 of 6</p><div class="prog" style="margin:0" role="img" aria-label="Question 4 of 6"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:flex-end;margin:12px 0 14px">
+      <img src="../assets/wren-calm.svg" alt="Wren" style="width:84px;height:84px;margin:0 -6px -6px -10px">
+      <div class="bubble"><h2 class="t1">How long has this been going on?</h2></div>
+    </div>
+    <div class="list"><button class="li noicon" data-choice style="min-height:60px"><div class="tx"><b>Less than a year</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:60px"><div class="tx"><b>1 to 2 years</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:60px"><div class="tx"><b>3 to 5 years</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:60px"><div class="tx"><b>6 to 10 years</b></div><span class="radio"></span></button><button class="li noicon on" data-choice style="min-height:60px"><div class="tx"><b>More than 10 years</b></div><span class="radio"></span></button><button class="li noicon" data-choice style="min-height:60px"><div class="tx"><b>I'm not sure</b></div><span class="radio"></span></button></div>
+    <div class="note" style="margin-top:12px">
+      <svg width="22" height="22" style="flex:none;margin-top:1px;color:#48484A"><use href="#i-help"/></svg>
+      <p class="b" style="line-height:1.35"><b>Why we ask.</b> How long you have had symptoms is one of the first things a doctor asks.</p>
+    </div>
+  </div>
+  <div class="dock"><div class="dock2"><button class="btn quiet">Skip</button><button class="btn" data-next>Continue</button></div></div>
+</div></div><div class="cap">11 Question 4 of 6 · questions 5 and 6 are phones 13 and 14 in the third row</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="wash"></div>
+  <div class="scroll" style="padding-bottom:30px">
+    <div class="top" style="margin-bottom:10px"><div><h2 class="large">It's on your record</h2><p class="b" style="margin-top:4px;color:#3A3A3C">Your first entry, Thursday 24 September</p></div></div>
+    <div class="card" style="padding:14px 16px">
+      <p class="b" style="color:#3A3A3C">How's your body today?</p>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:2px"><span class="num" style="font-size:34px;line-height:1.1">9</span><span style="font-size:17px;font-weight:600">out of 10</span><span style="display:inline-flex;align-items:center;gap:4px;color:#1B6B34;font-size:17px;font-weight:700;margin-left:10px"><svg width="20" height="20"><use href="#i-tick"/></svg>Saved</span><button class="link" style="margin-left:auto;margin-right:-6px">Edit</button></div>
+    </div>
+    <div class="card" style="padding:14px 16px 4px;position:relative;overflow:hidden">
+      <div class="kick k-ink" style="margin-bottom:6px"><svg><use href="#i-doc"/></svg>Your report for the doctor</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:48px;line-height:1">1</span><span style="font-size:20px;font-weight:700">day on your record</span></div>
+      <p class="b" style="margin-top:2px;color:#3A3A3C;max-width:230px">This number only goes up.</p>
+      <div class="parts" role="img" aria-label="1 of 7 parts filled" style="margin-top:10px"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="b"><b>1 of 7 parts of your record filled:</b> pain levels.</p>
+      <img src="../assets/wren-happy.svg" alt="Wren, pleased that your record has begun" style="position:absolute;right:-10px;top:-4px;width:84px;height:84px">
+      <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:50px;margin-top:8px;font-size:16px"><span class="tag" style="background:#1C1C1E;color:#fff">NEW</span><span style="flex:1"><b>Thursday 24 September</b></span><span style="color:#3A3A3C">Pain levels</span></div>
+    </div>
+    <button class="btn" style="margin:2px 0 14px">Go to Today</button>
+    <div class="card" style="padding:14px 16px;margin:0">
+      <div style="display:flex;gap:10px;align-items:center"><img src="../assets/wren-glyph.svg" alt="" style="width:36px;height:36px"><h3 style="font-size:19px;font-weight:700;line-height:1.2">Shall I remind you in the evening?</h3></div>
+      <p class="b" style="color:#3A3A3C;margin:6px 0 10px">One short check-in a day is enough. A reminder never says anything about your health.</p>
+      <div style="display:flex;gap:10px"><button class="btn quiet" style="min-height:48px;flex:1">No thanks</button><button class="btn quiet" style="min-height:48px;flex:1.4;background:var(--accent-soft);color:#8E1240">Yes, pick a time</button></div>
+    </div>
+  </div>
+</div></div><div class="cap">12 First entry lands on her record · the reminder ask comes only now, as a small card</div></div>
+</div>
+<div class="row">
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="nav">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Question 5 of 6</p><div class="prog" style="margin:0" role="img" aria-label="Question 5 of 6"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;margin:2px 0 8px -8px"><img src="../assets/wren-calm.svg" alt="Wren" style="width:60px;height:60px"><h2 class="t2">When did your last period start?</h2></div>
+    <div class="card" style="padding:8px 10px 10px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between"><button class="circ" style="box-shadow:none;background:var(--fill)" aria-label="Month before"><svg><use href="#i-back"/></svg></button><b style="font-size:19px">September 2026</b><button class="circ" style="box-shadow:none;background:var(--fill);opacity:.4" aria-label="Month after" disabled><svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></button></div>
+      <div class="mcal"><i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i><span></span><button class="" aria-label="1 September 2026">1</button><button class="" aria-label="2 September 2026">2</button><button class="" aria-label="3 September 2026">3</button><button class="" aria-label="4 September 2026">4</button><button class="" aria-label="5 September 2026">5</button><button class="" aria-label="6 September 2026">6</button><button class="" aria-label="7 September 2026">7</button><button class="" aria-label="8 September 2026">8</button><button class="" aria-label="9 September 2026">9</button><button class="" aria-label="10 September 2026">10</button><button class="" aria-label="11 September 2026">11</button><button class="" aria-label="12 September 2026">12</button><button class="" aria-label="13 September 2026">13</button><button class="" aria-label="14 September 2026">14</button><button class="" aria-label="15 September 2026">15</button><button class="" aria-label="16 September 2026">16</button><button class="" aria-label="17 September 2026">17</button><button class="on" aria-label="18 September 2026">18</button><button class="" aria-label="19 September 2026">19</button><button class="" aria-label="20 September 2026">20</button><button class="" aria-label="21 September 2026">21</button><button class="" aria-label="22 September 2026">22</button><button class="" aria-label="23 September 2026">23</button><button class="" aria-label="24 September 2026">24</button><button class="fut" aria-label="25 September 2026" disabled>25</button><button class="fut" aria-label="26 September 2026" disabled>26</button><button class="fut" aria-label="27 September 2026" disabled>27</button><button class="fut" aria-label="28 September 2026" disabled>28</button><button class="fut" aria-label="29 September 2026" disabled>29</button><button class="fut" aria-label="30 September 2026" disabled>30</button></div>
+      <p class="b" style="text-align:center;font-weight:600;margin-top:4px">Started Friday 18 September</p>
+    </div>
+    <div style="display:flex;gap:8px"><button class="chip" style="flex:1.2;justify-content:center;min-height:48px;font-size:16px">I don't have periods</button><button class="chip" style="flex:1;justify-content:center;min-height:48px;font-size:16px">I'm not sure</button></div>
+    <p class="b" style="margin:10px 4px 0;line-height:1.3"><b>Why we ask.</b> So your report can show your symptoms next to your periods. <b>Zeeba does not predict your next period.</b></p>
+  </div>
+  <div class="dock"><div class="dock2"><button class="btn quiet">Skip</button><button class="btn" data-next>Continue</button></div></div>
+</div></div><div class="cap">13 Question 5 of 6 · comes after phone 11 · tap a day; no prediction follows from it</div></div>
+<div class="unit"><div class="phone"><div class="screen">
+  <div class="scroll" style="padding-bottom:120px">
+    <div class="nav">
+      <button class="circ" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div style="flex:1;margin:0 12px"><p class="c" style="text-align:center;font-weight:600;margin-bottom:5px;color:#48484A">Question 6 of 6</p><div class="prog" style="margin:0" role="img" aria-label="Question 6 of 6"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <button class="circ" aria-label="Need help now?"><svg><use href="#i-help"/></svg></button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:flex-end;margin:12px 0 14px">
+      <img src="../assets/wren-calm.svg" alt="Wren" style="width:84px;height:84px;margin:0 -6px -6px -10px">
+      <div class="bubble"><p class="b" style="margin-bottom:2px;color:#48484A">Last question.</p><h2 class="t1">Do you have a doctor's appointment coming up?</h2></div>
+    </div>
+    <div class="list">
+      <button class="li noicon on" data-choice style="min-height:66px"><div class="tx"><b>Yes, on this date</b><span style="font-size:17px;color:#1C1C1E;font-weight:600">Thursday 24 September 2026</span></div><span class="addb" style="background:var(--fill);color:#1C1C1E">Change</span><span class="radio" style="margin-left:6px"></span></button>
+      <button class="li noicon" data-choice style="min-height:60px"><div class="tx"><b>Not yet</b></div><span class="radio"></span></button>
+    </div>
+    <p class="b" style="margin:4px 4px 8px;font-weight:600">Who is it with?</p>
+    <div style="display:flex;gap:8px"><button class="chip" data-choice style="flex:.7;justify-content:center;min-height:48px;font-size:17px">GP</button><button class="chip on" data-choice style="flex:1.5;justify-content:center;min-height:48px;font-size:17px">Gynaecologist</button><button class="chip" data-choice style="flex:.9;justify-content:center;min-height:48px;font-size:17px">Other</button></div>
+    <div class="note" style="margin-top:12px">
+      <svg width="22" height="22" style="flex:none;margin-top:1px;color:#48484A"><use href="#i-help"/></svg>
+      <p class="b" style="line-height:1.35"><b>Why we ask.</b> So your report is ready in time.</p>
+    </div>
+  </div>
+  <div class="dock"><div class="dock2"><button class="btn quiet">Skip</button><button class="btn" data-next>Finish</button></div></div>
+</div></div><div class="cap">14 Question 6 of 6 · comes before phone 12 · sets "ready by" on Today</div></div>
+</div>
+<script>
+var $=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+$('.screen').forEach(function(s){var light=s.dataset.status==='light';
+  s.insertAdjacentHTML('afterbegin','<div class="status'+(light?'':' blur')+'" style="color:'+(light?'#fff':'#1C1C1E')+'"><span>9:41</span><svg viewBox="0 0 49 13" fill="currentColor"><use href="#i-sig"/></svg></div>');});
+var m=/[?&]only=(\d+)/.exec(location.search);
+if(m){document.body.classList.add('only');$('.unit').forEach(function(u,i){if(i+1!==+m[1])u.style.display='none'});$('.row').forEach(function(r){r.style.margin='0'});}
+$('[data-arc]').forEach(function(a){
+  var cx=167,cy=162,R=140,h='';
+  for(var i=0;i<=10;i++){var t=Math.PI*(190-i*20)/180;h+='<button data-pain="'+i+'" aria-label="'+i+' out of 10" style="left:'+(cx+R*Math.cos(t)).toFixed(1)+'px;top:'+(cy-R*Math.sin(t)).toFixed(1)+'px">'+i+'</button>';}
+  h+='<div class="hero"><span class="ask">Tap your number</span><span class="n"></span><span class="o">out of 10</span></div>';
+  a.innerHTML=h;
+  function set(v){a.classList.add('set');$('button',a).forEach(function(b){b.classList.toggle('on',+b.dataset.pain===v)});a.querySelector('.n').textContent=v;}
+  $('button',a).forEach(function(b){b.addEventListener('click',function(){set(+b.dataset.pain)})});
+  if(a.dataset.value)set(+a.dataset.value);
+});
+$('[data-choice]').forEach(function(b){b.addEventListener('click',function(){$('[data-choice]',b.parentNode).forEach(function(o){o.classList.remove('on')});b.classList.add('on')})});
+$('[data-multi]').forEach(function(b){b.addEventListener('click',function(){var g=b.parentNode,max=+g.dataset.max,n=$('.on',g).length;
+  if(b.classList.contains('on'))b.classList.remove('on');else if(n<max)b.classList.add('on');
+  var c=b.closest('.screen').querySelector('[data-count]');if(c)c.textContent=$('.on',g).length+' of '+max+' chosen';})});
+$('[data-consent]').forEach(function(b){b.addEventListener('click',function(){b.classList.toggle('on');var all=$('[data-consent]').every(function(c){return c.classList.contains('on')});var g=document.querySelector('[data-agree]');g.disabled=!all;g.classList.toggle('off',!all);})});
+</script></body></html>

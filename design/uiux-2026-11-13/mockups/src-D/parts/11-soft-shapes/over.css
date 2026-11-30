@@ -1,0 +1,112 @@
+/* ---- 11 overrides ---- */
+:root{--bg:#FFF5E9;--ink:#3A2440;--mute:#6A566F;--line:#F1E0D0;--teal:#2F7D5B;--bleed:#0F6F78;--serif:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;--peach:#FFD7B5;--sage:#FFD7B5;--honey:#FFD7B5;--lilac:#FFD7B5}
+.ph .body{font-size:18.500px;line-height:1.4}
+.ph .body>*{position:relative;z-index:1}
+.ph .body:before{content:"";position:absolute;z-index:0;top:-150px;left:-70px;right:-70px;height:330px;border-radius:50%;background:var(--peach)}
+.ph:nth-child(2) .body:before{background:var(--sage)}.ph:nth-child(4) .body:before{background:var(--honey);height:300px}.ph:nth-child(5) .body:before{background:var(--lilac);height:420px}
+.ph.doc .body:before,.ph:nth-child(1) .body:before,.ph:nth-child(3) .body:before{display:none}
+.ph.doc .screen{background:#FBF8F4}
+.ph h2{font-weight:700;font-size:32px;line-height:1.1;letter-spacing:-.3px}
+.ph h3{font-family:var(--serif);font-size:20px;font-weight:700}
+.lab{font-size:15px}
+.card{border-radius:30px;box-shadow:none;padding:20px}
+.btn{height:60px;border-radius:30px;font-size:19px;font-weight:700;font-family:var(--serif)}
+.btn.dis{background:#EADFD3;color:#6A566F}
+.hd .skip{font-size:18px;font-family:var(--serif);font-weight:700;background:#fff;border-radius:22px;padding:0 16px}
+.hd .ib{background:#fff}
+.prog{color:var(--ink);font-weight:600}.prog div i{height:6px;border-radius:3px;background:rgba(58,36,64,.18)}.prog div i.d{background:var(--ink)}
+.wren{width:60px;height:60px}
+.opt{min-height:64px;border-radius:32px;border:0;font-size:18px;font-weight:600;padding:10px 20px;margin-bottom:10px;box-shadow:0 2px 0 rgba(58,36,64,.06)}
+.opt:before{width:26px;height:26px;border:2px solid #9B88A1}
+.opt.on{background:var(--peach);box-shadow:inset 0 0 0 2.5px var(--ink)}.opt.on:before{border:8px solid var(--ink)}
+.chip{min-height:50px;border-radius:25px;border:0;font-size:16px;font-weight:600;padding:0 17px;box-shadow:0 2px 0 rgba(58,36,64,.06)}
+.chip.on,.chip.opt.on{background:var(--ink);color:#fff}
+.seg{border-radius:28px;background:rgba(255,255,255,.7);padding:4px}.seg button{height:48px;border-radius:24px;font-size:16px;font-family:var(--serif);font-weight:700}.seg button.on{background:var(--ink);color:#fff;box-shadow:none}
+.why{font-size:16px;background:rgba(255,255,255,.75);border-radius:20px;padding:12px 14px;margin-top:12px}
+.foot{background:linear-gradient(rgba(255,245,233,0),var(--bg) 22%)}
+.tabs{left:0;right:0;transform:none;bottom:0;border-radius:30px 30px 0 0;padding:8px 20px 24px;background:#fff;justify-content:space-between;box-shadow:0 -6px 24px rgba(58,36,64,.08);backdrop-filter:none}
+.tabs button{width:108px;height:58px;border-radius:29px;color:#6A566F;font-size:13px;font-family:var(--serif);font-weight:700}.tabs button.on{background:var(--peach);color:var(--ink)}
+.sum{font-size:16px}
+.kv,.hl ul,.link{font-size:16px}
+.title{padding-top:56px}.title h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:-.3px}
+.state{font-size:25px;font-weight:600;line-height:1.22}.state b{font-weight:800}
+.switch{background:var(--teal)}
+.tick:before{border-radius:9px;width:28px;height:28px;border-width:2px}
+.safe{font-size:14px;padding-bottom:130px}
+.doc .card{border:1.5px solid #E9DDCF}
+.facts{border-radius:20px}.acts button{border-radius:24px;height:66px;font-family:var(--serif);font-weight:700}
+.quote{font-family:-apple-system,system-ui;border-left:4px solid var(--peach);border-radius:2px}
+.res .v{font-weight:600;letter-spacing:-.5px}.tag{border-radius:10px;padding:3px 8px}
+.per:before{border-top:2px dotted var(--ink)}
+/* 1 */
+.s1{position:absolute;inset:0;background:var(--bg)}
+.s1 img.hero{position:absolute;top:0;left:0;width:100%;height:520px;object-fit:cover;object-position:50% 30%}
+.s1 .hillp{position:absolute;left:-60px;right:-60px;top:430px;height:414px;border-radius:50% 50% 0 0/120px 120px 0 0;background:var(--bg)}
+.s1 .in1{position:absolute;left:0;right:0;top:404px;bottom:0;padding:0 24px;text-align:center}
+.s1 .wren{width:76px;height:76px;box-shadow:0 0 0 5px var(--bg)}
+.s1 h2{margin:8px 0 6px;font-size:33px}.s1 p{color:var(--mute);font-size:17px;margin-bottom:12px}
+.s1 .sample{border:0;border-radius:24px;margin-bottom:10px;font-size:16px;font-family:var(--serif);font-weight:700}
+.s1 .btn.text{height:46px}
+/* 3 */
+.t3{height:176px;background:#888 url(../photos/web/still-mug-apples-rain-window.jpg) 50% 62%/cover;position:relative}
+.t3:after{content:"";position:absolute;left:-60px;right:-60px;bottom:-70px;height:120px;border-radius:50%;background:var(--bg)}
+.t3 .pill{position:absolute;top:52px;left:16px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.92);font-size:15px;font-weight:700;display:flex;align-items:center;font-family:var(--serif)}
+.t3 .hb{position:absolute;top:48px;right:14px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.g3{display:flex;gap:12px;align-items:center;padding:0 20px;margin:-26px 0 12px}.g3 .wren{box-shadow:0 0 0 4px var(--bg)}
+.g3 b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1}.g3 span{font-size:16px;color:var(--mute)}
+.c3 h3{font-size:24px;line-height:1.15}.c3 .sub{font-size:16px;color:var(--mute);margin:2px 0 12px}
+.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 6px;justify-items:center}
+.dots button{width:48px;height:48px;border-radius:50%;background:#FFEBDA;font-family:var(--serif);font-size:20px;font-weight:700;color:var(--ink)}
+.dots button.on{background:var(--ink);color:#fff;transform:scale(1.12);box-shadow:0 0 0 4px var(--peach)}
+.dots .lbl{grid-column:span 1;font-size:13px;color:var(--mute);align-self:center;line-height:1.1;text-align:center}
+.c3 .anch{margin:8px 2px 12px;font-size:14px}
+.c3 .btn.ghost{border:2px solid var(--ink);height:54px;font-size:17px;margin-top:8px}
+.rows3{margin:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.rows3 button{display:flex;align-items:center;gap:14px;background:#fff;border-radius:28px;padding:12px 16px;min-height:76px;text-align:left;font-size:15px;color:var(--mute);width:100%}
+.rows3 b{display:block;font-family:var(--serif);font-size:19px;color:var(--ink)}
+.rows3 .bl{flex:none;width:52px;height:52px;border-radius:46% 54% 50% 50%/55% 48% 52% 45%;display:flex;align-items:center;justify-content:center;color:var(--ink);font-family:var(--serif);font-weight:800;font-size:22px}
+.rows3 i:last-child{margin-left:auto;color:var(--mute);width:18px}
+
+/* ---- round 2: own layouts ---- */
+.opt{min-height:58px}.opt.on:before{border:2px solid var(--ink);background:radial-gradient(circle,var(--ink) 0 46%,#fff 52%)}
+.q2b{font-size:17px}.wren.wr{width:52px;height:52px}
+.ph:nth-child(3) .screen{background:var(--peach)}.ph:nth-child(3) .tabfade{background:linear-gradient(rgba(255,215,181,0),var(--peach) 62%)}
+.first{min-height:754px;padding:52px 24px 0}
+.hello{display:flex;align-items:center;gap:12px;margin-bottom:14px}.hello .wren{width:72px;height:72px;box-shadow:0 0 0 4px #fff}.hello b{display:block;font-family:var(--serif);font-size:24px;line-height:1.1}.hello span{font-size:16px;color:#5a4560}
+.hello .hb{margin-left:auto;width:56px;height:56px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center}
+.q11{font-size:36px!important;line-height:1.06!important}
+.sub11{font-size:18px;color:#5a4560;margin:6px 0 14px}
+.pad11{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
+.pad11 button{width:66px;height:66px;border-radius:50%;background:#fff;font-family:var(--serif);font-size:26px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 rgba(58,36,64,.08)}
+.pad11 button.on{background:var(--ink);color:#fff;box-shadow:0 0 0 5px #fff}
+.pad11 .mean{grid-column:span 1;align-self:center;text-align:center;font-size:15px;line-height:1.15;color:var(--ink);font-weight:700;font-family:var(--serif)}
+.anch11{display:flex;justify-content:space-between;font-size:16px;color:#5a4560;margin:10px 4px 12px}
+.first .btn.ghost{border:2px solid var(--ink);height:58px;margin-top:10px;background:rgba(255,255,255,.5)}
+.first .btn.dis{background:#EFC9A8;color:#5a4560}
+.first .saved{font-size:17px;justify-content:center}
+.rows3 button{min-height:84px}.rows3 .ph11{flex:none;width:56px;height:56px;border-radius:18px;background:#888 url(../photos/web/still-mug-apples-rain-window.jpg) 60% 60%/cover}
+/* 4 */
+.fig6{background:#fff;border-radius:30px;padding:12px 0 8px;margin:6px 0 12px}
+.z6{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.z6 button{min-height:58px;border-radius:29px;background:#fff;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);box-shadow:0 2px 0 rgba(58,36,64,.06);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+.z6 button.on{background:var(--ink);color:#fff}.z6 button.on:before{content:"";width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.z6 .wide{grid-column:span 2;background:transparent;box-shadow:inset 0 0 0 2px rgba(58,36,64,.35)}
+/* 5 */
+.ev1{min-height:754px}.ev1 .cal11{background:#fff;border-radius:30px;margin:0 16px;padding:16px 16px 14px}
+.ph:nth-child(5) .card{padding:22px 20px;margin-bottom:18px}
+/* 6 */
+.showcard{border:0!important;background:#fff;padding:22px 20px!important}
+.showcard .big1{font-family:var(--serif);font-size:25px;font-weight:700;line-height:1.15;margin:4px 0 10px}
+.showcard .kv{font-size:18px;padding:12px 0}.showcard .kv span:last-child{color:var(--ink);font-weight:700}
+.showcard .btn{margin-top:14px}
+.showcard .more{display:flex;justify-content:space-around;margin-top:4px}.showcard .more button{min-height:56px;font-size:17px;font-weight:700;font-family:var(--serif);color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0 10px}
+.list6{padding:6px 20px!important}
+.list6 .r{display:flex;align-items:center;gap:12px;min-height:66px;border-top:1.5px solid #F1E6DA;font-size:18px;font-weight:600}.list6 .r:first-child{border-top:0}
+.list6 .r span{flex:1;line-height:1.2}.list6 .r small{display:block;font-size:15px;font-weight:400;color:var(--mute)}
+.list6 .r.offsec{opacity:.55}
+
+.fig{--fig-line:#3A2440;--fig-skin:#FFE6D2;--zone:#fff;--zone-on:#3A2440;--zone-text:#3A2440}.fig6{padding:14px 0 10px}.fig6 .fig{gap:10px}.ph:nth-child(4) .hd{height:92px}
+
+.fig6 figcaption{justify-content:center}.fig6 figcaption span{display:none}.fig6 figcaption b{font-size:15px}
+
+.hello{gap:10px}.hello .wren{width:60px;height:60px}.hello b{font-size:22px}.hello span{font-size:15px;white-space:nowrap}.hello .hb{width:48px;height:48px}.list6 .r{cursor:pointer}

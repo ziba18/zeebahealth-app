@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: trend line</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 16px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">THE TREND · 13 WEEKS</p>
+<h2 style="margin: 4px 0 14px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">From about 1 symptom day a week to 2 or 3 since late August.</h2>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 16px 16px 14px">
+<div style="display: flex; gap: 8px">
+<div aria-hidden="true" style="width: 14px; height: 160px; position: relative; font-size: 11px; color: #6C6C72">
+<span style="position: absolute; top: 4px; right: 0">4</span><span style="position: absolute; top: 79px; right: 0">2</span><span style="position: absolute; top: 152px; right: 0">0</span>
+</div>
+<div style="flex: 1; position: relative; height: 160px">
+<svg role="img" aria-label="Line chart of days with symptoms per week over 13 weeks. Around one a week until late August, then 3, 2, 3 and 2." viewBox="0 0 296 160" width="100%" height="160" preserveAspectRatio="none" style="display: block; overflow: visible">
+<line x1="0" y1="10" x2="296" y2="10" stroke="#EFEFF2" stroke-width="1"></line>
+<line x1="0" y1="85" x2="296" y2="85" stroke="#EFEFF2" stroke-width="1"></line>
+<line x1="0" y1="160" x2="296" y2="160" stroke="#C7C7CC" stroke-width="1"></line>
+<polygon points="4,122.5 28,160 52,122.5 76,122.5 100,122.5 124,122.5 148,122.5 172,122.5 196,122.5 220,47.5 244,85 268,47.5 292,85 292,160 4,160" fill="#C81E55" fill-opacity="0.10"></polygon>
+<polyline points="4,122.5 28,160 52,122.5 76,122.5 100,122.5 124,122.5 148,122.5 172,122.5 196,122.5 220,47.5 244,85 268,47.5 292,85" fill="none" stroke="#C81E55" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<circle cx="292" cy="85" r="5" fill="#C81E55" stroke="#FFFFFF" stroke-width="2"></circle>
+</svg>
+<span style="position: absolute; right: 0; top: 54px; font-size: 12px; font-weight: 600; background: #FFFFFF; padding: 0 2px">2 this week</span>
+</div>
+</div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; margin: 6px 0 0 22px; font-size: 11px; color: #6C6C72"><span>26 Jun</span><span>24 Jul</span><span>21 Aug</span><span>18 Sep</span></div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px"><div style="font-size: 13px; color: #6C6C72">First 9 weeks</div><div style="font-size: 22px; font-weight: 700">8 days</div></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 14px"><div style="font-size: 13px; color: #6C6C72">Last 4 weeks</div><div style="font-size: 22px; font-weight: 700">10 days</div></div>
+</div>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<title>Zeeba Design Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column for findings, then full-width direction cards whose phone strips scroll sideways. */
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --ink2:#5E5E66; --line:#E2E2E8;
+  --accent:#C81E55; --accent-soft:#FBE4EC; --good:#1B6B4F; --good-soft:#E1F1EA; --note:#FFF6E0; --note-ink:#6B4E00;
+  --sans:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E0F14; --card:#1A1C24; --ink:#F3F1EC; --ink2:#A9ABB8; --line:#2B2E3A;
+  --accent:#FF7FA6; --accent-soft:#3A1826; --good:#7FD6B1; --good-soft:#143126; --note:#33290F; --note-ink:#F2D89A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E0F14; --card:#1A1C24; --ink:#F3F1EC; --ink2:#A9ABB8; --line:#2B2E3A;
+  --accent:#FF7FA6; --accent-soft:#3A1826; --good:#7FD6B1; --good-soft:#143126; --note:#33290F; --note-ink:#F2D89A; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:760px;margin:0 auto}
+.wide{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,5vw,44px)/1.08 var(--sans);letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font:700 26px/1.2 var(--sans);letter-spacing:-.01em;margin:48px 0 12px;text-wrap:balance}
+h3{font:700 21px/1.25 var(--sans);margin:0}
+h4{font:700 13px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 4px}
+p{margin:0 0 12px} .lede{font-size:19px;color:var(--ink2)}
+.eyebrow{font:700 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+a{color:var(--accent)} a:focus-visible,.strip:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.card{background:var(--card);border-radius:20px;padding:20px 22px}
+ul.find{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.find li{background:var(--card);border-radius:16px;padding:14px 18px}
+ul.find b{display:block}
+.answer{background:var(--note);color:var(--note-ink);border-radius:20px;padding:20px 22px}
+.answer h3{color:inherit;margin-bottom:8px}
+.answer ol{margin:8px 0 0;padding-left:22px}
+.tw{overflow-x:auto;background:var(--card);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 13px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:var(--round);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.jump a{background:var(--card);color:var(--ink);text-decoration:none;font:600 14px/1 var(--sans);padding:10px 14px;border-radius:999px}
+.dir{background:var(--card);border-radius:24px;padding:22px;margin:22px 0;scroll-margin-top:16px}
+.dir header{display:flex;gap:16px;align-items:flex-start}
+.num{font:800 30px/1 var(--round);color:var(--accent);min-width:52px}
+.ttl{min-width:0} .ttl p{color:var(--ink2);margin:4px 0 0}
+.pick{display:inline-block;vertical-align:middle;background:var(--good-soft);color:var(--good);font:700 12px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;margin-left:6px}
+.refs{font-size:15px;color:var(--ink2);margin:12px 0}
+.refs b{color:var(--ink);font-weight:600}
+.strip{overflow-x:auto;border-radius:14px;background:var(--bg);-webkit-overflow-scrolling:touch}
+.strip img{display:block;width:1900px;max-width:none;height:auto}
+.strip img.narrow{width:900px}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+.scores{display:flex;flex-wrap:wrap;gap:8px}
+.score{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--ink2)}
+.score b{font:800 20px/1 var(--round);color:var(--ink)} .score i{font-style:normal;margin-right:6px}
+.score.legal{color:var(--good);background:var(--good-soft);font-weight:600}
+.open{background:var(--accent);color:#fff;text-decoration:none;font:700 16px/1 var(--sans);padding:14px 20px;border-radius:999px}
+:root[data-theme="dark"] .open{color:#1A0E12}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .open{color:#1A0E12}}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px;font-size:16px}
+.notes p{margin:0;color:var(--ink2)}
+.proto{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:20px;padding:18px 20px;margin:22px 0 0}
+.proto p{margin:0;min-width:0;flex:1 1 280px}
+.hint{font-size:14px;color:var(--ink2);margin-top:6px}
+ol.dec{padding-left:22px;display:grid;gap:10px} ol.dec b{color:var(--ink)}
+.foot{font-size:14px;color:var(--ink2);margin-top:40px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);padding:2px 6px;border-radius:6px;word-break:break-all}
+</style>
+
+<div class="col">
+  <div class="eyebrow">Zeeba Health · design review · 13 November 2026</div>
+  <h1>Twelve ways Zeeba could look, and one that combines the best of them</h1>
+  <p class="lede">Made for women living with endometriosis or PCOS. Six research agents read the medicine, the UK law and 95 competitor apps in the UK, US, Europe, China, Japan, Korea and India; four designers then built twelve complete directions on the same flow; three reviewers scored them. Nothing here is built into the app yet. Every direction is modelled on real apps, named beside it. It is for you to react to.</p>
+
+  @@PROTO@@
+
+  <h2>What the research changed</h2>
+  <ul class="find">
+    @@FINDINGS@@
+  </ul>
+
+  <h2>Your question: a score for how likely PCOS is</h2>
+  <div class="answer">
+    @@SCORE@@
+  </div>
+
+  <h2>What each tab is for</h2>
+  <div class="tw"><table>
+    <tr><th>Tab</th><th>Her question</th><th>What the app does</th></tr>
+    <tr><td><b>Today</b></td><td>How am I today?</td><td>Checks in on her and asks the right questions, one per screen. Three taps on a bad day. Questions adapt to whether she said endometriosis, PCOS, both, or "I don't have a name for it yet".</td></tr>
+    <tr><td><b>Evidence</b></td><td>What does it add up to?</td><td>Puts everything together: a sentence, then charts she can read at a glance. Then what would make her record stronger and questions to ask her GP.</td></tr>
+    <tr><td><b>For my doctor</b></td><td>What do I show them?</td><td>One summary a GP can read in 30 seconds: pain levels, where in her body, bleeding, medicines, blood tests and hormones, what she was told before, her questions. PDF, print, share.</td></tr>
+  </table></div>
+  <p class="hint">The full flow, the first-run questions and every rule are in <code>design/uiux-2026-11-13/00-PRODUCT-SPEC.md</code>.</p>
+
+  <h2>The twelve directions</h2>
+  <p>Every direction shows the same seven screens with the app's own sample record (Sam): welcome, first question, Today, where it hurts, Evidence, For my doctor, blood tests. Scroll each strip sideways. "Open and tap through" opens the live version, where the pain number, the body map and the date range respond.</p>
+  @@TESTNOTE@@
+  <nav class="jump" aria-label="Jump to a direction">@@JUMP@@</nav>
+</div>
+
+<div class="wide">
+@@DIRECTIONS@@
+</div>
+
+<div class="col">
+  <h2>How they scored</h2>
+  @@LEAGUE@@
+
+  <h2>What I would do next</h2>
+  @@VERDICT@@
+
+  <h2>Decisions that are yours</h2>
+  <ol class="dec">
+    @@DECISIONS@@
+  </ol>
+
+  <p class="foot">Photographs are free Pexels pictures used as stand-ins. Their licence does not allow a recognisable woman to be shown as having a health condition, so the shipped app needs faceless photographs, a commissioned shoot with signed releases, or licensed stock that allows it. The law notes were made by reading the primary sources; they are not legal advice and list the questions to take to a solicitor. Research files: <code>design/uiux-2026-11-13/research/</code>. Reviewer reports: <code>design/uiux-2026-11-13/mockups/TEST-REPORT.md</code>, <code>LEGAL-CHECK.md</code>, <code>BENCHMARK.md</code>.</p>
+</div>

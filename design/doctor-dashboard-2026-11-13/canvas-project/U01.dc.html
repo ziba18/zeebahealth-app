@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UX 01: tap a ring, open a new page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#D6336C}a:hover{color:#A82454}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: linear-gradient(180deg, #F3E3EC 0%, #EADCF8 100%); color: #2B2140; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif">
+<sc-if value="{{ home }}" hint-placeholder-val="{{ true }}">
+<div>
+<div style="position: relative; height: 300px; overflow: hidden; border-radius: 0 0 32px 32px">
+<img src="/_blob/4a326eb3d336b5049666cf1d25a28a0e" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,16,8,0.5) 0%, rgba(40,16,8,0.12) 32%, rgba(40,16,8,0.86) 100%)"></div>
+<div style="position: absolute; left: 20px; right: 20px; top: 58px; display: flex; justify-content: space-between; align-items: center; color: #FFFFFF"><span style="font-size: 17px; font-weight: 700">For my doctor</span><span style="font-size: 13px; background: rgba(255,255,255,0.22); border-radius: 14px; padding: 5px 12px">28 Aug – 24 Sep</span></div>
+<svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" style="position: absolute; left: 14px; top: 160px"><g fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 64 64)">
+<circle cx="64" cy="64" r="56" stroke="rgba(255,255,255,0.3)"></circle><circle cx="64" cy="64" r="56" stroke="#FF5C93" stroke-dasharray="125.7 351.9"></circle>
+<circle cx="64" cy="64" r="43" stroke="rgba(255,255,255,0.3)"></circle><circle cx="64" cy="64" r="43" stroke="#FFA91F" stroke-dasharray="189.1 270.2"></circle>
+<circle cx="64" cy="64" r="30" stroke="rgba(255,255,255,0.3)"></circle><circle cx="64" cy="64" r="30" stroke="#2FCFC0" stroke-dasharray="131.9 188.5"></circle>
+</g></svg>
+<div style="position: absolute; left: 154px; right: 14px; top: 162px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ms}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" style="height: 40px; border: 0; border-radius: 12px; background: rgba(255,255,255,0.14); color: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 10px; font: 600 14px -apple-system, system-ui, sans-serif; text-align: left; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{m.c}}"></span><span style="font-size: 18px; font-weight: 700; min-width: 22px">{{m.v}}</span><span style="flex: 1">{{m.name}}</span><span aria-hidden="true">›</span></button>
+</sc-for>
+</div>
+</div>
+<div style="padding: 16px">
+<p style="margin: 0 0 12px; font-size: 14px; color: #6B5E85; text-align: center">Tap a number to open its own page.</p>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 16px"><div style="font-size: 17px; font-weight: 700">Past 12 weeks</div><p style="margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #6B5E85">About one symptom day a week, then four in each of the last two.</p>
+<svg role="img" aria-label="Symptom days per week over 12 weeks, rising to 4" viewBox="0 0 330 140" width="100%" height="140" style="display: block"><polyline points="10,94 38.2,120 66.4,94 94.6,94 122.8,94 151,94 179.2,94 207.4,68 235.6,94 263.8,94 292,16 320.2,16" fill="none" stroke="#F0527F" stroke-width="2.5" stroke-linejoin="round"></polyline><circle cx="320.2" cy="16" r="6" fill="#F0527F"></circle></svg></section>
+<button style="width: 100%; height: 54px; border: 0; border-radius: 27px; background: #F0527F; color: #FFFFFF; font: 700 17px -apple-system, system-ui, sans-serif; margin-top: 14px">Share my report</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ detail }}" hint-placeholder-val="{{ false }}">
+<div style="background: #F6F0FB; height: 844px; padding: 56px 16px 0; box-sizing: border-box">
+<div style="display: flex; align-items: center; height: 44px"><button onClick="{{back}}" style="height: 44px; border: 0; background: transparent; color: #D6336C; font: 600 17px -apple-system, system-ui, sans-serif; padding: 0; cursor: pointer">‹ For my doctor</button></div>
+<h1 style="margin: 6px 0 12px; font-size: 30px; font-weight: 800; letter-spacing: -0.4px">{{cur.name}}</h1>
+<div role="group" aria-label="Time range" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #E6DBF3; border-radius: 12px; padding: 3px; font-size: 14px; font-weight: 600; text-align: center"><span style="padding: 8px 0">7 days</span><span style="padding: 8px 0; background: #FFFFFF; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.12)">28 days</span><span style="padding: 8px 0">3 months</span><span style="padding: 8px 0">All</span></div>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 16px; margin-top: 14px">
+<div style="font-size: 44px; line-height: 46px; font-weight: 800">{{cur.v}} <span style="font-size: 16px; font-weight: 600; color: #6B5E85">{{cur.of}}</span></div>
+<div role="img" aria-label="By week" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; height: 140px; margin-top: 12px; border-bottom: 1px solid #E9E1F2">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 13px; font-weight: 700">{{b.n}}</span><span style="width: 100%; height: {{b.h}}; border-radius: 8px 8px 0 0; background: {{b.c}}"></span></div></sc-for>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 12px; color: #6B5E85; margin-top: 4px"><sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><span>{{b.l}}</span></sc-for></div>
+</section>
+<div style="font-size: 20px; font-weight: 700; margin: 18px 0 8px">Highlights</div>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 16px"><h2 style="margin: 0 0 4px; font-size: 18px; line-height: 23px; font-weight: 700">{{cur.head}}</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #6B5E85">{{cur.sub}}</p></section>
+<div style="font-size: 20px; font-weight: 700; margin: 18px 0 8px">About</div>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 16px; font-size: 15px; line-height: 21px">{{cur.about}}</section>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this, st = this.state || {};
+var M = [
+{name: 'Symptom days', v: '10', of: 'of 28 days', c: '#FF5C93', head: 'Symptoms on 10 of the last 28 days.', sub: 'Twice as many as the 28 days before, when it was 5.', bars: [1,1,4,4], about: 'A symptom day is any day you wrote a note.'},
+{name: 'At 7/10 or worse', v: '7', of: 'of 10 symptom days', c: '#FFA91F', head: '7 of your 10 symptom days were at 7 out of 10 or worse.', sub: 'Average 7.5. The worst was 9, on 17 and 24 Sep.', bars: [1,0,2,4], about: 'You pick the number yourself each time you record.'},
+{name: 'Stopped me', v: '7', of: 'of 10 symptom days', c: '#2FCFC0', head: 'On 7 days it stopped you doing things.', sub: '“I had to leave work and go home.” Wed 23 Sep', bars: [1,0,2,4], about: 'Counted when you answer yes to “Did it stop you doing things?”'}];
+var sel = st.sel == null ? 0 : st.sel, open = !!st.open, cur = M[sel];
+return {
+home: !open, detail: open, cur: cur,
+back: function () { self.setState({ open: false }); },
+ms: M.map(function (m, i) { return { v: m.v, name: m.name, c: m.c, pick: function () { self.setState({ sel: i, open: true }); } }; }),
+bars: cur.bars.map(function (b, i) { return { h: (b * 26 + 4) + 'px', c: cur.c, l: ['28 Aug', '4 Sep', '11 Sep', '18 Sep'][i], n: String(b) }; })
+};
+}
+}
+</script>
+</body>
+</html>

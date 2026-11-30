@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: Finch style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#6C4BD8}a:hover{color:#5236B0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: linear-gradient(180deg, #9FD8FF 0%, #CDEBFF 46%, #EAF7FF 100%); color: #26335E; font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; position: relative">
+<div aria-hidden="true" style="position: absolute; left: -30px; top: 96px; width: 150px; height: 56px; border-radius: 28px; background: #FFFFFF; opacity: 0.9"></div>
+<div aria-hidden="true" style="position: absolute; right: -20px; top: 150px; width: 130px; height: 48px; border-radius: 24px; background: #FFFFFF; opacity: 0.85"></div>
+<div aria-hidden="true" style="position: absolute; left: -80px; right: -80px; bottom: -150px; height: 300px; border-radius: 50%; background: #8FD468"></div>
+<div style="position: relative; padding: 66px 18px 0; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 800; color: #1F3C88; text-align: center">For my doctor</h1>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 16px; box-shadow: 0 8px 0 rgba(31,60,136,0.10)">
+<div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 800"><span>Your record</span><span style="color: #6C4BD8">18 notes</span></div>
+<div role="img" aria-label="28 days as dots; 10 filled for symptom days" style="display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; margin-top: 12px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="28"><span style="height: 17px; border-radius: 9px; background: {{d.c}}"></span></sc-for>
+</div>
+<div style="font-size: 20px; font-weight: 800; margin-top: 12px">10 symptom days in the last 28</div>
+</section>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 6px 14px; box-shadow: 0 8px 0 rgba(31,60,136,0.10)">
+<div style="display: flex; align-items: center; gap: 12px; height: 62px; border-bottom: 2px solid #EEF3FB"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #FFD9E3; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #D6336C">7</span><span style="flex: 1; font-size: 16px; font-weight: 700">days at 7 out of 10 or worse</span></div>
+<div style="display: flex; align-items: center; gap: 12px; height: 62px; border-bottom: 2px solid #EEF3FB"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #FFE9B8; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #9A6200">7</span><span style="flex: 1; font-size: 16px; font-weight: 700">days it stopped me doing things</span></div>
+<div style="display: flex; align-items: center; gap: 12px; height: 62px; border-bottom: 2px solid #EEF3FB"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #D9D1FA; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #5236B0">6</span><span style="flex: 1; font-size: 16px; font-weight: 700">days of bleeding</span></div>
+<div style="display: flex; align-items: center; gap: 12px; height: 62px"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #CFF1D6; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #1E7A35">7.5</span><span style="flex: 1; font-size: 16px; font-weight: 700">average pain out of 10</span></div>
+</section>
+<section style="background: #FFF6D6; border-radius: 24px; padding: 14px 16px; box-shadow: 0 8px 0 rgba(31,60,136,0.10)"><div style="font-size: 16px; font-weight: 800">In your words · today</div><p style="margin: 4px 0 0; font-size: 16px; line-height: 22px; font-weight: 600">“I couldn’t move around or stand without help.”</p></section>
+<button style="height: 56px; border: 0; border-radius: 28px; background: #7B5CE6; color: #FFFFFF; font: 800 17px ui-rounded, -apple-system, system-ui, sans-serif; box-shadow: 0 6px 0 #5236B0">Share with my doctor</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = [0,0,0,0,0,8,0,0,0,0,6,0,0,0,6,0,8,0,6,0,9,0,7,0,8,0,8,9];
+return { dots: p.map(function (v) { return { c: v >= 7 ? '#F0527F' : v ? '#FFB3C9' : '#E3EDF8' }; }) };
+}
+}
+</script>
+</body>
+</html>

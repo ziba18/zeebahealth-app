@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: gauge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 16px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">PAIN ON SYMPTOM DAYS · LAST 28 DAYS</p>
+<h2 style="margin: 4px 0 14px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">On a typical symptom day, pain sits between 7 and 8 out of 10.</h2>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 20px 16px 16px">
+<div style="position: relative; width: 300px; height: 176px; margin: 0 auto">
+<svg role="img" aria-label="Half-circle gauge from 0 to 10. A shaded band runs from 4 to 9, the lowest and highest symptom days. A marker sits at 7.5, the typical day." viewBox="0 0 300 176" width="300" height="176" style="display: block">
+<path d="M40,150 A110,110 0 0 1 260,150" fill="none" stroke="#E9E9EE" stroke-width="22" stroke-linecap="round"></path>
+<path d="M40,150 A110,110 0 0 1 260,150" fill="none" stroke="#EE9BB3" stroke-width="22" stroke-dasharray="172.8 345.6" stroke-dashoffset="-138.2"></path>
+<circle cx="227.8" cy="72.2" r="12" fill="#C81E55" stroke="#FFFFFF" stroke-width="4"></circle>
+</svg>
+<div style="position: absolute; left: 0; right: 0; bottom: 6px; display: flex; flex-direction: column; align-items: center">
+<span style="font-size: 54px; line-height: 56px; font-weight: 700; letter-spacing: -1px">7–8</span>
+<span style="font-size: 14px; color: #6C6C72">typical, out of 10</span>
+</div>
+<span aria-hidden="true" style="position: absolute; left: 8px; bottom: -6px; font-size: 12px; color: #6C6C72">0</span>
+<span aria-hidden="true" style="position: absolute; right: 4px; bottom: -6px; font-size: 12px; color: #6C6C72">10</span>
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 4px; text-align: center; font-size: 12px; color: #6C6C72">5</span>
+</div>
+<div style="display: flex; flex-direction: column; margin-top: 20px; border-top: 1px solid #EFEFF2">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFEFF2; font-size: 16px"><span style="width: 14px; height: 14px; border-radius: 7px; background: #C81E55"></span><span style="flex: 1">Typical symptom day</span><span style="font-weight: 700">7–8</span></div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid #EFEFF2; font-size: 16px"><span style="width: 18px; height: 8px; border-radius: 4px; background: #EE9BB3"></span><span style="flex: 1">Lowest to highest</span><span style="font-weight: 700">4 to 9</span></div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px"><span style="width: 18px"></span><span style="flex: 1">Symptom days counted</span><span style="font-weight: 700">10</span></div>
+</div>
+</section>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

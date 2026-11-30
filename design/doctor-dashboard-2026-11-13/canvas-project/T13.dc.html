@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: Strava style</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#FC5200}a:hover{color:#C94100}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #F7F7FA; color: #242428; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 62px 0 0; display: flex; flex-direction: column">
+<h1 style="margin: 0; padding: 0 16px 10px; font-size: 22px; font-weight: 800">For my doctor</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #FFFFFF; border-bottom: 1px solid #DFDFE8; font-size: 15px; font-weight: 700; text-align: center"><span style="padding: 12px 0; color: #FC5200; border-bottom: 3px solid #FC5200">Progress</span><span style="padding: 12px 0; color: #6D6D78">Notes</span></div>
+<section style="background: #FFFFFF; padding: 16px; margin-top: 10px">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #6D6D78">THIS WEEK</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px">
+<div><div style="font-size: 12px; color: #6D6D78">Symptom days</div><div style="font-size: 26px; font-weight: 800">4</div></div>
+<div><div style="font-size: 12px; color: #6D6D78">Average pain</div><div style="font-size: 26px; font-weight: 800">8.0</div></div>
+<div><div style="font-size: 12px; color: #6D6D78">Worst</div><div style="font-size: 26px; font-weight: 800">9<span style="font-size: 14px">/10</span></div></div>
+</div>
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #6D6D78; margin-top: 18px">PAST 12 WEEKS · SYMPTOM DAYS</div>
+<svg role="img" aria-label="Symptom days per week over 12 weeks: about one a week, then 4 in each of the last two weeks" viewBox="0 0 330 140" width="100%" height="150" style="display: block; margin-top: 8px">
+<g stroke="#EDEDF2" stroke-width="1"><line x1="10" y1="16" x2="320" y2="16"></line><line x1="10" y1="68" x2="320" y2="68"></line><line x1="10" y1="120" x2="320" y2="120"></line></g>
+<polygon points="10,94 38.2,120 66.4,94 94.6,94 122.8,94 151,94 179.2,94 207.4,68 235.6,94 263.8,94 292,16 320.2,16 320.2,120 10,120" fill="#FC5200" fill-opacity="0.12"></polygon>
+<polyline points="10,94 38.2,120 66.4,94 94.6,94 122.8,94 151,94 179.2,94 207.4,68 235.6,94 263.8,94 292,16 320.2,16" fill="none" stroke="#FC5200" stroke-width="2.5" stroke-linejoin="round"></polyline>
+<g fill="#FFFFFF" stroke="#FC5200" stroke-width="2"><circle cx="10" cy="94" r="3.5"></circle><circle cx="38.2" cy="120" r="3.5"></circle><circle cx="66.4" cy="94" r="3.5"></circle><circle cx="94.6" cy="94" r="3.5"></circle><circle cx="122.8" cy="94" r="3.5"></circle><circle cx="151" cy="94" r="3.5"></circle><circle cx="179.2" cy="94" r="3.5"></circle><circle cx="207.4" cy="68" r="3.5"></circle><circle cx="235.6" cy="94" r="3.5"></circle><circle cx="263.8" cy="94" r="3.5"></circle><circle cx="292" cy="16" r="3.5"></circle></g>
+<circle cx="320.2" cy="16" r="6" fill="#FC5200"></circle>
+<g font-size="11" fill="#6D6D78"><text x="10" y="136">JUL</text><text x="140" y="136">AUG</text><text x="262" y="136">SEP</text><text x="324" y="20" text-anchor="end" dx="0" dy="-8" font-weight="700" fill="#242428">4</text></g>
+</svg>
+</section>
+<section style="background: #FFFFFF; padding: 4px 16px; margin-top: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 52px; border-bottom: 1px solid #EDEDF2; font-size: 15px"><span>Last 4 weeks vs the 4 before</span><span style="font-weight: 800; color: #FC5200">10 vs 5 days</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 52px; border-bottom: 1px solid #EDEDF2; font-size: 15px"><span>Days at 7/10 or worse</span><span style="font-weight: 800">7</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 52px; border-bottom: 1px solid #EDEDF2; font-size: 15px"><span>Days it stopped me</span><span style="font-weight: 800">7</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 52px; font-size: 15px"><span>Bleeding days</span><span style="font-weight: 800">6</span></div>
+</section>
+<div style="padding: 16px"><button style="width: 100%; height: 50px; border: 0; border-radius: 6px; background: #FC5200; color: #FFFFFF; font: 700 16px -apple-system, system-ui, sans-serif">Share with my doctor</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

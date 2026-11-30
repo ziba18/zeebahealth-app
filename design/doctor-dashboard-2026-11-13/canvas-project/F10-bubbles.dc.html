@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: bubble calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 16px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">FOUR WEEKS, ONE ROW EACH</p>
+<h2 style="margin: 4px 0 14px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">No week without symptoms: 2 or 3 days in every one.</h2>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 6px 16px 14px">
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 8px; height: 64px; border-bottom: 1px solid #EFEFF2">
+<div style="width: 58px; font-size: 12px; line-height: 15px; color: #6C6C72"><span style="display: block; font-weight: 600; color: #000000">{{w.name}}</span>{{w.count}}</div>
+<div role="img" aria-label="{{w.aria}}" style="flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; justify-items: center">
+<sc-for list="{{w.days}}" as="d" hint-placeholder-count="7">
+<div style="width: {{d.s}}; height: {{d.s}}; border-radius: 50%; background: {{d.c}}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{d.label}}</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-top: 12px; font-size: 13px; color: #3A3A3C">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 9px; background: #C81E55"></span>7/10 or worse</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #EE9BB3"></span>Below 7</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #D1D1D6"></span>No note</span>
+</div>
+</section>
+<p style="margin: 12px 4px 0; font-size: 13px; line-height: 18px; color: #6C6C72">Bigger circle, stronger day. The number inside is the pain out of 10.</p>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var p = [0,5,0,0,8,9,0,0,0,4,7,0,0,0,0,8,7,0,0,6,0,0,0,0,0,0,8,9];
+var names = ['28 Aug', '4 Sep', '11 Sep', '18 Sep'];
+return { weeks: names.map(function (name, w) {
+var days = p.slice(w * 7, w * 7 + 7), n = days.filter(function (v) { return v > 0; }).length;
+return { name: name, count: n + ' days', aria: 'Week of ' + name + ': ' + n + ' days with symptoms',
+days: days.map(function (v) { return { s: (v ? 14 + v * 3 : 6) + 'px', c: v >= 7 ? '#C81E55' : v ? '#EE9BB3' : '#D1D1D6', label: v >= 7 ? String(v) : '' }; }) };
+}) };
+}
+}
+</script>
+</body>
+</html>

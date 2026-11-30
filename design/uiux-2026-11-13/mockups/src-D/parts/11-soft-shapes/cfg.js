@@ -1,0 +1,4 @@
+window.CFG={lo:'#EBD9EE',hi:'#4A1F5C',ink:'#3A2440',mute:'#6A566F',line:'#EFE0D2',bleed:'#0F6F78',shape:'blob',barW:8,barR:4,w:318,skin:'#FFE3CC',skinLine:'#E0A47C',figStroke:3,ringCol:'#2F7D5B',ringGap:13,ringCap:'round',ringWeight:800,numFont:'ui-rounded,system-ui',docBar:'#3A2440',monthW:44,gridR:8,dotIdle:'#E3D2C4',stripBg:'#F6EBDD',
+ MAP:{tummy:['tummy-right','tummy-middle','tummy-left'],lback:['lower-back'],deep:['deep'],bladder:['bladder'],bottom:['bottom'],legs:['legs']},
+ pre(p){const e=p.querySelector('[data-fig6]');if(!e)return;e.innerHTML=Z.fig2('front:106,back:106',true);e.querySelectorAll('.fig-zone').forEach(z=>{if(!Object.values(CFG.MAP).flat().includes(z.dataset.zone))z.style.display='none'});p.dataset.zon='tummy'},
+ onZones(p,on){const keys=on.flatMap(k=>CFG.MAP[k]||[]);p.querySelectorAll('[data-fig6] .fig-zone').forEach(z=>z.classList.toggle('on',keys.includes(z.dataset.zone)))}};

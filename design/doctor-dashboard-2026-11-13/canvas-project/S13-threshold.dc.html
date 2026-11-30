@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For my doctor: days at or above</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#C81E55}a:hover{color:#A8164A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F2F2F7; color: #000000; font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif; padding: 56px 20px 0">
+<h1 style="margin: 0 0 16px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px">For my doctor</h1>
+<p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: #6C6C72">DAYS AT OR ABOVE EACH SCORE · LAST 28 DAYS</p>
+<h2 style="margin: 4px 0 14px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.2px">Half of my symptom days were 8 out of 10 or more.</h2>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 10px 16px 14px">
+<div role="img" aria-label="Days at or above each pain score: 10 days at 4 or more, 9 at 5 or more, 8 at 6 or more, 7 at 7 or more, 5 at 8 or more, 2 at 9 or more, none at 10." style="display: flex; flex-direction: column">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<div style="display: flex; align-items: center; gap: 10px; height: 44px; border-bottom: 1px solid #EFEFF2">
+<span style="width: 74px; font-size: 15px; font-weight: {{r.w}}">{{r.name}}</span>
+<div style="flex: 1; height: 18px; position: relative">
+<div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{r.pct}}; background: {{r.c}}; border-radius: 0 5px 5px 0"></div>
+</div>
+<span style="width: 54px; text-align: right; font-size: 15px; font-weight: 700">{{r.days}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 12px; font-size: 13px; color: #3A3A3C">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C81E55"></span>7/10 and above</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #EE9BB3"></span>Lower scores</span>
+</div>
+</section>
+<button style="position: absolute; left: 20px; bottom: 100px; width: 350px; height: 54px; border: 0; border-radius: 27px; background: #C81E55; color: #FFFFFF; font: 600 17px -apple-system, system-ui, sans-serif">Share with my doctor</button>
+<nav aria-label="Tabs" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 62px; border-radius: 31px; background: rgba(255,255,255,0.92); border: 1px solid rgba(0,0,0,0.07); box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-around; font-size: 13px; font-weight: 600">
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Today</a>
+<a href="#" style="color: #6C6C72; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center">Evidence</a>
+<a href="#" aria-current="page" style="color: #C81E55; text-decoration: none; min-width: 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: #FCE8EE; border-radius: 22px">Doctor</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+var t = [[4,10],[5,9],[6,8],[7,7],[8,5],[9,2],[10,0]];
+return { rows: t.map(function (x) { return { name: x[0] === 10 ? '10' : x[0] + ' or more', days: x[1] === 0 ? 'None' : x[1] + ' days', pct: (x[1] * 10) + '%', c: x[0] >= 7 ? '#C81E55' : '#EE9BB3', w: x[0] === 7 ? '700' : '400' }; }) };
+}
+}
+</script>
+</body>
+</html>
