@@ -12,6 +12,7 @@ export const CHAT_ENABLED = IS_PREVIEW || process.env.EXPO_PUBLIC_CHAT_ENABLED =
  * Friends (share your cycle phase with people you invite). Off for launch: invites are matched by
  * an email nobody has confirmed, and the server reads period dates from a table the app no longer
  * writes. The server has the matching switch (FRIENDS_ENABLED) and the privacy policy no longer
- * mentions it; turn all three back on together.
+ * mentions it; turn all three back on together. The Friends screen and the old cycle-phase maths
+ * (`algorithms/`) were removed from the app on 30 Nov 2026; they are in git history before that date.
  */
 export const FRIENDS_ENABLED = false;

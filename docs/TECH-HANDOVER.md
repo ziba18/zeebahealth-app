@@ -25,7 +25,6 @@ not a secret is in this repository. Secrets are not, and never should be: the ow
 | API description | `docs/openapi.json` | Every endpoint with request and response shapes, exported from the server on 30 Nov 2026. Use it to generate or hand-write the Flutter API client. Re-export after server changes. |
 | Server wiring | `infra/` | Firebase forwarding config and the Cloud Run settings (no secrets). |
 | Website | `website/` | Static HTML on Vercel. Its database objects: `website/database.sql`. |
-| Support page (older copy) | `support-site/` | |
 | Logos, icons, Wren, body map | `assets/`, `design/logo/`, `design/gpt-images-2026-11-23/` | App icon is `assets/icon.png`. Wren is `assets/wren/wren-knitted.png`. |
 | Body map regions | `lib/records/bodyMapData.ts`, `assets/bodymap/` | Generated file: port the data, do not redraw it. |
 | PDF report | `lib/records/summary.ts`, `components/zeeba/doctor/share.ts` and the Doctor tab | Page 1 is the evidence pack: see `docs/feature-brief-evidence-pack-2026-11-18.md`. |
@@ -67,18 +66,18 @@ Not in git, by design. Ask for access to each account rather than for copied pas
 - Two third-party reports saved as text in the doctor-dashboard folder.
 - The agents' office and the dissertation, which are in separate private repositories and are not app code.
 
-## Old material you can ignore
+## Out of date, but still in the repository
 
-Kept for history; none of it describes the current app.
-
-- `MVP.md`, `design/PORT_PLAN.md`, `design/KIT.md`, `design/SPRINT_LOG.md`, `design/lovable-reference/`,
-  `reports/`, and the screenshots under `research_notes/Zeeba Health design research/` (September–October designs).
-- `algorithms/`: old cycle-phase maths, used only by the Friends screen, which is switched off. Do not port it.
 - `design/friend-review/shots/`: app screenshots from 18 Nov, before the current look. For the current look run
   `npm run preview:web`.
-- `support-site/`: same page as `website/support/`.
-- The ~300 `claude/*` branches: work by automated agents up to 1 Nov. Everything in use is on `main`.
 - Dark and tinted iOS icons, the Android monochrome icon and the splash image still show an older Wren.
+- Older sections of `CLAUDE.md` and `WORKLOG.md` mention files that no longer exist. They are history.
+
+Removed on 30 Nov 2026 to clear the way (all still in git history before that date): the September–October design
+notes and screenshots (`MVP.md`, `design/KIT.md`, `design/PORT_PLAN.md`, `design/SPRINT_LOG.md`,
+`design/lovable-reference/`, `reports/`, `research_notes/Zeeba Health design research/`), the duplicate
+`support-site/`, the switched-off Friends screen with its cycle-phase maths (`algorithms/`), and about 300
+`claude/*` branches made by automated agents up to 1 Nov. The server still has the Friends endpoints, switched off.
 
 ## Moving to Flutter: things that are easy to break
 
