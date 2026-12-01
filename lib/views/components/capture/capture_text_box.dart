@@ -1,0 +1,160 @@
+// The plain text boxes of the capture flow (RN bare <TextInput>s styled in CaptureSheet / FollowUp / NotedCard /
+// ZoneEditor): 17/24 regular ink, radius 12, 16 padding. Controlled by [value]: when the value changes from
+// outside (dictation filling her words), the box shows it with the caret at the end.
+import 'package:material_ui/material_ui.dart';
+
+import '../../../styles/tokens.dart';
+
+enum CaptureBoxLook {
+  /// White box, strong 1px border, accent 2px ring when focused (inputs in follow-ups and the noted card).
+  outline,
+
+  /// White box, hairline border, accent 2px ring when focused (the "Type" step).
+  typed,
+
+  /// Soft accent fill, no border (her transcript on the Speak step).
+  transcript,
+}
+
+class CaptureTextBox extends StatefulWidget {
+  const CaptureTextBox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.semanticsLabel,
+    this.semanticsHint,
+    this.placeholder,
+    this.placeholderColor = ZColors.ink2,
+    this.look = CaptureBoxLook.outline,
+    this.multiline = false,
+    this.minHeight = 52,
+    this.maxHeight,
+    this.enabled = true,
+    this.autofocus = false,
+    this.focusNode,
+    this.onSubmitted,
+    this.textInputAction = TextInputAction.done,
+  });
+
+  final String value;
+  final ValueChanged<String> onChanged;
+  final String semanticsLabel;
+  final String? semanticsHint;
+  final String? placeholder;
+  final Color placeholderColor;
+  final CaptureBoxLook look;
+  final bool multiline;
+  final double minHeight;
+
+  /// Bounded box that scrolls inside, so the caret and the last line stay visible above the keyboard.
+  final double? maxHeight;
+  final bool enabled;
+  final bool autofocus;
+  final FocusNode? focusNode;
+  final VoidCallback? onSubmitted;
+  final TextInputAction textInputAction;
+
+  @override
+  State<CaptureTextBox> createState() => _CaptureTextBoxState();
+}
+
+class _CaptureTextBoxState extends State<CaptureTextBox> {
+  late final TextEditingController _c = TextEditingController(
+    text: widget.value,
+  )..selection = TextSelection.collapsed(offset: widget.value.length);
+
+  @override
+  void didUpdateWidget(CaptureTextBox old) {
+    super.didUpdateWidget(old);
+    if (widget.value != _c.text) {
+      _c.value = TextEditingValue(
+        text: widget.value,
+        selection: TextSelection.collapsed(offset: widget.value.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget;
+    OutlineInputBorder border(Color c, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(ZRadii.input),
+      borderSide: width == 0
+          ? BorderSide.none
+          : BorderSide(color: c, width: width),
+    );
+    final (fill, idle, focus) = switch (w.look) {
+      CaptureBoxLook.outline => (
+        ZColors.surface,
+        border(ZColors.borderStrong, 1),
+        border(ZColors.accent, 2),
+      ),
+      CaptureBoxLook.typed => (
+        ZColors.surface,
+        border(ZColors.hairline, 1),
+        border(ZColors.accent, 2),
+      ),
+      CaptureBoxLook.transcript => (
+        ZColors.accentTint,
+        border(ZColors.accentTint, 0),
+        border(ZColors.accentTint, 0),
+      ),
+    };
+    return Semantics(
+      label: w.semanticsLabel,
+      hint: w.semanticsHint,
+      child: TextField(
+        controller: _c,
+        focusNode: w.focusNode,
+        onChanged: w.onChanged,
+        // RN editable={false}: same look, no typing.
+        readOnly: !w.enabled,
+        autofocus: w.autofocus,
+        maxLines: w.multiline ? null : 1,
+        minLines: 1,
+        keyboardType: w.multiline
+            ? TextInputType.multiline
+            : TextInputType.text,
+        textInputAction: w.multiline && w.onSubmitted == null
+            ? TextInputAction.newline
+            : w.textInputAction,
+        onSubmitted: w.onSubmitted == null ? null : (_) => w.onSubmitted!(),
+        textCapitalization: TextCapitalization.sentences,
+        textAlignVertical: w.multiline
+            ? TextAlignVertical.top
+            : TextAlignVertical.center,
+        cursorColor: ZColors.ink,
+        style: ZFont.regular.copyWith(
+          fontSize: 17,
+          height: 24 / 17,
+          color: ZColors.ink,
+        ),
+        decoration: InputDecoration(
+          hintText: w.placeholder,
+          hintStyle: ZFont.regular.copyWith(
+            fontSize: 17,
+            height: 24 / 17,
+            color: w.placeholderColor,
+          ),
+          filled: true,
+          fillColor: fill,
+          isDense: true,
+          constraints: BoxConstraints(
+            minHeight: w.minHeight,
+            maxHeight: w.maxHeight ?? double.infinity,
+          ),
+          contentPadding: const EdgeInsets.all(ZSpace.md),
+          enabledBorder: idle,
+          focusedBorder: focus,
+          border: idle,
+        ),
+      ),
+    );
+  }
+}

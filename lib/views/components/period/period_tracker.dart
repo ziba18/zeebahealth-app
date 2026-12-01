@@ -1,0 +1,469 @@
+// The period tracker: one optional tool, not a tab. It reads and writes the same bleeding days as "Add bleeding"
+// on Today and the Evidence calendar, so there is one record, not two.
+//   top       where she is now, in her own logged facts, and one tap for today
+//   calendar  tap days to mark or unmark them, then Save (the "edit period dates" pattern from Flo and Clue)
+//   history   each period she logged: dates, length, days since the one before, her highest pain number
+// Logged facts only: no next-period date, no fertile window, no "regular / irregular".
+// Off for women who don't have periods; bleeding can still be recorded from Today either way.
+// Port of rn_legacy/components/zeeba/period/PeriodTracker.tsx; state in PeriodTrackerBloc.
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+
+import '../../../blocs/period_tracker_bloc.dart';
+import '../../../styles/tokens.dart';
+import '../../../utils/platform/haptics.dart';
+import '../bleeding/log_bleeding_sheet.dart';
+import '../kit/kit.dart';
+import '../timeline/grouped_rows.dart';
+import '../timeline/month_calendar.dart';
+import '../timeline/timeline_nav.dart';
+import 'cycle_ring.dart';
+
+String _days(int n) => n == 1
+    ? 'period.n_day'.tr(namedArgs: {'n': '$n'})
+    : 'period.n_days'.tr(namedArgs: {'n': '$n'});
+
+class PeriodTracker extends StatelessWidget {
+  const PeriodTracker({super.key, required this.from});
+  final String from;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = context.select((PeriodTrackerBloc b) => b.on);
+    final back = ScreenBack(from, onPressed: () => goBack(context, from));
+    final title = 'period.title'.tr();
+    if (!on) {
+      return ScreenLarge(title: title, back: back, children: const [_Off()]);
+    }
+    final hasPeriods = context.select(
+      (PeriodTrackerBloc b) => b.periods.isNotEmpty,
+    );
+    return ScreenLarge(
+      title: title,
+      back: back,
+      children: [
+        const _Now(),
+        if (hasPeriods) const _Ring(),
+        GroupHeading(title: 'period.your_days'.tr(), top: ZSpace.xl),
+        const _Calendar(),
+        if (hasPeriods) const _History(),
+        const SizedBox(height: ZSpace.xl),
+        Group(
+          withIcons: true,
+          children: [
+            GroupSwitchRow(
+              icon: 'droplet',
+              label: title,
+              detail: 'period.switch_detail'.tr(),
+              value: true,
+              onChanged: (v) {
+                if (!v) context.read<PeriodTrackerBloc>().setOn(false);
+              },
+            ),
+          ],
+        ),
+        GroupFooter('period.no_predict'.tr()),
+        // Unmounted while a page is pushed on top (see the note in timeline_screen.dart).
+        if (ModalRoute.isCurrentOf(context) ?? true) const _Sheet(),
+      ],
+    );
+  }
+}
+
+/// The tool is off: say what it is and offer to switch it on. Bleeding can still be recorded from Today.
+class _Off extends StatelessWidget {
+  const _Off();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ZCard(
+        padding: const EdgeInsets.all(ZSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Txt(
+              'period.off_title'.tr(),
+              variant: TxtVariant.title,
+              header: true,
+            ),
+            const SizedBox(height: ZSpace.md),
+            Txt(
+              'period.off_body'.tr(),
+              variant: TxtVariant.body,
+              color: ZColors.ink2,
+            ),
+            const SizedBox(height: ZSpace.md),
+            Button(
+              label: 'period.turn_on'.tr(),
+              icon: 'droplet',
+              onPressed: () => context.read<PeriodTrackerBloc>().setOn(true),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(
+          top: ZSpace.lg,
+          left: ZSpace.xs,
+          right: ZSpace.xs,
+        ),
+        child: Txt('period.off_footer'.tr(), variant: TxtVariant.secondary),
+      ),
+    ],
+  );
+}
+
+/// Where she is now, from her own days, and one tap for today.
+class _Now extends StatelessWidget {
+  const _Now();
+
+  Future<void> _saveToday(BuildContext context) async {
+    final bloc = context.read<PeriodTrackerBloc>();
+    if (await bloc.save(bloc.withToday)) {
+      Haptics.success();
+      showToast('period.saved_today'.tr());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<PeriodTrackerBloc>();
+    final latest = context.select(
+      (PeriodTrackerBloc b) => b.periods.firstOrNull,
+    );
+    final today = todayKey();
+    final todayLogged = context.select(
+      (PeriodTrackerBloc b) => b.logged.containsKey(today),
+    );
+    final yesterdayLogged = context.select(
+      (PeriodTrackerBloc b) => b.logged.containsKey(addDays(today, -1)),
+    );
+    final saving = context.select((PeriodTrackerBloc b) => b.saving);
+    final changed = context.select((PeriodTrackerBloc b) => b.changed);
+    final inPeriod = latest != null && latest.end == today;
+    final headline = latest == null
+        ? 'period.none_yet'.tr()
+        : inPeriod
+        ? 'period.in_period'.tr(
+            namedArgs: {'n': '${diffDays(latest.start, today) + 1}'},
+          )
+        : 'period.since_last'.tr(
+            namedArgs: {'days': _days(diffDays(latest.start, today))},
+          );
+    final line = latest == null
+        ? 'period.none_yet_line'.tr()
+        : inPeriod
+        ? 'period.started_on'.tr(namedArgs: {'day': formatDay(latest.start)})
+        : 'period.last_period'.tr(
+            namedArgs: {
+              'range': formatRange(latest.start, latest.end),
+              'days': _days(latest.days),
+            },
+          );
+    return ZCard(
+      clayEdge: true,
+      padding: const EdgeInsets.fromLTRB(
+        ZSpace.lg + 4,
+        ZSpace.lg,
+        ZSpace.lg,
+        ZSpace.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const ZIcon('droplet', size: 18, color: ZColors.clay),
+              const SizedBox(width: ZSpace.xs),
+              Flexible(
+                child: Txt(
+                  formatDay(today),
+                  variant: TxtVariant.eyebrow,
+                  color: ZColors.ink2,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: ZSpace.sm),
+          Txt(headline, variant: TxtVariant.hero, header: true),
+          const SizedBox(height: ZSpace.sm),
+          Txt(line, variant: TxtVariant.secondary),
+          const SizedBox(height: ZSpace.sm + ZSpace.xs),
+          if (todayLogged)
+            Button(
+              label: 'period.add_flow_today'.tr(),
+              icon: 'pencil',
+              variant: ButtonVariant.secondary,
+              onPressed: () => bloc.openSheet(today),
+            )
+          else ...[
+            Button(
+              label: yesterdayLogged
+                  ? 'period.still_bleeding'.tr()
+                  : 'period.started_today'.tr(),
+              icon: 'droplet',
+              loading: saving && !changed,
+              disabled: saving || changed,
+              onPressed: () => _saveToday(context),
+            ),
+            const SizedBox(height: ZSpace.xs),
+            Button(
+              label: 'period.add_instead'.tr(),
+              variant: ButtonVariant.text,
+              small: true,
+              onPressed: () => bloc.openSheet(today),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring();
+
+  @override
+  Widget build(BuildContext context) {
+    final start = context.select(
+      (PeriodTrackerBloc b) => b.periods.first.start,
+    );
+    final today = todayKey();
+    final todayLogged = context.select(
+      (PeriodTrackerBloc b) => b.logged.containsKey(today),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GroupHeading(title: 'period.where_in_cycle'.tr(), top: ZSpace.xl),
+        CycleRing(day: diffDays(start, today) + 1, bleedingToday: todayLogged),
+      ],
+    );
+  }
+}
+
+/// Tap days to mark or unmark them, then Save.
+class _Calendar extends StatelessWidget {
+  const _Calendar();
+
+  Future<void> _save(BuildContext context) async {
+    final bloc = context.read<PeriodTrackerBloc>();
+    if (await bloc.save(bloc.wanted)) {
+      Haptics.success();
+      showToast('period.saved_days'.tr());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<PeriodTrackerBloc>();
+    final y = context.select((PeriodTrackerBloc b) => b.monthYear);
+    final m0 = context.select((PeriodTrackerBloc b) => b.month0);
+    final marks = context.select((PeriodTrackerBloc b) => b.marks);
+    final adding = context.select((PeriodTrackerBloc b) => b.adding);
+    final removing = context.select((PeriodTrackerBloc b) => b.removing);
+    final saving = context.select((PeriodTrackerBloc b) => b.saving);
+    final error = context.select((PeriodTrackerBloc b) => b.error);
+    final changed = adding + removing > 0;
+    final changeText = [
+      if (adding > 0) 'period.add_n'.tr(namedArgs: {'days': _days(adding)}),
+      if (removing > 0)
+        (adding > 0 ? 'period.remove_n_lower' : 'period.remove_n').tr(
+          namedArgs: {'days': _days(removing)},
+        ),
+    ].join(', ');
+    return ZCard(
+      padding: const EdgeInsets.all(ZSpace.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MonthCalendar(
+            year: y,
+            month0: m0,
+            marks: marks,
+            onPrev: () => bloc.shiftMonth(-1),
+            onNext: () => bloc.shiftMonth(1),
+            onDayPressed: (k) {
+              if (bloc.toggle(k)) Haptics.selection();
+            },
+            dayHint: 'period.day_hint'.tr(),
+          ),
+          const SizedBox(height: ZSpace.sm),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ZSpace.xs,
+              0,
+              ZSpace.xs,
+              ZSpace.xs,
+            ),
+            child: changed
+                ? Semantics(
+                    liveRegion: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Txt(
+                          'period.not_saved'.tr(
+                            namedArgs: {'change': changeText},
+                          ),
+                          variant: TxtVariant.secondary,
+                          color: ZColors.ink,
+                        ),
+                        const SizedBox(height: ZSpace.xs),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Button(
+                                label: 'period.undo'.tr(),
+                                variant: ButtonVariant.secondary,
+                                disabled: saving,
+                                onPressed: bloc.undo,
+                              ),
+                            ),
+                            const SizedBox(width: ZSpace.xs),
+                            Expanded(
+                              flex: 2,
+                              child: Button(
+                                label: 'period.save'.tr(),
+                                icon: 'check',
+                                loading: saving,
+                                onPressed: () => _save(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )
+                : Txt(
+                    'period.tap_hint'.tr(),
+                    variant: TxtVariant.caption,
+                    color: ZColors.ink2,
+                  ),
+          ),
+          if (error.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: ZSpace.xs),
+              child: InlineError(message: 'period.$error'.tr()),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What her record shows, and each period she logged.
+class _History extends StatelessWidget {
+  const _History();
+
+  @override
+  Widget build(BuildContext context) {
+    final periods = context.select((PeriodTrackerBloc b) => b.periods);
+    final lengths = periods.map((p) => p.days).toList();
+    final gaps = periods.map((p) => p.gap).whereType<int>().toList();
+    final title = 'period.title'.tr();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GroupHeading(title: 'period.record_shows'.tr(), top: ZSpace.xl),
+        Group(
+          children: [
+            _Fact(
+              label: 'period.periods_logged'.tr(),
+              value: '${periods.length}',
+            ),
+            _Fact(label: 'period.how_long'.tr(), value: spanText(lengths)),
+            if (gaps.isNotEmpty)
+              _Fact(label: 'period.start_to_start'.tr(), value: spanText(gaps)),
+          ],
+        ),
+        GroupHeading(title: 'period.your_periods'.tr(), top: ZSpace.xl),
+        Group(
+          clayEdge: true,
+          children: [
+            for (final p in periods)
+              () {
+                final range = formatRange(p.start, p.end);
+                final detail = [
+                  _days(p.days),
+                  p.flows,
+                  if (p.worstPain != null)
+                    'period.pain_up_to'.tr(
+                      namedArgs: {'n': jsNum(p.worstPain!)},
+                    ),
+                  if (p.gap != null)
+                    'period.since_before'.tr(
+                      namedArgs: {'days': _days(p.gap!)},
+                    ),
+                ].where((s) => s.isNotEmpty).join(' · ');
+                return GroupRow(
+                  key: ValueKey(p.start),
+                  label: range,
+                  detail: detail,
+                  semanticsLabel: '$range. $detail',
+                  onPressed: () =>
+                      context.push(periodHref(p.start, from: title)),
+                );
+              }(),
+          ],
+        ),
+        GroupFooter('period.in_report'.tr()),
+      ],
+    );
+  }
+}
+
+/// One plain fact from her record: words on the left, her number on the right. Not a button.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$label: $value',
+    excludeSemantics: true,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: ZSpace.md,
+          vertical: ZSpace.sm,
+        ),
+        child: Row(
+          children: [
+            Expanded(child: Txt(label, variant: TxtVariant.body)),
+            const SizedBox(width: ZSpace.md),
+            Txt(
+              value,
+              variant: TxtVariant.body,
+              color: ZColors.ink2,
+              style: const TextStyle(
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final day = context.select((PeriodTrackerBloc b) => b.sheetFor);
+    return LogBleedingSheet(
+      visible: day != null,
+      date: day,
+      onClose: context.read<PeriodTrackerBloc>().closeSheet,
+    );
+  }
+}

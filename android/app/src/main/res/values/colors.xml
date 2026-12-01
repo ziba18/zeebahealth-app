@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FDCCB1</color>
+    <!-- Splash background (app.config.ts expo-splash-screen backgroundColor). -->
+    <color name="splash_background">#F2F2F7</color>
+</resources>

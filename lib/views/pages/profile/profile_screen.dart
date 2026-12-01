@@ -1,0 +1,568 @@
+// Port of rn_legacy/app/(tabs)/profile/index.tsx (page state in blocs/profile_bloc.dart).
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+
+import '../../../blocs/period_tool_bloc.dart';
+import '../../../blocs/profile_bloc.dart';
+import '../../../blocs/records_bloc.dart';
+import '../../../blocs/user_bloc.dart';
+import '../../../router/routes.dart';
+import '../../../styles/tokens.dart';
+import '../../../utils/config.dart';
+import '../../../utils/locator.dart';
+import '../../components/kit/kit.dart';
+import '../../components/records/grouped_rows.dart';
+import '../../components/records/records_list.dart';
+import 'data_location.dart';
+
+/// Visible tab title (the `from` param HeaderAvatar passes) → the tab's route and shell branch index.
+const _tabRoutes = <String, (String, int)>{
+  'Today': (Routes.today, 0),
+  'Evidence': (Routes.timeline, 1),
+  'Timeline': (Routes.timeline, 1),
+  'For my doctor': (Routes.doctor, 2),
+};
+
+const _recordIcons = <RecordKind, IconName>{
+  RecordKind.medicine: 'pill',
+  RecordKind.appointment: 'calendar',
+  RecordKind.history: 'file-text',
+};
+
+/// Switch to a tab, keeping that tab's own stack (RN `tabs.navigate(name)`). Outside the shell (tests): go.
+void _goTab(BuildContext context, (String, int) tab) {
+  final shell = StatefulNavigationShell.maybeOf(context);
+  if (shell != null) {
+    shell.goBranch(tab.$2);
+  } else {
+    context.go(tab.$1);
+  }
+}
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    create: (_) => locator<ProfileBloc>(),
+    child: const _ProfileView(),
+  );
+}
+
+class _ProfileView extends StatefulWidget {
+  const _ProfileView();
+
+  @override
+  State<_ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<_ProfileView> {
+  final _signOutKey = GlobalKey();
+  final _deleteKey = GlobalKey();
+
+  String get _from {
+    String? raw;
+    try {
+      raw = GoRouterState.of(context).uri.queryParameters['from'];
+    } catch (_) {}
+    return raw != null && _tabRoutes.containsKey(raw.trim())
+        ? raw.trim()
+        : 'Today';
+  }
+
+  // Profile is reached from a tab's avatar: jump straight back to the tab it was opened from (keeping that
+  // tab's own stack), rather than always returning to the first tab.
+  void _goBack() => _goTab(context, _tabRoutes[_from]!);
+
+  void _openList(RecordKind kind) =>
+      context.push(Routes.records(kindInfo[kind]!.slug));
+
+  // Scrolls an in-page confirm card into view once it has laid out.
+  void _scrollToCard(GlobalKey key) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = key.currentContext;
+      if (ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.1,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : ZMotion.base,
+      );
+    });
+  }
+
+  // "Show me around again": back to Today, where Wren's tour starts by itself.
+  void _showAround() {
+    context.read<ProfileBloc>().replayTour();
+    _goTab(context, _tabRoutes['Today']!);
+  }
+
+  Future<void> _signOut() async {
+    await context.read<ProfileBloc>().signOut();
+    if (mounted) context.go(Routes.welcome);
+  }
+
+  Future<void> _deleteAccount() async {
+    final ok = await context.read<ProfileBloc>().deleteAccount();
+    if (!mounted) return;
+    if (ok) {
+      context.go(Routes.welcome);
+    } else if (!context.read<ProfileBloc>().deleting) {
+      showToast('profile.delete_failed'.tr());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<ProfileBloc>();
+    final confirmingSignOut = context.select(
+      (ProfileBloc b) => b.confirmingSignOut,
+    );
+    final confirmingDelete = context.select(
+      (ProfileBloc b) => b.confirmingDelete,
+    );
+    final preview = SharedEnv.isPreview;
+    return ScreenLarge(
+      grouped: true,
+      title: 'profile.title'.tr(),
+      back: ScreenBack(_from, onPressed: _goBack),
+      children: [
+        // Who is signed in: one big, obvious card.
+        const Rise(index: 0, child: _MeCard()),
+
+        // Settings: where every other app keeps them, named and marked with the gear.
+        Rise(
+          index: 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GroupHeading(
+                icon: 'settings',
+                title: 'profile.settings'.tr(),
+                top: ZSpace.xl,
+              ),
+              _SettingsGroup(onShowAround: _showAround),
+            ],
+          ),
+        ),
+
+        // Optional tools. The period tracker is off for women who don't have periods.
+        Rise(
+          index: 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GroupHeading(
+                icon: 'sparkles',
+                title: 'profile.tools'.tr(),
+                top: ZSpace.xl,
+              ),
+              const _ToolsGroup(),
+            ],
+          ),
+        ),
+
+        Rise(
+          index: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GroupHeading(
+                icon: 'clipboard-list',
+                title: 'profile.my_records'.tr(),
+                top: ZSpace.xl,
+              ),
+              _RecordsGroup(onOpen: _openList),
+            ],
+          ),
+        ),
+
+        Rise(
+          index: 4,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GroupHeading(
+                icon: 'shield',
+                title: 'profile.privacy'.tr(),
+                top: ZSpace.xl,
+              ),
+              Group(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(ZSpace.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Txt(
+                          'profile.where_kept'.tr(),
+                          variant: TxtVariant.headline,
+                        ),
+                        for (final line in dataLines) ...[
+                          const SizedBox(height: ZSpace.xs),
+                          Txt(line, variant: TxtVariant.secondary),
+                        ],
+                      ],
+                    ),
+                  ),
+                  GroupRow(
+                    icon: 'file-text',
+                    label: 'profile.privacy_policy'.tr(),
+                    onPressed: () => bloc.openLegal(LegalUrls.privacy),
+                  ),
+                  GroupRow(
+                    icon: 'file-text',
+                    label: 'profile.terms'.tr(),
+                    onPressed: () => bloc.openLegal(LegalUrls.terms),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+
+        Rise(
+          index: 5,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GroupHeading(
+                icon: 'user',
+                title: 'profile.account'.tr(),
+                top: ZSpace.xl,
+              ),
+              Group(
+                children: [
+                  GroupRow(
+                    icon: 'log-out',
+                    label: 'profile.sign_out'.tr(),
+                    chevron: false,
+                    onPressed: () {
+                      bloc.askSignOut();
+                      _scrollToCard(_signOutKey);
+                    },
+                  ),
+                  if (!preview)
+                    GroupRow(
+                      icon: 'trash-2',
+                      danger: true,
+                      label: 'profile.delete_account'.tr(),
+                      chevron: false,
+                      onPressed: () {
+                        bloc.askDelete();
+                        _scrollToCard(_deleteKey);
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+
+        if (confirmingSignOut)
+          Padding(
+            key: _signOutKey,
+            padding: const EdgeInsets.only(top: ZSpace.xl),
+            child: ConfirmCard(
+              title: 'profile.sign_out_title'.tr(),
+              message: 'profile.sign_out_message'.tr(),
+              actions: [
+                ConfirmAction(
+                  label: 'profile.sign_out'.tr(),
+                  variant: ButtonVariant.primary,
+                  onPressed: _signOut,
+                ),
+                ConfirmAction(
+                  label: 'profile.cancel'.tr(),
+                  variant: ButtonVariant.text,
+                  onPressed: bloc.cancelSignOut,
+                ),
+              ],
+            ),
+          ),
+
+        if (confirmingDelete)
+          Padding(
+            key: _deleteKey,
+            padding: const EdgeInsets.only(top: ZSpace.xl),
+            child: _DeleteCard(onDelete: _deleteAccount),
+          ),
+
+        const SizedBox(height: ZSpace.xxl),
+        const SafetyLine(),
+        const SizedBox(height: ZSpace.sm),
+        Txt(
+          'profile.private_line'.tr(),
+          variant: TxtVariant.secondary,
+          textAlign: TextAlign.center,
+        ),
+
+        if (preview) ...[
+          const SizedBox(height: ZSpace.xl),
+          const _SampleDataButton(),
+        ],
+      ],
+    );
+  }
+}
+
+class _MeCard extends StatelessWidget {
+  const _MeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final rawName = context.select((UserBloc b) => b.profile?.displayName);
+    final email = context.select((UserBloc b) => b.user?.email);
+    final name = isHumanName(rawName) ? rawName!.trim() : '';
+    final hasEmail = email != null && email.isNotEmpty;
+    final source = name.isNotEmpty ? name : (hasEmail ? email : 'A');
+    final initial = (source.isEmpty ? 'A' : source[0]).toUpperCase();
+    final who =
+        '${name.isNotEmpty ? name : 'profile.your_details'.tr()}${hasEmail ? ', $email' : ''}';
+    return PressScale(
+      onPressed: () => context.push(Routes.editProfile),
+      haptic: PressHaptic.selection,
+      to: 0.98,
+      semanticsLabel: 'profile.me_a11y'.tr(namedArgs: {'who': who}),
+      child: Container(
+        padding: const EdgeInsets.all(ZSpace.md),
+        decoration: groupDecoration,
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: const BoxDecoration(
+                  color: ZColors.accentTint,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Txt(
+                  initial,
+                  style: ZFont.roundedBold.copyWith(
+                    fontSize: 28,
+                    height: 34 / 28,
+                    color: ZColors.accent,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: ZSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Txt(
+                    name.isNotEmpty ? name : 'profile.your_details'.tr(),
+                    variant: TxtVariant.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (hasEmail)
+                    Txt(
+                      email,
+                      variant: TxtVariant.secondary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  const SizedBox(height: 2),
+                  Txt(
+                    'profile.edit_my_details'.tr(),
+                    variant: TxtVariant.secondary,
+                    color: ZColors.accent,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: ZSpace.md),
+            const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.onShowAround});
+  final VoidCallback onShowAround;
+
+  @override
+  Widget build(BuildContext context) {
+    final reminderOn = context.select(
+      (UserBloc b) =>
+          b.profile?.json['daily_log_reminder_enabled'] as bool? ?? false,
+    );
+    final reminderTime = context.select(
+      (UserBloc b) => b.profile?.json['daily_log_reminder_time'] as String?,
+    );
+    final lockAvailable = context.select((ProfileBloc b) => b.lockAvailable);
+    final lockOn = context.select((ProfileBloc b) => b.lockOn);
+    String reminderLabel = 'profile.off'.tr();
+    if (reminderOn) {
+      final t = reminderTime == null || reminderTime.length <= 5
+          ? reminderTime
+          : reminderTime.substring(0, 5);
+      final match = reminderTimes.where((r) => r.value == t).firstOrNull;
+      reminderLabel = match?.label.split(' · ')[0] ?? 'profile.on'.tr();
+    }
+    return Group(
+      children: [
+        GroupRow(
+          icon: 'bell',
+          label: 'profile.reminders'.tr(),
+          value: reminderLabel,
+          onPressed: () => context.push(Routes.settings),
+          semanticsLabel: reminderOn
+              ? 'profile.reminders_a11y_on'.tr(
+                  namedArgs: {'time': reminderLabel},
+                )
+              : 'profile.reminders_a11y_off'.tr(),
+        ),
+        if (lockAvailable)
+          GroupSwitchRow(
+            icon: 'lock',
+            label: 'profile.app_lock'.tr(),
+            detail: 'profile.app_lock_detail'.tr(),
+            value: lockOn,
+            onChanged: (v) => context.read<ProfileBloc>().setAppLock(v),
+          ),
+        if (friendsEnabled)
+          GroupRow(
+            icon: 'users',
+            label: 'profile.friends'.tr(),
+            detail: 'profile.friends_detail'.tr(),
+            onPressed: () => context.push(Routes.friends),
+          ),
+        GroupRow(
+          icon: 'play',
+          label: 'profile.show_around'.tr(),
+          detail: 'profile.show_around_detail'.tr(),
+          chevron: false,
+          onPressed: onShowAround,
+        ),
+      ],
+    );
+  }
+}
+
+class _ToolsGroup extends StatelessWidget {
+  const _ToolsGroup();
+
+  @override
+  Widget build(BuildContext context) {
+    final on = context.select((PeriodToolBloc b) => b.isOn);
+    return Group(
+      children: [
+        GroupRow(
+          icon: 'droplet',
+          label: 'profile.period_tracker'.tr(),
+          detail: on
+              ? 'profile.period_on_detail'.tr()
+              : 'profile.period_off_detail'.tr(),
+          value: on ? 'profile.on'.tr() : 'profile.off'.tr(),
+          // The tracker lives under Evidence; its back button names Profile (a route value, not display text).
+          onPressed: () => context.go(
+            Uri(
+              path: Routes.periodTracker,
+              queryParameters: {'from': 'Profile'},
+            ).toString(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RecordsGroup extends StatelessWidget {
+  const _RecordsGroup({required this.onOpen});
+  final ValueChanged<RecordKind> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final medicine = context.select(
+      (RecordsBloc b) => b.records.medicine.length,
+    );
+    final appointment = context.select(
+      (RecordsBloc b) => b.records.appointment.length,
+    );
+    final history = context.select((RecordsBloc b) => b.records.history.length);
+    final counts = {
+      RecordKind.medicine: medicine,
+      RecordKind.appointment: appointment,
+      RecordKind.history: history,
+    };
+    return Group(
+      children: [
+        for (final kind in recordDataKinds)
+          GroupRow(
+            icon: _recordIcons[kind],
+            label: kindInfo[kind]!.listTitle,
+            value: counts[kind]! > 0 ? '${counts[kind]}' : 'profile.none'.tr(),
+            onPressed: () => onOpen(kind),
+            semanticsLabel:
+                '${kindInfo[kind]!.listTitle}. ${savedLabel(counts[kind]!)}',
+          ),
+      ],
+    );
+  }
+}
+
+class _DeleteCard extends StatelessWidget {
+  const _DeleteCard({required this.onDelete});
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final deleting = context.select((ProfileBloc b) => b.deleting);
+    return ConfirmCard(
+      destructive: true,
+      title: 'profile.delete_title'.tr(),
+      message: 'profile.delete_message'.tr(),
+      actions: [
+        ConfirmAction(
+          label: deleting
+              ? 'profile.deleting'.tr()
+              : 'profile.delete_account'.tr(),
+          variant: ButtonVariant.destructive,
+          onPressed: onDelete,
+        ),
+        ConfirmAction(
+          label: 'profile.cancel'.tr(),
+          variant: ButtonVariant.text,
+          onPressed: context.read<ProfileBloc>().cancelDelete,
+        ),
+      ],
+    );
+  }
+}
+
+/// Design preview only: clear / restore Sam's sample data.
+class _SampleDataButton extends StatelessWidget {
+  const _SampleDataButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final cleared = context.select((ProfileBloc b) => b.sampleCleared);
+    return Button(
+      label: cleared
+          ? 'profile.sample_restore'.tr()
+          : 'profile.sample_clear'.tr(),
+      variant: ButtonVariant.text,
+      onPressed: () {
+        final restored = context.read<ProfileBloc>().toggleSampleData();
+        showToast(
+          restored
+              ? 'profile.sample_restored'.tr()
+              : 'profile.sample_cleared'.tr(),
+        );
+      },
+    );
+  }
+}

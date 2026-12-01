@@ -1,0 +1,254 @@
+// Port of rn_legacy/components/zeeba/timeline/feed.ts.
+// Turns the records store into Timeline feed items: merged, reverse-chronological, grouped.
+// Approximate dates (appointments / medicines "Around April 2019") are grouped by month or year,
+// never into a made-up exact week.
+import '../../models/records.dart';
+import '../js.dart';
+import '../records/counts.dart';
+import '../records/dates.dart';
+import '../records/format.dart';
+import 'session.dart';
+
+/// One card on the List (or a run of bleeding days shown as one card).
+sealed class ListItem {
+  final String key;
+
+  /// Group/sort date. For a bleeding run: the FIRST day.
+  final String date;
+  final DatePrecision precision;
+  final String sort;
+  const ListItem({
+    required this.key,
+    required this.date,
+    required this.precision,
+    required this.sort,
+  });
+}
+
+/// A single record in the feed. `kind` mirrors the RN discriminator: 'symptom' | 'bleeding' | 'appointment' | 'medicine'.
+sealed class FeedItem extends ListItem {
+  const FeedItem({
+    required super.key,
+    required super.date,
+    required super.precision,
+    required super.sort,
+  });
+  String get kind;
+  Rec<RecordData> get rec;
+}
+
+class SymptomItem extends FeedItem {
+  @override
+  final Rec<SymptomData> rec;
+  SymptomItem(this.rec)
+    : super(
+        key: 's-${rec.id}',
+        date: rec.data.date,
+        precision: 'exact',
+        sort: noteSortTime(rec),
+      );
+  @override
+  String get kind => 'symptom';
+}
+
+class BleedingItem extends FeedItem {
+  @override
+  final Rec<PeriodDayData> rec;
+  BleedingItem(this.rec)
+    : super(
+        key: 'b-${rec.id}',
+        date: rec.data.date,
+        precision: 'exact',
+        sort: '',
+      );
+  @override
+  String get kind => 'bleeding';
+}
+
+class AppointmentItem extends FeedItem {
+  @override
+  final Rec<AppointmentData> rec;
+  AppointmentItem(this.rec)
+    : super(
+        key: 'a-${rec.id}',
+        date: rec.data.date,
+        precision: rec.data.datePrecision,
+        sort: rec.createdAt,
+      );
+  @override
+  String get kind => 'appointment';
+}
+
+class MedicineItem extends FeedItem {
+  @override
+  final Rec<MedicineData> rec;
+  MedicineItem(this.rec)
+    : super(
+        key: 'm-${rec.id}',
+        date: rec.data.started,
+        precision: rec.data.startedPrecision,
+        sort: rec.createdAt,
+      );
+  @override
+  String get kind => 'medicine';
+}
+
+/// List-only: consecutive bleeding days shown as one card ("Period · 21–26 Aug"). `date` = the
+/// FIRST day, so the run sits under the week it started in (N13), not the week it ended.
+class BleedingRunItem extends ListItem {
+  final String start;
+
+  /// Oldest first.
+  final List<Rec<PeriodDayData>> days;
+  BleedingRunItem(this.days)
+    : start = days.first.data.date,
+      super(
+        key: 'r-${days.first.id}',
+        date: days.first.data.date,
+        precision: 'exact',
+        sort: '',
+      );
+}
+
+/// The records the feed reads (the RN FeedSources).
+List<FeedItem> buildFeed(Buckets src) {
+  final items = <FeedItem>[
+    ...src.symptom.map(SymptomItem.new),
+    ...src.periodDay.map(BleedingItem.new),
+    ...src.appointment.map(AppointmentItem.new),
+    ...src.medicine.map(MedicineItem.new),
+  ].where((i) => i.date.isNotEmpty);
+  // Newest first; same day: later first (notes by `noteSortTime`, the same order as Today's latest note).
+  return stableSorted(items, (a, b) {
+    final c = b.date.compareTo(a.date);
+    return c != 0 ? c : b.sort.compareTo(a.sort);
+  });
+}
+
+const _filterKind = <TimelineFilter, String>{
+  TimelineFilter.symptoms: 'symptom',
+  TimelineFilter.bleeding: 'bleeding',
+  TimelineFilter.appointments: 'appointment',
+  TimelineFilter.treatments: 'medicine',
+};
+
+/// Bleeding runs: consecutive logged days → [oldest … newest]. Single days stay single.
+/// Used by the List (one card per run) and the run screen.
+List<List<Rec<PeriodDayData>>> bleedingRuns(List<Rec<PeriodDayData>> days) {
+  final sorted = stableSorted(
+    days.where((d) => d.data.date.isNotEmpty),
+    (a, b) => a.data.date.compareTo(b.data.date),
+  );
+  final runs = <List<Rec<PeriodDayData>>>[];
+  for (final d in sorted) {
+    final last = runs.isEmpty ? null : runs.last;
+    final prev = last?.last;
+    if (prev != null && addDays(prev.data.date, 1) == d.data.date) {
+      last!.add(d);
+    } else if (prev != null && prev.data.date == d.data.date) {
+      continue; // duplicate day: keep the first
+    } else {
+      runs.add([d]);
+    }
+  }
+  return runs;
+}
+
+/// List view: replaces runs of 2+ consecutive bleeding days with one run item at the run's first day.
+List<ListItem> mergeBleedingRuns(List<FeedItem> feed) {
+  final runs = bleedingRuns([
+    for (final i in feed)
+      if (i is BleedingItem) i.rec,
+  ]);
+  final runOf = <String, List<Rec<PeriodDayData>>>{};
+  for (final run in runs) {
+    if (run.length > 1) {
+      for (final d in run) {
+        runOf[d.id] = run;
+      }
+    }
+  }
+  final out = <ListItem>[];
+  for (final item in feed) {
+    if (item is! BleedingItem) {
+      out.add(item);
+      continue;
+    }
+    final run = runOf[item.rec.id];
+    if (run == null) {
+      out.add(item);
+      continue;
+    }
+    // Shown once, at its first day: the feed is newest first, so it lands where the period began.
+    if (item.rec.id != run.first.id) continue;
+    out.add(BleedingRunItem(run));
+  }
+  return out;
+}
+
+/// Symptom notes that belong to an area chip. Tiredness is her own words (a word count, never a tag).
+bool inArea(FeedItem i, TimelineFilter filter) {
+  if (i is! SymptomItem) return false;
+  final s = i.rec.data;
+  return filter == TimelineFilter.tiredness
+      ? wordMentions([s], WordCue.tired).notes > 0
+      : s.bowelPain == true ||
+            s.urinePain == true ||
+            (s.zones ?? const []).contains('Bottom');
+}
+
+List<FeedItem> filterFeed(List<FeedItem> feed, TimelineFilter filter) {
+  if (filter == TimelineFilter.all) return feed;
+  if (filter == TimelineFilter.bowelOrBladder ||
+      filter == TimelineFilter.tiredness) {
+    return feed.where((i) => inArea(i, filter)).toList();
+  }
+  final kind = _filterKind[filter];
+  return feed.where((i) => i.kind == kind).toList();
+}
+
+const emptyFilterText = <TimelineFilter, String>{
+  TimelineFilter.symptoms: 'No symptom notes yet.',
+  TimelineFilter.bleeding: 'No bleeding logged yet.',
+  TimelineFilter.appointments: 'No appointments yet.',
+  TimelineFilter.treatments: 'No treatments yet.',
+  TimelineFilter.bowelOrBladder: 'No notes about this yet.',
+  TimelineFilter.tiredness: 'No notes mention feeling tired yet.',
+};
+
+class FeedGroup {
+  final String key;
+  final String label;
+  final List<ListItem> items;
+  FeedGroup(this.key, this.label) : items = [];
+}
+
+/// Exact dates → their week ("This week", "27 Jul–2 Aug"); approximate → "April 2019" / "2019".
+(String, String) _groupOf(ListItem item) {
+  final p = parseKey(item.date);
+  if (item.precision == 'year') return ('y:${p.y}', '${p.y}');
+  if (item.precision == 'month')
+    return ('m:${toKey(p.y, p.m0, 1)}', '${monthNames[p.m0]} ${p.y}');
+  final monday = mondayOf(item.date);
+  return ('w:$monday', weekLabel(monday));
+}
+
+/// Groups in feed order (feed must already be sorted newest first). Empty weeks simply don't appear.
+List<FeedGroup> groupFeed(List<ListItem> feed) {
+  final groups = <FeedGroup>[];
+  final byKey = <String, FeedGroup>{};
+  for (final item in feed) {
+    final (key, label) = _groupOf(item);
+    final group = byKey.putIfAbsent(key, () {
+      final g = FeedGroup(key, label);
+      groups.add(g);
+      return g;
+    });
+    group.items.add(item);
+  }
+  return groups;
+}
+
+/// Items that belong on one calendar day (DaySheet). Approximate-date records never do.
+List<FeedItem> itemsOnDay(List<FeedItem> feed, String day) =>
+    feed.where((i) => i.precision == 'exact' && i.date == day).toList();

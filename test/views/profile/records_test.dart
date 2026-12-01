@@ -1,0 +1,376 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/records_bloc.dart';
+import 'package:zeebahealth/utils/locator.dart';
+
+import '../../support/fakes.dart';
+import 'profile_support.dart';
+
+Finder _input(String label) => find.descendant(
+  of: find
+      .byWidgetPredicate((w) => w is Semantics && w.properties.label == label)
+      .first,
+  matching: find.byType(EditableText),
+);
+
+Future<void> _type(WidgetTester tester, String label, String text) async {
+  final f = _input(label);
+  await tester.ensureVisible(f);
+  await tester.enterText(f, text);
+  await tester.pumpAndSettle();
+}
+
+double _y(WidgetTester tester, String text) =>
+    tester.getTopLeft(find.text(text)).dy;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
+  tearDown(disposeTestStorage);
+
+  testWidgets(
+    'each list shows its own kind, newest first, with approximate dates as "Around …"',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer(
+        rows: [
+          row(
+            'm1',
+            RecordKind.medicine,
+            MedicineData(
+              name: 'Old pill',
+              started: '2019-01-01',
+              startedPrecision: 'year',
+            ),
+          ),
+          row(
+            'm2',
+            RecordKind.medicine,
+            MedicineData(
+              name: 'Naproxen',
+              started: '2025-04-01',
+              startedPrecision: 'month',
+              dose: '250 mg',
+            ),
+          ),
+          row(
+            'm3',
+            RecordKind.medicine,
+            MedicineData(name: 'Physio', started: '2022-06-10'),
+          ),
+          row(
+            'a1',
+            RecordKind.appointment,
+            AppointmentData(date: '2025-02-03', who: 'Dr Patel'),
+          ),
+        ],
+      );
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/medicines');
+
+      expect(find.text('Treatments tried'), findsWidgets);
+      expect(find.text('3 saved'), findsOneWidget);
+      expect(find.text('Dr Patel'), findsNothing);
+      expect(find.text('Started around April 2025 · 250 mg'), findsOneWidget);
+      expect(find.text('Started around 2019'), findsOneWidget);
+      expect(_y(tester, 'Naproxen'), lessThan(_y(tester, 'Physio')));
+      expect(_y(tester, 'Physio'), lessThan(_y(tester, 'Old pill')));
+    },
+  );
+
+  testWidgets(
+    'an empty list shows the RN empty state with its own Add button',
+    (tester) async {
+      setWindow(tester, 400);
+      await setUpProfileApp(tester, FakeServer(), FakePlatform());
+      await pumpRouted(tester, '/profile/records/history');
+      expect(find.text('No health history yet.'), findsOneWidget);
+      expect(find.text('Add to health history'), findsOneWidget);
+      expect(
+        find.text('Add'),
+        findsNothing,
+      ); // the header "+" is hidden while the empty state shows its own
+    },
+  );
+
+  testWidgets(
+    'add a treatment: Save waits for name and start, "Around" saves month precision',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer();
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/medicines');
+
+      await tapIn(tester, find.text('Add a treatment'));
+      expect(find.text('Add a treatment'), findsWidgets); // the title
+      expect(
+        find.text('Add a name and when you started to save.'),
+        findsOneWidget,
+      );
+      expect(find.text('Not set yet'), findsNWidgets(2));
+
+      await _type(tester, 'Name', ' Naproxen ');
+      expect(find.text('Add when you started to save.'), findsOneWidget);
+
+      await tapIn(tester, find.text('Around').first);
+      expect(find.text('Choose a year'), findsOneWidget);
+      await tapIn(tester, find.text('2025').first);
+      expect(find.text('Around 2025'), findsOneWidget);
+      await tapIn(tester, find.text('Apr'));
+      expect(find.text('Around April 2025'), findsOneWidget);
+      expect(find.textContaining('to save.'), findsNothing);
+
+      await tapIn(tester, find.text('Helped'));
+      await tapAndWait(tester, find.text('Save'));
+
+      final post = server.calls('POST', '/records').single.$3 as Map;
+      expect(post['kind'], 'medicine');
+      final data = post['data'] as Map;
+      expect(data['name'], 'Naproxen');
+      expect(data['started'], '2025-04-01');
+      expect(data['startedPrecision'], 'month');
+      expect(data['helped'], 'Helped');
+      expect(find.text('Treatment saved.'), findsOneWidget);
+      // Back on the list, with the new row.
+      expect(find.text('Naproxen'), findsOneWidget);
+      expect(find.text('Started around April 2025'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a stop date before the start date blocks Save', (tester) async {
+    setWindow(tester, 400);
+    final server = FakeServer(
+      rows: [
+        row(
+          'm1',
+          RecordKind.medicine,
+          MedicineData(
+            name: 'Naproxen',
+            started: '2025-04-01',
+            startedPrecision: 'month',
+          ),
+        ),
+      ],
+    );
+    await setUpProfileApp(tester, server, FakePlatform());
+    await pumpRouted(tester, '/profile/records/medicines/m1');
+    expect(
+      find.text('Still using'),
+      findsNWidgets(2),
+    ); // status line + chip: no stop date on a saved record = still using
+    await tapIn(tester, find.text('Around').last);
+    await tapIn(tester, find.text('2024').last);
+    expect(
+      find.text('The stop date is before the start date.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('edit an appointment: Save only after a change, then PUT', (
+    tester,
+  ) async {
+    setWindow(tester, 400);
+    final server = FakeServer(
+      rows: [
+        row(
+          'a1',
+          RecordKind.appointment,
+          AppointmentData(
+            date: '2025-02-03',
+            who: 'Dr Patel',
+            told: 'Probably stress',
+          ),
+        ),
+      ],
+    );
+    await setUpProfileApp(tester, server, FakePlatform());
+    await pumpRouted(tester, '/profile/records/appointments');
+    await tapIn(tester, find.text('Dr Patel'));
+
+    expect(find.text('Appointment'), findsWidgets);
+    expect(find.text('Appointments'), findsOneWidget); // back label = the list
+    // A past appointment asks what happened.
+    expect(find.text('AFTER THE APPOINTMENT'), findsOneWidget);
+    expect(find.text('Why I went · Optional'), findsOneWidget);
+    expect(find.text('Referrals and your options'), findsOneWidget);
+
+    await tapAndWait(tester, find.text('Save'));
+    expect(server.calls('PUT', '/records/a1'), isEmpty);
+
+    await _type(tester, 'Anything else', 'Asked for a scan');
+    await tapAndWait(tester, find.text('Save'));
+    final put = server.calls('PUT', '/records/a1').single.$3 as Map;
+    expect((put['data'] as Map)['notes'], 'Asked for a scan');
+    expect(find.text('Appointment saved.'), findsOneWidget);
+    expect(
+      locator<RecordsBloc>().records.appointment.single.data.notes,
+      'Asked for a scan',
+    );
+  });
+
+  testWidgets('leaving with unsaved edits asks "Discard changes?"', (
+    tester,
+  ) async {
+    setWindow(tester, 400);
+    final server = FakeServer(
+      rows: [
+        row(
+          'h1',
+          RecordKind.history,
+          HistoryData(
+            type: 'Test or scan',
+            date: '2023-03-01',
+            datePrecision: 'month',
+            told: 'MRI was clear',
+          ),
+        ),
+      ],
+    );
+    await setUpProfileApp(tester, server, FakePlatform());
+    await pumpRouted(tester, '/profile/records/history');
+    expect(find.text('Around March 2023 · MRI was clear'), findsOneWidget);
+    await tapIn(tester, find.text('Test or scan'));
+
+    await _type(tester, 'Result', 'Fine');
+    await tapIn(tester, find.text('Health history').first); // the back chevron
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tapIn(tester, find.text('Keep editing'));
+    expect(find.text('Discard changes?'), findsNothing);
+
+    await tapIn(tester, find.text('Health history').first);
+    await tapIn(tester, find.text('Discard'));
+    expect(find.text('1 saved'), findsOneWidget); // back on the list
+    expect(server.calls('PUT', '/records/h1'), isEmpty);
+  });
+
+  testWidgets('delete a health-history entry after confirming', (tester) async {
+    setWindow(tester, 400);
+    final server = FakeServer(
+      rows: [
+        row(
+          'h1',
+          RecordKind.history,
+          HistoryData(
+            type: 'Procedure or surgery',
+            date: '2021-01-01',
+            datePrecision: 'year',
+          ),
+        ),
+      ],
+    );
+    await setUpProfileApp(tester, server, FakePlatform());
+    await pumpRouted(tester, '/profile/records/history');
+    await tapIn(tester, find.text('Procedure or surgery'));
+
+    await tapIn(tester, find.text('Delete entry'));
+    expect(find.text('Delete this entry?'), findsOneWidget);
+    expect(
+      find.text(
+        "It will be removed from your records and your report. This can't be undone.",
+      ),
+      findsOneWidget,
+    );
+    await tapAndWait(tester, find.text('Delete'));
+    expect(server.calls('DELETE', '/records/h1'), hasLength(1));
+    expect(find.text('Entry deleted.'), findsOneWidget);
+    expect(find.text('No health history yet.'), findsOneWidget);
+  });
+
+  testWidgets('urgent words in a record show the 999 / 111 line', (
+    tester,
+  ) async {
+    setWindow(tester, 400);
+    await setUpProfileApp(tester, FakeServer(), FakePlatform());
+    await pumpRouted(tester, '/profile/records/history/new');
+    expect(find.textContaining('999'), findsNothing);
+    await _type(
+      tester,
+      'What I was told',
+      "bleeding won't stop and I'm soaking a pad every hour",
+    );
+    expect(find.textContaining('999'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a record opened from Evidence shows the same detail and goes back to Evidence',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer(
+        rows: [
+          row(
+            'a1',
+            RecordKind.appointment,
+            AppointmentData(date: '2025-02-03', who: 'Dr Patel', seenBy: 'GP'),
+          ),
+        ],
+      );
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(
+        tester,
+        '/timeline/record/appointments/a1?from=Evidence',
+      );
+      expect(find.text('Appointment'), findsWidgets);
+      expect(find.text('Evidence'), findsOneWidget);
+      expect(find.text('Who you saw'), findsOneWidget);
+      await tapIn(tester, find.text('Evidence'));
+      expect(find.text('STUB timeline'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a crafted "from" is not shown as the back label', (
+    tester,
+  ) async {
+    setWindow(tester, 400);
+    final server = FakeServer(
+      rows: [
+        row(
+          'a1',
+          RecordKind.appointment,
+          AppointmentData(date: '2025-02-03', who: 'X'),
+        ),
+      ],
+    );
+    await setUpProfileApp(tester, server, FakePlatform());
+    await pumpRouted(
+      tester,
+      '/timeline/record/appointments/a1?from=Click%20here',
+    );
+    expect(find.text('Click here'), findsNothing);
+    expect(find.text('Evidence'), findsOneWidget);
+  });
+
+  testWidgets('a record that is gone says so', (tester) async {
+    setWindow(tester, 400);
+    await setUpProfileApp(tester, FakeServer(), FakePlatform());
+    await pumpRouted(tester, '/profile/records/appointments/zzz');
+    expect(find.text("This entry isn't here any more."), findsOneWidget);
+  });
+
+  testWidgets('list and detail render at 320 wide', (tester) async {
+    setWindow(tester, 320, 3000);
+    final server = FakeServer(
+      rows: [
+        row(
+          'a1',
+          RecordKind.appointment,
+          AppointmentData(
+            date: '2025-02-03',
+            who: 'Gynaecology clinic at the hospital',
+          ),
+        ),
+      ],
+    );
+    await setUpProfileApp(tester, server, FakePlatform());
+    await pumpRouted(tester, '/profile/records/appointments');
+    expect(tester.takeException(), isNull);
+    await tapIn(tester, find.text('Gynaecology clinic at the hospital'));
+    await tapIn(tester, find.text('Exact day'));
+    expect(tester.takeException(), isNull);
+  });
+}

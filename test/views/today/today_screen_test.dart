@@ -1,0 +1,197 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/milestones_bloc.dart';
+import 'package:zeebahealth/blocs/records_bloc.dart';
+import 'package:zeebahealth/blocs/tour_bloc.dart';
+import 'package:zeebahealth/blocs/save_moment_bloc.dart';
+import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/pages/today/today_screen.dart';
+
+import '../../support/app_harness.dart';
+import '../../support/fakes.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
+  tearDown(disposeTestStorage);
+
+  // Wren breathes and the first-run Save button pulses for ever; under Reduce Motion they stay still, so the
+  // test clock can settle.
+  void reduceMotion(WidgetTester tester) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
+
+  testWidgets(
+    'renders with the preview seed: greeting, check-in, record strip and report card',
+    (tester) async {
+      reduceMotion(tester);
+      tester.view.physicalSize = const Size(400 * 3, 900 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => setUpTestApp(preview: true));
+      await tester.runAsync(() => locator<RecordsBloc>().load('preview-sam'));
+      // App-wide blocs that write Hive (milestones, tour) are created on the real clock (else tearDown hangs).
+      await tester.runAsync(() async {
+        locator<MilestonesBloc>();
+        locator<TourBloc>();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await pumpInApp(tester, const TodayScreen());
+
+      expect(find.text('Today'), findsWidgets);
+      expect(find.text(longDate(todayKey())), findsOneWidget);
+      expect(find.text('Record'.toUpperCase()), findsOneWidget);
+      expect(find.text('Prove'.toUpperCase()), findsOneWidget);
+      expect(find.text('Reach'.toUpperCase()), findsOneWidget);
+      expect(find.text('Your report for the doctor'), findsOneWidget);
+      expect(find.textContaining('days on your record'), findsOneWidget);
+      expect(
+        find.text(
+          'Zeeba Health can’t diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.',
+        ),
+        findsOneWidget,
+      );
+      // Bleeding stays on Today for everyone.
+      expect(find.text('Bleeding'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'renders empty (first run): one number is enough, the record starts with one entry',
+    (tester) async {
+      reduceMotion(tester);
+      await tester.runAsync(
+        () => setUpTestApp(
+          adapter: ScriptedAdapter(
+            (o) => const Reply(200, {'records': [], 'next_cursor': null}),
+          ),
+        ),
+      );
+      await tester.runAsync(() => locator<RecordsBloc>().load('u1'));
+      await tester.runAsync(
+        () => locator<DataManager>().setPref(tourPrefKey, 'seen'),
+      ); // the tour is the Guide's
+      // App-wide blocs that write Hive (milestones, tour) are created on the real clock (else tearDown hangs).
+      await tester.runAsync(() async {
+        locator<MilestonesBloc>();
+        locator<TourBloc>();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await pumpInApp(tester, const TodayScreen());
+
+      expect(
+        find.text('Let’s start your record. One number is enough.'),
+        findsOneWidget,
+      );
+      expect(find.text('How’s your pain right now?'), findsOneWidget);
+      expect(find.text('Start here. One tap is a full entry.'), findsOneWidget);
+      expect(find.text('Choose a number first'), findsOneWidget);
+      expect(find.text('Your record starts with one entry'), findsOneWidget);
+      expect(
+        find.text(
+          'Everything you record goes into one page you can share, print or show.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Add an appointment'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'the Rough day quick log saves a number with NO words, then shows Done for today',
+    (tester) async {
+      reduceMotion(tester);
+      final posted = <Map<String, dynamic>>[];
+      await tester.runAsync(
+        () => setUpTestApp(
+          adapter: ScriptedAdapter((o) {
+            if (o.method == 'POST' && o.path == '/records') {
+              final body = (o.data as Map).cast<String, dynamic>();
+              posted.add(body);
+              return Reply(201, {
+                'id': 'q1',
+                'kind': body['kind'],
+                'data': body['data'],
+                'created_at': 'now',
+              });
+            }
+            return const Reply(200, {'records': [], 'next_cursor': null});
+          }),
+        ),
+      );
+      await tester.runAsync(() => locator<RecordsBloc>().load('u1'));
+      await tester.runAsync(
+        () => locator<DataManager>().setPref(tourPrefKey, 'seen'),
+      ); // the tour is the Guide's
+      // App-wide blocs that write Hive (milestones, tour) are created on the real clock (else tearDown hangs).
+      await tester.runAsync(() async {
+        locator<MilestonesBloc>();
+        locator<TourBloc>();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await pumpInApp(tester, const TodayScreen());
+
+      // The large slider shows the digits under its track: one tap on a digit is a full entry.
+      await tester.tap(find.text('6').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Save 6/10 to my record'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Save 6/10 to my record'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Save 6/10 to my record'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+
+      expect(posted, hasLength(1));
+      expect(posted.single['kind'], 'symptom');
+      final data = (posted.single['data'] as Map).cast<String, dynamic>();
+      expect(data['words'], '');
+      expect(data['source'], 'quick');
+      expect(data['worst'], 6);
+      expect(data['score'], 6);
+      expect(data['createdAt'], isNotNull);
+      expect(find.text('Pain 6/10 is on your record.'), findsOneWidget);
+      expect(find.text('Done for today'), findsOneWidget);
+      // The save moment was handed to the flight (it flies to the Doctor tab in the shell).
+      expect(locator<SaveMomentBloc>().flight?.value, 6);
+    },
+  );
+
+  testWidgets('lays out at 320 points wide without overflow', (tester) async {
+    reduceMotion(tester);
+    tester.view.physicalSize = const Size(320 * 2, 640 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    // The test font draws every glyph a full em wide (about 1.7× a real system font), so a one-word greeting such as
+    // "Afternoon." could not fit Wren's 220-pt bubble here although it does on a phone. Scale text to roughly
+    // real widths so the check catches real overflows.
+    tester.platformDispatcher.textScaleFactorTestValue = 0.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.runAsync(() => setUpTestApp(preview: true));
+    await tester.runAsync(() => locator<RecordsBloc>().load('preview-sam'));
+    // App-wide blocs that write Hive (milestones, tour) are created on the real clock (else tearDown hangs).
+    await tester.runAsync(() async {
+      locator<MilestonesBloc>();
+      locator<TourBloc>();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await pumpInApp(tester, const TodayScreen());
+    // Scroll through the whole page.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('NHS 111 or 999'), findsOneWidget);
+  });
+}

@@ -1,0 +1,101 @@
+// Routes into Timeline's detail screens and the shared "back" behaviour for them.
+// Port of the routing part of rn_legacy/components/zeeba/timeline/navigation.ts.
+// `from` = the visible title of the screen the detail was opened from (BackChevron label). It travels as a
+// `?from=` query parameter on the detail's URL (the paths themselves come from Routes.*), so web links and
+// back/forward keep it.
+//
+// Not ported: revealConfirm / useScrollRef / revealBlock (React Native Web ref workarounds; the Flutter screens
+// bring a just-opened block into view with Scrollable.ensureVisible) and stackToRoot (the tab shell already
+// resets a tab's stack on every tab press: MainShell `goBranch(initialLocation: true)`).
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../router/routes.dart';
+
+String _q(String from) => 'from=${Uri.encodeComponent(from)}';
+
+String entryHref(String id, {String from = 'Evidence'}) =>
+    '${Routes.entry(id)}?${_q(from)}';
+
+String bleedingHref(String date, {String from = 'Evidence'}) =>
+    '${Routes.bleedingDay(date)}?${_q(from)}';
+
+/// The period tracker tool (opened from Profile and from the Evidence calendar).
+String periodTrackerHref({String from = 'Evidence'}) =>
+    '${Routes.periodTracker}?${_q(from)}';
+
+/// A run of consecutive bleeding days (List card) → the list of those days.
+String periodHref(String start, {String from = 'Evidence'}) =>
+    '${Routes.period(start)}?${_q(from)}';
+
+/// 'appointments' | 'medicines'.
+String recordHref(String kind, String id, {String from = 'Evidence'}) =>
+    '${Routes.timelineRecord(kind, id)}?${_q(from)}';
+
+/// Tab root for a `from` label, used when there is no history to go back to.
+const _roots = <String, String>{
+  'Today': Routes.today,
+  'Timeline': Routes.timeline,
+  'For my doctor': Routes.doctor,
+  'Evidence': Routes.timeline,
+  'Profile': Routes.profile,
+};
+
+const _knownLabels = {
+  'Today',
+  'Evidence',
+  'Timeline',
+  'For my doctor',
+  'Profile',
+  'Period',
+  'Period tracker',
+  'Spotting',
+  'Medicines',
+  'Treatments tried',
+  'Appointments',
+  'Health history',
+};
+// "14 Jul", "14–29 Jul", "14 Jul–29 Sep 2026": the date-range titles of period runs.
+final _dateLabel = RegExp(
+  r'^\d{1,2}(?: [A-Za-z]{3}(?: \d{4})?)?(?:–\d{1,2} [A-Za-z]{3}(?: \d{4})?)?$',
+);
+
+/// A back-button label taken from a link's `from` param. Anything that is not a screen title or a date range
+/// falls back, so a crafted zeebahealth:// link cannot put its own text in the app's chrome.
+String safeBackLabel(String? raw, {String fallback = 'Evidence'}) {
+  final v = raw?.trim();
+  return v != null &&
+          v.isNotEmpty &&
+          (_knownLabels.contains(v) || _dateLabel.hasMatch(v))
+      ? v
+      : fallback;
+}
+
+/// The `from` label of the current route (`?from=`), checked by [safeBackLabel].
+String fromLabelOf(BuildContext context) {
+  String? raw;
+  try {
+    raw = GoRouterState.of(context).uri.queryParameters['from'];
+  } catch (_) {
+    raw = null; // not under a GoRouter (tests that pump a screen on its own)
+  }
+  return safeBackLabel(raw);
+}
+
+/// Back to the screen named by `from`.
+/// - Opened from another tab's root (e.g. Today's latest note): go to that tab. A plain pop could land on the
+///   Timeline list instead when the Timeline stack already had the list under this detail.
+/// - Otherwise pop when there is history, else the Timeline list.
+void goBack(BuildContext context, String from) {
+  final root = _roots[from];
+  if (root != null && from != 'Timeline' && from != 'Evidence') {
+    context.go(root);
+  } else if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(Routes.timeline);
+  }
+}
+
+/// Pause before navigating / opening another sheet after closing a sheet (its fade must finish first).
+const afterSheet = Duration(milliseconds: 320);

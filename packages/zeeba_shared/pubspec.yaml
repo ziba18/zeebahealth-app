@@ -1,0 +1,22 @@
+name: zeeba_shared
+description: "Zeeba Health shared layer: models, network (Dio), DataManager (API + Hive cache), base Bloc, domain logic."
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  async: ^2.13.1
+  dio: ^5.11.1
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  hive_ce: ^2.24.0
+  hive_ce_flutter: ^2.6.0
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

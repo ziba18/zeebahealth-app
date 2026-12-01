@@ -1,0 +1,158 @@
+// Port of rn_legacy/components/zeeba/period/periods.ts.
+// The period tracker's arithmetic. Everything here is counting on days she logged herself:
+// no averages, no predictions, nothing about what is "normal".
+import '../../models/records.dart';
+import '../records/dates.dart';
+import '../records/format.dart';
+import '../timeline/feed.dart' show bleedingRuns;
+
+class LoggedPeriod {
+  final String start;
+  final String end;
+
+  /// Logged days in the run.
+  final int days;
+
+  /// Flow words as she entered them, in the order they first appear.
+  final String flows;
+
+  /// Days from the start of the period before to the start of this one (null for the oldest).
+  final int? gap;
+
+  /// Highest pain number she gave on any of these days.
+  final num? worstPain;
+  const LoggedPeriod({
+    required this.start,
+    required this.end,
+    required this.days,
+    required this.flows,
+    this.gap,
+    this.worstPain,
+  });
+}
+
+/// Her periods, newest first: each run of consecutive logged days that has at least one day of
+/// bleeding. A run of spotting alone is not counted as a period (the same rule as the Evidence list).
+List<LoggedPeriod> loggedPeriods(
+  List<Rec<PeriodDayData>> days,
+  List<Rec<SymptomData>> symptoms,
+) {
+  final runs = bleedingRuns(days)
+      .where((run) => run.any((d) => bleedingStatus(d.data) != 'spotting'))
+      .toList();
+  final out = <LoggedPeriod>[];
+  for (var i = 0; i < runs.length; i++) {
+    final run = runs[i];
+    final start = run.first.data.date;
+    final end = run.last.data.date;
+    final flows = <String>[];
+    for (final d in run) {
+      final f = d.data.flow;
+      if (f != null && f.isNotEmpty && f != 'None' && !flows.contains(f))
+        flows.add(f);
+    }
+    final pains = symptoms
+        .where(
+          (s) =>
+              s.data.date.compareTo(start) >= 0 &&
+              s.data.date.compareTo(end) <= 0,
+        )
+        .map((s) => worstOf(s.data))
+        .whereType<num>()
+        .toList();
+    out.add(
+      LoggedPeriod(
+        start: start,
+        end: end,
+        days: run.length,
+        flows: flows.join(', '),
+        gap: i > 0 ? diffDays(runs[i - 1].first.data.date, start) : null,
+        worstPain: pains.isEmpty ? null : pains.reduce((a, b) => a > b ? a : b),
+      ),
+    );
+  }
+  return out.reversed.toList();
+}
+
+/// "5 days" or "4 to 7 days": the shortest and longest of her own numbers. '' when there are none.
+String spanText(List<int> values) {
+  if (values.isEmpty) return '';
+  final lo = values.reduce((a, b) => a < b ? a : b);
+  final hi = values.reduce((a, b) => a > b ? a : b);
+  return lo == hi ? '$lo ${lo == 1 ? 'day' : 'days'}' : '$lo to $hi days';
+}
+
+class PeriodEdit {
+  /// Days to create or update.
+  final List<PeriodDayData> save;
+
+  /// Dates whose record is removed.
+  final List<String> remove;
+  const PeriodEdit({required this.save, required this.remove});
+}
+
+/// Turns "these dates should be marked" into the records to write. A day she adds by tapping gets
+/// "started" when it opens a run and "still going" otherwise; nothing is ever marked "ended" for
+/// her. Days already on her record keep their flow and note. Their status is only corrected where
+/// her change made it untrue (a "started" that is no longer the first day of its run).
+PeriodEdit planPeriodEdit(
+  List<Rec<PeriodDayData>> existing,
+  Set<String> wanted,
+) {
+  final byDate = <String, PeriodDayData>{
+    for (final r in existing) r.data.date: r.data,
+  };
+  final added = wanted.where((d) => !byDate.containsKey(d)).toList();
+  final remove = byDate.keys.where((d) => !wanted.contains(d)).toList();
+  if (added.isEmpty && remove.isEmpty)
+    return const PeriodEdit(save: [], remove: []);
+
+  final dates = wanted.toList()..sort();
+  final runs = <List<String>>[];
+  for (final d in dates) {
+    if (runs.isNotEmpty && addDays(runs.last.last, 1) == d) {
+      runs.last.add(d);
+    } else {
+      runs.add([d]);
+    }
+  }
+  bool touched(List<String> run) =>
+      run.any(added.contains) ||
+      remove.contains(addDays(run.first, -1)) ||
+      remove.contains(addDays(run.last, 1));
+
+  final save = <PeriodDayData>[];
+  for (final run in runs) {
+    if (!touched(run)) continue;
+    BleedingStatus? statusOf(String d) {
+      final e = byDate[d];
+      return e != null ? bleedingStatus(e) : null;
+    }
+
+    final first = run.indexWhere((d) => statusOf(d) != 'spotting');
+    for (var i = 0; i < run.length; i++) {
+      final d = run[i];
+      final old = byDate[d];
+      final was = statusOf(d);
+      if (was == 'spotting') continue;
+      var status = was ?? 'ongoing';
+      if (i == first) {
+        if (status != 'ended') status = 'started';
+      } else if (status == 'started') {
+        status = 'ongoing';
+      }
+      if (status == 'ended' && i < run.length - 1)
+        status = i == first ? 'started' : 'ongoing';
+      if (old != null && status == was) continue;
+      final base = old?.copy() ?? PeriodDayData(date: d, note: '');
+      save.add(
+        base
+          ..date = d
+          ..status = status
+          ..isStart = status == 'started'
+          ..isEnd = status == 'ended',
+      );
+    }
+  }
+  return PeriodEdit(save: save, remove: remove);
+}

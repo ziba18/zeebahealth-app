@@ -1,0 +1,47 @@
+// Material theme mapped onto the Zeeba tokens, so stock widgets (text fields, dialogs, switches, date
+// pickers) already look like the app. Screens still style text with ZType.
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:material_ui/material_ui.dart';
+
+import 'tokens.dart';
+
+ThemeData buildAppTheme() {
+  const scheme = ColorScheme.light(
+    primary: ZColors.accent,
+    onPrimary: ZColors.onAccent,
+    secondary: ZColors.ink2,
+    surface: ZColors.surface,
+    onSurface: ZColors.ink,
+    error: ZColors.error,
+    onError: ZColors.white,
+    outline: ZColors.borderStrong,
+    outlineVariant: ZColors.hairline,
+  );
+  return ThemeData(
+    colorScheme: scheme,
+    scaffoldBackgroundColor: ZColors.canvas,
+    splashFactory:
+        NoSplash.splashFactory, // iOS feel: press states, not ripples
+    highlightColor: Colors.transparent,
+    textTheme: TextTheme(
+      displayLarge: ZType.largeTitle,
+      headlineMedium: ZType.title,
+      titleLarge: ZType.section,
+      titleMedium: ZType.headline,
+      bodyLarge: ZType.body,
+      bodyMedium: ZType.secondary,
+      bodySmall: ZType.caption,
+      labelLarge: ZType.headline,
+    ),
+    // iOS-style page slide (with back-swipe) on every platform, like the RN native stack.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: ZColors.ink),
+    dividerColor: ZColors.hairline,
+  );
+}

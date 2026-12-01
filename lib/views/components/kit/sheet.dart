@@ -1,0 +1,705 @@
+// Bottom sheet. Port of rn_legacy/components/zeeba/kit-parts/Sheet.tsx (and its useReduceMotion hook).
+//
+// Two ways in, the same sheet:
+//  - `ZSheet(visible: …, onClose: …)` — the RN API, declarative. Put it anywhere in the page's tree (it takes no
+//    space). It draws into the ROOT overlay through an OverlayPortal, so it covers the tab bar like the RN Modal,
+//    while staying part of the page's widget tree: its content rebuilds with the page's state and can read the
+//    page's providers (page blocs) with context.select / context.read. Android back closes it (PopScope on the
+//    page's route). Use this when porting `<Sheet visible={x} onClose={…}>`.
+//  - `showZSheet(context, builder: (context, close) => …)` — imperative, for one-off sheets. It pushes a
+//    transparent route on the root navigator, so back closes it; content only sees app-wide providers and
+//    rebuilds on its own state (use a StatefulBuilder or a widget with its own state). Completes when it closes.
+//
+// Behaviour carried over from RN: 28 top radius, grabber, "✕ Close" pill top-right, scrim (tap closes), sticky
+// header and footer slots, swipe down on the grabber/title row to dismiss (> 80 pt or a fast flick), opens with
+// a gentle spring (no overshoot), a plain 200 ms fade under Reduce Motion, closes with a 200 ms fade-out, dismisses
+// any toast on open, shrinks to the space above the keyboard (its header stays on screen) with the iOS "Done" bar,
+// and a hairline appears under the sticky header once the body scrolls.
+// On web the sheet disappears at once on close (RN did the same to avoid a dead first tap on an invisible layer).
+import 'dart:async';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../styles/tokens.dart';
+import 'icon.dart';
+import 'press_spring.dart';
+import 'toast.dart';
+import 'txt.dart';
+
+/// True when the user asked the OS to reduce motion (then sheets fade instead of sliding). RN `useReduceMotion`.
+bool reduceMotionOf(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context);
+
+/// 20 pt glyph before the sheet title (e.g. clay droplet on Log bleeding).
+class ZSheetTitleIcon {
+  const ZSheetTitleIcon(this.name, {this.color});
+  final IconName name;
+  final Color? color;
+}
+
+/// The declarative sheet (RN `<Sheet>`). See the file comment.
+class ZSheet extends StatefulWidget {
+  const ZSheet({
+    super.key,
+    required this.visible,
+    required this.onClose,
+    required this.child,
+    this.title,
+    this.header,
+    this.footer,
+    this.full = false,
+    this.scroll = true,
+    this.closeLabel,
+    this.scrollController,
+    this.titleIcon,
+  });
+
+  final bool visible;
+
+  /// Called on Close, Android back, scrim tap and swipe-down on the grabber/header. Set visible=false in it.
+  final VoidCallback onClose;
+  final Widget child;
+
+  /// Sheet title (title 22/28).
+  final String? title;
+
+  /// Sticky content under the title row (e.g. a DatePill or progress label). Doesn't scroll.
+  final Widget? header;
+
+  /// Sticky footer (e.g. the primary Save button). Doesn't scroll; sits above the keyboard.
+  final Widget? footer;
+
+  /// Fill the screen height (capture sheet). Default: hug content up to the top inset.
+  final bool full;
+
+  /// Set false when children manage their own scrolling.
+  final bool scroll;
+
+  /// Close-button label for screen readers. Default "Close".
+  final String? closeLabel;
+
+  /// The body scroll view, e.g. to `jumpTo(0)` when the content changes step (RN `scrollRef`).
+  final ScrollController? scrollController;
+  final ZSheetTitleIcon? titleIcon;
+
+  @override
+  State<ZSheet> createState() => _ZSheetState();
+}
+
+class _ZSheetState extends State<ZSheet> {
+  // The portal is shown once, after the first frame (OverlayPortalController.show must not run during build),
+  // and stays attached for the widget's life; while the sheet is not mounted it renders nothing there.
+  final _portal = OverlayPortalController();
+  late bool _mounted = widget.visible;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_portal.isShowing) _portal.show();
+    });
+  }
+
+  @override
+  void didUpdateWidget(ZSheet old) {
+    super.didUpdateWidget(old);
+    // Re-opened before the fade ended: keep it mounted.
+    if (widget.visible) _mounted = true;
+  }
+
+  void _hidden() {
+    if (!mounted || widget.visible) return;
+    setState(() => _mounted = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !widget.visible,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && widget.visible) widget.onClose();
+      },
+      child: OverlayPortal(
+        controller: _portal,
+        overlayLocation: OverlayChildLocation.rootOverlay,
+        overlayChildBuilder: (context) => !_mounted
+            ? const SizedBox.shrink()
+            : _SheetFrame(
+                visible: widget.visible,
+                onClose: widget.onClose,
+                onHidden: _hidden,
+                title: widget.title,
+                header: widget.header,
+                footer: widget.footer,
+                full: widget.full,
+                scroll: widget.scroll,
+                closeLabel: widget.closeLabel,
+                scrollController: widget.scrollController,
+                titleIcon: widget.titleIcon,
+                child: widget.child,
+              ),
+        child: const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+/// Imperative sheet. `builder` gets a `close` callback; the future completes once the sheet has gone.
+Future<void> showZSheet(
+  BuildContext context, {
+  required Widget Function(BuildContext context, VoidCallback close) builder,
+  String? title,
+  Widget? header,
+  Widget? footer,
+  bool full = false,
+  bool scroll = true,
+  String? closeLabel,
+  ScrollController? scrollController,
+  ZSheetTitleIcon? titleIcon,
+}) {
+  return Navigator.of(context, rootNavigator: true).push<void>(
+    _ZSheetRoute(
+      (context, onClose, visible, onHidden) => _SheetFrame(
+        visible: visible,
+        onClose: onClose,
+        onHidden: onHidden,
+        title: title,
+        header: header,
+        footer: footer,
+        full: full,
+        scroll: scroll,
+        closeLabel: closeLabel,
+        scrollController: scrollController,
+        titleIcon: titleIcon,
+        child: Builder(builder: (context) => builder(context, onClose)),
+      ),
+    ),
+  );
+}
+
+typedef _FrameBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback onClose,
+  bool visible,
+  VoidCallback onHidden,
+);
+
+class _ZSheetRoute extends PopupRoute<void> {
+  _ZSheetRoute(this.frame);
+  final _FrameBuilder frame;
+
+  @override
+  Color? get barrierColor => null;
+  @override
+  bool get barrierDismissible => false;
+  @override
+  String? get barrierLabel => null;
+  @override
+  Duration get transitionDuration => Duration.zero;
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => _RouteSheetHost(frame: frame);
+}
+
+class _RouteSheetHost extends StatefulWidget {
+  const _RouteSheetHost({required this.frame});
+  final _FrameBuilder frame;
+
+  @override
+  State<_RouteSheetHost> createState() => _RouteSheetHostState();
+}
+
+class _RouteSheetHostState extends State<_RouteSheetHost> {
+  bool _visible = true;
+  bool _popped = false;
+
+  void _close() {
+    if (_visible) setState(() => _visible = false);
+  }
+
+  void _hidden() {
+    if (_popped || !mounted) return;
+    _popped = true;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_visible,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _close();
+    },
+    child: widget.frame(context, _close, _visible, _hidden),
+  );
+}
+
+/// The sheet itself: scrim, animation, drag, keyboard. Shared by both entry points.
+class _SheetFrame extends StatefulWidget {
+  const _SheetFrame({
+    required this.visible,
+    required this.onClose,
+    required this.onHidden,
+    required this.child,
+    this.title,
+    this.header,
+    this.footer,
+    this.full = false,
+    this.scroll = true,
+    this.closeLabel,
+    this.scrollController,
+    this.titleIcon,
+  });
+
+  final bool visible;
+  final VoidCallback onClose;
+  final VoidCallback onHidden;
+  final Widget child;
+  final String? title;
+  final Widget? header;
+  final Widget? footer;
+  final bool full;
+  final bool scroll;
+  final String? closeLabel;
+  final ScrollController? scrollController;
+  final ZSheetTitleIcon? titleIcon;
+
+  @override
+  State<_SheetFrame> createState() => _SheetFrameState();
+}
+
+class _SheetFrameState extends State<_SheetFrame>
+    with TickerProviderStateMixin {
+  late final AnimationController _progress = AnimationController.unbounded(
+    vsync: this,
+  ); // 0 hidden → 1 shown
+  late final AnimationController _drag = AnimationController.unbounded(
+    vsync: this,
+  );
+  // Sticky-edge hairline under the title/header once the body scrolls (V14).
+  final ValueNotifier<bool> _scrolled = ValueNotifier(false);
+  Timer? _fallback;
+  bool _reduce = false;
+  bool _opened = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduce = reduceMotionOf(context);
+    if (!_opened && widget.visible) _open();
+  }
+
+  @override
+  void didUpdateWidget(_SheetFrame old) {
+    super.didUpdateWidget(old);
+    if (widget.visible && !old.visible) _open();
+    if (!widget.visible && old.visible) _close();
+  }
+
+  void _open() {
+    _opened = true;
+    _fallback?.cancel();
+    dismissToast();
+    _drag.value = 0;
+    _scrolled.value = false;
+    // Settles with a gentle spring (no overshoot, so the sheet never lifts off the bottom edge); a plain fade
+    // under Reduce Motion.
+    if (_reduce) {
+      _progress.animateTo(1, duration: ZMotion.fast, curve: Curves.easeOutQuad);
+    } else {
+      springTo(_progress, 1, ZSprings.sheet);
+    }
+  }
+
+  void _close() {
+    // Release focus / keyboard at once. On web, unmount immediately (no exit animation); on native, after the
+    // 200 ms fade, with a timer fallback in case the animation never completes (review 1, UX #5).
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (kIsWeb) {
+      _progress.value = 0;
+      widget.onHidden();
+      return;
+    }
+    var done = false;
+    void finish() {
+      if (done) return;
+      done = true;
+      _fallback?.cancel();
+      if (mounted && !widget.visible) widget.onHidden();
+    }
+
+    _progress
+        .animateTo(0, duration: ZMotion.fast, curve: Curves.easeOutQuad)
+        .whenCompleteOrCancel(finish);
+    _fallback = Timer(ZMotion.fast + const Duration(milliseconds: 120), finish);
+  }
+
+  void _onDragUpdate(DragUpdateDetails d) {
+    final v = _drag.value + d.delta.dy;
+    _drag.value = v < 0 ? 0 : v;
+  }
+
+  void _onDragEnd(DragEndDetails d) {
+    if (_drag.value > 80 || d.velocity.pixelsPerSecond.dy > 800) {
+      widget.onClose();
+    } else {
+      springTo(_drag, 0, ZSprings.settle);
+    }
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis == Axis.vertical && n.depth == 0) {
+      final s = n.metrics.pixels > 2;
+      if (s != _scrolled.value) _scrolled.value = s;
+    }
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _fallback?.cancel();
+    _progress.dispose();
+    _drag.dispose();
+    _scrolled.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final height = mq.size.height;
+    final insets = mq.padding;
+    // Keyboard height: the sheet SHRINKS to the space above the keyboard (its header — e.g. Speak/Type — stays
+    // on screen) instead of being pushed up off the top.
+    final kb = mq.viewInsets.bottom;
+    final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    const doneBar = 44.0;
+    final kbSpace = kb > 0 ? kb + (ios ? doneBar : 0) : 0.0;
+    final maxHeight = height - insets.top - ZSpace.xs - kbSpace;
+    final bottomPad = kb > 0
+        ? ZSpace.sm
+        : (insets.bottom > ZSpace.lg ? insets.bottom : ZSpace.lg);
+    final closeLabel = widget.closeLabel ?? 'kit.close'.tr();
+
+    final grabberAndTitle = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragUpdate: _onDragUpdate,
+      onVerticalDragEnd: _onDragEnd,
+      onVerticalDragCancel: () => springTo(_drag, 0, ZSprings.settle),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 20,
+            child: Center(
+              child: Container(
+                width: 36,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: ZColors.borderStrong,
+                  borderRadius: BorderRadius.circular(ZRadii.pill),
+                ),
+              ),
+            ),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: ZLayout.gutter,
+                right: ZSpace.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        if (widget.titleIcon != null) ...[
+                          ZIcon(
+                            widget.titleIcon!.name,
+                            size: 20,
+                            color: widget.titleIcon!.color ?? ZColors.ink,
+                          ),
+                          const SizedBox(width: ZSpace.xs),
+                        ],
+                        if (widget.title != null)
+                          Flexible(
+                            child: Txt(
+                              widget.title!,
+                              variant: TxtVariant.title,
+                              header: true,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: ZSpace.sm),
+                  _CloseButton(label: closeLabel, onPressed: widget.onClose),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final Widget body = widget.scroll
+        ? NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: SingleChildScrollView(
+              controller: widget.scrollController,
+              padding: const EdgeInsets.fromLTRB(
+                ZLayout.gutter,
+                ZSpace.xs,
+                ZLayout.gutter,
+                ZSpace.xl,
+              ),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: widget.child,
+            ),
+          )
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ZLayout.gutter,
+              ZSpace.xs,
+              ZLayout.gutter,
+              ZSpace.xl,
+            ),
+            child: widget.child,
+          );
+
+    final sheet = Container(
+      width: double.infinity,
+      height: widget.full ? maxHeight : null,
+      constraints: BoxConstraints(maxHeight: maxHeight < 0 ? 0 : maxHeight),
+      padding: EdgeInsets.only(bottom: widget.footer != null ? 0 : bottomPad),
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        color: ZColors.canvas,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(ZRadii.sheet)),
+        boxShadow: ZShadows.sheet,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            grabberAndTitle,
+            if (widget.header != null)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: ZLayout.gutter,
+                  right: ZLayout.gutter,
+                  bottom: ZSpace.sm,
+                ),
+                child: widget.header,
+              ),
+            SizedBox(
+              height: 0,
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                maxHeight: 1,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _scrolled,
+                  builder: (context, s, child) => AnimatedOpacity(
+                    opacity: s ? 1 : 0,
+                    duration: const Duration(milliseconds: 160),
+                    child: child,
+                  ),
+                  child: const ColoredBox(
+                    color: ZColors.hairline,
+                    child: SizedBox(height: 1, width: double.infinity),
+                  ),
+                ),
+              ),
+            ),
+            Flexible(
+              fit: widget.full ? FlexFit.tight : FlexFit.loose,
+              child: body,
+            ),
+            if (widget.footer != null)
+              Container(
+                padding: EdgeInsets.fromLTRB(
+                  ZLayout.gutter,
+                  ZSpace.sm,
+                  ZLayout.gutter,
+                  bottomPad,
+                ),
+                decoration: const BoxDecoration(
+                  color: ZColors.canvas,
+                  border: Border(top: BorderSide(color: ZColors.hairline)),
+                ),
+                child: widget.footer,
+              ),
+          ],
+        ),
+      ),
+    );
+
+    return IgnorePointer(
+      // While closing (native fade), nothing inside takes touches.
+      ignoring: !widget.visible,
+      child: BlockSemantics(
+        child: FocusScope(
+          autofocus: true,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _progress,
+                  builder: (context, child) => Opacity(
+                    opacity: _progress.value.clamp(0.0, 1.0),
+                    child: child,
+                  ),
+                  // On web a plain tap target, not a button: the Close pill is the keyboard/screen-reader way out,
+                  // so the scrim is not a second "Close" Tab stop.
+                  child: Semantics(
+                    button: !kIsWeb,
+                    label: kIsWeb ? null : closeLabel,
+                    onTap: kIsWeb ? null : widget.onClose,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: widget.onClose,
+                      child: const ColoredBox(color: ZColors.scrim),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: kbSpace),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: ZLayout.maxContentWidth,
+                      ),
+                      child: AnimatedBuilder(
+                        animation: Listenable.merge([_progress, _drag]),
+                        builder: (context, child) {
+                          final p = _progress.value;
+                          final dy = _reduce
+                              ? _drag.value
+                              : (1 - p) * height + _drag.value;
+                          final moved = Transform.translate(
+                            offset: Offset(0, dy),
+                            child: child,
+                          );
+                          return _reduce
+                              ? Opacity(
+                                  opacity: p.clamp(0.0, 1.0),
+                                  child: moved,
+                                )
+                              : moved;
+                        },
+                        child: Semantics(
+                          scopesRoute: true,
+                          explicitChildNodes: true,
+                          child: sheet,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // iOS "Done" bar on top of the keyboard, like Notes and Messages: one tap puts it away.
+              if (kb > 0 && ios)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: kb,
+                  height: doneBar,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: ZSpace.md),
+                    decoration: const BoxDecoration(
+                      color: ZColors.tabBar,
+                      border: Border(
+                        top: BorderSide(color: ZColors.hairline, width: 0.5),
+                      ),
+                    ),
+                    alignment: Alignment.centerRight,
+                    child: PressSpring(
+                      scale: false,
+                      onPressed: () =>
+                          FocusManager.instance.primaryFocus?.unfocus(),
+                      semanticsLabel: 'kit.done_hide_keyboard'.tr(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: ZSpace.xs,
+                          vertical: ZSpace.xxs,
+                        ),
+                        child: Txt(
+                          'kit.done'.tr(),
+                          variant: TxtVariant.headline,
+                          color: ZColors.accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The cross AND the word: a cross alone is a guess for someone new to phones.
+class _CloseButton extends StatelessWidget {
+  const _CloseButton({required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final word = label.toLowerCase().startsWith('close')
+        ? 'kit.close'.tr()
+        : label;
+    return PressSpring(
+      scale: false,
+      onPressed: onPressed,
+      semanticsLabel: label,
+      builder: (context, pressed, child) =>
+          Opacity(opacity: pressed ? 0.6 : 1, child: child),
+      child: Padding(
+        // RN hitSlop 4: 40 tall pill in a 48 touch area.
+        padding: const EdgeInsets.only(top: 4, bottom: 4, right: ZSpace.xxs),
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.only(left: ZSpace.sm, right: ZSpace.md),
+          decoration: BoxDecoration(
+            color: ZColors.sunken,
+            borderRadius: BorderRadius.circular(ZRadii.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ZIcon('x', size: 18, color: ZColors.ink),
+              const SizedBox(width: 4),
+              Txt(
+                word,
+                maxScale: 1.4,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 20 / 15,
+                  fontWeight: FontWeight.w600,
+                  color: ZColors.ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

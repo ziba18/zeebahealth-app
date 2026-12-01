@@ -1,0 +1,318 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/period_tool_bloc.dart';
+import 'package:zeebahealth/blocs/timeline_bloc.dart';
+import 'package:zeebahealth/router/routes.dart';
+import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/components/timeline/entry_card.dart';
+
+import '../../support/fakes.dart';
+import 'timeline_harness.dart';
+
+Future<void> _mode(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _scrollTo(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(
+    f,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
+  tearDown(disposeTestStorage);
+
+  group('Notes list', () {
+    testWidgets(
+      'renders the seed grouped by week, newest first, with the 14-day strip',
+      (tester) async {
+        await setUpTimeline(tester);
+        locator<TimelineSession>().mode = TimelineMode.list;
+        await pumpTimeline(tester, Routes.timeline);
+
+        expect(find.text('Evidence'), findsWidgets);
+        // Today is Thu 24 Sep 2026: the newest group is this week, then the week before.
+        expect(find.text('This week'), findsOneWidget);
+        expect(find.text('LAST 14 DAYS'), findsOneWidget);
+        // Her words, verbatim, in the serif quote.
+        expect(
+          find.text(
+            '“Very sharp pain across my lower belly. I feel dizzy, lightheaded and very tired.”',
+          ),
+          findsOneWidget,
+        );
+        // Six consecutive bleeding days show as one run card, in the week the period began.
+        await _scrollTo(tester, find.textContaining('18–23 Sep · 6 days'));
+        expect(find.text('Last week'), findsOneWidget);
+        expect(find.textContaining('18–23 Sep · 6 days'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'each filter shows the right items, and an empty filter says so',
+      (tester) async {
+        await setUpTimeline(tester);
+        locator<TimelineSession>().mode = TimelineMode.list;
+        await pumpTimeline(tester, Routes.timeline);
+
+        await tester.tap(find.text('Appointments'));
+        await tester.pumpAndSettle();
+        expect(find.text('Specialist clinic'), findsOneWidget);
+        expect(
+          find.byType(EntryCard).evaluate().every((e) {
+            final item = (e.widget as EntryCard).item;
+            return item is AppointmentItem;
+          }),
+          isTrue,
+        );
+        // The 14-day strip only shows with symptom notes on the list.
+        expect(find.text('LAST 14 DAYS'), findsNothing);
+
+        await tester.tap(find.text('Bleeding').first);
+        await tester.pumpAndSettle();
+        final kinds = find
+            .byType(EntryCard)
+            .evaluate()
+            .map((e) => (e.widget as EntryCard).item.runtimeType)
+            .toSet();
+        expect(
+          kinds.every((k) => k == BleedingRunItem || k == BleedingItem),
+          isTrue,
+        );
+        expect(kinds, isNotEmpty);
+
+        await tester.tap(find.text('Bowel or bladder'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('opened my bowels'), findsOneWidget);
+      },
+    );
+
+    testWidgets('empty filter text', (tester) async {
+      await setUpTimeline(
+        tester,
+        records: Buckets(
+          symptom: [note('n1', '2026-09-20', 'A dull ache.', worst: 4)],
+        ),
+      );
+      locator<TimelineSession>().mode = TimelineMode.list;
+      await pumpTimeline(tester, Routes.timeline);
+
+      // Area chips only appear once a note belongs to them.
+      expect(find.text('Tiredness'), findsNothing);
+      for (final (chip, text) in [
+        ('Appointments', 'No appointments yet.'),
+        ('Treatments', 'No treatments yet.'),
+        ('Bleeding', 'No bleeding logged yet.'),
+      ]) {
+        await tester.tap(find.text(chip));
+        await tester.pumpAndSettle();
+        expect(find.text(text), findsOneWidget, reason: chip);
+      }
+    });
+
+    testWidgets('a note waiting in the outbox shows as pending', (
+      tester,
+    ) async {
+      await setUpTimeline(
+        tester,
+        records: Buckets(
+          symptom: [
+            note('pending-1', '2026-09-24', 'Written offline.', pending: true),
+          ],
+        ),
+      );
+      locator<TimelineSession>().mode = TimelineMode.list;
+      await pumpTimeline(tester, Routes.timeline);
+      expect(
+        find.text('Saved on this phone · will send when you’re online'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'no records: Wren points to Today, and the header has no second Add button',
+      (tester) async {
+        await setUpTimeline(tester, records: const Buckets());
+        final router = await pumpTimeline(tester, Routes.timeline);
+        expect(find.text('Your evidence starts on Today.'), findsOneWidget);
+        expect(find.text('Add a note'), findsNothing);
+        await tester.tap(find.text('Go to Today'));
+        await tester.pumpAndSettle();
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          Routes.today,
+        );
+      },
+    );
+
+    testWidgets('a card opens its detail', (tester) async {
+      await setUpTimeline(tester);
+      locator<TimelineSession>().mode = TimelineMode.list;
+      await pumpTimeline(tester, Routes.timeline);
+      await _scrollTo(tester, find.text('Specialist clinic'));
+      await tester.tap(find.text('Specialist clinic'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('RECORD appointments seed-appointment-4'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('renders at 320 wide without overflow', (tester) async {
+      await setUpTimeline(tester);
+      locator<TimelineSession>().mode = TimelineMode.list;
+      await pumpTimeline(tester, Routes.timeline, width: 320);
+      expect(tester.takeException(), isNull);
+      // Narrow: the strip drops to the last 7 days.
+      expect(find.text('LAST 7 DAYS'), findsOneWidget);
+      await _mode(tester, 'Overview');
+      expect(tester.takeException(), isNull);
+      await _mode(tester, 'Calendar');
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Overview', () {
+    testWidgets('counts for 4 weeks, then 12 weeks', (tester) async {
+      await setUpTimeline(tester);
+      await pumpTimeline(tester, Routes.timeline);
+      // Overview is the default view.
+      expect(find.textContaining('of the last 28 days.'), findsOneWidget);
+      expect(
+        find.text('Days with symptoms, by week'.toUpperCase()),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Last 12 weeks'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('of the last 84 days.'), findsOneWidget);
+      expect(find.textContaining('of the last 28 days.'), findsNothing);
+    });
+
+    testWidgets('a card opens Notes filtered to what it counts', (
+      tester,
+    ) async {
+      await setUpTimeline(tester);
+      await pumpTimeline(tester, Routes.timeline);
+      await _scrollTo(tester, find.text('Where you felt it'.toUpperCase()));
+      await tester.tap(find.text('Where you felt it'.toUpperCase()));
+      await tester.pumpAndSettle();
+      expect(locator<TimelineSession>().mode, TimelineMode.list);
+      expect(locator<TimelineSession>().filter, TimelineFilter.symptoms);
+      expect(
+        find
+            .byType(EntryCard)
+            .evaluate()
+            .every((e) => (e.widget as EntryCard).item is SymptomItem),
+        isTrue,
+      );
+    });
+
+    testWidgets(
+      'too early: under 7 days of notes, Wren says when charts appear',
+      (tester) async {
+        await setUpTimeline(
+          tester,
+          records: Buckets(
+            symptom: [note('n1', '2026-09-20', 'A dull ache.', worst: 4)],
+          ),
+        );
+        await pumpTimeline(tester, Routes.timeline);
+        expect(
+          find.text('Charts appear after 7 days of notes.'),
+          findsOneWidget,
+        );
+        expect(find.text('So far: notes on 1 day.'), findsOneWidget);
+      },
+    );
+  });
+
+  group('Calendar', () {
+    testWidgets(
+      'marks bleeding, spotting and note days, and a tap opens the day sheet',
+      (tester) async {
+        final records = sampleBuckets();
+        await setUpTimeline(
+          tester,
+          records: records.withKind(RecordKind.periodDay, [
+            ...records.periodDay,
+            periodDay('sp1', '2026-09-10', status: 'spotting'),
+          ]),
+        );
+        locator<TimelineSession>().mode = TimelineMode.month;
+        final semantics = tester.ensureSemantics();
+        await pumpTimeline(tester, Routes.timeline);
+
+        expect(find.text('September 2026'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp(r'^Fri 18 Sep 2026, bleeding logged')),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(RegExp(r'^Thu 10 Sep 2026, spotting logged')),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(
+            RegExp(r'^Wed 2 Sep 2026, 1 note, at worst 8 out of 10'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(RegExp(r'^Thu 24 Sep 2026, today')),
+          findsOneWidget,
+        );
+        // Notes on 10 days, bleeding on 6, spotting on 1 this month.
+        expect(find.textContaining('Bleeding on 6 days.'), findsOneWidget);
+        expect(find.textContaining('Spotting on 1 day.'), findsOneWidget);
+        // The tool was never asked about and she has period days: the tracker button shows.
+        expect(find.text('Period tracker'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('day-2026-09-02')));
+        await tester.pumpAndSettle();
+        expect(find.text('Wed 2 Sep'), findsOneWidget);
+        expect(find.text('Add a note for this day'), findsOneWidget);
+        expect(find.text('Add bleeding'), findsWidgets);
+        expect(
+          find.textContaining('Sharp pain across my lower belly.'),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('the period tracker button is hidden when the tool is off', (
+      tester,
+    ) async {
+      await setUpTimeline(tester);
+      await tester.runAsync(() async {
+        locator<PeriodToolBloc>().set(false);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      locator<TimelineSession>().mode = TimelineMode.month;
+      await pumpTimeline(tester, Routes.timeline);
+      expect(find.text('Add bleeding'), findsOneWidget);
+      expect(find.text('Period tracker'), findsNothing);
+    });
+
+    testWidgets('a day with nothing on it says so', (tester) async {
+      await setUpTimeline(tester);
+      locator<TimelineSession>().mode = TimelineMode.month;
+      await pumpTimeline(tester, Routes.timeline);
+      await tester.tap(find.byKey(const ValueKey('day-2026-09-01')));
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing recorded on this day.'), findsOneWidget);
+    });
+  });
+}

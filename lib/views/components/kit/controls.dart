@@ -1,0 +1,937 @@
+// Port of rn_legacy/components/zeeba/kit-parts/controls.tsx.
+//
+// Layout note for porters: an RN column stretches its children across by default. A Flutter Column centres
+// them, so a `Button` in a Column only fills the width under `crossAxisAlignment: CrossAxisAlignment.stretch`
+// (ScreenLarge's content column already does this).
+import 'package:easy_localization/easy_localization.dart';
+// ignore: deprecated_member_use (cupertino_ui is not a direct dependency yet; this is the same widget)
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
+import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../styles/tokens.dart';
+import 'icon.dart';
+import 'kit_dates.dart';
+import 'kit_haptics.dart';
+import 'press_spring.dart';
+import 'txt.dart';
+
+// Sizes for this audience (11 Nov 2026 review): the same as the first-run screens, so the app is one app.
+// Main buttons 56, every other button 48, chips 44 inside a 48 touch area, segmented control 40 inside 48.
+abstract final class _Size {
+  static const primary = 56.0,
+      secondary = 48.0,
+      text = 48.0,
+      chip = 44.0,
+      segmented = 40.0,
+      icon = 48.0;
+}
+
+const _medium15 = TextStyle(
+  fontWeight: FontWeight.w500,
+  fontSize: 15,
+  height: 20 / 15,
+);
+
+// ---- Button -------------------------------------------------------------------------------
+
+enum ButtonVariant { primary, secondary, text, destructive, destructiveOutline }
+
+/// primary — 56, accent fill. One per screen/sheet.
+/// secondary — 48, soft accent tint, accent text.
+/// text — 48, accent text, no fill (links such as "Type instead", "Add more").
+/// destructive — 48 text-style button in error red ("Delete note" on a note, "Delete entry" on other records). Confirm with ConfirmCard.
+/// destructiveOutline — 48 outline in error red; ConfirmCard's confirm action (N21).
+/// Disabled primary = sunken fill + ink2 text (still readable, clearly inactive).
+class Button extends StatelessWidget {
+  const Button({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.variant = ButtonVariant.primary,
+    this.icon,
+    this.disabled = false,
+    this.loading = false,
+    this.semanticsLabel,
+    this.semanticsHint,
+    this.alignStart = false,
+    this.small = false,
+    this.padding,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final ButtonVariant variant;
+  final IconName? icon;
+  final bool disabled;
+  final bool loading;
+  final String? semanticsLabel;
+  final String? semanticsHint;
+
+  /// Text/destructive buttons often sit left-aligned under content (RN `align="start"`).
+  final bool alignStart;
+
+  /// Text variant only: a quieter 15/500 label (e.g. "Type instead" under the hero mic).
+  final bool small;
+
+  /// Overrides the horizontal padding (RN `style={{ paddingHorizontal }}`).
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final inactive = disabled || loading;
+    final v = variant;
+    final solid =
+        v == ButtonVariant.primary ||
+        v == ButtonVariant.secondary ||
+        v == ButtonVariant.destructiveOutline;
+    final fg = switch (v) {
+      ButtonVariant.primary => inactive ? ZColors.ink2 : ZColors.onAccent,
+      ButtonVariant.secondary => inactive ? ZColors.ink3 : ZColors.accent,
+      ButtonVariant.destructive ||
+      ButtonVariant.destructiveOutline => ZColors.error,
+      ButtonVariant.text => ZColors.accent,
+    };
+    final minH = v == ButtonVariant.primary
+        ? _Size.primary
+        : v == ButtonVariant.secondary || v == ButtonVariant.destructiveOutline
+        ? _Size.secondary
+        : _Size.text;
+    final hPad = alignStart
+        ? EdgeInsets.zero
+        : padding ??
+              EdgeInsets.symmetric(
+                horizontal: v == ButtonVariant.primary
+                    ? ZSpace.xl
+                    : solid
+                    ? ZSpace.lg
+                    : ZSpace.xs,
+              );
+
+    final labelRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: alignStart
+          ? MainAxisAlignment.start
+          : MainAxisAlignment.center,
+      children: [
+        if (loading)
+          Padding(
+            padding: const EdgeInsets.only(right: ZSpace.xs),
+            child: CupertinoActivityIndicator(color: fg),
+          )
+        else if (icon != null)
+          Padding(
+            padding: const EdgeInsets.only(right: ZSpace.xs),
+            child: ZIcon(icon!, size: 20, color: fg),
+          ),
+        Flexible(
+          child: Txt(
+            label,
+            variant: TxtVariant.headline,
+            color: fg,
+            textAlign: TextAlign.center,
+            style: small ? _medium15 : null,
+          ),
+        ),
+      ],
+    );
+
+    final button = PressSpring(
+      onPressed: () {
+        if (v == ButtonVariant.primary) KitHaptics.light();
+        onPressed();
+      },
+      disabled: inactive,
+      // The filled and tinted buttons press in with a spring (0.97); text links only dim.
+      scale: solid,
+      semanticsLabel: semanticsLabel ?? label,
+      semanticsHint: semanticsHint,
+      builder: (context, pressed, child) {
+        final bg = switch (v) {
+          ButtonVariant.primary =>
+            inactive
+                ? ZColors.sunken
+                : pressed
+                ? ZColors.accentPressed
+                : ZColors.accent,
+          ButtonVariant.secondary =>
+            inactive ? ZColors.sunken : ZColors.accentTint,
+          ButtonVariant.destructiveOutline =>
+            pressed ? ZColors.errorTint : const Color(0x00000000),
+          _ => const Color(0x00000000),
+        };
+        final opacity = switch (v) {
+          ButtonVariant.secondary => pressed ? 0.8 : 1.0,
+          ButtonVariant.destructiveOutline => inactive ? 0.5 : 1.0,
+          ButtonVariant.text || ButtonVariant.destructive =>
+            inactive
+                ? 0.5
+                : pressed
+                ? 0.6
+                : 1.0,
+          ButtonVariant.primary => 1.0,
+        };
+        return Opacity(
+          opacity: opacity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(ZRadii.pill),
+              border: v == ButtonVariant.destructiveOutline
+                  ? Border.all(color: ZColors.error)
+                  : null,
+              // A soft lift under the one main action.
+              boxShadow: v == ButtonVariant.primary && !inactive
+                  ? const [
+                      BoxShadow(
+                        offset: Offset(0, 1),
+                        blurRadius: 2,
+                        color: Color(0x1A000000),
+                      ),
+                      BoxShadow(
+                        offset: Offset(0, 6),
+                        blurRadius: 14,
+                        color: Color(0x1A000000),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minH),
+        child: Padding(
+          padding: hPad,
+          child: Center(widthFactor: 1, heightFactor: 1, child: labelRow),
+        ),
+      ),
+    );
+    return alignStart
+        ? Align(alignment: AlignmentDirectional.centerStart, child: button)
+        : button;
+  }
+}
+
+/// 48×48 icon-only button. Interactive glyphs are ink (or pass `color`). `filled` (accent circle) is
+/// deprecated for header "+" — use `AddButton` (review 1, V16: one add treatment).
+class ZIconButton extends StatelessWidget {
+  const ZIconButton({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    required this.label,
+    this.filled = false,
+    this.color,
+    this.size = 24,
+  });
+
+  final IconName icon;
+  final VoidCallback onPressed;
+  final String label;
+  final bool filled;
+  final Color? color;
+
+  /// 20, 24 or 32.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressSpring(
+      onPressed: onPressed,
+      scale: false,
+      semanticsLabel: label,
+      builder: (context, pressed, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: filled
+              ? (pressed ? ZColors.accentPressed : ZColors.accent)
+              : (pressed ? ZColors.sunken : null),
+        ),
+        child: child,
+      ),
+      child: SizedBox.square(
+        dimension: _Size.icon,
+        child: Center(
+          child: ZIcon(
+            icon,
+            size: size,
+            color: color ?? (filled ? ZColors.onAccent : ZColors.ink),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// THE header "add" affordance (Evidence, every records list): a soft pill with a plus AND the word "Add"
+/// (an icon alone is a guess for someone new to phones). 44 tall inside a 48 touch area. `label` is the full
+/// spoken name ("Add a note"). Hide it while an EmptyState shows its own primary for the same action.
+class AddButton extends StatelessWidget {
+  const AddButton({super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressSpring(
+      onPressed: () {
+        KitHaptics.selection();
+        onPressed();
+      },
+      semanticsLabel: label,
+      builder: (context, pressed, child) =>
+          Opacity(opacity: pressed ? 0.8 : 1, child: child),
+      child: Padding(
+        // RN hitSlop 2: the 44 pill sits in a 48 touch area.
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.only(left: ZSpace.sm, right: ZSpace.md),
+          decoration: BoxDecoration(
+            color: ZColors.accentTint,
+            borderRadius: BorderRadius.circular(ZRadii.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ZIcon('plus', size: 20, color: ZColors.accent),
+              const SizedBox(width: 4),
+              Txt(
+                'kit.add'.tr(),
+                maxScale: 1.4,
+                style: ZFont.semibold.copyWith(
+                  fontSize: 16,
+                  height: 21 / 16,
+                  color: ZColors.accent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---- Chips --------------------------------------------------------------------------------
+
+/// RN Chip `accessibilityRole`.
+enum ChipRole { button, radio, checkbox }
+
+/// 44-tall pill. Outline borderStrong; selected = accentTint + 2px accent border + accent text.
+/// `ghost` is for the always-offered non-answers: "Not sure", "It varies", "Skip".
+class ZChip extends StatelessWidget {
+  const ZChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    required this.onPressed,
+    this.ghost = false,
+    this.disabled = false,
+    this.role = ChipRole.button,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+  final bool ghost;
+  final bool disabled;
+  final ChipRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = selected
+        ? ZColors.accent
+        : ghost
+        ? ZColors.ink2
+        : ZColors.ink;
+    return Opacity(
+      opacity: disabled ? 0.5 : 1,
+      child: PressSpring(
+        onPressed: () {
+          KitHaptics.selection();
+          onPressed();
+        },
+        disabled: disabled,
+        semanticsLabel: label,
+        // button → selected (aria-pressed); radio / checkbox → checked.
+        selected: role == ChipRole.button ? selected : null,
+        checked: role == ChipRole.button ? null : selected,
+        inMutuallyExclusiveGroup: role == ChipRole.radio,
+        builder: (context, pressed, child) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: selected
+                ? ZColors.accentTint
+                : pressed
+                ? ZColors.sunken
+                : null,
+            borderRadius: BorderRadius.circular(ZRadii.pill),
+            // Selected border is 2px (padding trimmed by 1 below so the chip doesn't grow). Ghost answers keep
+            // the same outline as chips (a hairline read as disabled — review 1), told apart by ink2 text.
+            border: Border.all(
+              color: selected ? ZColors.accent : ZColors.borderStrong,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: child,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: 2,
+          ), // RN hitSlop top/bottom 2 → 48 touch height
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _Size.chip),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: selected ? ZSpace.md - 1 : ZSpace.md,
+              ),
+              child: Center(
+                widthFactor: 1,
+                // Selected keeps weight 500 so neighbours never reflow (V25); tint + 2px ring mark it.
+                child: Txt(
+                  label,
+                  maxScale: 1.6,
+                  style: _medium15.copyWith(color: textColor),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// RN `ChipOption = string | { value, label?, ghost? }`. Use `ChipOption.list(['a', 'b'])` for plain strings.
+class ChipOption {
+  const ChipOption(this.value, {this.label, this.ghost});
+  final String value;
+  final String? label;
+
+  /// null = decided by ChipGroup's `ghosts` list.
+  final bool? ghost;
+
+  String get shown => label ?? value;
+
+  static List<ChipOption> list(List<String> values) => [
+    for (final v in values) ChipOption(v),
+  ];
+}
+
+/// Answer VALUES (not display copy) that render as ghost chips by default; screens pass these exact strings
+/// as option values, so they stay in code rather than kit.json.
+const defaultGhosts = ['Not sure', 'It varies', 'Skip'];
+
+/// A set of Chips, single- or multi-select. Selection haptic is built into Chip.
+///
+/// `scroll`: horizontal scroll row (filters) instead of wrapping; scrolls the selected chip into view.
+/// `bleed` (with `scroll`): bleed the row to the screen edges (cancels the 16 gutter) and fade the right edge
+/// into `fadeColor` (default canvas). Use for every chip scroller on a screen.
+class ChipGroup extends StatefulWidget {
+  /// Single choice. `allowDeselect`: tapping the chosen chip again clears it.
+  const ChipGroup.single({
+    super.key,
+    required this.options,
+    required String? value,
+    required ValueChanged<String?> onChanged,
+    bool allowDeselect = false,
+    this.scroll = false,
+    this.bleed = false,
+    this.fadeColor,
+    this.ghosts,
+    this.semanticsLabel,
+  }) : multi = false,
+       _single = value,
+       _onSingle = onChanged,
+       _allowDeselect = allowDeselect, // ignore: prefer_initializing_formals
+       _values = const [],
+       _onMulti = null,
+       _exclusive = null;
+
+  /// Multiple choice. `exclusive`: values that clear every other selection when chosen (and are cleared by
+  /// any other). Default: the ghosts.
+  const ChipGroup.multi({
+    super.key,
+    required this.options,
+    required List<String> values,
+    required ValueChanged<List<String>> onChanged,
+    List<String>? exclusive,
+    this.scroll = false,
+    this.bleed = false,
+    this.fadeColor,
+    this.ghosts,
+    this.semanticsLabel,
+  }) : multi = true,
+       _values = values, // ignore: prefer_initializing_formals
+       _onMulti = onChanged,
+       _exclusive = exclusive, // ignore: prefer_initializing_formals
+       _single = null,
+       _onSingle = null,
+       _allowDeselect = false;
+
+  final List<ChipOption> options;
+  final bool multi;
+  final bool scroll;
+  final bool bleed;
+  final Color? fadeColor;
+
+  /// Values rendered as ghost chips. Defaults to Not sure / It varies / Skip.
+  final List<String>? ghosts;
+  final String? semanticsLabel;
+
+  final String? _single;
+  final ValueChanged<String?>? _onSingle;
+  final bool _allowDeselect;
+  final List<String> _values;
+  final ValueChanged<List<String>>? _onMulti;
+  final List<String>? _exclusive;
+
+  @override
+  State<ChipGroup> createState() => _ChipGroupState();
+}
+
+class _ChipGroupState extends State<ChipGroup> {
+  final _scroll = ScrollController();
+  final Map<String, GlobalKey> _keys = {};
+
+  List<String> get _ghosts => widget.ghosts ?? defaultGhosts;
+  String? get _firstSelected => widget.multi
+      ? (widget._values.isEmpty ? null : widget._values.first)
+      : widget._single;
+
+  bool _isSelected(String v) =>
+      widget.multi ? widget._values.contains(v) : widget._single == v;
+
+  void _toggle(String v) {
+    if (widget.multi) {
+      final exclusive = widget._exclusive ?? _ghosts;
+      final cur = widget._values;
+      if (cur.contains(v)) {
+        widget._onMulti!(cur.where((x) => x != v).toList());
+      } else if (exclusive.contains(v)) {
+        widget._onMulti!([v]);
+      } else {
+        widget._onMulti!([...cur.where((x) => !exclusive.contains(x)), v]);
+      }
+    } else {
+      if (widget._single == v) {
+        if (widget._allowDeselect) widget._onSingle!(null);
+      } else {
+        widget._onSingle!(v);
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.scroll)
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _reveal(_firstSelected, animated: false),
+      );
+  }
+
+  @override
+  void didUpdateWidget(ChipGroup old) {
+    super.didUpdateWidget(old);
+    final was = old.multi
+        ? (old._values.isEmpty ? null : old._values.first)
+        : old._single;
+    if (widget.scroll && was != _firstSelected) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _reveal(_firstSelected, animated: true),
+      );
+    }
+  }
+
+  /// Scroll the (first) selected chip into the middle of the row.
+  void _reveal(String? v, {required bool animated}) {
+    if (!mounted || v == null || !_scroll.hasClients) return;
+    final ctx = _keys[v]?.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      alignment: 0.5,
+      duration: animated ? ZMotion.base : Duration.zero,
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final chips = <Widget>[
+      for (final o in widget.options)
+        KeyedSubtree(
+          key: widget.scroll
+              ? (_keys[o.value] ??= GlobalKey())
+              : ValueKey(o.value),
+          child: ZChip(
+            label: o.shown,
+            ghost: o.ghost ?? _ghosts.contains(o.value),
+            selected: _isSelected(o.value),
+            role: widget.multi ? ChipRole.checkbox : ChipRole.radio,
+            onPressed: () => _toggle(o.value),
+          ),
+        ),
+    ];
+
+    if (widget.scroll) {
+      final fade = widget.fadeColor ?? ZColors.canvas;
+      final row = SingleChildScrollView(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        padding: widget.bleed
+            ? const EdgeInsets.only(
+                left: ZLayout.gutter,
+                right: ZLayout.gutter + ZSpace.xxl,
+              )
+            : const EdgeInsets.only(right: ZSpace.xxl),
+        child: Row(children: _gap(chips)),
+      );
+      Widget out = Stack(
+        children: [
+          row,
+          if (widget.bleed)
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: ZSpace.xxl,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        fade.withValues(alpha: 0),
+                        fade.withValues(alpha: 0.9),
+                        fade,
+                      ],
+                      stops: const [0, 0.6, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+      // Cancel the screen gutter so the row runs edge to edge.
+      if (widget.bleed) out = _Bleed(child: out);
+      return Semantics(
+        label: widget.semanticsLabel,
+        container: true,
+        child: out,
+      );
+    }
+    return Semantics(
+      label: widget.semanticsLabel,
+      container: true,
+      child: Wrap(spacing: ZSpace.xs, runSpacing: ZSpace.xs, children: chips),
+    );
+  }
+
+  List<Widget> _gap(List<Widget> items) => [
+    for (var i = 0; i < items.length; i++) ...[
+      if (i > 0) const SizedBox(width: ZSpace.xs),
+      items[i],
+    ],
+  ];
+}
+
+/// Lays its child out `2 × gutter` wider than the parent and shifts it left by one gutter (RN negative
+/// horizontal margin).
+class _Bleed extends StatelessWidget {
+  const _Bleed({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final w = c.maxWidth + ZLayout.gutter * 2;
+      return SizedBox(
+        width: c.maxWidth,
+        child: OverflowBox(
+          alignment: Alignment.center,
+          minWidth: w,
+          maxWidth: w,
+          fit: OverflowBoxFit.deferToChild,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+/// Soft "+ Add where" chip for empty fields on the noted card (never an error). 36 visual / 48 hit.
+class AddFieldChip extends StatelessWidget {
+  const AddFieldChip({super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: PressSpring(
+        onPressed: onPressed,
+        scale: false,
+        semanticsLabel: label,
+        builder: (context, pressed, child) => ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _Size.text),
+          child: Center(
+            widthFactor: 1,
+            child: CustomPaint(
+              painter: _DashedPillPainter(
+                fill: pressed ? ZColors.sunken : null,
+              ),
+              child: child,
+            ),
+          ),
+        ),
+        child: SizedBox(
+          height: ZHeights.addChip,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ZIcon('plus', size: 20, color: ZColors.accent),
+                const SizedBox(width: ZSpace.xxs),
+                // Flexible: a long label shortens instead of overflowing a narrow row.
+                Flexible(
+                  child: Txt(
+                    label,
+                    maxScale: 1.6,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _medium15.copyWith(color: ZColors.accent),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 1 px dashed borderStrong pill (Flutter has no dashed border).
+class _DashedPillPainter extends CustomPainter {
+  _DashedPillPainter({this.fill});
+  final Color? fill;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.height / 2),
+    ).deflate(0.5);
+    if (fill != null) canvas.drawRRect(rrect, Paint()..color = fill!);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = ZColors.borderStrong;
+    final path = Path()..addRRect(rrect);
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        canvas.drawPath(metric.extractPath(d, d + 3), paint);
+        d += 6;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedPillPainter old) => old.fill != fill;
+}
+
+// ---- SegmentedControl ---------------------------------------------------------------------
+
+/// One option of a SegmentedControl (RN `T | { value, label }`).
+class SegmentOption<T> {
+  const SegmentOption(this.value, this.label);
+  final T value;
+  final String label;
+}
+
+class SegmentedControl<T> extends StatelessWidget {
+  const SegmentedControl({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.semanticsLabel,
+  });
+
+  final List<SegmentOption<T>> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    // Below ~270 pt (200% text on a small phone) three labels no longer fit at 15 pt.
+    final w = MediaQuery.sizeOf(context).width;
+    final narrow = w < 270;
+    final tiny =
+        w < 220; // 200% text on a 390 phone: "Patterns" must not truncate
+    return Semantics(
+      label: semanticsLabel,
+      role: SemanticsRole.tabBar,
+      container: true,
+      // RN hitSlop top/bottom 4: the 40 track sits in a 48 touch area.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Container(
+          height: _Size.segmented,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: ZColors.sunken,
+            borderRadius: BorderRadius.circular(ZRadii.pill),
+          ),
+          child: Row(
+            children: [
+              for (final o in options)
+                Expanded(
+                  child: _Segment(
+                    option: o,
+                    selected: o.value == value,
+                    narrow: narrow,
+                    tiny: tiny,
+                    onChanged: onChanged,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Segment<T> extends StatelessWidget {
+  const _Segment({
+    required this.option,
+    required this.selected,
+    required this.narrow,
+    required this.tiny,
+    required this.onChanged,
+  });
+  final SegmentOption<T> option;
+  final bool selected, narrow, tiny;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressSpring(
+      role: SemanticsRole.tab,
+      scale: false,
+      semanticsLabel: option.label,
+      selected: selected,
+      onPressed: () {
+        if (!selected) {
+          KitHaptics.selection();
+          onChanged(option.value);
+        }
+      },
+      // Pill like every other control (V9); the white thumb gets a hairline + the one micro-shadow.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected ? ZColors.surface : null,
+          borderRadius: BorderRadius.circular(ZRadii.pill),
+          border: Border.all(
+            color: selected ? ZColors.hairline : const Color(0x00000000),
+            width: 0.5,
+          ),
+          boxShadow: selected ? ZShadows.thumb : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1),
+          child: Center(
+            child: Txt(
+              option.label,
+              maxLines: 1,
+              maxScale: 1.6,
+              style: ZFont.medium.copyWith(
+                fontSize: narrow ? (tiny ? 10.5 : 12) : 16,
+                height: narrow ? null : 21 / 16,
+                color: selected ? ZColors.ink : ZColors.ink2,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---- DatePill -----------------------------------------------------------------------------
+
+/// "Today ▾" — 36 pill that opens a date chooser (the caller owns the chooser). `value` is a date key.
+class DatePill extends StatelessWidget {
+  const DatePill({
+    super.key,
+    required this.value,
+    required this.onPressed,
+    this.label,
+  });
+  final String value;
+  final VoidCallback onPressed;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final text =
+        label ??
+        kitFormatRelativeDay(
+          value,
+          today: 'kit.today'.tr(),
+          yesterday: 'kit.yesterday'.tr(),
+        );
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: PressSpring(
+        onPressed: onPressed,
+        scale: false,
+        semanticsLabel: 'kit.date_pill_a11y'.tr(namedArgs: {'text': text}),
+        builder: (context, pressed, child) => ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _Size.text),
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: ZHeights.datePill,
+              padding: const EdgeInsets.only(left: ZSpace.sm, right: ZSpace.xs),
+              decoration: BoxDecoration(
+                color: pressed ? ZColors.sunken : null,
+                borderRadius: BorderRadius.circular(ZRadii.pill),
+                border: Border.all(color: ZColors.borderStrong),
+              ),
+              child: child,
+            ),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Txt(
+              text,
+              maxScale: 1.6,
+              style: _medium15.copyWith(color: ZColors.ink),
+            ),
+            const SizedBox(width: ZSpace.xxs),
+            const ZIcon('chevron-down', size: 20, color: ZColors.ink),
+          ],
+        ),
+      ),
+    );
+  }
+}

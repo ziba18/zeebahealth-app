@@ -1,0 +1,107 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/views/components/capture/body_map.dart';
+
+import '../../support/app_harness.dart';
+import '../../support/fakes.dart';
+
+/// The middle cell of a region in the generated grid, as a fraction of the picture (0–1 across, 0–1 down).
+Offset _centreOf(String name, String view) {
+  final ids = bodyRegions
+      .where((r) => r.name == name && r.view == view)
+      .map((r) => r.id)
+      .toSet();
+  final cells = <(int, int)>[];
+  for (var y = 0; y < bodyGrid.length; y++) {
+    for (var x = 0; x < bodyGrid[y].length; x++) {
+      if (ids.contains(bodyGrid[y].codeUnitAt(x) - 48)) cells.add((x, y));
+    }
+  }
+  final (cx, cy) = cells[cells.length ~/ 2];
+  return Offset((cx + 0.5) / gridW, (cy + 0.5) / gridH);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
+  tearDown(disposeTestStorage);
+
+  testWidgets(
+    'taps map to the region names (sides are HER left and right); empty space does nothing',
+    (tester) async {
+      await tester.runAsync(() => setUpTestApp());
+      final toggled = <String>[];
+      await pumpInApp(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 400,
+            child: BodyMap(value: const [], onToggle: toggled.add),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(BodyMap));
+      final width = box.width;
+      final height = width / bodyAspect;
+      Future<void> tapAt(Offset f) async {
+        await tester.tapAt(box.topLeft + Offset(f.dx * width, f.dy * height));
+        await tester.pumpAndSettle();
+      }
+
+      for (final (name, view) in [
+        ('Lower tummy', 'front'),
+        ('Left hip', 'front'),
+        ('Right hip', 'front'),
+        ('Lower back', 'back'),
+        ('Head or neck', 'front'),
+      ]) {
+        await tapAt(_centreOf(name, view));
+      }
+      expect(toggled, [
+        'Lower tummy',
+        'Left hip',
+        'Right hip',
+        'Lower back',
+        'Head or neck',
+      ]);
+
+      // On the front view her left hip is on the RIGHT of the picture.
+      expect(
+        _centreOf('Left hip', 'front').dx,
+        greaterThan(_centreOf('Right hip', 'front').dx),
+      );
+
+      await tapAt(const Offset(0.01, 0.01));
+      expect(toggled, hasLength(5));
+      // Same lookup as RN regionAt.
+      final p = _centreOf('Pelvis', 'front');
+      expect(bodyRegionNameAt(p.dx, p.dy), 'Pelvis');
+    },
+  );
+
+  testWidgets('marked parts are coloured and read out', (tester) async {
+    await tester.runAsync(() => setUpTestApp());
+    await pumpInApp(
+      tester,
+      SizedBox(
+        width: 400,
+        child: BodyMap(value: const ['Lower tummy'], onToggle: (_) {}),
+      ),
+    );
+    expect(
+      find.bySemanticsLabel(RegExp('Marked: Lower tummy')),
+      findsOneWidget,
+    );
+    expect(
+      find.byType(Image),
+      findsNWidgets(2),
+    ); // the figure + the one coloured region
+  });
+}

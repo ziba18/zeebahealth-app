@@ -1,0 +1,66 @@
+// Pumps a widget inside the app's real providers, localization and theme, on a test DataManager.
+import 'dart:convert';
+import 'dart:io';
+
+// ignore: implementation_imports
+import 'package:easy_localization/src/localization.dart';
+// ignore: implementation_imports
+import 'package:easy_localization/src/translations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/styles/app_theme.dart';
+import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/utils/main_providers.dart';
+import 'package:zeebahealth/views/components/kit/kit.dart';
+
+import 'fakes.dart';
+
+/// Registers the app's blocs on a test DataManager (no network unless [adapter] is given).
+Future<DataManager> setUpTestApp({
+  ScriptedAdapter? adapter,
+  bool preview = false,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  SharedEnv.init(apiUrl: 'http://test', isPreview: preview);
+  await locator.reset();
+  final dm = await testDataManager(
+    secure: {'zeeba_access_token': 't', 'zeeba_refresh_token': 'r'},
+  );
+  if (adapter != null) dm.api.dio.httpClientAdapter = adapter;
+  await GetItLocator.setUpWith(dm);
+  return dm;
+}
+
+/// Every assets/locale/en/<feature>.json, read from disk once: easy_localization's own loader uses real async
+/// asset I/O, which the widget-test clock doesn't wait for.
+final Map<String, dynamic> _strings = {
+  for (final f in Directory(
+    'assets/locale/en',
+  ).listSync().whereType<File>().where((f) => f.path.endsWith('.json')))
+    f.uri.pathSegments.last.replaceAll('.json', ''): jsonDecode(
+      f.readAsStringSync(),
+    ),
+};
+
+/// Loads the app's strings into easy_localization's instance (what `'key'.tr()` reads).
+void loadTestStrings() =>
+    Localization.load(const Locale('en'), translations: Translations(_strings));
+
+Future<void> pumpInApp(WidgetTester tester, Widget child) async {
+  loadTestStrings();
+  await tester.pumpWidget(_app(child));
+  await tester.pumpAndSettle();
+}
+
+// No EasyLocalization widget: views translate with `'key'.tr()`, which reads the Localization instance loaded
+// above. (The widget's own async load is unreliable under the widget-test clock.)
+Widget _app(Widget child) => MultiProvider(
+  providers: mainProviders,
+  child: MaterialApp(
+    theme: buildAppTheme(),
+    home: Scaffold(body: Stack(children: [child, const ToastHost()])),
+  ),
+);

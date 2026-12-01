@@ -1,0 +1,130 @@
+// The tabs scaffold. Port of rn_legacy/app/(tabs)/_layout.tsx (+ components/zeeba/MainTabBar.tsx in
+// views/components/shell/main_tab_bar.dart). Its side effects (records follow the signed-in user, the offline
+// notice and quiet refresh, sending queued notes on resume) live in MainShellBloc.
+//
+// Tabs: Today · Evidence · For my doctor. Branch 3 (Profile) is reached from the avatar (HeaderAvatar) top-left
+// on every tab; the tab bar draws only the first three and, on Profile, keeps the tab it came from tinted.
+import '../../components/capture/capture_sheet.dart';
+import '../../components/capture/save_flight.dart';
+import '../../components/guide/milestone_host.dart';
+import '../../components/guide/tour_overlay.dart';
+import '../../../blocs/save_moment_bloc.dart';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../../blocs/main_shell_bloc.dart';
+import '../../../styles/tokens.dart';
+import '../../../utils/locator.dart';
+import '../../components/kit/kit.dart';
+import '../../components/shell/main_tab_bar.dart';
+
+/// The tabs scaffold: Today · Evidence · For my doctor (Profile is reached from the avatar), plus the
+/// overlays that sit above every tab (capture sheet, save flight, milestones, tour).
+class MainShell extends StatelessWidget {
+  const MainShell({super.key, required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+    create: (_) => locator<MainShellBloc>(),
+    child: _MainShellView(shell: shell),
+  );
+}
+
+class _MainShellView extends StatefulWidget {
+  const _MainShellView({required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  State<_MainShellView> createState() => _MainShellViewState();
+}
+
+class _MainShellViewState extends State<_MainShellView> {
+  static const _visibleTabs = 3;
+
+  late final MainShellBloc _bloc = context.read<MainShellBloc>();
+  int _seenStaleNotice = 0;
+
+  /// The last visible tab she was on: Profile keeps it tinted.
+  int _origin = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc.addListener(_onBloc);
+    if (widget.shell.currentIndex < _visibleTabs)
+      _origin = widget.shell.currentIndex;
+  }
+
+  @override
+  void didUpdateWidget(_MainShellView old) {
+    super.didUpdateWidget(old);
+    if (widget.shell.currentIndex < _visibleTabs)
+      _origin = widget.shell.currentIndex;
+  }
+
+  // Offline: the screen shows the copy kept on this phone. Say so once.
+  void _onBloc() {
+    if (_bloc.staleNoticeSeq == _seenStaleNotice) return;
+    _seenStaleNotice = _bloc.staleNoticeSeq;
+    showToast('shell.offline'.tr());
+  }
+
+  /// Land on the tab's ROOT, always (RN UX #6): a detail pushed into a tab from elsewhere (Today → an Evidence
+  /// entry) could otherwise be what a later tap reopens, stale ("This note isn't here any more"). So every tab
+  /// press resets that tab's stack to its root, whether or not it is the current tab.
+  void _onTap(int i) {
+    if (i != widget.shell.currentIndex) KitHaptics.selection();
+    widget.shell.goBranch(i, initialLocation: true);
+  }
+
+  @override
+  void dispose() {
+    _bloc.removeListener(_onBloc);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = widget.shell.currentIndex;
+    return ColoredBox(
+      color: ZColors.canvas,
+      child: Stack(
+        children: [
+          Column(
+            children: [
+              // The tab bar owns the bottom safe area; the screens above it only keep the top one.
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: widget.shell,
+                ),
+              ),
+              MainTabBar(
+                currentIndex: current < _visibleTabs ? current : _origin,
+                onTap: _onTap,
+                // The save moment's bump (RN useSaveMoment(st => st.bump)): pulses the Doctor tab when a chip lands.
+                doctorBump: locator<SaveMomentBloc>().doctorBump,
+              ),
+            ],
+          ),
+          // ───────────────────────────────── OVERLAY SLOT ─────────────────────────────────
+          // Overlays that sit above every tab, in this order (RN app/(tabs)/_layout.tsx):
+          //   CaptureSheet()   — components/capture/capture_sheet.dart
+          //   SaveFlight()     — the save moment (a chip flies to the Doctor tab)
+          //   MilestoneHost()  — milestones of the record
+          //   TourOverlay()    — Wren's first-visit tour (measures TourTargets from kit/tour_target.dart)
+          // ────────────────────────────────────────────────────────────────────────────────
+          const CaptureSheet(),
+          const SaveFlight(),
+          const MilestoneHost(),
+          const TourOverlay(),
+        ],
+      ),
+    );
+  }
+}

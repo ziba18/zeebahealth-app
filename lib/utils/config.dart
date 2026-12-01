@@ -1,0 +1,65 @@
+// Build-time settings. Pass with `--dart-define=NAME=value` (or `--dart-define-from-file=.env.json`),
+// the Flutter equivalent of the old EXPO_PUBLIC_* variables.
+import 'package:flutter/foundation.dart';
+
+class Config {
+  static const apiUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'http://localhost:8000',
+  );
+
+  // Google Sign-In OAuth client IDs from Google Cloud Console.
+  // - webClientId is the Web OAuth client; the backend verifies ID tokens against this audience, so
+  //   Google Sign-In must request it as the server client id even on iOS/Android.
+  // - iosClientId is the native client id; Android reads its client from google-services setup.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+  static const googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+  );
+}
+
+// Public legal pages, served by the backend (backend/app/routers/legal.py). The privacy URL
+// is also the one to give App Store Connect.
+class LegalUrls {
+  static const privacy = '${Config.apiUrl}/privacy';
+  static const terms = '${Config.apiUrl}/terms';
+}
+
+// Where "email us" goes. Set SUPPORT_EMAIL to the support mailbox before launch.
+const supportEmail = String.fromEnvironment(
+  'SUPPORT_EMAIL',
+  defaultValue: 'zamaniziba18@gmail.com',
+);
+
+// The wording of the health-information consent screen (views/pages/auth/consent_screen.dart). Change this
+// whenever that wording changes in substance: everyone is then asked again, and the server keeps
+// which version each person agreed to.
+// 2026-12 (18 Nov 2026): first point now names treatments, appointments and what was said, and work, plans and sleep.
+const consentVersion = '2026-12';
+
+// Design-preview mode (reviewers, no login, no network). Turned on with --dart-define=DESIGN_PREVIEW=1.
+// Ignored in release builds, so a stray define cannot ship a login-free app.
+// Switches accept `1` or `true` (`--dart-define=DESIGN_PREVIEW=1`, like the old EXPO_PUBLIC_* values). Note
+// `bool.fromEnvironment` alone would read `1` as false.
+const _previewDefine = String.fromEnvironment('DESIGN_PREVIEW');
+const _chatDefine = String.fromEnvironment('CHAT_ENABLED');
+
+const isPreview =
+    (_previewDefine == '1' || _previewDefine == 'true') && kDebugMode;
+
+/// "Today" for the seeded Sam persona, so seed dates read naturally ("This week", "Today").
+const previewToday = '2026-09-24';
+const previewUserId = 'preview-sam';
+
+// Feature switches decided at build time.
+
+/// The Today chat sends what the user types to /chat. Off until the processor agreement, zero
+/// retention, consent line and privacy label are done (Safety S-046). Turn on with CHAT_ENABLED=1;
+/// the design preview keeps it so reviewers can see it.
+const chatEnabled = isPreview || _chatDefine == '1' || _chatDefine == 'true';
+
+/// Friends (share your cycle phase with people you invite). Off for launch: see the RN notes in
+/// rn_legacy/lib/features.ts. The server has the matching switch (FRIENDS_ENABLED); turn both on together.
+const friendsEnabled = false;
