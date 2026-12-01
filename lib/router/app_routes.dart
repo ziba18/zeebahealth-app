@@ -21,6 +21,7 @@ import '../views/pages/onboarding/ready_screen.dart';
 import '../views/pages/onboarding/reminders_screen.dart';
 import '../views/pages/profile/edit_profile_screen.dart';
 import '../views/pages/profile/friends_screen.dart';
+import '../views/pages/profile/plus_screen.dart';
 import '../views/pages/profile/profile_screen.dart';
 import '../views/pages/profile/record_detail_screen.dart';
 import '../views/pages/profile/records_list_screen.dart';
@@ -35,6 +36,7 @@ import '../views/pages/today/chat_screen.dart';
 import '../views/pages/today/today_screen.dart';
 import '../views/pages/shell/main_shell.dart';
 
+import '../utils/config.dart';
 import 'routes.dart';
 
 String _p(GoRouterState s, String name) => s.pathParameters[name] ?? '';
@@ -130,6 +132,8 @@ List<RouteBase> get appRoutes => [
               _r('edit-profile', (_) => const EditProfileScreen()),
               _r('friends', (_) => const FriendsScreen()),
               _r('settings', (_) => const SettingsScreen()),
+              // The paid plan: no such page in a build that does not sell it.
+              if (subscriptionsEnabled) _r('plus', (_) => const PlusScreen()),
               _r(
                 'records/:kind',
                 (s) => RecordsListScreen(kind: _p(s, 'kind')),

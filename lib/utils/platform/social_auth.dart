@@ -10,6 +10,7 @@
 // button) and the web build is only the design preview, so it behaves like the RN web stub: an error saying
 // it needs the app. Apple: iOS only, like RN ([appleSignInAvailable] is false elsewhere; hide the button).
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -75,9 +76,22 @@ Future<SocialCredential?> appleCredential() async {
       displayName: _buildFullName(c.givenName, c.familyName),
     );
   } on SignInWithAppleAuthorizationException catch (e) {
-    if (e.code == AuthorizationErrorCode.canceled)
+    if (e.code == AuthorizationErrorCode.canceled) {
       return null; // user cancelled: not an error
+    }
     throw SocialAuthException(e.message);
+  } on PlatformException catch (e) {
+    // ASAuthorizationError 1000 / authorization-error/unknown: capability missing,
+    // wrong team provisioning, or Sign in with Apple not enabled for the App ID.
+    if (e.code.contains('authorization-error') ||
+        (e.message?.contains('AuthorizationError') ?? false)) {
+      throw const SocialAuthException(
+        'Sign in with Apple is not set up for this build. '
+        'Enable “Sign in with Apple” for com.zeebahealth.app in the Apple Developer '
+        'account, then rebuild so Runner.entitlements is signed into the app.',
+      );
+    }
+    throw SocialAuthException(e.message ?? 'Apple Sign-In failed.');
   }
 }
 

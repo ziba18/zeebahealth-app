@@ -784,20 +784,22 @@ class SegmentedControl<T> extends StatelessWidget {
     final narrow = w < 270;
     final tiny =
         w < 220; // 200% text on a 390 phone: "Patterns" must not truncate
-    return Semantics(
-      label: semanticsLabel,
-      role: SemanticsRole.tabBar,
-      container: true,
-      // RN hitSlop top/bottom 4: the 40 track sits in a 48 touch area.
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Container(
-          height: _Size.segmented,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: ZColors.sunken,
-            borderRadius: BorderRadius.circular(ZRadii.pill),
-          ),
+    // RN hitSlop top/bottom 4: the 40 track sits in a 48 touch area.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Container(
+        height: _Size.segmented,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: ZColors.sunken,
+          borderRadius: BorderRadius.circular(ZRadii.pill),
+        ),
+        // The tab-bar node covers only the segments: a clip that hides them all (a sheet edge, a scroll edge)
+        // then hides it too. Around the padding it could reach the platform empty ("a TabBar cannot be empty").
+        child: Semantics(
+          label: semanticsLabel,
+          role: SemanticsRole.tabBar,
+          container: true,
           child: Row(
             children: [
               for (final o in options)

@@ -1,7 +1,10 @@
 {
   "API_URL": "https://api.zeebahealth.com",
   "GOOGLE_WEB_CLIENT_ID": "803449042490-s817ucvtsahd80stfng3isvv0efta0ku.apps.googleusercontent.com",
-  "GOOGLE_IOS_CLIENT_ID": "YOUR_IOS_CLIENT_ID.apps.googleusercontent.com",
-  "GOOGLE_ANDROID_CLIENT_ID": "YOUR_ANDROID_CLIENT_ID.apps.googleusercontent.com",
+  "GOOGLE_IOS_CLIENT_ID": "803449042490-s817ucvtsahd80stfng3isvv0efta0ku.apps.googleusercontent.com",
+  "GOOGLE_ANDROID_CLIENT_ID": "1018190665932-s4ccch5dralp7snid8o2mutdnlu3kba1.apps.googleusercontent.com",
+  "SUBSCRIPTIONS_ENABLED": "0",
+  "REVENUECAT_IOS_API_KEY": "",
+  "REVENUECAT_ANDROID_API_KEY": "",
   "SUPPORT_EMAIL": "zamaniziba18@gmail.com"
 }

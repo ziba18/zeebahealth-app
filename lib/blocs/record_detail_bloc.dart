@@ -1,7 +1,7 @@
 // Page bloc for a medicine / appointment / health-history detail + editor (port of the state in
 // rn_legacy/components/zeeba/records/RecordDetail.tsx). Used by Profile → Records and by records opened from the
 // Evidence tab. `id == 'new'` adds a record. Text the view shows is returned as keys into
-// assets/locale/en/records.json.
+// assets/locale/en-uk.json (`records`).
 import 'dart:convert';
 
 import 'package:zeeba_shared/zeeba_shared.dart';

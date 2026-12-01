@@ -8,6 +8,7 @@ import '../blocs/chat_bloc.dart';
 import '../blocs/period_tool_bloc.dart';
 import '../blocs/records_bloc.dart';
 import '../blocs/save_moment_bloc.dart';
+import '../blocs/subscription_bloc.dart';
 import '../blocs/milestones_bloc.dart';
 import '../blocs/tour_bloc.dart';
 import '../blocs/focus_bloc.dart';
@@ -30,4 +31,7 @@ List<SingleChildWidget> get mainProviders => [
   ),
   ChangeNotifierProvider<TourBloc>.value(value: locator<TourBloc>()),
   ChangeNotifierProvider<FocusBloc>.value(value: locator<FocusBloc>()),
+  ChangeNotifierProvider<SubscriptionBloc>.value(
+    value: locator<SubscriptionBloc>(),
+  ),
 ];

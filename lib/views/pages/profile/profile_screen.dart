@@ -8,6 +8,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/profile_bloc.dart';
 import '../../../blocs/records_bloc.dart';
+import '../../../blocs/subscription_bloc.dart';
 import '../../../blocs/user_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
@@ -122,6 +123,7 @@ class _ProfileViewState extends State<_ProfileView> {
     final confirmingSignOut = context.select(
       (ProfileBloc b) => b.confirmingSignOut,
     );
+    final plusAvailable = context.select((SubscriptionBloc b) => b.available);
     final confirmingDelete = context.select(
       (ProfileBloc b) => b.confirmingDelete,
     );
@@ -237,6 +239,7 @@ class _ProfileViewState extends State<_ProfileView> {
               ),
               Group(
                 children: [
+                  if (plusAvailable) const _PlusRow(),
                   GroupRow(
                     icon: 'log-out',
                     label: 'profile.sign_out'.tr(),
@@ -452,6 +455,22 @@ class _SettingsGroup extends StatelessWidget {
   }
 }
 
+/// Account → Zeeba Health Plus. Only built when the build sells the plan (a hidden child would leave a divider).
+class _PlusRow extends StatelessWidget {
+  const _PlusRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final isPlus = context.select((SubscriptionBloc b) => b.isPlus);
+    return GroupRow(
+      icon: 'star',
+      label: 'plus.row'.tr(),
+      value: (isPlus ? 'plus.row_plus' : 'plus.row_free').tr(),
+      onPressed: () => context.push(Routes.plus),
+    );
+  }
+}
+
 class _ToolsGroup extends StatelessWidget {
   const _ToolsGroup();
 
@@ -521,10 +540,14 @@ class _DeleteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deleting = context.select((ProfileBloc b) => b.deleting);
+    // Deleting the account cannot cancel a store subscription: say so while she can still act on it.
+    final isPlus = context.select((SubscriptionBloc b) => b.isPlus);
     return ConfirmCard(
       destructive: true,
       title: 'profile.delete_title'.tr(),
-      message: 'profile.delete_message'.tr(),
+      message: isPlus
+          ? '${'profile.delete_message'.tr()}\n\n${'plus.delete_note'.tr()}'
+          : 'profile.delete_message'.tr(),
       actions: [
         ConfirmAction(
           label: deleting

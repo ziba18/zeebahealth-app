@@ -5,7 +5,7 @@
 // until this has been agreed. Changing `consentVersion` (utils/config.dart) asks everyone again.
 //
 // THE WORDING ON THIS SCREEN IS VERSIONED (consentVersion). Layout and motion may change; the strings
-// (auth.consent_* in assets/locale/en/auth.json) may not.
+// (auth.consent_* in assets/locale/en-uk.json) may not.
 //
 // Layout: what we do with her information scrolls at the top; her decision (the two switches and the
 // button) is pinned at the bottom, so it is always visible, however small the phone. Can't be swiped away.

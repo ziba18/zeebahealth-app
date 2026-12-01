@@ -16,6 +16,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/styles/app_theme.dart';
+import 'package:zeebahealth/utils/locale_loader.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/utils/main_providers.dart';
 import 'package:zeebahealth/views/components/auth/auth_warmer.dart';
@@ -34,14 +35,9 @@ import 'package:zeebahealth/views/pages/onboarding/name_screen.dart';
 import 'package:zeebahealth/views/pages/onboarding/ready_screen.dart';
 import 'package:zeebahealth/views/pages/onboarding/reminders_screen.dart';
 
-final Map<String, dynamic> _strings = {
-  for (final f in Directory(
-    'assets/locale/en',
-  ).listSync().whereType<File>().where((f) => f.path.endsWith('.json')))
-    f.uri.pathSegments.last.replaceAll('.json', ''): jsonDecode(
-      f.readAsStringSync(),
-    ),
-};
+final Map<String, dynamic> _strings = jsonDecode(
+  File('assets/locale/en-uk.json').readAsStringSync(),
+) as Map<String, dynamic>;
 
 /// Every backend wake-up the auth screens asked for (AuthWarmer is pointed here instead of the network).
 int warmCalls = 0;
@@ -79,7 +75,7 @@ Future<GoRouter> pumpRouted(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  Localization.load(const Locale('en'), translations: Translations(_strings));
+  Localization.load(appLocale, translations: Translations(_strings));
   final router = GoRouter(
     initialLocation: initial,
     routes: [

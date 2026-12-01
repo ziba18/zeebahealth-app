@@ -64,9 +64,12 @@ dependencies:
   async: ^2.13.1
   zeeba_shared:
     path: packages/zeeba_shared
+  purchases_flutter: ^12.0.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -88,7 +91,7 @@ flutter:
     - assets/bodymap/
     - assets/photos/
     - assets/icon.png
-    - assets/locale/en/
+    - assets/locale/en-uk.json
 
   fonts:
     # Stand-in for Apple's New York (not addressable from Flutter). Her quoted words only.

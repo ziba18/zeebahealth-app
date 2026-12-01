@@ -3,6 +3,7 @@
 // Values must match dart_defines.json. The URL scheme is the iOS client id reversed:
 //   123-abc.apps.googleusercontent.com
 //   → com.googleusercontent.apps.123-abc
+// Use // for comments only — a leading # is an xcconfig directive and breaks the build.
 
 GOOGLE_IOS_CLIENT_ID=YOUR_IOS_CLIENT_ID.apps.googleusercontent.com
 GOOGLE_IOS_URL_SCHEME=com.googleusercontent.apps.YOUR_IOS_CLIENT_ID

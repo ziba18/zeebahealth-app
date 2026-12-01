@@ -125,3 +125,31 @@ def test_deleting_the_account_removes_the_plan(api):
     assert api.delete("/me", headers=api.hdr).status_code == 204
     with api.Session() as s:
         assert s.query(Entitlement).count() == 0
+
+
+def test_deleting_the_account_also_removes_the_customer_at_the_payment_service(api, monkeypatch):
+    calls = []
+
+    def fake_delete(url, headers=None, timeout=None):
+        calls.append((url, headers))
+        return type("R", (), {"status_code": 200})()
+
+    monkeypatch.setattr(billing.httpx, "delete", fake_delete)
+    assert api.delete("/me", headers=api.hdr).status_code == 204
+    assert calls == [(f"https://api.revenuecat.com/v1/subscribers/{api.uid}", {"Authorization": "Bearer sk_test"})]
+
+
+def test_a_payment_service_outage_never_blocks_account_deletion(api, monkeypatch):
+    def down(*a, **k):
+        raise billing.httpx.ConnectError("down")
+
+    monkeypatch.setattr(billing.httpx, "delete", down)
+    assert api.delete("/me", headers=api.hdr).status_code == 204
+    with api.Session() as s:
+        assert s.query(User).count() == 0
+
+
+def test_no_call_to_the_payment_service_while_billing_is_off(api, monkeypatch):
+    monkeypatch.setattr(settings, "revenuecat_api_key", "")
+    monkeypatch.setattr(billing.httpx, "delete", lambda *a, **k: pytest.fail("must not be called"))
+    assert api.delete("/me", headers=api.hdr).status_code == 204

@@ -58,6 +58,26 @@ def fetch_entitlement(user_id: str) -> dict | None:
             "product_id": held.get("product_identifier")}
 
 
+def delete_customer(user_id: str) -> bool:
+    """Account deletion: remove this account's customer record at RevenueCat (UK GDPR Art. 17; policy.md F-23).
+
+    DELETE /v1/subscribers/{app_user_id}. It does not cancel anything with Apple or Google: only she can do
+    that, in her phone's subscription settings. Never raises, so a payment-service outage cannot block
+    someone from deleting their account; False is returned (and logged by the caller) for a later retry by hand.
+    """
+    if not billing_enabled():
+        return True
+    try:
+        res = httpx.delete(
+            f"https://api.revenuecat.com/v1/subscribers/{user_id}",
+            headers={"Authorization": f"Bearer {settings.revenuecat_api_key}"},
+            timeout=10,
+        )
+    except httpx.HTTPError:
+        return False
+    return res.status_code in (200, 204, 404)
+
+
 def sync_entitlement(db: Session, user_id: str) -> str:
     """Bring `entitlements` in line with RevenueCat for one account; returns the plan now in force."""
     held = fetch_entitlement(user_id)

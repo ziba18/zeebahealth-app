@@ -16,6 +16,7 @@ import '../blocs/log_bleeding_bloc.dart';
 import '../blocs/main_shell_bloc.dart';
 import '../blocs/period_tool_bloc.dart';
 import '../blocs/records_bloc.dart';
+import '../blocs/subscription_bloc.dart';
 import '../blocs/user_bloc.dart';
 import 'locator/auth_blocs.dart';
 import 'locator/today_blocs.dart';
@@ -24,6 +25,7 @@ import 'locator/timeline_blocs.dart';
 import 'locator/doctor_blocs.dart';
 import 'locator/profile_blocs.dart';
 import 'platform/notifications.dart';
+import 'platform/purchases.dart';
 import 'platform/shared_pdf.dart';
 
 final locator = GetIt.instance;
@@ -54,6 +56,15 @@ class GetItLocator {
       )
       ..registerLazySingleton<ChatBloc>(() => ChatBloc(dataManager))
       ..registerLazySingleton<CaptureBloc>(() => CaptureBloc(dataManager))
+      // The store behind the paid plan (tests register a fake in its place).
+      ..registerLazySingleton<PurchasesPlatform>(() => PurchasesPlatform())
+      ..registerLazySingleton<SubscriptionBloc>(
+        () => SubscriptionBloc(
+          dataManager,
+          locator<UserBloc>(),
+          locator<PurchasesPlatform>(),
+        ),
+      )
       ..registerLazySingleton<UserBloc>(
         () => UserBloc(dataManager)
           ..signOutHooks.addAll([

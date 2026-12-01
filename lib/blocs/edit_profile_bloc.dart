@@ -1,5 +1,5 @@
 // Page bloc for Profile → My details (port of the state in rn_legacy/app/(tabs)/profile/edit-profile.tsx).
-// Errors are returned as keys into assets/locale/en/profile.json; the view translates them.
+// Errors are returned as keys into assets/locale/en-uk.json (`profile`); the view translates them.
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import 'user_bloc.dart';

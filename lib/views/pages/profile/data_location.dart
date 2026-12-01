@@ -1,5 +1,5 @@
 // "Where your notes are kept" (Profile). Port of rn_legacy/constants/dataLocation.ts, word for word (strings in
-// assets/locale/en/profile.json, `data_*`). Wording from Safety's where-your-data-is.md; every line is backed by
+// assets/locale/en-uk.json `profile`, `data_*`). Wording from Safety's where-your-data-is.md; every line is backed by
 // evidence there. The server line lives in one place so it changes in one place if the API moves.
 //
 // NOTE (Flutter port, 1 Dec 2026): CLAUDE.md (24 Nov 2026) says the database is now Supabase `eu-west-2` (London)

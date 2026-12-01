@@ -40,6 +40,7 @@ abstract final class Routes {
   static const editProfile = '/profile/edit-profile';
   static const friends = '/profile/friends';
   static const settings = '/profile/settings';
+  static const plus = '/profile/plus';
   static String records(String kind) => '/profile/records/$kind';
   static String recordDetail(String kind, String id) =>
       '/profile/records/$kind/${Uri.encodeComponent(id)}';

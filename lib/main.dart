@@ -49,11 +49,11 @@ Future<void> main() async {
     MultiProvider(
       providers: mainProviders,
       child: EasyLocalization(
-        supportedLocales: const [Locale('en')],
+        supportedLocales: const [appLocale],
         path: 'assets/locale',
-        assetLoader: const FeatureFilesLoader(),
-        fallbackLocale: const Locale('en'),
-        useOnlyLangCode: true,
+        assetLoader: const UkEnglishLoader(),
+        startLocale: appLocale,
+        fallbackLocale: appLocale,
         child: const App(),
       ),
     ),

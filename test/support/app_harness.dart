@@ -18,8 +18,10 @@ import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/chat_bloc.dart';
 import 'package:zeebahealth/blocs/focus_bloc.dart';
 import 'package:zeebahealth/blocs/save_moment_bloc.dart';
+import 'package:zeebahealth/blocs/subscription_bloc.dart';
 import 'package:zeebahealth/blocs/capture_bloc.dart';
 import 'package:zeebahealth/styles/app_theme.dart';
+import 'package:zeebahealth/utils/locale_loader.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/utils/main_providers.dart';
 import 'package:zeebahealth/views/components/kit/kit.dart';
@@ -50,26 +52,22 @@ Future<DataManager> setUpTestApp({
     () => locator<FocusBloc>(),
     () => locator<SaveMomentBloc>(),
     () => locator<CaptureBloc>(),
+    () => locator<SubscriptionBloc>(),
   ]) {
     create();
   }
   return dm;
 }
 
-/// Every assets/locale/en/<feature>.json, read from disk once: easy_localization's own loader uses real async
+/// assets/locale/en-uk.json, read from disk once: easy_localization's own loader uses real async
 /// asset I/O, which the widget-test clock doesn't wait for.
-final Map<String, dynamic> _strings = {
-  for (final f in Directory(
-    'assets/locale/en',
-  ).listSync().whereType<File>().where((f) => f.path.endsWith('.json')))
-    f.uri.pathSegments.last.replaceAll('.json', ''): jsonDecode(
-      f.readAsStringSync(),
-    ),
-};
+final Map<String, dynamic> _strings = jsonDecode(
+  File('assets/locale/en-uk.json').readAsStringSync(),
+) as Map<String, dynamic>;
 
 /// Loads the app's strings into easy_localization's instance (what `'key'.tr()` reads).
 void loadTestStrings() =>
-    Localization.load(const Locale('en'), translations: Translations(_strings));
+    Localization.load(appLocale, translations: Translations(_strings));
 
 Future<void> pumpInApp(WidgetTester tester, Widget child) async {
   loadTestStrings();

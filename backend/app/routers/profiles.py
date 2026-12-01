@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import date, datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import or_
@@ -10,9 +11,11 @@ from app.models import (
     HealthRecord, Profile, PurchaseEvent, SymptomCapture, SymptomLog, User,
 )
 from app.schemas.profile import ProfileResponse, ProfileUpdate
+from app.services import billing
 from app.services.rate_limit import limit
 
 router = APIRouter(prefix="/me", tags=["profile"])
+log = logging.getLogger(__name__)
 
 
 @router.get("", response_model=ProfileResponse)
@@ -112,3 +115,7 @@ def delete_account(current_user: User = Depends(get_current_user), db: Session =
     db.query(Profile).filter(Profile.id == uid).delete(synchronize_session=False)
     db.query(User).filter(User.id == uid).delete(synchronize_session=False)
     db.commit()
+    # After our own data is gone: the payment service's copy of this account (purchase history under our
+    # random id). Best effort; a failure is logged without the id so it can be chased by hand.
+    if not billing.delete_customer(uid):
+        log.warning("billing: could not delete a customer record at the payment service after account deletion")

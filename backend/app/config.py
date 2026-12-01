@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     # so Sign in with Apple can be tried in Expo Go. Expo Go tokens carry a different Apple `sub`,
     # so they create separate test accounts. Turn off again before launch.
     apple_allow_expo_go: bool = False
+    # Zeeba Health's Google web (server) OAuth client id(s), comma-separated: tokens must be issued for one of them.
     google_web_client_id: str = ""
     # Basket Buddy ("Groceries Mate", a separate app) signs in with Apple/Google through this
     # server too; see routers/basket_buddy.py. Its data stays in its own Supabase project, so

@@ -80,94 +80,93 @@ class _MainTabBarState extends State<MainTabBar>
     final bottomInset = mq.padding.bottom - 6 > ZSpace.sm
         ? mq.padding.bottom - 6
         : ZSpace.sm;
-    return Semantics(
-      container: true,
-      label: 'shell.nav_label'.tr(),
-      role: SemanticsRole.tabBar,
-      explicitChildNodes: true,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Content fades out under the floating bar instead of ending on a hard line. 12 pt: short enough never
-          // to wash over a pinned footer button (the Doctor tab's share bar).
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: -12,
-            height: 12,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x00FFFFFF), ZColors.canvas],
-                  ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Content fades out under the floating bar instead of ending on a hard line. 12 pt: short enough never
+        // to wash over a pinned footer button (the Doctor tab's share bar).
+        const Positioned(
+          left: 0,
+          right: 0,
+          top: -12,
+          height: 12,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00FFFFFF), ZColors.canvas],
                 ),
               ),
             ),
           ),
-          ColoredBox(
-            color: ZColors.canvas,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                ZSpace.md,
-                ZSpace.xxs,
-                ZSpace.md,
-                bottomInset,
-              ),
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: ZLayout.maxContentWidth,
+        ),
+        ColoredBox(
+          color: ZColors.canvas,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              ZSpace.md,
+              ZSpace.xxs,
+              ZSpace.md,
+              bottomInset,
+            ),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: ZLayout.maxContentWidth,
+                ),
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: kIsWeb ? ZColors.tabBar : ZColors.tabBarTranslucent,
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(color: ZColors.glassEdge),
+                    boxShadow: const [
+                      BoxShadow(
+                        offset: Offset(0, 8),
+                        blurRadius: 24,
+                        color: Color(0x1F000000),
+                      ),
+                    ],
                   ),
-                  child: Container(
-                    clipBehavior: Clip.antiAlias,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: kIsWeb
-                          ? ZColors.tabBar
-                          : ZColors.tabBarTranslucent,
-                      borderRadius: BorderRadius.circular(32),
-                      border: Border.all(color: ZColors.glassEdge),
-                      boxShadow: const [
-                        BoxShadow(
-                          offset: Offset(0, 8),
-                          blurRadius: 24,
-                          color: Color(0x1F000000),
-                        ),
-                      ],
-                    ),
-                    child: LayoutBuilder(
-                      builder: (context, c) {
-                        final tabW = c.maxWidth / _tabs.length;
-                        return Stack(
-                          children: [
-                            // The selected tab sits on a soft accent lozenge, like iOS 26's tab bar.
-                            Positioned(
-                              top: 0,
-                              bottom: 0,
-                              left: 0,
-                              width: tabW,
-                              child: AnimatedBuilder(
-                                animation: _slide,
-                                builder: (context, child) =>
-                                    Transform.translate(
-                                      offset: Offset(_slide.value * tabW, 0),
-                                      child: child,
-                                    ),
-                                child: const DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: ZColors.accentTint,
-                                    borderRadius: BorderRadius.all(
-                                      Radius.circular(26),
-                                    ),
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final tabW = c.maxWidth / _tabs.length;
+                      return Stack(
+                        children: [
+                          // The selected tab sits on a soft accent lozenge, like iOS 26's tab bar.
+                          Positioned(
+                            top: 0,
+                            bottom: 0,
+                            left: 0,
+                            width: tabW,
+                            child: AnimatedBuilder(
+                              animation: _slide,
+                              builder: (context, child) => Transform.translate(
+                                offset: Offset(_slide.value * tabW, 0),
+                                child: child,
+                              ),
+                              child: const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: ZColors.accentTint,
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(26),
                                   ),
                                 ),
                               ),
                             ),
-                            Row(
+                          ),
+                          // The tab-bar node covers only the tabs, so it can never reach the platform
+                          // without them ("a TabBar cannot be empty") when something clips the tabs away.
+                          Semantics(
+                            container: true,
+                            label: 'shell.nav_label'.tr(),
+                            role: SemanticsRole.tabBar,
+                            explicitChildNodes: true,
+                            child: Row(
                               children: [
                                 for (var i = 0; i < _tabs.length; i++)
                                   Expanded(
@@ -184,17 +183,17 @@ class _MainTabBarState extends State<MainTabBar>
                                   ),
                               ],
                             ),
-                          ],
-                        );
-                      },
-                    ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

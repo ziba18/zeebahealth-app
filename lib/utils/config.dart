@@ -26,6 +26,16 @@ class Config {
   static const googleAndroidClientId = String.fromEnvironment(
     'GOOGLE_ANDROID_CLIENT_ID',
   );
+
+  // RevenueCat *public* SDK keys (appl_… for the App Store app, goog_… for the Play app), from
+  // RevenueCat → Project → API keys. Safe to ship in the app. Never put the secret key (sk_…) here:
+  // that one lives only on the server (REVENUECAT_API_KEY).
+  static const revenueCatIosKey = String.fromEnvironment(
+    'REVENUECAT_IOS_API_KEY',
+  );
+  static const revenueCatAndroidKey = String.fromEnvironment(
+    'REVENUECAT_ANDROID_API_KEY',
+  );
 }
 
 // Public legal pages, served by the backend (backend/app/routers/legal.py). The privacy URL
@@ -53,6 +63,7 @@ const consentVersion = '2026-12';
 // `bool.fromEnvironment` alone would read `1` as false.
 const _previewDefine = String.fromEnvironment('DESIGN_PREVIEW');
 const _chatDefine = String.fromEnvironment('CHAT_ENABLED');
+const _subscriptionsDefine = String.fromEnvironment('SUBSCRIPTIONS_ENABLED');
 
 const isPreview =
     (_previewDefine == '1' || _previewDefine == 'true') && kDebugMode;
@@ -71,3 +82,12 @@ const chatEnabled = isPreview || _chatDefine == '1' || _chatDefine == 'true';
 /// Friends (share your cycle phase with people you invite). Off for launch: see the RN notes in
 /// rn_legacy/lib/features.ts. The server has the matching switch (FRIENDS_ENABLED); turn both on together.
 const friendsEnabled = false;
+
+/// The paid plan (Zeeba Health Plus): Profile → Zeeba Health Plus, bought through Apple / Google with
+/// RevenueCat checking the receipt. Off unless SUBSCRIPTIONS_ENABLED=1; with it off the purchase SDK is never
+/// started and nothing about the plan is shown. Never on in the design preview (no account, no network).
+/// Before turning it on in a release build, work through policy.md §5 (store products, RevenueCat project and
+/// processor agreement, server REVENUECAT_* keys, privacy page, App Privacy answers).
+const subscriptionsEnabled =
+    !isPreview &&
+    (_subscriptionsDefine == '1' || _subscriptionsDefine == 'true');
