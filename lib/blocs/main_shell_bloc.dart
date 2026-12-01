@@ -72,8 +72,10 @@ class MainShellBloc extends BaseBloc with WidgetsBindingObserver {
       staleNoticeSeq++;
       notify();
       _staleTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed)
+        if (WidgetsBinding.instance.lifecycleState ==
+            AppLifecycleState.resumed) {
           _quietRefresh();
+        }
       });
     } else if (!active && _staleActive) {
       _stopStale();

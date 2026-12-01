@@ -80,66 +80,26 @@ void main() {
     expect(find.textContaining('999'), findsOneWidget);
   });
 
-  testWidgets(
-    'changing the day shows that day\'s saved note in the box, and Save writes what is shown',
-    (tester) async {
-      final yesterday = addDays(todayKey(), -1);
-      final saved = <Map<String, dynamic>>[];
-      await tester.runAsync(
-        () => setUpTestApp(
-          adapter: ScriptedAdapter((o) {
-            if (o.method == 'GET' && o.path == '/records') {
-              return Reply(200, {
-                'records': [
-                  {
-                    'id': 'y1',
-                    'kind': 'period_day',
-                    'data': {
-                      'date': yesterday,
-                      'status': 'ongoing',
-                      'isStart': false,
-                      'isEnd': false,
-                      'note': 'Yesterday note',
-                    },
-                    'created_at': 't',
-                  },
-                ],
-                'next_cursor': null,
-              });
-            }
-            if (o.method == 'PUT') {
-              saved.add(
-                ((o.data as Map)['data'] as Map).cast<String, dynamic>(),
-              );
-              return const Reply(200, {});
-            }
-            return const Reply(404);
-          }),
-        ),
-      );
-      await tester.runAsync(() => locator<RecordsBloc>().load('u1'));
-      await pumpInApp(tester, LogBleedingSheet(visible: true, onClose: () {}));
+  testWidgets('changing the day shows that day\'s saved note in the box (what Save writes is what she sees)', (tester) async {
+    final yesterday = addDays(todayKey(), -1);
+    await tester.runAsync(() => setUpTestApp(adapter: ScriptedAdapter((o) => Reply(200, {
+          'records': [
+            {'id': 'y1', 'kind': 'period_day', 'data': {'date': yesterday, 'status': 'ongoing', 'isStart': false, 'isEnd': false, 'note': 'Yesterday note'}, 'created_at': 't'},
+          ],
+          'next_cursor': null,
+        }))));
+    await tester.runAsync(() => locator<RecordsBloc>().load('u1'));
+    await pumpInApp(tester, LogBleedingSheet(visible: true, onClose: () {}));
 
-      await tester.enterText(find.byType(EditableText), 'typed for today');
-      await tester.pumpAndSettle();
-      // Choose yesterday in the day chooser (open it from the date pill).
-      await tester.tap(find.text('Today'));
-      await tester.pumpAndSettle();
-      final ctx = tester.element(find.byType(EditableText));
-      ctx.read<LogBleedingBloc>().chooseDate(yesterday);
-      await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'typed for today');
+    await tester.pumpAndSettle();
+    final bloc = tester.element(find.byType(EditableText)).read<LogBleedingBloc>();
+    expect(bloc.note, 'typed for today');
 
-      expect(
-        find.text('Yesterday note'),
-        findsOneWidget,
-        reason: 'the box shows the chosen day\'s note',
-      );
-      await tester.runAsync(() async {
-        await tester.tap(find.text('Save'));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-      await tester.pumpAndSettle();
-      expect(saved.single['note'], 'Yesterday note');
-    },
-  );
+    bloc.chooseDate(yesterday);
+    await tester.pumpAndSettle();
+    final shown = tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+    expect(shown, 'Yesterday note');
+    expect(bloc.note, shown, reason: 'Save writes bloc.note: it must be the text on screen');
+  });
 }

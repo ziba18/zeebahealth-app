@@ -31,13 +31,14 @@ class RecordsBloc extends BaseBloc {
     _cacheTimer?.cancel();
     _cacheTimer = Timer(const Duration(milliseconds: 400), () {
       final owner = loadedFor;
-      if (owner != null)
+      if (owner != null) {
         unawaited(
           dataManager.offlineCache.writeRecords(
             owner,
             _withoutPending(records),
           ),
         );
+      }
     });
   }
 
@@ -69,10 +70,9 @@ class RecordsBloc extends BaseBloc {
     }
     try {
       final buckets = await dataManager.listRecords();
-      if (!SharedEnv.isPreview)
-        unawaited(
-          dataManager.offlineCache.writeRecords(userId, buckets),
-        ); // before the waiting notes
+      if (!SharedEnv.isPreview) {
+        unawaited(dataManager.offlineCache.writeRecords(userId, buckets));
+      } // before the waiting notes
       final (withWaiting, waiting) = _addWaiting(buckets, userId);
       loadedFor = userId;
       stale = false;
@@ -111,11 +111,12 @@ class RecordsBloc extends BaseBloc {
     stale = false;
     loading = false;
     notify();
-    if (hadData)
+    if (hadData) {
       await Future.wait([
         dataManager.outbox.clear(),
         dataManager.offlineCache.clearRecords(),
       ]);
+    }
   }
 
   /// Send notes saved while offline; safe to call any time (one run at a time, each note once).
@@ -142,8 +143,9 @@ class RecordsBloc extends BaseBloc {
             ]),
           );
         } catch (e) {
-          if (isOfflineError(e))
-            break; // still offline: keep the rest, try again later
+          if (isOfflineError(e)) {
+            break;
+          } // still offline: keep the rest, try again later
           await dataManager.outbox.dequeue(item.clientId);
           _setRecords(
             records.withKind(

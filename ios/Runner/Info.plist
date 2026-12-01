@@ -36,9 +36,12 @@
 	<string>Zeeba Health lets you take a photo to attach to a chat. It stays on your phone.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Zeeba Health uses Face ID to keep your notes locked on this phone.</string>
-	<!-- Google Sign-In on iOS needs the REVERSED iOS client id as a URL scheme (RN: EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME,
-	     the same value as GOOGLE_IOS_CLIENT_ID reversed, "com.googleusercontent.apps.<id>"). Fill in and uncomment
-	     before shipping Google sign-in; it must match --dart-define=GOOGLE_IOS_CLIENT_ID.
+	<!-- Google Sign-In: values come from ios/Flutter/GoogleSignIn.xcconfig
+	     (generate with scripts/sync_google_signin_ios.sh from dart_defines.json). -->
+	<key>GIDClientID</key>
+	<string>$(GOOGLE_IOS_CLIENT_ID)</string>
+	<key>GIDServerClientID</key>
+	<string>$(GOOGLE_WEB_CLIENT_ID)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -46,11 +49,10 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.REPLACE_WITH_IOS_CLIENT_ID</string>
+				<string>$(GOOGLE_IOS_URL_SCHEME)</string>
 			</array>
 		</dict>
 	</array>
-	-->
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

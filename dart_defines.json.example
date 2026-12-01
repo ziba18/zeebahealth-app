@@ -1,0 +1,7 @@
+{
+  "API_URL": "https://api.zeebahealth.com",
+  "GOOGLE_WEB_CLIENT_ID": "803449042490-s817ucvtsahd80stfng3isvv0efta0ku.apps.googleusercontent.com",
+  "GOOGLE_IOS_CLIENT_ID": "YOUR_IOS_CLIENT_ID.apps.googleusercontent.com",
+  "GOOGLE_ANDROID_CLIENT_ID": "YOUR_ANDROID_CLIENT_ID.apps.googleusercontent.com",
+  "SUPPORT_EMAIL": "zamaniziba18@gmail.com"
+}

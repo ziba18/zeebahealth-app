@@ -28,10 +28,12 @@ enum DictationTarget { words, other }
 
 /// The row "Fix something" opens: the first one Zeeba Health filled in (her words last). (NotedCard.tsx)
 NotedField firstFilledField(Draft d) {
-  if (d.zones.isNotEmpty || d.whereText.trim().isNotEmpty)
+  if (d.zones.isNotEmpty || d.whereText.trim().isNotEmpty) {
     return NotedField.where;
-  if (d.typical != null || d.worst != null || d.strengthText != null)
+  }
+  if (d.typical != null || d.worst != null || d.strengthText != null) {
     return NotedField.strength;
+  }
   if (d.when.trim().isNotEmpty) return NotedField.when;
   if (d.duration.trim().isNotEmpty) return NotedField.duration;
   if (d.impacts.isNotEmpty) return NotedField.impact;
@@ -48,8 +50,9 @@ Draft applyOther(Question q, String text, Draft d) {
   switch (q) {
     case Question.strength:
       final n = _scoreRe.firstMatch(t);
-      if (n != null)
+      if (n != null) {
         return d.copyWith(worst: int.parse(n[1]!), clearStrengthText: true);
+      }
       // Not a number: keep her words with the rest of what she said.
       return d.copyWith(
         words: d.words.trim().isNotEmpty ? '${d.words.trim()}\n$t' : t,

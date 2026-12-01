@@ -11,6 +11,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/records_bloc.dart';
+import 'package:zeebahealth/blocs/period_tool_bloc.dart';
+import 'package:zeebahealth/blocs/milestones_bloc.dart';
+import 'package:zeebahealth/blocs/tour_bloc.dart';
+import 'package:zeebahealth/blocs/chat_bloc.dart';
+import 'package:zeebahealth/blocs/focus_bloc.dart';
+import 'package:zeebahealth/blocs/save_moment_bloc.dart';
+import 'package:zeebahealth/blocs/capture_bloc.dart';
 import 'package:zeebahealth/styles/app_theme.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/utils/main_providers.dart';
@@ -31,6 +39,20 @@ Future<DataManager> setUpTestApp({
   );
   if (adapter != null) dm.api.dio.httpClientAdapter = adapter;
   await GetItLocator.setUpWith(dm);
+  // Create the app-wide blocs here, off the widget-test clock: some save to storage when records arrive
+  // (milestones), and a storage write that starts on the fake clock never finishes, so tearDown would hang.
+  for (final create in <void Function()>[
+    () => locator<RecordsBloc>(),
+    () => locator<PeriodToolBloc>(),
+    () => locator<MilestonesBloc>(),
+    () => locator<TourBloc>(),
+    () => locator<ChatBloc>(),
+    () => locator<FocusBloc>(),
+    () => locator<SaveMomentBloc>(),
+    () => locator<CaptureBloc>(),
+  ]) {
+    create();
+  }
   return dm;
 }
 

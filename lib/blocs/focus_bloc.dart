@@ -14,8 +14,9 @@ class FocusBloc extends BaseBloc {
       final v = dataManager.pref(focusPrefKey);
       if (v != null && v.isNotEmpty) {
         final parsed = jsonDecode(v);
-        if (parsed is List)
+        if (parsed is List) {
           areas = List.unmodifiable(parsed.whereType<String>());
+        }
       }
     } catch (_) {}
   }

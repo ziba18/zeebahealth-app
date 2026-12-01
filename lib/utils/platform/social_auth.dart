@@ -83,19 +83,61 @@ Future<SocialCredential?> appleCredential() async {
 
 Future<void>? _googleInit;
 
-// Configure once. The web client id is the backend's token audience, so it is the server client id on every
-// platform; iOS also needs its own native client id (Android reads its client from the Play setup).
-Future<void> _ensureGoogle() =>
-    _googleInit ??= GoogleSignIn.instance.initialize(
-      clientId:
-          defaultTargetPlatform == TargetPlatform.iOS &&
-              Config.googleIosClientId.isNotEmpty
-          ? Config.googleIosClientId
-          : null,
-      serverClientId: Config.googleWebClientId.isEmpty
-          ? null
-          : Config.googleWebClientId,
+/// iOS Google Sign-In aborts the process (uncaught NSException) when neither
+/// `--dart-define=GOOGLE_IOS_CLIENT_ID` nor `GIDClientID` in Info.plist is set.
+/// Check the Dart defines here before calling into the native SDK.
+void _ensureGoogleConfiguredForPlatform() {
+  if (Config.googleWebClientId.isEmpty) {
+    throw const SocialAuthException(
+      'Google Sign-In is not configured for this build. '
+      'Add GOOGLE_WEB_CLIENT_ID to dart_defines.json '
+      '(see dart_defines.json.example) and restart with '
+      '--dart-define-from-file=dart_defines.json.',
     );
+  }
+  if (defaultTargetPlatform == TargetPlatform.iOS &&
+      Config.googleIosClientId.isEmpty) {
+    throw const SocialAuthException(
+      'Google Sign-In is not configured for this build. '
+      'Add GOOGLE_IOS_CLIENT_ID and GOOGLE_WEB_CLIENT_ID to dart_defines.json '
+      '(see dart_defines.json.example), run scripts/sync_google_signin_ios.sh, '
+      'and restart with --dart-define-from-file=dart_defines.json.',
+    );
+  }
+  if (defaultTargetPlatform == TargetPlatform.android &&
+      Config.googleAndroidClientId.isEmpty) {
+    throw const SocialAuthException(
+      'Google Sign-In is not configured for this build. '
+      'Add GOOGLE_ANDROID_CLIENT_ID and GOOGLE_WEB_CLIENT_ID to dart_defines.json '
+      '(see dart_defines.json.example) and restart with '
+      '--dart-define-from-file=dart_defines.json.',
+    );
+  }
+}
+
+String? get _googleNativeClientId {
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    return Config.googleIosClientId.isEmpty ? null : Config.googleIosClientId;
+  }
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return Config.googleAndroidClientId.isEmpty
+        ? null
+        : Config.googleAndroidClientId;
+  }
+  return null;
+}
+
+// Configure once. The web client id is the backend's token audience, so it is the server client id on every
+// platform; iOS/Android also need their own native client ids.
+Future<void> _ensureGoogle() {
+  _ensureGoogleConfiguredForPlatform();
+  return _googleInit ??= GoogleSignIn.instance.initialize(
+    clientId: _googleNativeClientId,
+    serverClientId: Config.googleWebClientId.isEmpty
+        ? null
+        : Config.googleWebClientId,
+  );
+}
 
 Future<SocialCredential?> googleCredential() async {
   if (!googleSignInAvailable) throw const SocialAuthException(_googleNeedsApp);

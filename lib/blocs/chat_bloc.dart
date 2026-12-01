@@ -174,8 +174,9 @@ String _contentOf(ChatMessage m) => contentOf(
 @visibleForTesting
 String titleFrom(String text, [List<ChatAttachment>? attachments]) {
   final t = text.trim().replaceAll(RegExp(r'\s+'), ' ');
-  if (t.isNotEmpty)
+  if (t.isNotEmpty) {
     return t.length > 48 ? '${t.substring(0, 47).trimRight()}…' : t;
+  }
   final a = (attachments == null || attachments.isEmpty)
       ? null
       : attachments.first;
@@ -370,8 +371,9 @@ class ChatBloc extends BaseBloc {
   Future<void> send(String text, [List<ChatAttachment>? attachments]) async {
     final words = text.trim();
     if ((words.isEmpty && (attachments == null || attachments.isEmpty)) ||
-        sending)
+        sending) {
       return;
+    }
     final now = _nowIso();
     final msg = ChatMessage(
       id: _uid(),

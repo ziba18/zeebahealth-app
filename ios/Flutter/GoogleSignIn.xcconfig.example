@@ -1,0 +1,9 @@
+// Copy to GoogleSignIn.xcconfig (gitignored) or generate it with:
+//   scripts/sync_google_signin_ios.sh
+// Values must match dart_defines.json. The URL scheme is the iOS client id reversed:
+//   123-abc.apps.googleusercontent.com
+//   → com.googleusercontent.apps.123-abc
+
+GOOGLE_IOS_CLIENT_ID=YOUR_IOS_CLIENT_ID.apps.googleusercontent.com
+GOOGLE_IOS_URL_SCHEME=com.googleusercontent.apps.YOUR_IOS_CLIENT_ID
+GOOGLE_WEB_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com

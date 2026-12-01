@@ -69,8 +69,9 @@ String recordSignature(RecordKind kind, RecordData d) {
     ('stopped', 'stoppedPrecision'),
     ('date', 'datePrecision'),
   ]) {
-    if (out.containsKey(date) && (out[date] == null || out[date] == ''))
+    if (out.containsKey(date) && (out[date] == null || out[date] == '')) {
       out.remove(prec);
+    }
   }
   final keys = out.keys.toList()..sort();
   return jsonEncode({for (final k in keys) k: out[k]});

@@ -1,5 +1,6 @@
-// Build-time settings. Pass with `--dart-define=NAME=value` (or `--dart-define-from-file=.env.json`),
-// the Flutter equivalent of the old EXPO_PUBLIC_* variables.
+// Build-time settings. Pass with `--dart-define=NAME=value` or
+// `--dart-define-from-file=dart_defines.json` (see dart_defines.json.example).
+// Flutter equivalent of the old EXPO_PUBLIC_* variables.
 import 'package:flutter/foundation.dart';
 
 class Config {
@@ -8,15 +9,22 @@ class Config {
     defaultValue: 'http://localhost:8000',
   );
 
-  // Google Sign-In OAuth client IDs from Google Cloud Console.
+  // Google Sign-In OAuth client IDs from Google Cloud Console (same roles as
+  // rn_legacy/constants/config.ts EXPO_PUBLIC_GOOGLE_*).
   // - webClientId is the Web OAuth client; the backend verifies ID tokens against this audience, so
   //   Google Sign-In must request it as the server client id even on iOS/Android.
-  // - iosClientId is the native client id; Android reads its client from google-services setup.
+  // - iosClientId / androidClientId are the native client IDs; required on each platform so Google
+  //   issues the device a token.
+  // On iOS also run scripts/sync_google_signin_ios.sh so Info.plist gets GIDClientID + the
+  // reversed URL scheme (without that, the Google SDK aborts the app on tap).
   static const googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
   );
   static const googleIosClientId = String.fromEnvironment(
     'GOOGLE_IOS_CLIENT_ID',
+  );
+  static const googleAndroidClientId = String.fromEnvironment(
+    'GOOGLE_ANDROID_CLIENT_ID',
   );
 }
 
