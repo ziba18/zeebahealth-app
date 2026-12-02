@@ -13,7 +13,7 @@ expo-env.d.ts
 # Native
 .kotlin/
 *.orig.*
-*.jks
+# *.jks
 *.p8
 *.p12
 *.key
@@ -69,5 +69,5 @@ android/.gradle/
 android/local.properties
 
 # Flutter build-time settings (may hold client ids)
-dart_defines.json
-ios/Flutter/GoogleSignIn.xcconfig
+# dart_defines.json
+# ios/Flutter/GoogleSignIn.xcconfig
