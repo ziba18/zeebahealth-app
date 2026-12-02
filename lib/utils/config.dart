@@ -36,6 +36,11 @@ class Config {
   static const revenueCatAndroidKey = String.fromEnvironment(
     'REVENUECAT_ANDROID_API_KEY',
   );
+
+  // One key for every platform, used when the platform's own key above is empty. This is where RevenueCat's
+  // Test Store key (test_…) goes while developing: it sells pretend products with no App Store or Play set-up.
+  // A test_ key is ignored in release builds (utils/platform/purchases.dart), so it can never ship.
+  static const revenueCatKey = String.fromEnvironment('REVENUECAT_API_KEY');
 }
 
 // Public legal pages, served by the backend (backend/app/routers/legal.py). The privacy URL

@@ -1,5 +1,4 @@
 // Port of rn_legacy/components/zeeba/kit-parts/layout.tsx.
-import 'dart:ui' show ImageFilter;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -322,41 +321,35 @@ class _KeyboardPad extends StatelessWidget {
       SizedBox(height: base + MediaQuery.viewInsetsOf(context).bottom);
 }
 
-/// The small centred title on a translucent bar (blurred on iOS / Android, solid canvas on web).
+/// The small centred title on a solid canvas bar with a hairline.
+///
+/// No blur: a BackdropFilter here re-blurred everything scrolling under it on every frame of every scroll, on
+/// every screen (the costliest paint in the app at 120 Hz), to tint a 44 pt strip over a near-white page. The
+/// tab bar dropped its blur for the same reason (shell/main_tab_bar.dart).
 class _NavBar extends StatelessWidget {
   const _NavBar({required this.title});
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final bar = DecoratedBox(
-      decoration: const BoxDecoration(
-        color: kIsWeb ? ZColors.canvas : ZColors.tabBarTranslucent,
-        border: Border(
-          bottom: BorderSide(color: ZColors.borderStrong, width: 0.5),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: ZColors.canvas,
+      border: Border(
+        bottom: BorderSide(color: ZColors.borderStrong, width: 0.5),
+      ),
+    ),
+    child: Center(
+      child: FractionallySizedBox(
+        widthFactor: 0.6,
+        child: Txt(
+          title,
+          variant: TxtVariant.headline,
+          maxLines: 1,
+          textAlign: TextAlign.center,
         ),
       ),
-      child: Center(
-        child: FractionallySizedBox(
-          widthFactor: 0.6,
-          child: Txt(
-            title,
-            variant: TxtVariant.headline,
-            maxLines: 1,
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ),
-    );
-    if (kIsWeb) return bar;
-    // A 44 pt strip: cheap enough to blur while scrolling.
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: bar,
-      ),
-    );
-  }
+    ),
+  );
 }
 
 /// Tab path → its visible title, so Profile's BackChevron can name the tab it came from.

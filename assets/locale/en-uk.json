@@ -123,7 +123,7 @@
   },
   "capture": {
     "prompt": "What’s been going on\nwith your body?",
-    "voice_unavailable": "Voice notes come with the App Store version. For now, tap the microphone on your keyboard to dictate.",
+    "voice_unavailable": "To speak your note, tap the microphone on your keyboard.",
     "speak_or_type": "Speak or type",
     "speak": "Speak",
     "type": "Type",
@@ -710,6 +710,8 @@
     "stop_before_start": "The stop date is before the start date.",
     "save": "Save",
     "add_to_save": "Add {need} to save.",
+    "add_more": "Add more, if you want",
+    "next_steps_short": "Next steps",
     "and": " and ",
     "need_name": "a name",
     "need_started": "when you started",
@@ -773,7 +775,10 @@
     "tab_today": "Today",
     "tab_evidence": "Evidence",
     "tab_doctor": "Doctor",
-    "offline": "No connection. Showing what is saved on this phone."
+    "offline": "No connection. Showing what is saved on this phone.",
+    "not_found_title": "That page isn’t here",
+    "not_found_message": "The link may be old, or the page may have moved.",
+    "not_found_home": "Go to the start"
   },
   "timeline": {
     "title": "Evidence",
@@ -1062,8 +1067,6 @@
     "current_until": "Your current period runs to {date}.",
     "current_no_end": "It has no end date.",
     "manage": "Manage or cancel",
-    "manage_detail_ios": "Opens your Apple subscriptions",
-    "manage_detail_android": "Opens your Google Play subscriptions",
     "price_one": "{price} a {unit}",
     "price_many": "{price} every {count} {units}",
     "price_once": "{price}, paid once",
@@ -1078,6 +1081,8 @@
     "units_week": "weeks",
     "units_month": "months",
     "units_year": "years",
+    "intro": "Prices, what’s included and how it renews are shown before you pay.",
+    "see_plans": "See plans",
     "subscribe": "Subscribe",
     "buy": "Buy",
     "subscribe_a11y": "Subscribe to {title}, {price}",

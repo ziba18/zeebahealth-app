@@ -86,6 +86,8 @@ Finder field(String label) => find.descendant(
 );
 
 Future<void> typeIn(WidgetTester tester, String label, String text) async {
+  // An optional question with no answer waits behind its "+ label" chip: ask for it first.
+  if (field(label).evaluate().isEmpty) await tapText(tester, label);
   await tester.ensureVisible(field(label));
   await tester.enterText(field(label), text);
   await settle(tester, frames: 3);

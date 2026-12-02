@@ -157,6 +157,45 @@ class SubscriptionBloc extends BaseBloc {
     }
   }
 
+  /// Opens RevenueCat's paywall. Like [buy], what she bought only counts once the server confirms it.
+  /// Returns null when the paywall could not be shown, so the view can fall back to the built-in list.
+  Future<PlusOutcome?> openPaywall() async {
+    final id = _userId;
+    if (!available || busy != null || id == null) return PlusOutcome.cancelled;
+    busy = 'paywall';
+    notify();
+    try {
+      final bool bought;
+      try {
+        await _store.signIn(id);
+        bought = await _store.showPaywall();
+      } catch (_) {
+        return null;
+      }
+      if (!bought) return PlusOutcome.cancelled;
+      await _confirm();
+      return isPlus ? PlusOutcome.active : PlusOutcome.notConfirmed;
+    } finally {
+      busy = null;
+      notify();
+    }
+  }
+
+  /// Opens RevenueCat's Customer Center, then re-reads the plan (she may have cancelled or changed it there).
+  /// False when it could not be shown: the view opens [manageUrl] instead.
+  Future<bool> openCustomerCenter() async {
+    final id = _userId;
+    if (!available || id == null) return false;
+    try {
+      await _store.signIn(id);
+      await _store.showCustomerCenter();
+    } catch (_) {
+      return false;
+    }
+    await _confirm();
+    return true;
+  }
+
   Future<PlusOutcome> restore() async {
     if (!available || busy != null || _userId == null) {
       return PlusOutcome.cancelled;

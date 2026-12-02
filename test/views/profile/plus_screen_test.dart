@@ -40,6 +40,11 @@ class _Store extends PurchasesPlatform {
       period: (3, 'month'),
     ),
   ];
+  // No RevenueCat paywall in a widget test: the screen falls back to its own list of the same products.
+  @override
+  Future<bool> showPaywall() async => throw StateError('no paywall');
+  @override
+  Future<void> showCustomerCenter() async => throw StateError('no centre');
   @override
   Future<bool> buy(PlanOption option) async => true;
   @override
@@ -78,9 +83,8 @@ void main() {
       locator<UserBloc>()
         ..session = 't'
         ..setUser(const AuthUser({'id': 'u1', 'email': 'her@example.com'}));
-      final bloc = locator<SubscriptionBloc>();
+      locator<SubscriptionBloc>();
       await Future<void>.delayed(const Duration(milliseconds: 30));
-      await bloc.loadOptions();
     });
     await pumpInApp(tester, const PlusScreen());
     await tester.runAsync(
@@ -93,6 +97,14 @@ void main() {
     'free plan: title, price per period, trial, renewal, restore and legal links',
     (tester) async {
       await open(tester, plan: 'free');
+      // The way in is one button; the paywall cannot open here, so the plans are listed on the page instead.
+      expect(find.text('See plans'), findsOneWidget);
+      expect(find.text('Subscribe'), findsNothing);
+      await tester.tap(find.text('See plans'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Words from the store listing.'), findsOneWidget);
       expect(find.text('£4.99 a month'), findsOneWidget);
       expect(find.text('Free for 7 days, then £4.99 a month.'), findsOneWidget);

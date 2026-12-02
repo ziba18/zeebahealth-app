@@ -225,7 +225,7 @@ void main() {
       );
       expect(
         find.text(
-          'Voice notes come with the App Store version. For now, tap the microphone on your keyboard to dictate.',
+          'To speak your note, tap the microphone on your keyboard.',
         ),
         findsOneWidget,
       );

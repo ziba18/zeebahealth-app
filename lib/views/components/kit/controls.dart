@@ -672,14 +672,23 @@ class _Bleed extends StatelessWidget {
 
 /// Soft "+ Add where" chip for empty fields on the noted card (never an error). 36 visual / 48 hit.
 class AddFieldChip extends StatelessWidget {
-  const AddFieldChip({super.key, required this.label, required this.onPressed});
+  const AddFieldChip({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.inline = false,
+  });
   final String label;
   final VoidCallback onPressed;
+
+  /// Takes only its own width, so several can sit side by side in a Wrap (the record forms' optional questions).
+  final bool inline;
 
   @override
   Widget build(BuildContext context) {
     return Align(
       alignment: AlignmentDirectional.centerStart,
+      widthFactor: inline ? 1 : null,
       child: PressSpring(
         onPressed: onPressed,
         scale: false,

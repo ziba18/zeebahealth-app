@@ -6,6 +6,8 @@
 // working links to the terms and the privacy policy; and there is a Restore purchases button.
 // The title, the description of what is included and the price all come from the store listing, so the app
 // makes no price or feature claim of its own: write those in App Store Connect / Play Console.
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -71,14 +73,33 @@ class PlusScreen extends StatefulWidget {
 }
 
 class _PlusScreenState extends State<PlusScreen> {
+  /// RevenueCat's paywall could not be shown: list the plans here instead (the same products and prices).
+  bool _listHere = false;
+
   @override
   void initState() {
     super.initState();
     final bloc = context.read<SubscriptionBloc>();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      bloc.refreshPlan();
-      bloc.loadOptions();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => bloc.refreshPlan());
+  }
+
+  /// The purchase screen is RevenueCat's paywall (designed in its dashboard).
+  Future<void> _seePlans() async {
+    final bloc = context.read<SubscriptionBloc>();
+    final outcome = await bloc.openPaywall();
+    if (!mounted) return;
+    if (outcome == null) {
+      setState(() => _listHere = true);
+      unawaited(bloc.loadOptions());
+      return;
+    }
+    _say(outcome);
+  }
+
+  /// Cancel or change the plan: RevenueCat's Customer Center, or the store's own page when that cannot open.
+  Future<void> _manage() async {
+    final bloc = context.read<SubscriptionBloc>();
+    if (!await bloc.openCustomerCenter()) await _open(bloc.manageUrl);
   }
 
   void _say(PlusOutcome outcome, {bool restoring = false}) {
@@ -141,15 +162,19 @@ class _PlusScreenState extends State<PlusScreen> {
               GroupRow(
                 icon: 'external-link',
                 label: 'plus.manage'.tr(),
-                detail:
-                    (_android
-                            ? 'plus.manage_detail_android'
-                            : 'plus.manage_detail_ios')
-                        .tr(),
                 chevron: false,
-                onPressed: () => _open(bloc.manageUrl),
+                onPressed: _manage,
               ),
             ],
+          ),
+        ] else if (!_listHere) ...[
+          Txt('plus.intro'.tr(), variant: TxtVariant.secondary),
+          const SizedBox(height: ZSpace.lg),
+          Button(
+            label: 'plus.see_plans'.tr(),
+            loading: busy == 'paywall',
+            disabled: busy != null && busy != 'paywall',
+            onPressed: _seePlans,
           ),
         ] else ...[
           if (loading && options.isEmpty)

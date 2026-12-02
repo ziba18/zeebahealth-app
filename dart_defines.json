@@ -3,5 +3,7 @@
   "GOOGLE_WEB_CLIENT_ID": "803449042490-s817ucvtsahd80stfng3isvv0efta0ku.apps.googleusercontent.com",
   "GOOGLE_IOS_CLIENT_ID": "1018190665932-81jbuon0dbemgocl5ja6u2padovsrlkv.apps.googleusercontent.com",
   "GOOGLE_ANDROID_CLIENT_ID": "1018190665932-s4ccch5dralp7snid8o2mutdnlu3kba1.apps.googleusercontent.com",
-  "SUPPORT_EMAIL": "zamaniziba18@gmail.com"
+  "SUPPORT_EMAIL": "zamaniziba18@gmail.com",
+  "SUBSCRIPTIONS_ENABLED": "1",
+  "REVENUECAT_API_KEY": "test_wKRWwsesbzoSZsTTQKCZjYqGxYA"
 }

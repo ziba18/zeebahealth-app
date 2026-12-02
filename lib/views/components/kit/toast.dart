@@ -14,8 +14,11 @@ import 'txt.dart';
 import 'wren.dart';
 
 class _ToastState {
-  const _ToastState(this.message, this.seq, this.mood);
+  const _ToastState(this.message, this.seq, this.mood, this.notice);
   final String message;
+
+  /// A plain notice (offline, could not check): grey with an "i", never the green tick of a save.
+  final bool notice;
 
   /// Bumps on every show so the same text shown twice still restarts the timer/animation.
   final int seq;
@@ -41,11 +44,24 @@ void _setToast(_ToastState? v) {
 
 /// Show the one app toast ("Saved. 13 notes ready for your doctor."). A new toast replaces the previous one.
 /// Auto-dismisses after 3 s (longer for long messages). System status only — never health content.
-void showToast(String message, {bool proud = false, WrenMood? mood}) {
+///
+/// [notice] is for news that is not a success ("No connection. Showing what is saved on this phone."): neutral
+/// colours, an information mark, and at least 6 s on screen so it is not missed.
+void showToast(
+  String message, {
+  bool proud = false,
+  WrenMood? mood,
+  bool notice = false,
+}) {
   _timer?.cancel();
   _seq++;
   _setToast(
-    _ToastState(message, _seq, mood ?? (proud ? WrenMood.proud : null)),
+    _ToastState(
+      message,
+      _seq,
+      notice ? null : mood ?? (proud ? WrenMood.proud : null),
+      notice,
+    ),
   );
   final view =
       PlatformDispatcher.instance.implicitView ??
@@ -55,13 +71,9 @@ void showToast(String message, {bool proud = false, WrenMood? mood}) {
       SemanticsService.sendAnnouncement(view, message, TextDirection.ltr),
     );
   // 3 s for the short "Saved." lines; longer messages stay ~70 ms per character so they can be read.
+  final least = notice ? 6000 : ZMotion.toast.inMilliseconds;
   final ms = message.length * 70;
-  _timer = Timer(
-    ms > ZMotion.toast.inMilliseconds
-        ? Duration(milliseconds: ms)
-        : ZMotion.toast,
-    dismissToast,
-  );
+  _timer = Timer(Duration(milliseconds: ms > least ? ms : least), dismissToast);
 }
 
 /// Hide the toast now. Sheets call this when they open so it never sits over them.
@@ -188,7 +200,7 @@ class _ToastWidgetState extends State<_Toast> with TickerProviderStateMixin {
                 ),
                 // Floats clear of the canvas (V28): its own shadow + a faint edge.
                 decoration: BoxDecoration(
-                  color: ZColors.savedTint,
+                  color: t.notice ? ZColors.sunken : ZColors.savedTint,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: ZColors.cardBorder),
                   boxShadow: ZShadows.toast,
@@ -198,10 +210,10 @@ class _ToastWidgetState extends State<_Toast> with TickerProviderStateMixin {
                     if (t.mood != null)
                       Wren(mood: t.mood!, size: 46, decorative: true)
                     else
-                      const ZIcon(
-                        'check-circle',
+                      ZIcon(
+                        t.notice ? 'info' : 'check-circle',
                         size: 22,
-                        color: ZColors.saved,
+                        color: t.notice ? ZColors.ink : ZColors.saved,
                       ),
                     const SizedBox(width: ZSpace.sm),
                     Expanded(
@@ -210,7 +222,7 @@ class _ToastWidgetState extends State<_Toast> with TickerProviderStateMixin {
                         style: ZFont.medium.copyWith(
                           fontSize: 15,
                           height: 20 / 15,
-                          color: ZColors.saved,
+                          color: t.notice ? ZColors.ink : ZColors.saved,
                         ),
                       ),
                     ),

@@ -30,6 +30,18 @@ class FakeStore extends PurchasesPlatform {
       buyResult ?? (throw StateError('store down'));
   @override
   Future<void> restore() async => restored = true;
+
+  /// true = bought in the paywall, false = closed it, null = the paywall could not be shown.
+  bool? paywallResult = true;
+  bool centreOpens = true;
+
+  @override
+  Future<bool> showPaywall() async =>
+      paywallResult ?? (throw StateError('no paywall'));
+  @override
+  Future<void> showCustomerCenter() async {
+    if (!centreOpens) throw StateError('no customer centre');
+  }
 }
 
 const monthly = PlanOption(
@@ -154,6 +166,38 @@ void main() {
     refreshFails = false;
     serverPlan = 'plus';
     expect(await bloc.restore(), PlusOutcome.active);
+  });
+
+  test('paywall: bought counts once the server confirms; closed changes nothing; not shown is null', () async {
+    final store = FakeStore();
+    final bloc = SubscriptionBloc(dm, user, store);
+    signIn();
+    await settle();
+
+    store.paywallResult = false;
+    expect(await bloc.openPaywall(), PlusOutcome.cancelled);
+    store.paywallResult = null;
+    expect(await bloc.openPaywall(), isNull);
+    store.paywallResult = true;
+    expect(await bloc.openPaywall(), PlusOutcome.notConfirmed);
+    expect(bloc.isPlus, isFalse);
+    serverPlan = 'plus';
+    expect(await bloc.openPaywall(), PlusOutcome.active);
+    expect(bloc.busy, isNull);
+  });
+
+  test('customer centre: the plan is read again afterwards; false when it cannot open', () async {
+    final store = FakeStore();
+    final bloc = SubscriptionBloc(dm, user, store);
+    signIn();
+    serverPlan = 'plus';
+    await settle();
+    expect(bloc.isPlus, isTrue);
+    serverPlan = 'free'; // she cancelled in the centre and the period has ended
+    expect(await bloc.openCustomerCenter(), isTrue);
+    expect(bloc.isPlus, isFalse);
+    store.centreOpens = false;
+    expect(await bloc.openCustomerCenter(), isFalse);
   });
 
   test('signing out forgets the plan and signs the store out', () async {

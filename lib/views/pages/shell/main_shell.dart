@@ -70,7 +70,7 @@ class _MainShellViewState extends State<_MainShellView> {
   void _onBloc() {
     if (_bloc.staleNoticeSeq == _seenStaleNotice) return;
     _seenStaleNotice = _bloc.staleNoticeSeq;
-    showToast('shell.offline'.tr());
+    showToast('shell.offline'.tr(), notice: true);
   }
 
   /// Land on the tab's ROOT, always (RN UX #6): a detail pushed into a tab from elsewhere (Today → an Evidence

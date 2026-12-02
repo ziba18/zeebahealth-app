@@ -177,11 +177,15 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
                 ],
               ),
             ),
-          switch (kind) {
-            RecordKind.medicine => const _MedicineFields(),
-            RecordKind.appointment => const _AppointmentFields(),
-            _ => const _HistoryFields(),
-          },
+          // Short form first: the optional questions she has not answered wait behind "+ ..." chips.
+          ChangeNotifierProvider(
+            create: (_) => _Reveal(),
+            child: switch (kind) {
+              RecordKind.medicine => const _MedicineFields(),
+              RecordKind.appointment => const _AppointmentFields(),
+              _ => const _HistoryFields(),
+            },
+          ),
           const SizedBox(height: ZSpace.xl),
           _SaveBlock(onSave: _save),
           if (kind == RecordKind.appointment && !isNew) ...[
@@ -318,8 +322,11 @@ class _Urgent extends StatelessWidget {
 
 /// The urgent line above the group (it renders nothing for ordinary text, and then takes no space).
 class _WithUrgent extends StatelessWidget {
-  const _WithUrgent({required this.fields});
+  const _WithUrgent({required this.fields, this.more = const []});
   final List<Widget> fields;
+
+  /// The optional questions still tucked away: (key, label). Shown as "+ label" chips under the group.
+  final List<(String, String)> more;
 
   @override
   Widget build(BuildContext context) {
@@ -331,8 +338,50 @@ class _WithUrgent extends StatelessWidget {
       children: [
         if (urgent) const _Urgent(),
         FieldGroup(children: fields),
+        if (more.isNotEmpty) ...[
+          GroupFooter('records.add_more'.tr(), top: ZSpace.md),
+          Padding(
+            padding: const EdgeInsets.only(top: ZSpace.xxs),
+            child: Semantics(
+              container: true,
+              label: 'records.add_more'.tr(),
+              child: Wrap(
+                spacing: ZSpace.xs,
+                children: [
+                  for (final (key, label) in more)
+                    AddFieldChip(
+                      inline: true,
+                      label: label,
+                      onPressed: () => context.read<_Reveal>().show(key),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ],
     );
+  }
+}
+
+/// Which optional questions are on screen. A question with an answer is always shown; an empty one waits
+/// behind its chip until she asks for it, and then stays for the rest of the visit (even if she clears it).
+class _Reveal extends ChangeNotifier {
+  final _shown = <String>{};
+
+  /// The question she just asked for: its text box takes the keyboard.
+  String? just;
+
+  /// True when [key] should be drawn. [filled] = it already holds an answer.
+  bool has(String key, {required bool filled}) {
+    if (filled) _shown.add(key);
+    return _shown.contains(key);
+  }
+
+  void show(String key) {
+    _shown.add(key);
+    just = key;
+    notifyListeners();
   }
 }
 
@@ -363,7 +412,22 @@ class _MedicineFields extends StatelessWidget {
     final happened = _sel<MedicineData, String>(context, (d) => d.happened);
     // Only read when the field first builds: an existing record with no stop date opens on "Still using".
     final initiallyOngoing = !isNew && stopped.isEmpty;
+    final reveal = context.watch<_Reveal>();
+    final showDose = reveal.has('dose', filled: dose.isNotEmpty);
+    // A saved treatment keeps its "Still using" answer in view; a new one asks only when she wants to say.
+    final showStopped = reveal.has(
+      'stopped',
+      filled: !isNew || stopped.isNotEmpty,
+    );
+    final showSide = reveal.has('side', filled: sideEffects.isNotEmpty);
+    final showNoticed = reveal.has('noticed', filled: happened.isNotEmpty);
     return _WithUrgent(
+      more: [
+        if (!showDose) ('dose', 'records.dose'.tr()),
+        if (!showStopped) ('stopped', 'records.stopped'.tr()),
+        if (!showSide) ('side', 'records.side_effects'.tr()),
+        if (!showNoticed) ('noticed', 'records.noticed'.tr()),
+      ],
       fields: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -386,12 +450,14 @@ class _MedicineFields extends StatelessWidget {
           value: name,
           onChanged: (v) => _edit<MedicineData>(context, (d) => d.name = v),
         ),
-        ZTextField(
-          label: 'records.dose'.tr(),
-          optional: true,
-          value: dose,
-          onChanged: (v) => _edit<MedicineData>(context, (d) => d.dose = v),
-        ),
+        if (showDose)
+          ZTextField(
+            label: 'records.dose'.tr(),
+            optional: true,
+            autofocus: reveal.just == 'dose',
+            value: dose,
+            onChanged: (v) => _edit<MedicineData>(context, (d) => d.dose = v),
+          ),
         RecordDateField(
           label: 'records.started'.tr(),
           value: started,
@@ -403,23 +469,24 @@ class _MedicineFields extends StatelessWidget {
               ..startedPrecision = p,
           ),
         ),
-        RecordDateField(
-          label: 'records.stopped'.tr(),
-          optional: true,
-          ongoingLabel: 'records.still_using'.tr(),
-          initiallyOngoing: initiallyOngoing,
-          value: stopped,
-          precision: stoppedPrecision,
-          min: started.isNotEmpty && startedPrecision == 'exact'
-              ? started
-              : null,
-          onChanged: (v, p) => _edit<MedicineData>(
-            context,
-            (d) => d
-              ..stopped = v
-              ..stoppedPrecision = p,
+        if (showStopped)
+          RecordDateField(
+            label: 'records.stopped'.tr(),
+            optional: true,
+            ongoingLabel: 'records.still_using'.tr(),
+            initiallyOngoing: initiallyOngoing,
+            value: stopped,
+            precision: stoppedPrecision,
+            min: started.isNotEmpty && startedPrecision == 'exact'
+                ? started
+                : null,
+            onChanged: (v, p) => _edit<MedicineData>(
+              context,
+              (d) => d
+                ..stopped = v
+                ..stoppedPrecision = p,
+            ),
           ),
-        ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -434,22 +501,27 @@ class _MedicineFields extends StatelessWidget {
             ),
           ],
         ),
-        ZTextField(
-          label: 'records.side_effects'.tr(),
-          optional: true,
-          hint: 'records.own_words'.tr(),
-          multiline: true,
-          value: sideEffects,
-          onChanged: (v) =>
-              _edit<MedicineData>(context, (d) => d.sideEffects = v),
-        ),
-        ZTextField(
-          label: 'records.noticed'.tr(),
-          hint: 'records.own_words'.tr(),
-          multiline: true,
-          value: happened,
-          onChanged: (v) => _edit<MedicineData>(context, (d) => d.happened = v),
-        ),
+        if (showSide)
+          ZTextField(
+            label: 'records.side_effects'.tr(),
+            optional: true,
+            autofocus: reveal.just == 'side',
+            hint: 'records.own_words'.tr(),
+            multiline: true,
+            value: sideEffects,
+            onChanged: (v) =>
+                _edit<MedicineData>(context, (d) => d.sideEffects = v),
+          ),
+        if (showNoticed)
+          ZTextField(
+            label: 'records.noticed'.tr(),
+            autofocus: reveal.just == 'noticed',
+            hint: 'records.own_words'.tr(),
+            multiline: true,
+            value: happened,
+            onChanged: (v) =>
+                _edit<MedicineData>(context, (d) => d.happened = v),
+          ),
       ],
     );
   }
@@ -493,8 +565,22 @@ class _AppointmentFields extends StatelessWidget {
         tests.trim().isNotEmpty ||
         next.trim().isNotEmpty ||
         outcomeList.isNotEmpty;
+    final after = !ahead || hasAfter;
+    final reveal = context.watch<_Reveal>();
+    final showWho = reveal.has('who', filled: who.isNotEmpty);
+    final showNotes = reveal.has('notes', filled: notes.isNotEmpty);
+    final showSaid = reveal.has('said', filled: said.isNotEmpty);
+    final showTests = reveal.has('tests', filled: tests.isNotEmpty);
+    final showNext = reveal.has('next', filled: next.isNotEmpty);
 
     return _WithUrgent(
+      more: [
+        if (!showWho) ('who', 'records.name_place'.tr()),
+        if (after && !showSaid) ('said', 'records.what_said'.tr()),
+        if (after && !showTests) ('tests', 'records.tests'.tr()),
+        if (after && !showNext) ('next', 'records.next_steps_short'.tr()),
+        if (!showNotes) ('notes', 'records.anything_else'.tr()),
+      ],
       fields: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -511,13 +597,15 @@ class _AppointmentFields extends StatelessWidget {
             ),
           ],
         ),
-        ZTextField(
-          label: 'records.name_place'.tr(),
-          optional: true,
-          hint: 'records.name_place_hint'.tr(),
-          value: who,
-          onChanged: (v) => _edit<AppointmentData>(context, (d) => d.who = v),
-        ),
+        if (showWho)
+          ZTextField(
+            label: 'records.name_place'.tr(),
+            optional: true,
+            autofocus: reveal.just == 'who',
+            hint: 'records.name_place_hint'.tr(),
+            value: who,
+            onChanged: (v) => _edit<AppointmentData>(context, (d) => d.who = v),
+          ),
         RecordDateField(
           label: 'records.date'.tr(),
           allowFuture: true,
@@ -537,21 +625,23 @@ class _AppointmentFields extends StatelessWidget {
           value: why,
           onChanged: (v) => _edit<AppointmentData>(context, (d) => d.why = v),
         ),
-        if (!ahead || hasAfter) ...[
+        if (after) ...[
           Txt(
             'records.after'.tr(),
             variant: TxtVariant.groupLabel,
             header: true,
           ),
-          ZTextField(
-            label: 'records.what_said'.tr(),
-            optional: true,
-            hint: 'records.own_words'.tr(),
-            multiline: true,
-            value: said,
-            onChanged: (v) =>
-                _edit<AppointmentData>(context, (d) => d.said = v),
-          ),
+          if (showSaid)
+            ZTextField(
+              label: 'records.what_said'.tr(),
+              optional: true,
+              autofocus: reveal.just == 'said',
+              hint: 'records.own_words'.tr(),
+              multiline: true,
+              value: said,
+              onChanged: (v) =>
+                  _edit<AppointmentData>(context, (d) => d.said = v),
+            ),
           ZTextField(
             label: 'records.they_said'.tr(),
             hint: 'records.own_words'.tr(),
@@ -575,30 +665,37 @@ class _AppointmentFields extends StatelessWidget {
               ),
             ],
           ),
-          ZTextField(
-            label: 'records.tests'.tr(),
-            optional: true,
-            multiline: true,
-            value: tests,
-            onChanged: (v) =>
-                _edit<AppointmentData>(context, (d) => d.tests = v),
-          ),
-          ZTextField(
-            label: 'records.next_steps'.tr(),
-            optional: true,
-            multiline: true,
-            value: next,
-            onChanged: (v) =>
-                _edit<AppointmentData>(context, (d) => d.next = v),
-          ),
+          if (showTests)
+            ZTextField(
+              label: 'records.tests'.tr(),
+              optional: true,
+              autofocus: reveal.just == 'tests',
+              multiline: true,
+              value: tests,
+              onChanged: (v) =>
+                  _edit<AppointmentData>(context, (d) => d.tests = v),
+            ),
+          if (showNext)
+            ZTextField(
+              label: 'records.next_steps'.tr(),
+              optional: true,
+              autofocus: reveal.just == 'next',
+              multiline: true,
+              value: next,
+              onChanged: (v) =>
+                  _edit<AppointmentData>(context, (d) => d.next = v),
+            ),
         ],
-        ZTextField(
-          label: 'records.anything_else'.tr(),
-          optional: true,
-          multiline: true,
-          value: notes,
-          onChanged: (v) => _edit<AppointmentData>(context, (d) => d.notes = v),
-        ),
+        if (showNotes)
+          ZTextField(
+            label: 'records.anything_else'.tr(),
+            optional: true,
+            autofocus: reveal.just == 'notes',
+            multiline: true,
+            value: notes,
+            onChanged: (v) =>
+                _edit<AppointmentData>(context, (d) => d.notes = v),
+          ),
       ],
     );
   }
@@ -618,7 +715,14 @@ class _HistoryFields extends StatelessWidget {
     final told = _sel<HistoryData, String>(context, (d) => d.told);
     final done = _sel<HistoryData, String>(context, (d) => d.done);
     final result = _sel<HistoryData, String>(context, (d) => d.result);
+    final reveal = context.watch<_Reveal>();
+    final showDone = reveal.has('done', filled: done.isNotEmpty);
+    final showResult = reveal.has('result', filled: result.isNotEmpty);
     return _WithUrgent(
+      more: [
+        if (!showDone) ('done', 'records.done'.tr()),
+        if (!showResult) ('result', 'records.result'.tr()),
+      ],
       fields: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -652,21 +756,25 @@ class _HistoryFields extends StatelessWidget {
           value: told,
           onChanged: (v) => _edit<HistoryData>(context, (d) => d.told = v),
         ),
-        ZTextField(
-          label: 'records.done'.tr(),
-          optional: true,
-          multiline: true,
-          value: done,
-          onChanged: (v) => _edit<HistoryData>(context, (d) => d.done = v),
-        ),
-        ZTextField(
-          label: 'records.result'.tr(),
-          optional: true,
-          hint: 'records.result_hint'.tr(),
-          multiline: true,
-          value: result,
-          onChanged: (v) => _edit<HistoryData>(context, (d) => d.result = v),
-        ),
+        if (showDone)
+          ZTextField(
+            label: 'records.done'.tr(),
+            optional: true,
+            autofocus: reveal.just == 'done',
+            multiline: true,
+            value: done,
+            onChanged: (v) => _edit<HistoryData>(context, (d) => d.done = v),
+          ),
+        if (showResult)
+          ZTextField(
+            label: 'records.result'.tr(),
+            optional: true,
+            autofocus: reveal.just == 'result',
+            hint: 'records.result_hint'.tr(),
+            multiline: true,
+            value: result,
+            onChanged: (v) => _edit<HistoryData>(context, (d) => d.result = v),
+          ),
       ],
     );
   }

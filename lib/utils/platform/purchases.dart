@@ -9,6 +9,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 
 import '../config.dart';
 
@@ -67,11 +68,18 @@ class PlanOption {
 class PurchasesPlatform {
   PurchasesPlatform();
 
-  String get _apiKey => switch (defaultTargetPlatform) {
-    TargetPlatform.iOS => Config.revenueCatIosKey,
-    TargetPlatform.android => Config.revenueCatAndroidKey,
-    _ => '',
-  };
+  String get _apiKey {
+    final own = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => Config.revenueCatIosKey,
+      TargetPlatform.android => Config.revenueCatAndroidKey,
+      _ => null,
+    };
+    if (own == null) return ''; // not a phone
+    final key = own.isNotEmpty ? own : Config.revenueCatKey;
+    // The Test Store sells pretend products: never in a build that real people install.
+    if (kReleaseMode && key.startsWith('test_')) return '';
+    return key;
+  }
 
   /// True when this build can sell the plan: the switch is on, this is a phone, and its store key is set.
   bool get available => subscriptionsEnabled && !kIsWeb && _apiKey.isNotEmpty;
@@ -155,6 +163,27 @@ class PurchasesPlatform {
       }
       rethrow;
     }
+  }
+
+  /// RevenueCat's own paywall for the current offering (designed in its dashboard: Tools → Paywalls; with none
+  /// designed it shows a default one). True when she bought or restored, false when she closed it. Throws when
+  /// the paywall could not be shown at all, so the caller can fall back to the built-in list.
+  Future<bool> showPaywall() async {
+    if (_signedInAs == null) throw StateError('Store not started');
+    final result = await RevenueCatUI.presentPaywall(displayCloseButton: true);
+    return switch (result) {
+      PaywallResult.purchased || PaywallResult.restored => true,
+      PaywallResult.cancelled => false,
+      PaywallResult.notPresented ||
+      PaywallResult.error => throw StateError('Paywall not shown'),
+    };
+  }
+
+  /// RevenueCat's Customer Center: cancel, change plan, ask for a refund, restore. Throws when it cannot be
+  /// shown (the caller then opens the store's own subscriptions page).
+  Future<void> showCustomerCenter() async {
+    if (_signedInAs == null) throw StateError('Store not started');
+    await RevenueCatUI.presentCustomerCenter();
   }
 
   /// Ask the store what this Apple ID / Google account already owns.

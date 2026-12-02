@@ -17,6 +17,11 @@ Finder _input(String label) => find.descendant(
 );
 
 Future<void> _type(WidgetTester tester, String label, String text) async {
+  // An optional question with no answer waits behind its "+ label" chip: ask for it first.
+  if (find.byType(EditableText).evaluate().isEmpty ||
+      _input(label).evaluate().isEmpty) {
+    await tapIn(tester, find.text(label));
+  }
   final f = _input(label);
   await tester.ensureVisible(f);
   await tester.enterText(f, text);
@@ -113,6 +118,12 @@ void main() {
         find.text('Add a name and when you started to save.'),
         findsOneWidget,
       );
+      // A new treatment opens short: the start date only. Dose, Stopped, Side effects and What I noticed wait
+      // behind their chips.
+      expect(find.text('Not set yet'), findsOneWidget);
+      expect(find.text('Add more, if you want'), findsOneWidget);
+      expect(find.text('Dose · Optional'), findsNothing);
+      await tapIn(tester, find.text('Stopped'));
       expect(find.text('Not set yet'), findsNWidgets(2));
 
       await _type(tester, 'Name', ' Naproxen ');
