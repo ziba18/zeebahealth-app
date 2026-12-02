@@ -25,8 +25,9 @@ Settings as read on 30 Nov 2026:
 | Access | public (`allUsers` may invoke) |
 
 Variables set on the service (names only): `DATABASE_URL`, `SECRET_KEY`, `GOOGLE_WEB_CLIENT_ID`,
-`APPLE_ALLOW_EXPO_GO`, `LLM_API_KEY`, `BASKET_SUPABASE_SECRET_KEY`, `BASKET_GOOGLE_WEB_CLIENT_ID`.
-Not yet set: `RESEND_API_KEY`, `REVENUECAT_API_KEY`, `REVENUECAT_WEBHOOK_SECRET`.
+`APPLE_ALLOW_EXPO_GO`, `LLM_API_KEY`, `BASKET_SUPABASE_SECRET_KEY`, `BASKET_GOOGLE_WEB_CLIENT_ID`, `REVENUECAT_API_KEY`,
+`REVENUECAT_WEBHOOK_SECRET` (both set 2 Dec 2026).
+Not yet set: `RESEND_API_KEY`.
 
 **Before launch:** remove `APPLE_ALLOW_EXPO_GO` (it lets Expo Go sign in with Apple, for testing only).
 

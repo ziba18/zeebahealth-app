@@ -46,7 +46,8 @@ def fetch_entitlement(user_id: str) -> dict | None:
         )
     except httpx.HTTPError:
         raise BillingUnavailable("Could not reach the payment service")
-    if res.status_code != 200:
+    # 201 = RevenueCat had no record of this id and made an empty one: a valid "holds nothing" answer.
+    if res.status_code not in (200, 201):
         raise BillingUnavailable(f"The payment service answered {res.status_code}")
     try:
         held = res.json()["subscriber"]["entitlements"].get(settings.revenuecat_entitlement)
