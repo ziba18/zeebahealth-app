@@ -21,6 +21,7 @@ import '../views/pages/onboarding/ready_screen.dart';
 import '../views/pages/onboarding/reminders_screen.dart';
 import '../views/pages/profile/edit_profile_screen.dart';
 import '../views/pages/profile/friends_screen.dart';
+import '../views/pages/profile/pictures_screen.dart';
 import '../views/pages/profile/plus_screen.dart';
 import '../views/pages/profile/profile_screen.dart';
 import '../views/pages/profile/record_detail_screen.dart';
@@ -132,6 +133,7 @@ List<RouteBase> get appRoutes => [
               _r('edit-profile', (_) => const EditProfileScreen()),
               _r('friends', (_) => const FriendsScreen()),
               _r('settings', (_) => const SettingsScreen()),
+              _r('pictures', (_) => const PicturesScreen()),
               // The paid plan: no such page in a build that does not sell it.
               if (subscriptionsEnabled) _r('plus', (_) => const PlusScreen()),
               _r(

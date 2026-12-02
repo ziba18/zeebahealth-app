@@ -24,6 +24,7 @@ import 'locator/guide_blocs.dart';
 import 'locator/timeline_blocs.dart';
 import 'locator/doctor_blocs.dart';
 import 'locator/profile_blocs.dart';
+import 'platform/milestone_card.dart';
 import 'platform/notifications.dart';
 import 'platform/purchases.dart';
 import 'platform/shared_pdf.dart';
@@ -56,6 +57,8 @@ class GetItLocator {
       )
       ..registerLazySingleton<ChatBloc>(() => ChatBloc(dataManager))
       ..registerLazySingleton<CaptureBloc>(() => CaptureBloc(dataManager))
+      // The share sheet for a milestone picture (tests register a fake in its place).
+      ..registerLazySingleton<MilestoneSharer>(() => const MilestoneSharer())
       // The store behind the paid plan (tests register a fake in its place).
       ..registerLazySingleton<PurchasesPlatform>(() => PurchasesPlatform())
       ..registerLazySingleton<SubscriptionBloc>(

@@ -494,6 +494,13 @@ class _ToolsGroup extends StatelessWidget {
             ).toString(),
           ),
         ),
+        // Designs her record unlocks as it grows (the count of days and the brand only, never what she recorded).
+        GroupRow(
+          icon: 'image',
+          label: 'guide.pictures_title'.tr(),
+          detail: 'guide.pictures_detail'.tr(),
+          onPressed: () => context.push(Routes.pictures),
+        ),
       ],
     );
   }

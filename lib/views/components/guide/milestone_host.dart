@@ -20,8 +20,11 @@ import '../../../blocs/milestones_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
+import '../../../utils/locator.dart';
 import '../../../utils/platform/haptics.dart';
+import '../../../utils/platform/milestone_card.dart';
 import '../kit/kit.dart';
+import 'milestone_pictures.dart';
 
 /// After a save: let the chip land and the toast be read before anything else takes the screen.
 const _afterSave = Duration(milliseconds: 1300);
@@ -185,15 +188,40 @@ class _MilestoneHostState extends State<MilestoneHost>
   }
 }
 
-class _Card extends StatelessWidget {
+class _Card extends StatefulWidget {
   const _Card({required this.id, required this.onClose});
   final MilestoneId id;
   final void Function({bool openReport}) onClose;
 
   @override
+  State<_Card> createState() => _CardState();
+}
+
+class _CardState extends State<_Card> {
+  bool _sharing = false;
+
+  MilestoneId get id => widget.id;
+  void Function({bool openReport}) get onClose => widget.onClose;
+
+  /// A picture of the number of days and the brand: nothing she recorded. The celebration stays open, so she
+  /// comes back to it from the share sheet.
+  Future<void> _share(int days, MilestoneCardStyle style) async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    await shareMilestonePicture(context, days, style);
+    if (mounted) setState(() => _sharing = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final days = context.select((MilestonesBloc b) => b.days);
     final copy = milestoneCopy(id, days);
+    // The newest design her record has unlocked; this milestone may be the one that unlocked it.
+    final style = newestCardStyle(days);
+    final canShare =
+        copy.share && style != null && locator<MilestoneSharer>().available;
+    final justUnlocked =
+        canShare && milestoneCardLevels.any((l) => l.days == copy.count);
     return Semantics(
       liveRegion: true,
       scopesRoute: true,
@@ -221,7 +249,11 @@ class _Card extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Wren(mood: WrenMood.proud, size: 148, decorative: true),
+              Wren(
+                mood: WrenMood.proud,
+                size: canShare ? 96 : 148,
+                decorative: true,
+              ),
               if (copy.count != null) ...[
                 const SizedBox(height: ZSpace.sm),
                 Semantics(
@@ -266,6 +298,20 @@ class _Card extends StatelessWidget {
               ],
               const SizedBox(height: ZSpace.sm),
               Txt(copy.line, color: ZColors.ink2, textAlign: TextAlign.center),
+              if (canShare) ...[
+                const SizedBox(height: ZSpace.md),
+                SizedBox(
+                  width: 132,
+                  child: MilestonePicture(days: days, style: style),
+                ),
+                const SizedBox(height: ZSpace.xs),
+                Txt(
+                  (justUnlocked ? 'guide.picture_new' : 'guide.picture_yours')
+                      .tr(),
+                  variant: TxtVariant.secondary,
+                  textAlign: TextAlign.center,
+                ),
+              ],
               const SizedBox(height: ZSpace.sm + ZSpace.sm),
               if (copy.openReport) ...[
                 SizedBox(
@@ -285,14 +331,40 @@ class _Card extends StatelessWidget {
                     onPressed: () => onClose(),
                   ),
                 ),
-              ] else
+              ] else ...[
+                if (canShare) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: Button(
+                      label: 'guide.share'.tr(),
+                      icon: 'share-2',
+                      loading: _sharing,
+                      semanticsHint: 'guide.share_hint'.tr(),
+                      onPressed: () => _share(days, style),
+                    ),
+                  ),
+                  const SizedBox(height: ZSpace.xs),
+                ],
                 SizedBox(
                   width: double.infinity,
                   child: Button(
                     label: 'guide.carry_on'.tr(),
+                    variant: canShare
+                        ? ButtonVariant.secondary
+                        : ButtonVariant.primary,
                     onPressed: () => onClose(),
                   ),
                 ),
+                if (canShare) ...[
+                  const SizedBox(height: ZSpace.xs),
+                  Txt(
+                    'guide.share_note'.tr(),
+                    variant: TxtVariant.caption,
+                    color: ZColors.ink2,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
             ],
           ),
         ),

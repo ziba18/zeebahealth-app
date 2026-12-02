@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import 'package:zeebahealth/blocs/milestones_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/utils/platform/milestone_card.dart';
 import 'package:zeebahealth/views/components/guide/milestone_host.dart';
 
 import '../../support/app_harness.dart';
@@ -22,6 +25,33 @@ class _Host extends StatelessWidget {
     data: MediaQuery.of(context).copyWith(disableAnimations: true),
     child: const Stack(children: [SizedBox.expand(), MilestoneHost()]),
   );
+}
+
+class _FakeSharer extends MilestoneSharer {
+  final shared = <MilestoneCardText>[];
+  final messages = <String>[];
+
+  @override
+  bool get available => true;
+  final styles = <MilestoneCardStyle>[];
+
+  @override
+  Future<Uint8List?> preview(
+    MilestoneCardText text,
+    MilestoneCardStyle style, {
+    int width = 432,
+  }) async => null;
+  @override
+  Future<void> share(
+    MilestoneCardText text, {
+    MilestoneCardStyle style = MilestoneCardStyle.neutral,
+    required String message,
+    Rect? sharePositionOrigin,
+  }) async {
+    shared.add(text);
+    styles.add(style);
+    messages.add(message);
+  }
 }
 
 void main() {
@@ -162,7 +192,62 @@ void main() {
     expect(find.text('days on your record'), findsOneWidget);
     expect(find.text('Your record now holds 3 dated days.'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
+    // Three days is too small a number to offer sharing.
+    expect(find.text('Share'), findsNothing);
   });
+
+  testWidgets(
+    'at 7 days she can share a picture of the number; the celebration stays open',
+    (tester) async {
+      // A phone-sized screen: on the 600-point test default the "Saved" toast covers the card's buttons.
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      serverNotes = [];
+      await tester.runAsync(() => setUpTestApp(adapter: server()));
+      final sharer = _FakeSharer();
+      await locator.unregister<MilestoneSharer>();
+      locator.registerSingleton<MilestoneSharer>(sharer);
+      serverNotes.addAll([
+        for (var i = 1; i <= 6; i++)
+          {
+            'id': 'd$i',
+            'kind': 'symptom',
+            'data': {'date': '2026-01-0$i', 'words': 'x'},
+            'created_at': 'now',
+          },
+      ]);
+      await tester.runAsync(() async {
+        await locator<RecordsBloc>().load('u1');
+        await locator<MilestonesBloc>().idle;
+      });
+      await pumpInApp(tester, const _Host());
+      await addNote(tester);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('7'), findsOneWidget);
+      expect(
+        find.text(
+          'The picture shows the number of days and nothing you’ve recorded.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
+      expect(sharer.shared.single.days, 7);
+      expect(
+        sharer.styles.single,
+        MilestoneCardStyle.neutral,
+      ); // the 7-day design
+      expect(find.text('New picture unlocked'), findsOneWidget);
+      expect(sharer.shared.single.label, 'days on my record');
+      expect(sharer.shared.single.brand, 'Zeeba Health');
+      expect(sharer.messages.single, '7 days on my record with Zeeba Health.');
+      expect(find.text('Carry on'), findsOneWidget);
+    },
+  );
 
   testWidgets('a hard day (8 or worse) is never celebrated on the spot', (
     tester,

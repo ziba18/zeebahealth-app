@@ -1,6 +1,7 @@
 // Port of the pure part of rn_legacy/lib/milestones.ts.
 // Milestones of the record (11 Nov 2026). The only thing the app ever celebrates is the record itself growing:
-// first entry, 3, 7, 14 and 28 days on the record, and the first report shared. Each one is celebrated once.
+// first entry, 3, 7, 14, 28, 60 and 90 days on the record, and the first report shared. Each one is celebrated
+// once. From 7 days on she can share a picture of the number (the count and the brand only, never what she recorded).
 //
 // Rules (scratchpad research, gamification.md §6 — and the brief):
 //   - No streaks. The number is a total that only goes up; a gap is never shown or counted against her.
@@ -23,7 +24,8 @@ import 'tour.dart' show previewParam;
 
 const milestonesPrefKey = 'zeeba.milestones';
 
-enum MilestoneId { first, days3, days7, days14, days28, shared }
+// Saved by name, so new ones can be added anywhere; never rename one.
+enum MilestoneId { first, days3, days7, days14, days28, days60, days90, shared }
 
 MilestoneId? _idOf(Object? v) {
   for (final m in MilestoneId.values) {
@@ -37,7 +39,13 @@ const dayMilestones = <({MilestoneId id, int days})>[
   (id: MilestoneId.days7, days: 7),
   (id: MilestoneId.days14, days: 14),
   (id: MilestoneId.days28, days: 28),
+  (id: MilestoneId.days60, days: 60),
+  (id: MilestoneId.days90, days: 90),
 ];
+
+/// From this many days the celebration offers "Share" (a picture of the number). Below it the number is too
+/// small to be worth showing anyone.
+const shareFromDays = 7;
 
 /// A day at this number or above is a hard day: warmth, never confetti.
 const hardDayFrom = 8;
@@ -317,12 +325,16 @@ class MilestoneCopy {
 
   /// The early win: a button that opens the report.
   final bool openReport;
+
+  /// Offer "Share" (a picture of the number of days, nothing else).
+  final bool share;
   const MilestoneCopy({
     this.count,
     this.countLabel,
     this.title,
     required this.line,
     this.openReport = false,
+    this.share = false,
   });
 }
 
@@ -350,5 +362,6 @@ MilestoneCopy milestoneCopy(MilestoneId id, int days) {
     count: days,
     countLabel: days == 1 ? 'day on your record' : 'days on your record',
     line: 'Your record now holds ${_dayWord(days)}.',
+    share: days >= shareFromDays,
   );
 }
