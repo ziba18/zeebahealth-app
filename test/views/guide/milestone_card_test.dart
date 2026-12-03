@@ -18,9 +18,11 @@ void main() {
   test(
     'each level unlocks one more design, worked out from the count alone',
     () {
-      expect(unlockedCardStyles(6), isEmpty);
-      expect(newestCardStyle(6), isNull);
-      expect(unlockedCardStyles(7), [MilestoneCardStyle.neutral]);
+      expect(unlockedCardStyles(2), isEmpty);
+      expect(newestCardStyle(2), isNull);
+      expect(unlockedCardStyles(3), [MilestoneCardStyle.outline]);
+      expect(newestCardStyle(5), MilestoneCardStyle.soft);
+      expect(newestCardStyle(7), MilestoneCardStyle.neutral);
       expect(newestCardStyle(27), MilestoneCardStyle.ink);
       expect(newestCardStyle(28), MilestoneCardStyle.stamp);
       expect(newestCardStyle(60), MilestoneCardStyle.wren);
@@ -73,8 +75,9 @@ void main() {
     }
   });
 
-  test('Share is offered from 7 days on, and never for the first entry or the first report', () {
-    expect(milestoneCopy(MilestoneId.days3, 3).share, isFalse);
+  test('Share is offered from 3 days on, and never for the first entry or the first report', () {
+    expect(milestoneCopy(MilestoneId.days3, 3).share, isTrue);
+    expect(milestoneCopy(MilestoneId.days5, 5).share, isTrue);
     expect(milestoneCopy(MilestoneId.days7, 7).share, isTrue);
     expect(milestoneCopy(MilestoneId.days90, 90).share, isTrue);
     expect(milestoneCopy(MilestoneId.first, 1).share, isFalse);
@@ -82,7 +85,7 @@ void main() {
   });
 
   test('60 and 90 days are milestones; an old saved block without them still reads', () {
-    expect(dayMilestones.map((m) => m.days), [3, 7, 14, 28, 60, 90]);
+    expect(dayMilestones.map((m) => m.days), [3, 5, 7, 14, 28, 60, 90]);
     final saved = Saved.fromJson({
       'done': {'days28': '2026-11-01T00:00:00Z'},
       'held': <Object>[],

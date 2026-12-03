@@ -192,8 +192,9 @@ void main() {
     expect(find.text('days on your record'), findsOneWidget);
     expect(find.text('Your record now holds 3 dated days.'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
-    // Three days is too small a number to offer sharing.
-    expect(find.text('Share'), findsNothing);
+    // Three days unlocks the first picture.
+    expect(find.text('Share'), findsOneWidget);
+    expect(find.text('New picture unlocked'), findsOneWidget);
   });
 
   testWidgets(

@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
@@ -66,6 +70,40 @@ void main() {
     b.dispose();
   });
 
+  // A network that drops the connection without a word: the request never finishes on its own.
+  for (final copy in [true, false]) {
+    test(
+      'the server never answers at launch (${copy ? 'with' : 'no'} phone copy): '
+      'the opening screen still ends',
+      () async {
+        await start(
+          secure: {'zeeba_access_token': 't', 'zeeba_refresh_token': 'r'},
+          server: (_) => const Reply(500),
+        );
+        dm.api.dio.httpClientAdapter = _SilentAdapter();
+        if (copy) {
+          await dm.offlineCache.writeSession(
+            const AuthUser(me),
+            const Profile(profile),
+          );
+        }
+        UserBloc.launchDeadlineForTest = const Duration(milliseconds: 80);
+        addTearDown(() => UserBloc.launchDeadlineForTest = null);
+        final b = UserBloc(dm);
+        final done = b.init();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(b.isInitialized, isFalse);
+        expect(b.launchWait, const Duration(milliseconds: 80));
+        await done;
+        expect(b.isInitialized, isTrue);
+        // With a copy she is in from the copy; without one it is the sign-in screen, the session kept.
+        expect(b.session, copy ? 't' : isNull);
+        expect(await dm.tokens.access, 't');
+        b.dispose();
+      },
+    );
+  }
+
   test('server refuses the session at launch: signed out and the phone copy removed', () async {
     await start(
       secure: {'zeeba_access_token': 't'},
@@ -111,4 +149,16 @@ void main() {
     b.setProfile(const Profile(profile));
     expect(ready, 1);
   });
+}
+
+class _SilentAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => Completer<ResponseBody>().future;
+
+  @override
+  void close({bool force = false}) {}
 }

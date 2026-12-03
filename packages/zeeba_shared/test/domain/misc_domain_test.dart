@@ -62,6 +62,7 @@ void main() {
         );
         expect(s.queue, [MilestoneId.days7]);
         expect(s.done.containsKey(MilestoneId.days3), isTrue);
+        expect(s.done.containsKey(MilestoneId.days5), isTrue);
         final r = recordChanged(
           emptySaved(),
           const RecordFacts(days: 0, entries: 0),
@@ -73,6 +74,7 @@ void main() {
         expect(r.done.keys.toSet(), {
           MilestoneId.first,
           MilestoneId.days3,
+          MilestoneId.days5,
           MilestoneId.days7,
           MilestoneId.days14,
           MilestoneId.days28,

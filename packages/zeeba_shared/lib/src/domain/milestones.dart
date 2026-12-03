@@ -1,7 +1,7 @@
 // Port of the pure part of rn_legacy/lib/milestones.ts.
 // Milestones of the record (11 Nov 2026). The only thing the app ever celebrates is the record itself growing:
-// first entry, 3, 7, 14, 28, 60 and 90 days on the record, and the first report shared. Each one is celebrated
-// once. From 7 days on she can share a picture of the number (the count and the brand only, never what she recorded).
+// first entry, 3, 5, 7, 14, 28, 60 and 90 days on the record, and the first report shared. Each one is celebrated
+// once. From 3 days on she can share a picture of the number (the count and the brand only, never what she recorded).
 //
 // Rules (scratchpad research, gamification.md §6 — and the brief):
 //   - No streaks. The number is a total that only goes up; a gap is never shown or counted against her.
@@ -25,7 +25,17 @@ import 'tour.dart' show previewParam;
 const milestonesPrefKey = 'zeeba.milestones';
 
 // Saved by name, so new ones can be added anywhere; never rename one.
-enum MilestoneId { first, days3, days7, days14, days28, days60, days90, shared }
+enum MilestoneId {
+  first,
+  days3,
+  days5,
+  days7,
+  days14,
+  days28,
+  days60,
+  days90,
+  shared,
+}
 
 MilestoneId? _idOf(Object? v) {
   for (final m in MilestoneId.values) {
@@ -36,6 +46,7 @@ MilestoneId? _idOf(Object? v) {
 
 const dayMilestones = <({MilestoneId id, int days})>[
   (id: MilestoneId.days3, days: 3),
+  (id: MilestoneId.days5, days: 5),
   (id: MilestoneId.days7, days: 7),
   (id: MilestoneId.days14, days: 14),
   (id: MilestoneId.days28, days: 28),
@@ -43,9 +54,9 @@ const dayMilestones = <({MilestoneId id, int days})>[
   (id: MilestoneId.days90, days: 90),
 ];
 
-/// From this many days the celebration offers "Share" (a picture of the number). Below it the number is too
-/// small to be worth showing anyone.
-const shareFromDays = 7;
+/// From this many days the celebration offers "Share" (a picture of the number): the first card unlocks here
+/// (3 Dec 2026: was 7).
+const shareFromDays = 3;
 
 /// A day at this number or above is a hard day: warmth, never confetti.
 const hardDayFrom = 8;

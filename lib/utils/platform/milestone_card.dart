@@ -1,6 +1,9 @@
 // The pictures she can share as her record grows (the owner's chosen cards, 2 Dec 2026). Each level of days
 // recorded unlocks a new design:
-//   7 days  neutral panel · 14 days  ink · 28 days  stamp · 60 days  Wren · 90 days  raspberry
+//   3 days  outline · 5 days  soft grey · 7 days  neutral panel · 14 days  ink · 28 days  stamp · 60 days  Wren
+//   · 90 days  raspberry
+// (3 and 5 days were added on 3 Dec 2026 so the first celebrations have a picture too; the owner has not seen
+// those two designs yet.)
 // Every design is a 1080 × 1350 card with "Zeeba Health" top-left, the number of days very big, and the app's
 // line at the bottom.
 //
@@ -31,10 +34,12 @@ const _raspberryPale = Color(0xFFF9D3DE);
 
 /// The designs, in the order they unlock. Saved nowhere: never rename for storage reasons, but the order is the
 /// order she earns them in.
-enum MilestoneCardStyle { neutral, ink, stamp, wren, raspberry }
+enum MilestoneCardStyle { outline, soft, neutral, ink, stamp, wren, raspberry }
 
 /// Each design and the number of recorded days that unlocks it.
 const milestoneCardLevels = <({MilestoneCardStyle style, int days})>[
+  (style: MilestoneCardStyle.outline, days: 3),
+  (style: MilestoneCardStyle.soft, days: 5),
   (style: MilestoneCardStyle.neutral, days: 7),
   (style: MilestoneCardStyle.ink, days: 14),
   (style: MilestoneCardStyle.stamp, days: 28),
@@ -162,17 +167,24 @@ void _tagline(Canvas canvas, MilestoneCardText t, Color color) {
 
 const _panel = Rect.fromLTWH(_pad, 300, _w - 2 * _pad, 760);
 
-/// A rounded panel with the number and its label centred in it (the neutral and raspberry designs).
+/// A rounded panel with the number and its label centred in it (the outline, soft, neutral and raspberry
+/// designs). With [outline] the panel is a drawn edge, not a fill.
 void _panelCard(
   Canvas canvas,
   MilestoneCardText t, {
   required Color fill,
   required Color number,
   required Color label,
+  bool outline = false,
 }) {
   canvas.drawRRect(
     RRect.fromRectAndRadius(_panel, const Radius.circular(72)),
-    Paint()..color = fill,
+    outline
+        ? (Paint()
+            ..color = fill
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 6)
+        : (Paint()..color = fill),
   );
   final room = _panel.width - 120;
   final n = _number(t.days, 420, room, number);
@@ -215,6 +227,35 @@ Future<void> _draw(
   MilestoneCardStyle style,
 ) async {
   switch (style) {
+    case MilestoneCardStyle.outline:
+      final wren = await _loadWren(264);
+      _fill(canvas, ZColors.canvas);
+      _brand(canvas, t, ZColors.ink, wren: wren);
+      _panelCard(
+        canvas,
+        t,
+        fill: ZColors.ink,
+        number: ZColors.ink,
+        label: ZColors.ink,
+        outline: true,
+      );
+      _tagline(canvas, t, ZColors.ink2);
+      wren?.dispose();
+
+    case MilestoneCardStyle.soft:
+      final wren = await _loadWren(264);
+      _fill(canvas, ZColors.sunken);
+      _brand(canvas, t, ZColors.ink, wren: wren);
+      _panelCard(
+        canvas,
+        t,
+        fill: ZColors.white,
+        number: ZColors.ink,
+        label: ZColors.ink,
+      );
+      _tagline(canvas, t, ZColors.ink2);
+      wren?.dispose();
+
     case MilestoneCardStyle.neutral:
       final wren = await _loadWren(264);
       _fill(canvas, ZColors.canvas);

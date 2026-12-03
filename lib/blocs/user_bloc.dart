@@ -130,6 +130,25 @@ class UserBloc extends BaseBloc with WidgetsBindingObserver {
 
   bool _initStarted = false;
 
+  /// How long the opening screen waits for the server when this phone holds a copy of her record.
+  static const launchDeadline = Duration(seconds: 6);
+
+  /// With no copy there is nothing to open, so wait longer (a sleeping server takes a while to wake), then
+  /// show the sign-in screen with the session kept for the next try.
+  static const launchDeadlineNoCopy = Duration(seconds: 20);
+  static const _storageDeadline = Duration(seconds: 5);
+
+  /// Tests only: shortens both launch deadlines so a test need not wait for real seconds.
+  @visibleForTesting
+  static Duration? launchDeadlineForTest;
+
+  /// How long this launch waits for the server before opening without it (the opening screen's bar fills over
+  /// this time). Null until the launch check has started waiting.
+  Duration? launchWait;
+
+  /// This phone holds a copy of her record, so a slow launch ends in her record, not the sign-in screen.
+  bool launchHasCopy = false;
+
   /// True while she is signed in from the phone's copy (or waiting on the sign-in screen with a saved session)
   /// because the server could not be reached at launch. Checked again when the app comes forward and every 30 s.
   bool _unconfirmed = false;
@@ -194,7 +213,16 @@ class UserBloc extends BaseBloc with WidgetsBindingObserver {
       return;
     }
 
-    final token = await dataManager.tokens.storedAccessToken();
+    // Nothing below may leave her on the opening screen: every wait has an end, and every failure ends in
+    // either her record or the sign-in screen.
+    String? token;
+    try {
+      token = await dataManager.tokens.storedAccessToken().timeout(
+        _storageDeadline,
+      );
+    } catch (_) {
+      token = null; // the phone's secure storage did not answer: sign-in screen (nothing is cleared)
+    }
     if (token == null) {
       _set(clear: true);
       return;
@@ -203,30 +231,46 @@ class UserBloc extends BaseBloc with WidgetsBindingObserver {
     // With a copy on the phone, give the server a few seconds and then open from the copy, so a sleeping
     // server never holds her on the opening screen. With no copy there is nothing to open, so wait properly.
     final saved = dataManager.offlineCache.readSession();
+    // The request's own timeout only limits the wait for an answer once connected; on a network that drops the
+    // connection silently, connecting alone can take a minute (and twice that with a token refresh). So the
+    // whole check has a deadline of its own. A check that finishes after it still signs her in when it lands.
+    final deadline =
+        launchDeadlineForTest ??
+        (saved != null ? launchDeadline : launchDeadlineNoCopy);
+    launchWait = deadline;
+    launchHasCopy = saved != null;
+    notify();
+    // Running out of time is an ordinary outcome here, not an error, so it is a flag and nothing is thrown
+    // (a thrown TimeoutException stops a debugger set to pause on every exception, on each slow launch).
+    var timedOut = false;
+    Object? failure;
     try {
       await _confirmWithServer(
         token,
-        timeout: saved != null ? const Duration(seconds: 6) : null,
-      );
+        timeout: saved != null ? launchDeadline : null,
+      ).timeout(deadline, onTimeout: () => timedOut = true);
     } catch (e) {
-      if (!isOfflineError(e)) {
-        // The server answered and refused this session: sign out for real.
-        await _rejectSession();
-        return;
-      }
-      // No connection, or the server is not answering. She stays signed in: being offline is not being signed out.
-      _unconfirmed = true;
-      if (saved != null) {
-        _set(session: token, user: saved.user, profile: saved.profile);
-      } else {
-        _set(clear: true); // this phone holds no copy yet: sign-in screen, session kept for the next try
-      }
-      WidgetsBinding.instance.addObserver(this);
-      _retryTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed)
-          unawaited(_tryAgain());
-      });
+      failure = e;
     }
+    if (!timedOut && failure == null) return; // confirmed: she is in
+    if (failure != null && !isOfflineError(failure)) {
+      // The server answered and refused this session: sign out for real.
+      await _rejectSession();
+      return;
+    }
+    // No connection, or the server is not answering. She stays signed in: being offline is not being signed out.
+    _unconfirmed = true;
+    if (saved != null) {
+      _set(session: token, user: saved.user, profile: saved.profile);
+    } else {
+      _set(clear: true); // this phone holds no copy yet: sign-in screen, session kept for the next try
+    }
+    WidgetsBinding.instance.addObserver(this);
+    _retryTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        unawaited(_tryAgain());
+      }
+    });
   }
 
   @override

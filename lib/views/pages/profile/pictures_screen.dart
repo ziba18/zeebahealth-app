@@ -1,4 +1,4 @@
-// Profile → Pictures to share. Every design, in the order the record unlocks them (7, 14, 28, 60, 90 days).
+// Profile → Pictures to share. Every design, in the order the record unlocks them (3, 5, 7, 14, 28, 60, 90 days).
 // One she has unlocked shows her own count and shares on a tap; one she has not shows the number that unlocks
 // it, dimmed. Nothing here is stored or sent: what is unlocked is worked out from the count of days, and a
 // picture holds the count and the brand only (utils/platform/milestone_card.dart).

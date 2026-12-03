@@ -104,9 +104,12 @@ void main() {
     await bloc.markSeen(MilestoneId.days3);
     await note('2026-11-03');
     expect(bloc.next, isNull);
-    for (var d = 4; d <= 6; d++) {
-      await note('2026-11-0$d');
-    }
+    await note('2026-11-04');
+    expect(bloc.next, isNull);
+    await note('2026-11-05');
+    expect(bloc.saved.queue, [MilestoneId.days5]);
+    await bloc.markSeen(MilestoneId.days5);
+    await note('2026-11-06');
     expect(bloc.next, isNull);
     await note('2026-11-07');
     expect(bloc.saved.queue, [MilestoneId.days7]);
