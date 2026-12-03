@@ -21,8 +21,11 @@ class OfflineCache {
       final raw = _hive.cache.get(_sessionKey);
       if (raw == null) return null;
       final parsed = jsonDecode(raw);
-      if (parsed is! Map || parsed['user'] is! Map || parsed['profile'] is! Map)
+      if (parsed is! Map ||
+          parsed['user'] is! Map ||
+          parsed['profile'] is! Map) {
         return null;
+      }
       final user = AuthUser((parsed['user'] as Map).cast<String, dynamic>());
       if (user.id.isEmpty) return null;
       return (
