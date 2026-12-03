@@ -66,6 +66,8 @@ dependencies:
     path: packages/zeeba_shared
   purchases_flutter: ^12.0.0
   purchases_ui_flutter: ^12.1.0
+  dio: ^5.11.1
+  hive_ce: ^2.24.0
 
 dev_dependencies:
   flutter_test:

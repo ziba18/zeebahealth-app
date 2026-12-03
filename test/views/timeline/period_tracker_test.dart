@@ -1,12 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
+import 'package:zeebahealth/blocs/period_tracker_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/period/cycle_ring.dart';
+import 'package:zeebahealth/views/components/period/cycle_wheel_tracker.dart';
 
 import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
@@ -39,7 +42,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(CycleRing), findsNothing);
+      expect(find.byType(CycleWheelTracker), findsNothing);
       expect(find.text('Profile'), findsOneWidget); // back label
       await tester.runAsync(() async {
         await tester.tap(find.text('Turn on the period tracker'));
@@ -47,7 +50,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.text('This tool is off'), findsNothing);
-      expect(find.byType(CycleRing), findsOneWidget);
+      expect(find.byType(CycleWheelTracker), findsOneWidget);
     },
   );
 
@@ -69,9 +72,16 @@ void main() {
         find.text('6 days since your last period started'),
         findsOneWidget,
       );
-      final ring = tester.widget<CycleRing>(find.byType(CycleRing));
-      expect(ring.day, 7);
-      expect(ring.hasMarker, isTrue);
+      final wheel = tester.widget<CycleWheelTracker>(
+        find.byType(CycleWheelTracker),
+      );
+      expect(wheel.data.today, 7);
+      expect(wheel.data.totalDays, 28);
+      // Red only on the days she logged: 18–23 Sep.
+      expect(wheel.data.logged, {1, 2, 3, 4, 5, 6});
+      expect(find.byType(CycleRing), findsNothing);
+      expect(find.text('Day 7'), findsOneWidget);
+      expect(find.text('Textbook: follicular'), findsOneWidget);
       expect(
         find.text(
           'In a textbook 28-day cycle, day 7 falls in the follicular phase.',
@@ -132,6 +142,42 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  testWidgets('the wheel\'s button opens Add bleeding for the chosen day', (
+    tester,
+  ) async {
+    await setUpTimeline(tester);
+    await _setTool(tester, true);
+    await pumpTimeline(tester, Routes.periodTracker);
+    await tester.scrollUntilVisible(
+      find.text('Day 7'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final ctx = tester.element(find.byType(CycleWheelTracker));
+    expect(ctx.read<PeriodTrackerBloc>().sheetFor, isNull);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CycleWheelTracker),
+        matching: find.text('Add bleeding'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(ctx.read<PeriodTrackerBloc>().sheetFor, '2026-09-24');
+  });
+
+  testWidgets('more than 40 days since her last period: the still ring, which '
+      'says it has no place for today', (tester) async {
+    await setUpTimeline(
+      tester,
+      records: Buckets(periodDay: [periodDay('p1', '2026-08-01')]),
+    );
+    await _setTool(tester, true);
+    await pumpTimeline(tester, Routes.periodTracker);
+    expect(find.byType(CycleWheelTracker), findsNothing);
+    expect(tester.widget<CycleRing>(find.byType(CycleRing)).hasMarker, isFalse);
   });
 
   group('cycle ring wording', () {

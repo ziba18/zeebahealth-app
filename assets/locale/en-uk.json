@@ -620,7 +620,16 @@
     "ring_logged_today": "You logged bleeding today.",
     "ring_off": "The ring covers a textbook {days} days, so it has no place for today. Longer gaps are common and worth showing your doctor.",
     "ring_a11y": "Cycle ring. Day {day}. {line}",
-    "ring_caveat": "A textbook pattern, not a reading of your body. Real cycles differ. Don’t use it to plan or avoid pregnancy."
+    "ring_caveat": "A textbook pattern, not a reading of your body. Real cycles differ. Don’t use it to plan or avoid pregnancy.",
+    "wheel_day": "Day {n}",
+    "wheel_today": "Today · {day}",
+    "wheel_logged": "Bleeding logged",
+    "wheel_textbook": "Textbook: {phase}",
+    "wheel_beyond": "Past the textbook {days} days",
+    "wheel_beyond_line": "The textbook pattern stops at day {days}. Longer gaps are common and worth showing your doctor.",
+    "wheel_add": "Add bleeding",
+    "wheel_edit": "Edit this day",
+    "wheel_a11y": "Cycle wheel. Day {day} of {total}, {date}. {line}"
   },
   "privacy": {
     "name": "Zeeba Health",

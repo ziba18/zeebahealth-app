@@ -138,7 +138,9 @@ void main() {
     await expectPath(tester, router, '/timeline/entry/n1');
 
     expect(find.text('“$_words”'), findsOneWidget);
-    debugPrint('TEXTS ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).toList()}');
+    debugPrint(
+      'TEXTS ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).toList()}',
+    );
     expect(find.text('Lower tummy'), findsOneWidget);
     expect(find.text('4/10 usually · 7/10 at worst'), findsOneWidget);
 

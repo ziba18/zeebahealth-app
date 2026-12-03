@@ -1,11 +1,14 @@
 // The period tracker: one optional tool, not a tab. It reads and writes the same bleeding days as "Add bleeding"
 // on Today and the Evidence calendar, so there is one record, not two.
 //   top       where she is now, in her own logged facts, and one tap for today
+//   wheel     her day on a ring she can scrub, with "Add bleeding" for the day she stops on
 //   calendar  tap days to mark or unmark them, then Save (the "edit period dates" pattern from Flo and Clue)
 //   history   each period she logged: dates, length, days since the one before, her highest pain number
 // Logged facts only: no next-period date, no fertile window, no "regular / irregular".
 // Off for women who don't have periods; bleeding can still be recorded from Today either way.
 // Port of rn_legacy/components/zeeba/period/PeriodTracker.tsx; state in PeriodTrackerBloc.
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +24,7 @@ import '../timeline/grouped_rows.dart';
 import '../timeline/month_calendar.dart';
 import '../timeline/timeline_nav.dart';
 import 'cycle_ring.dart';
+import 'cycle_wheel_tracker.dart';
 
 String _days(int n) => n == 1
     ? 'period.n_day'.tr(namedArgs: {'n': '$n'})
@@ -234,14 +238,33 @@ class _Ring extends StatelessWidget {
       (PeriodTrackerBloc b) => b.periods.first.start,
     );
     final today = todayKey();
-    final todayLogged = context.select(
-      (PeriodTrackerBloc b) => b.logged.containsKey(today),
-    );
+    // The same map until her records change, so this only rebuilds when they do.
+    final logged = context.select((PeriodTrackerBloc b) => b.logged);
+    final day = diffDays(start, today) + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GroupHeading(title: 'period.where_in_cycle'.tr(), top: ZSpace.xl),
-        CycleRing(day: diffDays(start, today) + 1, bleedingToday: todayLogged),
+        if (CycleWheelData.fits(day))
+          ZCard(
+            padding: const EdgeInsets.all(ZSpace.sm),
+            child: CycleWheelTracker(
+              // A new period start is a new wheel: it opens on today again.
+              key: ValueKey(start),
+              data: CycleWheelData(
+                start: start,
+                today: day,
+                logged: {
+                  for (var d = 1; d <= math.max(textbookDays, day); d++)
+                    if (logged.containsKey(addDays(start, d - 1))) d,
+                },
+              ),
+              onLog: context.read<PeriodTrackerBloc>().openSheet,
+            ),
+          )
+        else
+          // Too long since her last period for the wheel: the still ring says it has no place for today.
+          CycleRing(day: day, bleedingToday: logged.containsKey(today)),
       ],
     );
   }

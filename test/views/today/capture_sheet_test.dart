@@ -224,9 +224,7 @@ void main() {
         const CaptureOptions(mode: CaptureMode.speak, startRecording: true),
       );
       expect(
-        find.text(
-          'To speak your note, tap the microphone on your keyboard.',
-        ),
+        find.text('To speak your note, tap the microphone on your keyboard.'),
         findsOneWidget,
       );
       expect(find.text('Tap to start'), findsNothing);
