@@ -22,7 +22,8 @@ bool isHumanName(String? n) {
   if (!_space.hasMatch(v) &&
       v == v.toLowerCase() &&
       v.length >= 6 &&
-      !_vowel.hasMatch(v))
+      !_vowel.hasMatch(v)) {
     return false;
+  }
   return true;
 }

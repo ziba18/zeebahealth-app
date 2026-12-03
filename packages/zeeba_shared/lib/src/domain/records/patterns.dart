@@ -129,8 +129,9 @@ PatternsModel buildPatterns(
         d.date.compareTo(wFrom) >= 0 && d.date.compareTo(wTo) <= 0;
     num? peak;
     for (final d in days) {
-      if (inWeek(d) && d.value != null && (peak == null || d.value! > peak))
+      if (inWeek(d) && d.value != null && (peak == null || d.value! > peak)) {
         peak = d.value;
+      }
     }
     weeks.add(
       WeekBucket(

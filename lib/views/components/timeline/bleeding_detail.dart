@@ -46,11 +46,14 @@ class _BleedingDetailState extends State<BleedingDetail> {
 
   void _onBloc() {
     // The record arrived after the screen opened: show its note.
-    if (_note.text.isEmpty && _bloc.note.isNotEmpty && _note.text != _bloc.note)
+    if (_note.text.isEmpty &&
+        _bloc.note.isNotEmpty &&
+        _note.text != _bloc.note) {
       _note.text = _bloc.note;
-    // Removed elsewhere (e.g. sample data cleared) while open: go back rather than strand her here.
-    if (_bloc.gone)
+    } // Removed elsewhere (e.g. sample data cleared) while open: go back rather than strand her here.
+    if (_bloc.gone) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _back());
+    }
   }
 
   void _back() {

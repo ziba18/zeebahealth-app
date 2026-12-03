@@ -66,8 +66,9 @@ void main() {
   ScriptedAdapter server() {
     var seq = 0;
     return ScriptedAdapter((o) {
-      if (o.method == 'GET' && o.path == '/records')
+      if (o.method == 'GET' && o.path == '/records') {
         return Reply(200, {'records': serverNotes, 'next_cursor': null});
+      }
       if (o.method == 'POST' && o.path == '/records') {
         final body = o.data as Map;
         final r = {

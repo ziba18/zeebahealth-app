@@ -68,8 +68,9 @@ class FakeServer {
   late final adapter = ScriptedAdapter((o) {
     requests.add((o.method, o.path, o.data));
     if (offline) return const Reply.offline();
-    if (o.method == 'GET' && o.path == '/records')
+    if (o.method == 'GET' && o.path == '/records') {
       return Reply(200, {'records': rows, 'next_cursor': null});
+    }
     if (o.method == 'POST' && o.path == '/records') {
       final body = (o.data as Map).cast<String, dynamic>();
       final row = {
@@ -81,10 +82,12 @@ class FakeServer {
       rows.add(row);
       return Reply(201, row);
     }
-    if (o.method == 'PUT' && o.path.startsWith('/records/'))
+    if (o.method == 'PUT' && o.path.startsWith('/records/')) {
       return const Reply(200, {});
-    if (o.method == 'DELETE' && o.path.startsWith('/records/'))
+    }
+    if (o.method == 'DELETE' && o.path.startsWith('/records/')) {
       return const Reply(204);
+    }
     if (o.method == 'PATCH' && o.path == '/me') {
       profile = {...profile, ...(o.data as Map).cast<String, dynamic>()};
       return Reply(200, profile);

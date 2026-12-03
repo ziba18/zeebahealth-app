@@ -17,7 +17,8 @@ class ApiError implements Exception {
 /// True for "no connection / server down" failures, false for ones a retry cannot fix (bad data, signed out).
 bool isOfflineError(Object e) {
   if (e is ApiError) return e.status >= 500 || e.status == 0;
-  if (e is DioException)
+  if (e is DioException) {
     return e.response == null || (e.response!.statusCode ?? 0) >= 500;
+  }
   return e is TimeoutException || '$e' == 'offline';
 }

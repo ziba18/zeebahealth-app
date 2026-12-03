@@ -69,8 +69,9 @@ void main() {
     'backend urgent_phrases.json labels (the RN scripts/urgent-wording.test.mjs check)',
     () {
       final f = File('../../backend/tests/urgent_phrases.json');
-      if (!f.existsSync())
+      if (!f.existsSync()) {
         return; // the shared package can be tested without the backend folder
+      }
       for (final r in jsonDecode(f.readAsStringSync()) as List) {
         expect(
           urgentSignpost(r[0] as String) != null,

@@ -40,8 +40,9 @@ class _AuthWarmerState extends State<AuthWarmer> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed || !mounted) return;
     final now = DateTime.now();
     final last = AuthWarmer._lastResume;
-    if (last != null && now.difference(last) < const Duration(seconds: 2))
+    if (last != null && now.difference(last) < const Duration(seconds: 2)) {
       return;
+    }
     AuthWarmer._lastResume = now;
     AuthWarmer.warm(context);
   }

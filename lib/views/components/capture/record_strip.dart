@@ -70,8 +70,9 @@ class _KnitPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (var r = 0; r < rows.length; r++) {
       for (var i = 0; i < rows[r].length; i++) {
-        if (skipLast && r == rows.length - 1 && i == rows[r].length - 1)
+        if (skipLast && r == rows.length - 1 && i == rows[r].length - 1) {
           continue;
+        }
         final look = _look(rows[r][i]);
         _paintStitch(
           canvas,

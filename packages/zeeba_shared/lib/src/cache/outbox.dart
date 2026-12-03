@@ -38,8 +38,11 @@ class OutboxItem {
   };
 
   static OutboxItem? fromJson(Map<String, dynamic> j) {
-    if (j['clientId'] is! String || j['userId'] is! String || j['data'] is! Map)
+    if (j['clientId'] is! String ||
+        j['userId'] is! String ||
+        j['data'] is! Map) {
       return null;
+    }
     return OutboxItem(
       clientId: j['clientId'] as String,
       userId: j['userId'] as String,
@@ -61,11 +64,9 @@ class Outbox {
     try {
       return [
         for (final raw in _hive.outbox.values)
-          if (OutboxItem.fromJson(
-                (jsonDecode(raw) as Map).cast<String, dynamic>(),
-              )
-              case final item?)
-            item,
+          ?OutboxItem.fromJson(
+            (jsonDecode(raw) as Map).cast<String, dynamic>(),
+          ),
       ];
     } catch (_) {
       return [];
@@ -74,8 +75,9 @@ class Outbox {
 
   Future<void> enqueue(OutboxItem item) async {
     try {
-      if (!_hive.outbox.containsKey(item.clientId))
+      if (!_hive.outbox.containsKey(item.clientId)) {
         await _hive.outbox.put(item.clientId, jsonEncode(item.toJson()));
+      }
     } catch (_) {
       // storage unavailable: the note stays in memory for this session only
     }

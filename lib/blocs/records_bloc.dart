@@ -166,8 +166,9 @@ class RecordsBloc extends BaseBloc {
       rec = await dataManager.createRecord(kind, data);
     } catch (e) {
       final userId = loadedFor;
-      if (kind != RecordKind.symptom || userId == null || !isOfflineError(e))
+      if (kind != RecordKind.symptom || userId == null || !isOfflineError(e)) {
         rethrow;
+      }
       // No connection: keep the note on this phone and send it later (never lose a note).
       final clientId = dataManager.outbox.newClientId();
       final queuedAt = DateTime.now().toUtc().toIso8601String();
@@ -201,8 +202,9 @@ class RecordsBloc extends BaseBloc {
         id.substring(pendingPrefix.length),
         data as SymptomData,
       );
-      if (!ok)
+      if (!ok) {
         throw StateError('This note was just sent. Open it again to edit it.');
+      }
     } else {
       await dataManager.updateRecord(id, data);
     }
@@ -265,8 +267,9 @@ class RecordsBloc extends BaseBloc {
       (r) => !byDate.containsKey(r.data.date),
     );
     _setRecords(records.withKind(RecordKind.periodDay, [...kept, ...results]));
-    if (results.length < days.length)
+    if (results.length < days.length) {
       throw StateError('Some period days could not be saved');
+    }
   }
 
   Future<void> deletePeriodDay(String date) async {

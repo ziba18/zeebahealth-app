@@ -43,11 +43,12 @@ class _LearnScreenState extends State<LearnScreen> {
   @override
   Widget build(BuildContext context) {
     final page = learnPage(widget.page);
-    if (page == null)
+    if (page == null) {
       return WebPageTitle(
         title: 'doctor.title'.tr(),
         child: const SizedBox.shrink(),
       );
+    }
     return WebPageTitle(
       title: page.title,
       child: _LearnView(page: page),

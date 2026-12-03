@@ -48,8 +48,9 @@ List<LoggedPeriod> loggedPeriods(
     final flows = <String>[];
     for (final d in run) {
       final f = d.data.flow;
-      if (f != null && f.isNotEmpty && f != 'None' && !flows.contains(f))
+      if (f != null && f.isNotEmpty && f != 'None' && !flows.contains(f)) {
         flows.add(f);
+      }
     }
     final pains = symptoms
         .where(
@@ -104,8 +105,9 @@ PeriodEdit planPeriodEdit(
   };
   final added = wanted.where((d) => !byDate.containsKey(d)).toList();
   final remove = byDate.keys.where((d) => !wanted.contains(d)).toList();
-  if (added.isEmpty && remove.isEmpty)
+  if (added.isEmpty && remove.isEmpty) {
     return const PeriodEdit(save: [], remove: []);
+  }
 
   final dates = wanted.toList()..sort();
   final runs = <List<String>>[];
@@ -141,8 +143,9 @@ PeriodEdit planPeriodEdit(
       } else if (status == 'started') {
         status = 'ongoing';
       }
-      if (status == 'ended' && i < run.length - 1)
+      if (status == 'ended' && i < run.length - 1) {
         status = i == first ? 'started' : 'ongoing';
+      }
       if (old != null && status == was) continue;
       final base = old?.copy() ?? PeriodDayData(date: d, note: '');
       save.add(

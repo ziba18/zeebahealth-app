@@ -124,9 +124,9 @@ class _WrenState extends State<Wren> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(Wren old) {
     super.didUpdateWidget(old);
-    if (old.mood != widget.mood || old.animated != widget.animated)
+    if (old.mood != widget.mood || old.animated != widget.animated) {
       _syncBreath();
-    // A new mood gets a small hop, so Wren still visibly answers what she did.
+    } // A new mood gets a small hop, so Wren still visibly answers what she did.
     if (old.mood != widget.mood) _doHop();
   }
 

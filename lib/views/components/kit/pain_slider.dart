@@ -165,8 +165,9 @@ class _PainSliderState extends State<PainSlider>
   void _decrement() => _set(_live == null ? 0 : (_live! - 1).clamp(0, 10));
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
-    if (e is! KeyDownEvent && e is! KeyRepeatEvent)
+    if (e is! KeyDownEvent && e is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
+    }
     final k = e.logicalKey;
     if (k == LogicalKeyboardKey.arrowRight || k == LogicalKeyboardKey.arrowUp) {
       _increment();

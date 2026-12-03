@@ -26,8 +26,9 @@ class ServerRecord {
 
   static ServerRecord? fromJson(Map<String, dynamic> j) {
     final kind = RecordKind.fromWire(j['kind'] as String? ?? '');
-    if (kind == null || j['data'] is! Map)
+    if (kind == null || j['data'] is! Map) {
       return null; // a kind this build does not know
+    }
     return ServerRecord(
       j['id'] as String,
       kind,

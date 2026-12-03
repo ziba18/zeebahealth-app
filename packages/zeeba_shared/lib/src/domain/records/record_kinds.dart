@@ -90,8 +90,9 @@ RecordKind? toDataKind(String? raw) {
   final v = raw?.toLowerCase();
   if (v == 'medicine' || v == 'medicines') return RecordKind.medicine;
   if (v == 'appointment' || v == 'appointments') return RecordKind.appointment;
-  if (v == 'history' || v == 'health' || v == 'health-history')
+  if (v == 'history' || v == 'health' || v == 'health-history') {
     return RecordKind.history;
+  }
   return null;
 }
 

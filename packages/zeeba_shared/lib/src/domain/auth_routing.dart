@@ -22,8 +22,9 @@ SignInStep routeAfterSignIn(
   required String consentVersion,
 }) {
   if (user != null && user.verificationRequired) return SignInStep.verifyEmail;
-  if (user != null && user.healthConsentVersion != consentVersion)
+  if (user != null && user.healthConsentVersion != consentVersion) {
     return SignInStep.consent;
+  }
   if (profile != null && profile.onboardingComplete) return SignInStep.today;
   if (!isHumanName(profile?.displayName)) return SignInStep.onboardingName;
   return SignInStep.onboardingBasics;

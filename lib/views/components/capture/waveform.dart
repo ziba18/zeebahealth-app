@@ -105,9 +105,10 @@ class _BarsState extends State<_Bars> with SingleTickerProviderStateMixin {
     final t = (ms - start) % (half * 2);
     // First loop starts from 0.35 (the resting value); then it swings between 0.3 and the bar's height.
     final from = ms - start < half ? 0.35 : 0.3;
-    if (t < half)
+    if (t < half) {
       return from +
           (_bars[i] - from) * Curves.easeInOutQuad.transform(t / half);
+    }
     return _bars[i] +
         (0.3 - _bars[i]) * Curves.easeInOutQuad.transform((t - half) / half);
   }

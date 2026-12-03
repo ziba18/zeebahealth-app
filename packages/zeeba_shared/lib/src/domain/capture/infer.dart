@@ -67,22 +67,27 @@ List<String> _zonesFrom(String lower) {
   for (final c in _clausesOf(lower)) {
     if (_clear.hasMatch(c) && !_lost.hasMatch(c)) continue;
     if (tummy && RegExp(r'\bleft\b').hasMatch(c)) zones.add('Lower tummy left');
-    if (tummy && RegExp(r'\b(centre|center|middle)\b').hasMatch(c))
+    if (tummy && RegExp(r'\b(centre|center|middle)\b').hasMatch(c)) {
       zones.add('Lower tummy centre');
-    if (tummy && RegExp(r'\bright\b').hasMatch(c))
+    }
+    if (tummy && RegExp(r'\bright\b').hasMatch(c)) {
       zones.add('Lower tummy right');
-    if (tummy && RegExp(r'\bboth sides\b').hasMatch(c))
+    }
+    if (tummy && RegExp(r'\bboth sides\b').hasMatch(c)) {
       zones.addAll(['Lower tummy left', 'Lower tummy right']);
+    }
     if (RegExp(
       r'\b(lower back|my back|me back|back pain|back ache|backache|in my back|(?:sore|aching|achy|painful|tender|stiff) back)\b',
     ).hasMatch(c)) {
       zones.add('Lower back');
     }
-    if (RegExp(r'\bdeep inside\b|\bdeep\b[^.,;]{0,20}\binside\b').hasMatch(c))
+    if (RegExp(r'\bdeep inside\b|\bdeep\b[^.,;]{0,20}\binside\b').hasMatch(c)) {
       zones.add('Deep inside');
+    }
     if (RegExp(r'\blegs?\b').hasMatch(c)) zones.add('Legs');
-    if (RegExp(r'\b(my bottom|in my bottom|bum)\b').hasMatch(c))
+    if (RegExp(r'\b(my bottom|in my bottom|bum)\b').hasMatch(c)) {
       zones.add('Bottom');
+    }
   }
   return zones.toList();
 }
@@ -103,10 +108,11 @@ String? _durationFrom(String lowerIn) {
     ' ',
   );
   final since = _sinceRe.firstMatch(lower);
-  if (since != null)
+  if (since != null) {
     return capFirst(
       since[0]!,
     ).replaceFirstMapped(_weekdayRe, (w) => capFirst(w[0]!));
+  }
   final forN = _forNRe.firstMatch(lower);
   if (forN != null) return capFirst(forN[0]!);
   return null;
@@ -124,8 +130,9 @@ String? _whenFrom(String lower) {
   );
   if (RegExp(
     r'\b(all the time|constant(ly)?|every day|non-?stop)\b',
-  ).hasMatch(timed))
+  ).hasMatch(timed)) {
     return 'All the time';
+  }
   // "it hurts between periods" counts; "between cycles it's fine" does not (needs a symptom word and no all-clear in that clause).
   for (final c in _clausesOf(lower)) {
     if (RegExp(
@@ -147,15 +154,19 @@ String? _whenFrom(String lower) {
       ).hasMatch(lower))) {
     return 'At other times too';
   }
-  if (RegExp(r"\b(?:never|not|n['’]t|no) (?:\w+ )?only\b").hasMatch(lower))
+  if (RegExp(r"\b(?:never|not|n['’]t|no) (?:\w+ )?only\b").hasMatch(lower)) {
     return null; // "never only on my period", "not only around my period"
+  }
   if (RegExp(
     r'\bonly (?:\w+ )?(?:(?:hurts?|happens?|get|gets) )?(?:during|on|around|before|with) my period\b',
   ).hasMatch(lower)) {
     return 'Only around my period';
   }
-  if (RegExp(r'\b(?:during|on|around|with) my periods? only\b').hasMatch(lower))
+  if (RegExp(
+    r'\b(?:during|on|around|with) my periods? only\b',
+  ).hasMatch(lower)) {
     return 'Only around my period';
+  }
   return null;
 }
 
@@ -217,8 +228,9 @@ List<String> _impactsFrom(String lowerRaw) {
         ' ',
       );
   for (final c in _clausesOf(lower)) {
-    if (_remedyClause.hasMatch(c) && !_lost.hasMatch(c))
+    if (_remedyClause.hasMatch(c) && !_lost.hasMatch(c)) {
       continue; // a remedy, not an impact ("tried yoga")
+    }
     final cleared = _clear.hasMatch(c) && !_lost.hasMatch(c);
     // Work or study (18 Nov 2026): only a day she missed or left early is filled in. "Struggled at work" is
     // neither, so nothing is guessed and the follow-up question asks her.
@@ -230,11 +242,13 @@ List<String> _impactsFrom(String lowerRaw) {
       }
     }
     if (_sleepRe.hasMatch(c) &&
-        (_sleepLost.hasMatch(c) || (!cleared && !_sleepOk.hasMatch(c))))
+        (_sleepLost.hasMatch(c) || (!cleared && !_sleepOk.hasMatch(c)))) {
       out.add('Broken sleep');
+    }
     if (_exerciseRe.hasMatch(c) && !cleared) out.add('Exercise');
-    if (_plansRe.hasMatch(c) && (!cleared || _didntSee.hasMatch(c)))
+    if (_plansRe.hasMatch(c) && (!cleared || _didntSee.hasMatch(c))) {
       out.add('Cancelled plans');
+    }
     if (RegExp(r'\bsex\b').hasMatch(c) && !cleared) out.add('Sex');
   }
   return out.toList();
@@ -445,7 +459,8 @@ const maxFollowUps =
 List<Question> questionsFor(Answered answered, [String? tag]) {
   if (tag == 'Just a quick note') return [];
   var order = [...allQuestions];
-  if (tag == 'Something new')
+  if (tag == 'Something new') {
     order = [Question.when, Question.where, Question.strength, Question.impact];
+  }
   return order.where((q) => !answered.of(q)).take(maxFollowUps).toList();
 }

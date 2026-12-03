@@ -175,10 +175,11 @@ class _AgendaEditorState extends State<AgendaEditor> {
     }
     final row = _newRow('');
     setState(() => _rows = [..._rows, row]);
-    if (focus)
+    if (focus) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => row.focus.requestFocus(),
       );
+    }
     return row.id;
   }
 
@@ -464,8 +465,9 @@ class _DashedRRectPainter extends CustomPainter {
       var on = true;
       while (d < m.length) {
         final len = on ? 4.0 : 3.0;
-        if (on)
+        if (on) {
           canvas.drawPath(m.extractPath(d, math.min(d + len, m.length)), paint);
+        }
         d += len;
         on = !on;
       }

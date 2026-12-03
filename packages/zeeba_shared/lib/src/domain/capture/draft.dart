@@ -145,8 +145,9 @@ SymptomData toSymptom(Draft d, CaptureSource source, [String? tag]) {
     stoppedWords: d.stoppedWords.trim(),
     source: source,
   );
-  if (d.strengthText != null && d.strengthText!.isNotEmpty)
+  if (d.strengthText != null && d.strengthText!.isNotEmpty) {
     base.strengthText = d.strengthText;
+  }
   if (d.zones.isNotEmpty) base.zones = [...d.zones];
   if (d.whereText.trim().isNotEmpty) base.whereText = d.whereText.trim();
   if (d.tried.trim().isNotEmpty) base.tried = d.tried.trim();

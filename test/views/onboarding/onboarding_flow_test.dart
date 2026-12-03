@@ -352,8 +352,9 @@ void ignoreDayChooserHeaderOverflow() {
   final original = FlutterError.onError;
   FlutterError.onError = (d) {
     final text = d.toString();
-    if (text.contains('overflowed') && text.contains('day_chooser.dart'))
+    if (text.contains('overflowed') && text.contains('day_chooser.dart')) {
       return;
+    }
     original?.call(d);
   };
   addTearDown(() => FlutterError.onError = original);

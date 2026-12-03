@@ -131,8 +131,9 @@ void main() {
           },
         ];
         dm.api.dio.httpClientAdapter = ScriptedAdapter((o) {
-          if (o.method == 'GET')
+          if (o.method == 'GET') {
             return Reply(200, {'records': rows, 'next_cursor': null});
+          }
           final body = (o.data as Map).cast<String, dynamic>();
           return Reply(201, {
             'id': 'c',

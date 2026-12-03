@@ -179,10 +179,11 @@ class _DocumentPreviewState extends State<DocumentPreview> {
 
   String _pagesText({bool capital = false}) {
     final p = _pages;
-    if (p == 1)
+    if (p == 1) {
       return capital
           ? 'doctor.preview_one_page_cap'.tr()
           : 'doctor.preview_one_page'.tr();
+    }
     return (capital
             ? 'doctor.preview_about_pages_cap'
             : 'doctor.preview_about_pages')

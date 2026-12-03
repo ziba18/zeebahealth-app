@@ -29,8 +29,9 @@ class GoRouterProvider {
         Routes.doctor,
         Routes.profile,
       ];
-      if (_user.session == null && tabs.any(loc.startsWith))
+      if (_user.session == null && tabs.any(loc.startsWith)) {
         return Routes.welcome;
+      }
       return null;
     },
     routes: appRoutes,

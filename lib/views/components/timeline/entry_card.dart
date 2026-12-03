@@ -62,8 +62,9 @@ String _n(num n) => jsNum(n);
     tag = typical;
     tagWord = 'usually';
   }
-  if (s.strengthText != null && s.strengthText!.isNotEmpty)
+  if (s.strengthText != null && s.strengthText!.isNotEmpty) {
     strength.add(labelEscape('How strong', s.strengthText!));
+  }
 
   final whereRaw = formatWhere(s);
   final where = whereRaw.isEmpty || whereRaw == 'Skip'
@@ -88,8 +89,9 @@ String medicineDates(
   if (start.isEmpty) return '';
   final stop = stopped.isNotEmpty ? formatRecordDateInline(stopped, stp) : '';
   if (stop.isEmpty) return 'timeline.started'.tr(namedArgs: {'when': start});
-  if (stop == start)
+  if (stop == start) {
     return 'timeline.started_and_stopped'.tr(namedArgs: {'when': start});
+  }
   return 'timeline.started_stopped'.tr(
     namedArgs: {'start': start, 'stop': stop},
   );
@@ -103,8 +105,9 @@ String medicineDates(
   final flows = <String>[];
   for (final d in days) {
     final f = d.data.flow;
-    if (f != null && f.isNotEmpty && f != 'None' && !flows.contains(f))
+    if (f != null && f.isNotEmpty && f != 'None' && !flows.contains(f)) {
       flows.add(f);
+    }
   }
   return (
     title: allSpotting ? bleedingStatusLabel['spotting']! : 'Period',

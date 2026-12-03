@@ -87,12 +87,15 @@ int _clampDay(int day, int cycleLength) =>
     math.max(1, math.min(cycleLength, day));
 
 RingPhase _classify(int day, PhaseBoundaries b) {
-  if (day >= b.menstrual.start && day <= b.menstrual.end)
+  if (day >= b.menstrual.start && day <= b.menstrual.end) {
     return RingPhase.menstrual;
-  if (day >= b.ovulatory.start && day <= b.ovulatory.end)
+  }
+  if (day >= b.ovulatory.start && day <= b.ovulatory.end) {
     return RingPhase.ovulatory;
-  if (day >= b.follicular.start && day <= b.follicular.end)
+  }
+  if (day >= b.follicular.start && day <= b.follicular.end) {
     return RingPhase.follicular;
+  }
   return RingPhase.luteal;
 }
 

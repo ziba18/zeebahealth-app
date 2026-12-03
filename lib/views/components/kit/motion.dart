@@ -269,8 +269,9 @@ class _ConfettiState extends State<Confetti>
   @override
   void didUpdateWidget(Confetti old) {
     super.didUpdateWidget(old);
-    if (widget.fire != old.fire && widget.fire != 0 && !_reduce(context))
+    if (widget.fire != old.fire && widget.fire != 0 && !_reduce(context)) {
       _play();
+    }
   }
 
   void _play() {

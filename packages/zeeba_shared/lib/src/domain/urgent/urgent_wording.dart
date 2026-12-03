@@ -164,9 +164,11 @@ bool _hit(RegExp pattern, String text) {
 String? urgentSignpost(String text) {
   final t = _normalise(text).replaceAll(_idiom, ' ');
   if (_hit(_self, t) || _hit(_self2, t)) return selfHarmSignpostText;
-  if (_hit(_body, t) || _hit(_emerg, t) || _hitWhole(t))
+  if (_hit(_body, t) || _hit(_emerg, t) || _hitWhole(t)) {
     return urgentSignpostText;
-  if (_preg.hasMatch(t) && _hit(_pregSymptom, t) && !_notPregnant.hasMatch(t))
+  }
+  if (_preg.hasMatch(t) && _hit(_pregSymptom, t) && !_notPregnant.hasMatch(t)) {
     return urgentSignpostText;
+  }
   return null;
 }

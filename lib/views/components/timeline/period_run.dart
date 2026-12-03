@@ -39,8 +39,9 @@ class _PeriodRunViewState extends State<PeriodRunView> {
   }
 
   void _onBloc() {
-    if (_bloc.gone)
+    if (_bloc.gone) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _back());
+    }
   }
 
   void _back() {

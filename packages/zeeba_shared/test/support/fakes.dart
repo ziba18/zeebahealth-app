@@ -32,8 +32,9 @@ class ScriptedAdapter implements HttpClientAdapter {
     requests.add(o);
     await Future<void>.delayed(Duration.zero);
     final r = handler(o);
-    if (r.offline)
+    if (r.offline) {
       throw DioException.connectionError(requestOptions: o, reason: 'offline');
+    }
     return ResponseBody.fromString(
       r.body == null ? '' : jsonEncode(r.body),
       r.status,

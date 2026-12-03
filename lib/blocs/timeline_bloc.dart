@@ -234,8 +234,9 @@ class TimelineBloc extends BaseBloc {
     byDay.forEach((k, list) {
       get(k).notes = noteCount(list);
       final worsts = list.map((r) => worstOf(r.data)).whereType<num>().toList();
-      if (worsts.isNotEmpty)
+      if (worsts.isNotEmpty) {
         get(k).worst = worsts.reduce((a, b) => a > b ? a : b);
+      }
     });
     for (final p in _b.periodDay) {
       final d = p.data;

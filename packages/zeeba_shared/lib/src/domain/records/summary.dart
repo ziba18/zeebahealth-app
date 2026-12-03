@@ -68,8 +68,9 @@ String periodSummary(List<PeriodDayData> days) {
   final all = deriveCycles(days);
   if (all.isEmpty) return 'No period dates logged';
   final latest = all.first;
-  if (latest.end == null)
+  if (latest.end == null) {
     return 'Period started: ${formatDate(latest.start, short: true)}';
+  }
   return 'Period logged: ${formatRange(latest.start, latest.end!)}';
 }
 
@@ -892,8 +893,9 @@ String _timingFacts(SymptomData s) {
   final dur = _factValue('How long', formatDuration(s));
   if (when.isNotEmpty &&
       dur.isNotEmpty &&
-      when.toLowerCase() == dur.toLowerCase())
+      when.toLowerCase() == dur.toLowerCase()) {
     return when;
+  }
   return joinFacts([when, dur]);
 }
 
@@ -981,8 +983,9 @@ List<List<PeriodDayData>> _periodRuns(List<PeriodDayData> days) {
 String onsetText(Onset? o) {
   if (o == null) return 'First noticed: $notRecorded';
   final hasYear = o.year != null && o.year != 0;
-  if (o.notSure == true && !hasYear)
+  if (o.notSure == true && !hasYear) {
     return 'First noticed: not sure (as reported)';
+  }
   if (!hasYear) return 'First noticed: $notRecorded';
   final m = o.month;
   final when = m != null && m >= 1 && m <= 12
@@ -1206,8 +1209,9 @@ String summaryToText(DoctorDoc doc) {
     if (d.onset.isNotEmpty) lines.add('  ${d.onset}');
     if (d.id == DomainId.history && d.state == DomainState.recorded) {
       final h = doc.section<HistorySection>();
-      if (h != null && h.family.isNotEmpty)
+      if (h != null && h.family.isNotEmpty) {
         lines.add('  $familyHistoryLabel: "${h.family}"');
+      }
     }
   }
   final words = doc.section<WordsSection>();
@@ -1381,8 +1385,9 @@ DoctorDoc buildDoctorSummary(SummaryInput input, SummaryOptions options) {
     final flows = <String>[];
     for (final d in run) {
       final f = d.flow;
-      if (f != null && f.isNotEmpty && f != 'None' && !flows.contains(f))
+      if (f != null && f.isNotEmpty && f != 'None' && !flows.contains(f)) {
         flows.add(f);
+      }
     }
     return PeriodRun(
       range: formatRange(start, end, YearMode.always),
@@ -1679,9 +1684,10 @@ DoctorDoc buildDoctorSummary(SummaryInput input, SummaryOptions options) {
     to,
     (s) => s.bleedingAfterSex == true,
   ).days;
-  if (afterSexDays > 0)
+  if (afterSexDays > 0) {
     sexItems.add(CountItem('Bleeding after sex', afterSexDays));
-  if (sexItems.isNotEmpty)
+  }
+  if (sexItems.isNotEmpty) {
     all.add(
       CountSection(
         SectionId.sex,
@@ -1690,6 +1696,7 @@ DoctorDoc buildDoctorSummary(SummaryInput input, SummaryOptions options) {
         quotes: const [],
       ),
     );
+  }
 
   final audience = options.audience;
   final ids = sectionOrder(audience);
@@ -2189,8 +2196,9 @@ String _sectionInner(DocSection s) {
           ? '<p class="meta">${_esc(s.more)}</p>'
           : '';
       // Printed as a table (date · where · how strong · how long · my words): a GP can scan down a column.
-      if (s.quotes.any((q) => q.parts != null && q.facts.isNotEmpty))
+      if (s.quotes.any((q) => q.parts != null && q.facts.isNotEmpty)) {
         return '<section>$head${_wordsTableHtml(s.quotes)}$more</section>';
+      }
       return '<section>$head${s.quotes.map(_quoteHtml).join()}$more</section>';
     case FrequencySection():
       final bars = s.bars.map((b) {

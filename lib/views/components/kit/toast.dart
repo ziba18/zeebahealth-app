@@ -2,8 +2,8 @@
 import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:flutter/scheduler.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -66,11 +66,11 @@ void showToast(
   final view =
       PlatformDispatcher.instance.implicitView ??
       PlatformDispatcher.instance.views.firstOrNull;
-  if (view != null)
+  if (view != null) {
     unawaited(
       SemanticsService.sendAnnouncement(view, message, TextDirection.ltr),
     );
-  // 3 s for the short "Saved." lines; longer messages stay ~70 ms per character so they can be read.
+  } // 3 s for the short "Saved." lines; longer messages stay ~70 ms per character so they can be read.
   final least = notice ? 6000 : ZMotion.toast.inMilliseconds;
   final ms = message.length * 70;
   _timer = Timer(Duration(milliseconds: ms > least ? ms : least), dismissToast);

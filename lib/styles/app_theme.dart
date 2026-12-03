@@ -1,6 +1,7 @@
 // Material theme mapped onto the Zeeba tokens, so stock widgets (text fields, dialogs, switches, date
 // pickers) already look like the app. Screens still style text with ZType.
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';

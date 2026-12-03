@@ -49,10 +49,11 @@ class DeviceAttachPickers implements AttachPickers {
   @override
   Future<List<PickedAttachment>> library(int room) async {
     final picker = ImagePicker();
-    if (room > 1)
+    if (room > 1) {
       return _images(
         await picker.pickMultiImage(imageQuality: 70, limit: room),
       );
+    }
     final one = await picker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 70,
@@ -69,8 +70,9 @@ class DeviceAttachPickers implements AttachPickers {
       );
       return one == null ? const [] : _images([one]);
     } on PlatformException catch (e) {
-      if (e.code.contains('access_denied') || e.code.contains('permission'))
+      if (e.code.contains('access_denied') || e.code.contains('permission')) {
         throw CameraDenied();
+      }
       rethrow;
     }
   }

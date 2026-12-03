@@ -329,8 +329,9 @@ List<({SkinKind kind, String words})> _skinFrom(String lower) {
   for (final c in _parts(lower)) {
     for (final (kind, re) in _skin) {
       final m = re.firstMatch(c);
-      if (m != null && !_negated(c, m) && !out.any((o) => o.kind == kind))
+      if (m != null && !_negated(c, m) && !out.any((o) => o.kind == kind)) {
         out.add((kind: kind, words: c));
+      }
     }
   }
   return out;

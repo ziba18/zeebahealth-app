@@ -19,8 +19,9 @@ void main() {
     var seq = 0;
     dm.api.dio.httpClientAdapter = ScriptedAdapter((o) {
       if (!online) return const Reply.offline();
-      if (o.method == 'GET' && o.path == '/records')
+      if (o.method == 'GET' && o.path == '/records') {
         return Reply(200, {'records': serverNotes, 'next_cursor': null});
+      }
       if (o.method == 'POST' && o.path == '/records') {
         final body = o.data as Map;
         final row = {

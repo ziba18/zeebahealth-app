@@ -71,8 +71,9 @@ class _CaptureFlowState extends State<_CaptureFlow> {
   void didUpdateWidget(_CaptureFlow old) {
     super.didUpdateWidget(old);
     // Stop listening when the sheet goes away.
-    if (old.visible && !widget.visible)
+    if (old.visible && !widget.visible) {
       context.read<CaptureSheetBloc>().cancelDictation();
+    }
   }
 
   @override

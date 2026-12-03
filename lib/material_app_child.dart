@@ -26,8 +26,9 @@ class _MaterialAppChildState extends State<MaterialAppChild> {
   void initState() {
     super.initState();
     dailyLogReminderTaps.addListener(_onReminderTap);
-    if (dailyLogReminderTaps.value > 0)
+    if (dailyLogReminderTaps.value > 0) {
       _onReminderTap(); // launched cold from the notification
+    }
   }
 
   @override

@@ -34,8 +34,9 @@ String dayA11yLabel(String key, DayMark? mark, bool isToday) {
     parts.add('timeline.cal_none_flow'.tr());
   }
   if ((mark?.notes ?? 0) > 0) parts.add(notesLabel(mark!.notes));
-  if (mark?.worst != null)
+  if (mark?.worst != null) {
     parts.add('timeline.cal_worst'.tr(namedArgs: {'n': jsNum(mark!.worst!)}));
+  }
   return parts.join(', ');
 }
 

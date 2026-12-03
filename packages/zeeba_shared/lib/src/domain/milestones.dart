@@ -158,8 +158,9 @@ class Saved {
     final h = j['held'];
     if (h is List) {
       for (final x in h) {
-        if (x is Map && _idOf(x['id']) != null && x['date'] is String)
+        if (x is Map && _idOf(x['id']) != null && x['date'] is String) {
           held.add(HeldMilestone(_idOf(x['id'])!, x['date'] as String));
+        }
       }
     }
     final queue = <MilestoneId>[];
@@ -207,8 +208,9 @@ bool _known(Saved s, MilestoneId id) =>
 /// First sight of a record on this phone: whatever it already holds is marked without a celebration.
 Saved baseline(Saved saved, RecordFacts facts, String now) {
   final done = {...saved.done};
-  if (facts.entries > 0 && !_known(saved, MilestoneId.first))
+  if (facts.entries > 0 && !_known(saved, MilestoneId.first)) {
     done[MilestoneId.first] = now;
+  }
   for (final m in dayMilestones) {
     if (facts.days >= m.days && !_known(saved, m.id)) done[m.id] = now;
   }
@@ -247,8 +249,9 @@ Saved evaluate(
   final crossed = <MilestoneId>[];
   if (before.entries == 0 &&
       after.entries > 0 &&
-      !_known(next, MilestoneId.first))
+      !_known(next, MilestoneId.first)) {
     crossed.add(MilestoneId.first);
+  }
   final days = dayMilestones
       .where(
         (m) =>

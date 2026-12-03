@@ -4,20 +4,19 @@
 //
 // Tabs: Today · Evidence · For my doctor. Branch 3 (Profile) is reached from the avatar (HeaderAvatar) top-left
 // on every tab; the tab bar draws only the first three and, on Profile, keeps the tab it came from tinted.
-import '../../components/capture/capture_sheet.dart';
-import '../../components/capture/save_flight.dart';
-import '../../components/guide/milestone_host.dart';
-import '../../components/guide/tour_overlay.dart';
-import '../../../blocs/save_moment_bloc.dart';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../blocs/main_shell_bloc.dart';
+import '../../../blocs/save_moment_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
+import '../../components/capture/capture_sheet.dart';
+import '../../components/capture/save_flight.dart';
+import '../../components/guide/milestone_host.dart';
+import '../../components/guide/tour_overlay.dart';
 import '../../components/kit/kit.dart';
 import '../../components/shell/main_tab_bar.dart';
 
@@ -55,15 +54,17 @@ class _MainShellViewState extends State<_MainShellView> {
   void initState() {
     super.initState();
     _bloc.addListener(_onBloc);
-    if (widget.shell.currentIndex < _visibleTabs)
+    if (widget.shell.currentIndex < _visibleTabs) {
       _origin = widget.shell.currentIndex;
+    }
   }
 
   @override
   void didUpdateWidget(_MainShellView old) {
     super.didUpdateWidget(old);
-    if (widget.shell.currentIndex < _visibleTabs)
+    if (widget.shell.currentIndex < _visibleTabs) {
       _origin = widget.shell.currentIndex;
+    }
   }
 
   // Offline: the screen shows the copy kept on this phone. Say so once.

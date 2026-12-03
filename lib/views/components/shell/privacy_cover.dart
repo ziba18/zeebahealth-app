@@ -131,9 +131,9 @@ class _CoverState extends State<_Cover> {
         ),
       ),
     );
-    if (!mustUnlock)
+    if (!mustUnlock) {
       return IgnorePointer(child: ExcludeSemantics(child: cover));
-    // The opaque ColoredBox takes every touch, so nothing behind it can be used while locked.
+    } // The opaque ColoredBox takes every touch, so nothing behind it can be used while locked.
     return BlockSemantics(child: cover);
   }
 }

@@ -544,8 +544,9 @@ class _SectionBody extends StatelessWidget {
             ),
           );
         }
-        if (s.spotting.isNotEmpty)
+        if (s.spotting.isNotEmpty) {
           children.add(Text(s.spotting, style: st.body));
+        }
         if (s.details.isNotEmpty) {
           children.add(
             Padding(
@@ -662,8 +663,9 @@ class _SectionBody extends StatelessWidget {
         for (final a in s.items) {
           children.add(_DatedItemBlock(item: withOutcomeLine(a), st: st));
         }
-        if (s.outcomes.isNotEmpty)
+        if (s.outcomes.isNotEmpty) {
           children.add(Text(s.outcomes, style: st.meta));
+        }
         if (s.more.isNotEmpty) children.add(Text(s.more, style: st.meta));
       case HistorySection():
         for (final a in s.items) {

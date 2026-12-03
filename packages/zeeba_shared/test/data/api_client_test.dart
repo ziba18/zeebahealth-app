@@ -30,8 +30,9 @@ void main() {
 
   test('a 401 refreshes once, saves the new tokens and retries', () async {
     final a = ScriptedAdapter((o) {
-      if (o.path == '/auth/refresh')
+      if (o.path == '/auth/refresh') {
         return const Reply(200, {'access_token': 'new', 'refresh_token': 'r2'});
+      }
       return o.headers['Authorization'] == 'Bearer new'
           ? const Reply(200, {'id': 'u1'})
           : const Reply(401, {'detail': 'expired'});

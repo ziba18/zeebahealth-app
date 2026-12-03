@@ -54,12 +54,13 @@ class _LocalImageState extends State<LocalImage> {
       future: _bytes,
       builder: (context, snap) {
         final data = snap.data;
-        if (data == null)
+        if (data == null) {
           return Semantics(
             label: widget.semanticLabel,
             image: true,
             child: placeholder,
           );
+        }
         return Image.memory(
           data,
           width: widget.width,

@@ -426,8 +426,9 @@ class _CalendarHeatPainter extends CustomPainter {
       var i = 0;
       while (d < m.length) {
         final len = dash[i % 2];
-        if (i.isEven)
+        if (i.isEven) {
           canvas.drawPath(m.extractPath(d, math.min(d + len, m.length)), paint);
+        }
         d += len;
         i++;
       }
@@ -514,8 +515,9 @@ class _DashedBoxPainter extends CustomPainter {
       var on = true;
       while (d < m.length) {
         final len = on ? 3.0 : 2.5;
-        if (on)
+        if (on) {
           canvas.drawPath(m.extractPath(d, math.min(d + len, m.length)), paint);
+        }
         d += len;
         on = !on;
       }

@@ -159,8 +159,9 @@ class _TourOverlayState extends State<TourOverlay>
         global.width <= 0 ||
         global.height <= 0 ||
         box is! RenderBox ||
-        !box.hasSize)
+        !box.hasSize) {
       return null;
+    }
     final topLeft = box.globalToLocal(global.topLeft);
     return topLeft & global.size;
   }

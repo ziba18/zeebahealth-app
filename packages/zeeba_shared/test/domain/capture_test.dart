@@ -17,11 +17,13 @@ void main() {
       final t = c['t'] as String;
       final p = jsonDecode(jsonEncode(prefillFrom(t).toJson()));
       if (jsonEncode(p) != jsonEncode(c['prefill']) &&
-          !_sameMap(p, c['prefill']))
+          !_sameMap(p, c['prefill'])) {
         wrong.add('prefill ${jsonEncode(t)}: got $p want ${c['prefill']}');
+      }
       final h = jsonDecode(jsonEncode(holisticFrom(t).toJson()));
-      if (!_sameMap(h, c['holistic']))
+      if (!_sameMap(h, c['holistic'])) {
         wrong.add('holistic ${jsonEncode(t)}: got $h want ${c['holistic']}');
+      }
       if (ownWords(t) != c['own']) wrong.add('ownWords ${jsonEncode(t)}');
     }
     expect(wrong, isEmpty, reason: wrong.take(20).join('\n'));

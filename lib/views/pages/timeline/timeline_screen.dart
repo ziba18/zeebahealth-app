@@ -314,8 +314,9 @@ class _GroupsSliverState extends State<_GroupsSliver> {
       final c = widget.scroll;
       if (ctx != null) {
         Scrollable.ensureVisible(ctx);
-        if (c.hasClients)
+        if (c.hasClients) {
           c.jumpTo((c.offset - ZSpace.md).clamp(0, c.position.maxScrollExtent));
+        }
         _done();
       } else if (c.hasClients &&
           tries < 40 &&

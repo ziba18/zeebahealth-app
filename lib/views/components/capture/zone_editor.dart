@@ -54,8 +54,9 @@ class _ZoneEditorState extends State<ZoneEditor> {
 
   void _change(List<String> zones) {
     widget.onChanged(zones);
-    if (_withText && _escape.isNotEmpty && zones.isNotEmpty)
+    if (_withText && _escape.isNotEmpty && zones.isNotEmpty) {
       widget.onTextChanged!('');
+    }
   }
 
   void _toggle(String name) => _change(

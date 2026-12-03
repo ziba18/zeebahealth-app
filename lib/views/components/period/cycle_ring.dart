@@ -44,8 +44,9 @@ TextbookPhase? phaseOn(int day) {
 /// The sentence under the ring. Always the textbook wording; past day 28 it says the ring has no place for today.
 String cycleRingLine(int day, {required bool bleedingToday}) {
   final onRing = day >= 1 && day <= textbookDays;
-  if (!onRing)
+  if (!onRing) {
     return 'period.ring_off'.tr(namedArgs: {'days': '$textbookDays'});
+  }
   final phase = phaseOn(day)!;
   final words = phase.id == 'period'
       ? 'period.ring_the_period'.tr()

@@ -70,15 +70,17 @@ String formatRecordDateInline(String key, [DatePrecision precision = 'exact']) {
 /// PDF footer) always adds it.
 String formatRange(String start, String end, [YearMode year = YearMode.auto]) {
   if (start.isEmpty && end.isEmpty) return '';
-  if (end.isEmpty || start == end)
+  if (end.isEmpty || start == end) {
     return formatShortDate(start.isNotEmpty ? start : end, year);
+  }
   if (start.isEmpty) return formatShortDate(end, year);
   final a = start.compareTo(end) <= 0 ? start : end;
   final b = start.compareTo(end) <= 0 ? end : start;
   final s = parseKey(a);
   final e = parseKey(b);
-  if (s.y != e.y)
+  if (s.y != e.y) {
     return '${formatShortDate(a, YearMode.always)}–${formatShortDate(b, YearMode.always)}';
+  }
   final tail = _showYear(e.y, year) ? ' ${e.y}' : '';
   if (s.m0 == e.m0) return '${s.d}–${e.d} ${_mon(e.m0)}$tail';
   return '${s.d} ${_mon(s.m0)}–${e.d} ${_mon(e.m0)}$tail';
@@ -99,12 +101,14 @@ String formatRecordRange(
   if (start.isEmpty) return '';
   String side(String k, DatePrecision p) =>
       p == 'exact' ? formatShortDate(k, year) : formatRecordDate(k, p);
-  if (end.isEmpty)
+  if (end.isEmpty) {
     return openEnd.isNotEmpty
         ? '${side(start, startPrecision)} – $openEnd'
         : side(start, startPrecision);
-  if (startPrecision == 'exact' && endPrecision == 'exact')
+  }
+  if (startPrecision == 'exact' && endPrecision == 'exact') {
     return formatRange(start, end, year);
+  }
   final s = side(start, startPrecision);
   final e = side(end, endPrecision);
   if (s == e) return s;
@@ -170,8 +174,9 @@ final _durationRe = RegExp(r'^(since|for)\b', caseSensitive: false);
   final w = (when ?? '').trim();
   final d = (duration ?? '').trim();
   final isOption = whenOptions.contains(w) || isEscapeValue(w);
-  if (w.isNotEmpty && d.isEmpty && !isOption && _durationRe.hasMatch(w))
+  if (w.isNotEmpty && d.isEmpty && !isOption && _durationRe.hasMatch(w)) {
     return (when: '', duration: w);
+  }
   return (when: w, duration: d);
 }
 

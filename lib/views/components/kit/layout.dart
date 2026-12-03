@@ -369,9 +369,9 @@ bool _isHumanName(String? n) {
   if (RegExp(
     r'^[0-9a-f-]{16,}$',
     caseSensitive: false,
-  ).hasMatch(v.replaceAll(RegExp(r'\s'), '')))
+  ).hasMatch(v.replaceAll(RegExp(r'\s'), ''))) {
     return false;
-  // A single lowercase token with no vowels reads as a random handle, not a name.
+  } // A single lowercase token with no vowels reads as a random handle, not a name.
   if (!RegExp(r'\s').hasMatch(v) &&
       v == v.toLowerCase() &&
       v.length >= 6 &&

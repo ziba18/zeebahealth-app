@@ -138,8 +138,7 @@ const _backgrounded =
 class DictationController extends ChangeNotifier {
   // A private field can't be a named initializing formal.
   // ignore: prefer_initializing_formals
-  DictationController({required void Function(String text) onTranscript})
-    : _onTranscript = onTranscript {
+  DictationController({required this._onTranscript}) {
     supported = voiceCaptureSupportedNow ?? false;
     if (voiceCaptureSupportedNow == null) {
       unawaited(

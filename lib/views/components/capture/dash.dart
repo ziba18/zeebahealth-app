@@ -215,7 +215,7 @@ class _GaugePainter extends CustomPainter {
       false,
       paint..color = ZColors.chartTrack,
     );
-    if (frac > 0)
+    if (frac > 0) {
       canvas.drawArc(
         rect,
         math.pi,
@@ -223,6 +223,7 @@ class _GaugePainter extends CustomPainter {
         false,
         paint..color = ZColors.accent,
       );
+    }
     canvas.restore();
   }
 

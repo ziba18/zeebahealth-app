@@ -58,8 +58,9 @@ class DoctorPdf {
     Rect? sharePositionOrigin,
   }) async {
     if (kIsWeb) {
-      if (!printHtmlOnWeb(summaryToHtml(doc)))
+      if (!printHtmlOnWeb(summaryToHtml(doc))) {
         throw StateError('print unavailable');
+      }
       onReady();
       return;
     }
@@ -76,8 +77,9 @@ class DoctorPdf {
   /// System print dialog for the document only. Throws on failure.
   Future<void> print(DoctorDoc doc) async {
     if (kIsWeb) {
-      if (!printHtmlOnWeb(summaryToHtml(doc)))
+      if (!printHtmlOnWeb(summaryToHtml(doc))) {
         throw StateError('print unavailable');
+      }
       return;
     }
     final bytes = await build(doc);

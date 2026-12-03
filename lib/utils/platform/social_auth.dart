@@ -57,8 +57,9 @@ String? _buildFullName(String? given, String? family) {
 }
 
 Future<SocialCredential?> appleCredential() async {
-  if (!appleSignInAvailable)
+  if (!appleSignInAvailable) {
     throw const SocialAuthException('Apple Sign In is only available on iOS');
+  }
   try {
     final c = await SignInWithApple.getAppleIDCredential(
       scopes: [
@@ -67,8 +68,9 @@ Future<SocialCredential?> appleCredential() async {
       ],
     );
     final token = c.identityToken;
-    if (token == null || token.isEmpty)
+    if (token == null || token.isEmpty) {
       throw const SocialAuthException('No identity token received from Apple');
+    }
     // Apple only returns the user's full name on the FIRST sign-in: pass it along so the backend can seed
     // the profile on account creation.
     return SocialCredential(
@@ -157,14 +159,16 @@ Future<SocialCredential?> googleCredential() async {
   if (!googleSignInAvailable) throw const SocialAuthException(_googleNeedsApp);
   try {
     await _ensureGoogle();
-    if (!GoogleSignIn.instance.supportsAuthenticate())
+    if (!GoogleSignIn.instance.supportsAuthenticate()) {
       throw const SocialAuthException(_googleNeedsApp);
+    }
     final account = await GoogleSignIn.instance.authenticate(
       scopeHint: _googleScopes,
     );
     final idToken = account.authentication.idToken;
-    if (idToken == null || idToken.isEmpty)
+    if (idToken == null || idToken.isEmpty) {
       throw const SocialAuthException('No identity token received from Google');
+    }
     // Google's iOS ID tokens carry an `at_hash` claim; the backend checks it against the access token, so
     // send that too. Never prompts again here: null when the platform would need to ask.
     String? accessToken;

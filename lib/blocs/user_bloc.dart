@@ -53,8 +53,9 @@ class UserBloc extends BaseBloc with WidgetsBindingObserver {
 
   void _afterChange() {
     final u = user, p = profile;
-    if (SharedEnv.isPreview || session == null || u == null || p == null)
+    if (SharedEnv.isPreview || session == null || u == null || p == null) {
       return;
+    }
     // Keep a copy of who is signed in on the phone, so the app can open with no connection.
     unawaited(dataManager.offlineCache.writeSession(u, p));
     if (p.onboardingComplete && !_readyFired) {

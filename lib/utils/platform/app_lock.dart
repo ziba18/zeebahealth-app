@@ -53,8 +53,9 @@ Future<bool> unlockWithDevice([
 /// Turn the lock on or off; either way she proves it is her first. Resolves to the state now in force.
 Future<bool> setAppLock(bool on) async {
   final was = await isAppLockOn();
-  if (!await unlockWithDevice(on ? 'Turn on app lock' : 'Turn off app lock'))
+  if (!await unlockWithDevice(on ? 'Turn on app lock' : 'Turn off app lock')) {
     return was;
+  }
   try {
     await locator<DataManager>().setPref(_key, on ? '1' : '0');
   } catch (_) {

@@ -52,8 +52,9 @@ Future<void> shareSummaryPdf(
       sharePositionOrigin: sharePositionOrigin,
     ),
   );
-  if (res.status == ShareResultStatus.unavailable)
+  if (res.status == ShareResultStatus.unavailable) {
     throw StateError('sharing unavailable');
+  }
 }
 
 /// System print dialog for the document only. Throws on failure.

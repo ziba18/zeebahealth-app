@@ -528,10 +528,11 @@ class _ChipGroupState extends State<ChipGroup> {
   @override
   void initState() {
     super.initState();
-    if (widget.scroll)
+    if (widget.scroll) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _reveal(_firstSelected, animated: false),
       );
+    }
   }
 
   @override

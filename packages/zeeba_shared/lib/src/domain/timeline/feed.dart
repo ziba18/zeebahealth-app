@@ -227,8 +227,9 @@ class FeedGroup {
 (String, String) _groupOf(ListItem item) {
   final p = parseKey(item.date);
   if (item.precision == 'year') return ('y:${p.y}', '${p.y}');
-  if (item.precision == 'month')
+  if (item.precision == 'month') {
     return ('m:${toKey(p.y, p.m0, 1)}', '${monthNames[p.m0]} ${p.y}');
+  }
   final monday = mondayOf(item.date);
   return ('w:$monday', weekLabel(monday));
 }

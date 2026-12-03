@@ -53,8 +53,9 @@ class _MicButtonState extends State<MicButton>
   @override
   void didUpdateWidget(MicButton old) {
     super.didUpdateWidget(old);
-    if (old.recording != widget.recording || old.invite != widget.invite)
+    if (old.recording != widget.recording || old.invite != widget.invite) {
       _sync();
+    }
   }
 
   // A soft ring breathes out from the button while recording (static ring under Reduce Motion).

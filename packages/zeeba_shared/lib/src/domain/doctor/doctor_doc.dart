@@ -86,8 +86,9 @@ appointmentAnchors(List<Rec<AppointmentData>> appointments, String today) {
       .toList();
   Rec<AppointmentData>? upcoming;
   for (final r in up) {
-    if (upcoming == null || r.data.date.compareTo(upcoming.data.date) < 0)
+    if (upcoming == null || r.data.date.compareTo(upcoming.data.date) < 0) {
       upcoming = r;
+    }
   }
   Rec<AppointmentData>? last;
   for (final r in dated.where((r) => r.data.date.compareTo(today) < 0)) {
