@@ -87,28 +87,52 @@ class PurchasesPlatform {
   bool _configured = false;
   String? _signedInAs;
 
+  /// Sign-in and sign-out run one after the other, never side by side: the bloc starts the SDK when the
+  /// account is known and again when the purchase screen opens, and two `configure` calls at once (or a
+  /// `logOut` landing in the middle of one) leave the SDK on the wrong account or not started.
+  Future<void> _queue = Future<void>.value();
+
+  Future<void> _inTurn(Future<void> Function() step) {
+    final next = _queue.then((_) => step());
+    _queue = next.catchError((_) {});
+    return next;
+  }
+
   /// Start the SDK for this account (our random user id, nothing else). Safe to call again.
-  Future<void> signIn(String userId) async {
-    if (!available || _signedInAs == userId) return;
-    if (!_configured) {
-      await Purchases.configure(
-        PurchasesConfiguration(_apiKey)..appUserID = userId,
-      );
-      _configured = true;
-    } else {
-      await Purchases.logIn(userId);
-    }
-    _signedInAs = userId;
+  /// Throws when the SDK could not be started (wrong key, no connection): the caller decides what to show.
+  Future<void> signIn(String userId) {
+    if (!available) return Future<void>.value();
+    return _inTurn(() async {
+      if (_signedInAs == userId) return;
+      try {
+        if (!_configured) {
+          // Debug builds only: the SDK's own account of what it is doing, in the run console.
+          if (kDebugMode) await Purchases.setLogLevel(LogLevel.debug);
+          await Purchases.configure(
+            PurchasesConfiguration(_apiKey)..appUserID = userId,
+          );
+          _configured = true;
+        } else {
+          await Purchases.logIn(userId);
+        }
+        _signedInAs = userId;
+      } catch (e) {
+        if (kDebugMode) debugPrint('RevenueCat: could not start: $e');
+        rethrow;
+      }
+    });
   }
 
   /// Forget the account on this phone (sign-out, account deletion).
-  Future<void> signOut() async {
+  Future<void> signOut() => _inTurn(() async {
     if (!_configured || _signedInAs == null) return;
     _signedInAs = null;
     try {
       await Purchases.logOut();
-    } catch (_) {}
-  }
+    } catch (e) {
+      if (kDebugMode) debugPrint('RevenueCat: could not sign out: $e');
+    }
+  });
 
   /// What the store is offering now (RevenueCat's current offering). Empty when nothing is set up.
   Future<List<PlanOption>> options() async {

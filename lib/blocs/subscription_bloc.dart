@@ -8,6 +8,7 @@
 // Does nothing at all unless the build has SUBSCRIPTIONS_ENABLED=1 and a store key (`available`).
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../utils/platform/purchases.dart';
@@ -89,6 +90,14 @@ class SubscriptionBloc extends BaseBloc {
 
   void _apply(dynamic json, String forUser) {
     if (json is! Map || _userId != forUser) return;
+    // The server only asks RevenueCat when its own two keys are set; without them every purchase ends as
+    // "couldn't confirm it yet". Say so in the run console, where the person setting this up will look.
+    if (kDebugMode && json['billing_enabled'] == false) {
+      debugPrint(
+        'Billing: the server has billing switched off (REVENUECAT_API_KEY / REVENUECAT_WEBHOOK_SECRET '
+        'are not set there), so no purchase can be confirmed.',
+      );
+    }
     final p = json['plan'];
     plan = p is String && p.isNotEmpty ? p : freePlan;
     final e = json['expires_at'];
