@@ -41,9 +41,6 @@ class SocialAuthException implements Exception {
 bool get appleSignInAvailable =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
-/// False on web (see the note at the top). The button may still be shown; tapping it explains.
-bool get googleSignInAvailable => !kIsWeb;
-
 const _googleNeedsApp =
     'Google Sign-In requires a dev or release build of Zeeba Health.';
 const _googleScopes = ['profile', 'email'];
@@ -97,68 +94,111 @@ Future<SocialCredential?> appleCredential() async {
   }
 }
 
-Future<void>? _googleInit;
+/// The OAuth client ids one build signs in to Google with (Google Cloud Console → Credentials).
+/// The web id is the "server" client: the audience of the ID token our backend checks.
+class GoogleClientIds {
+  const GoogleClientIds({this.ios = '', this.android = '', this.web = ''});
 
-/// iOS Google Sign-In aborts the process (uncaught NSException) when neither
-/// `--dart-define=GOOGLE_IOS_CLIENT_ID` nor `GIDClientID` in Info.plist is set.
-/// Check the Dart defines here before calling into the native SDK.
-void _ensureGoogleConfiguredForPlatform() {
-  if (Config.googleWebClientId.isEmpty) {
-    throw const SocialAuthException(
-      'Google Sign-In is not configured for this build. '
-      'Add GOOGLE_WEB_CLIENT_ID to dart_defines.json '
-      '(see dart_defines.json.example) and restart with '
-      '--dart-define-from-file=dart_defines.json.',
-    );
-  }
-  if (defaultTargetPlatform == TargetPlatform.iOS &&
-      Config.googleIosClientId.isEmpty) {
-    throw const SocialAuthException(
-      'Google Sign-In is not configured for this build. '
-      'Add GOOGLE_IOS_CLIENT_ID and GOOGLE_WEB_CLIENT_ID to dart_defines.json '
-      '(see dart_defines.json.example), run scripts/sync_google_signin_ios.sh, '
-      'and restart with --dart-define-from-file=dart_defines.json.',
-    );
-  }
-  if (defaultTargetPlatform == TargetPlatform.android &&
-      Config.googleAndroidClientId.isEmpty) {
-    throw const SocialAuthException(
-      'Google Sign-In is not configured for this build. '
-      'Add GOOGLE_ANDROID_CLIENT_ID and GOOGLE_WEB_CLIENT_ID to dart_defines.json '
-      '(see dart_defines.json.example) and restart with '
-      '--dart-define-from-file=dart_defines.json.',
-    );
-  }
+  /// What this build was given (dart_defines.json).
+  static const fromConfig = GoogleClientIds(
+    ios: Config.googleIosClientId,
+    android: Config.googleAndroidClientId,
+    web: Config.googleWebClientId,
+  );
+
+  final String ios;
+  final String android;
+  final String web;
+
+  /// The platform's own client id; '' where there is none (desktop, or not set).
+  String native(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.iOS => ios,
+    TargetPlatform.android => android,
+    _ => '',
+  };
 }
 
-String? get _googleNativeClientId {
-  if (defaultTargetPlatform == TargetPlatform.iOS) {
-    return Config.googleIosClientId.isEmpty ? null : Config.googleIosClientId;
+/// '1018190665932-abc….apps.googleusercontent.com' → '1018190665932', the number of the Google Cloud project
+/// the client belongs to. Null when [clientId] is not shaped like a client id.
+String? googleProjectNumber(String clientId) =>
+    RegExp(r'^(\d+)-[a-z0-9]+\.apps\.googleusercontent\.com$')
+        .firstMatch(clientId.trim())
+        ?.group(1);
+
+const _googleNotSetUp =
+    'Google Sign-In is not set up correctly for this build. '
+    'Use your email for now.';
+
+/// What is wrong with this build's Google client ids on [platform], or null when they can work.
+///
+/// Checked before the native SDK is called, for two reasons:
+///  * iOS Google Sign-In aborts the process (uncaught NSException) when no client id is set at all;
+///  * Google refuses the sign-in with `invalid_audience` ("The audience client and the client need to be in
+///    the same project") when the platform's client id and the web id come from different Google Cloud
+///    projects. That only shows after she has picked her account, as a wall of error text.
+String? googleConfigProblem(GoogleClientIds ids, TargetPlatform platform) {
+  if (ids.web.isEmpty) {
+    return 'Google Sign-In is not configured for this build. '
+        'Add GOOGLE_WEB_CLIENT_ID to dart_defines.json '
+        '(see dart_defines.json.example) and restart with '
+        '--dart-define-from-file=dart_defines.json.';
   }
-  if (defaultTargetPlatform == TargetPlatform.android) {
-    return Config.googleAndroidClientId.isEmpty
-        ? null
-        : Config.googleAndroidClientId;
+  final name = switch (platform) {
+    TargetPlatform.iOS => 'IOS',
+    TargetPlatform.android => 'ANDROID',
+    _ => null,
+  };
+  if (name == null) return null; // desktop: the web id alone
+  final native = ids.native(platform);
+  if (native.isEmpty) {
+    return 'Google Sign-In is not configured for this build. '
+        'Add GOOGLE_${name}_CLIENT_ID and GOOGLE_WEB_CLIENT_ID to dart_defines.json '
+        '(see dart_defines.json.example)'
+        '${platform == TargetPlatform.iOS ? ', run scripts/sync_google_signin_ios.sh,' : ''} '
+        'and restart with --dart-define-from-file=dart_defines.json.';
+  }
+  final nativeProject = googleProjectNumber(native);
+  final webProject = googleProjectNumber(ids.web);
+  if (nativeProject != null &&
+      webProject != null &&
+      nativeProject != webProject) {
+    return '$_googleNotSetUp (GOOGLE_${name}_CLIENT_ID is from Google Cloud project '
+        '$nativeProject and GOOGLE_WEB_CLIENT_ID from $webProject: both must come from the same project.)';
   }
   return null;
 }
 
+Future<void>? _googleInit;
+
+/// Tests only: forget that the SDK was configured, so the next sign-in configures it again.
+@visibleForTesting
+void resetGoogleSignInForTest() => _googleInit = null;
+
 // Configure once. The web client id is the backend's token audience, so it is the server client id on every
 // platform; iOS/Android also need their own native client ids.
-Future<void> _ensureGoogle() {
-  _ensureGoogleConfiguredForPlatform();
-  return _googleInit ??= GoogleSignIn.instance.initialize(
-    clientId: _googleNativeClientId,
-    serverClientId: Config.googleWebClientId.isEmpty
-        ? null
-        : Config.googleWebClientId,
-  );
+Future<void> _ensureGoogle(GoogleClientIds ids) {
+  final problem = googleConfigProblem(ids, defaultTargetPlatform);
+  if (problem != null) throw SocialAuthException(problem);
+  final native = ids.native(defaultTargetPlatform);
+  return _googleInit ??= GoogleSignIn.instance
+      .initialize(
+        clientId: native.isEmpty ? null : native,
+        serverClientId: ids.web,
+      )
+      .catchError((Object e) {
+        _googleInit = null; // a failed start must not be remembered: let the next tap try again
+        throw e;
+      });
 }
 
-Future<SocialCredential?> googleCredential() async {
-  if (!googleSignInAvailable) throw const SocialAuthException(_googleNeedsApp);
+/// The Google account sheet. [ids] and [isWeb] are parameters only so tests can stand in for each platform.
+Future<SocialCredential?> googleCredential({
+  GoogleClientIds ids = GoogleClientIds.fromConfig,
+  bool isWeb = kIsWeb,
+}) async {
+  if (isWeb) throw const SocialAuthException(_googleNeedsApp);
   try {
-    await _ensureGoogle();
+    await _ensureGoogle(ids);
     if (!GoogleSignIn.instance.supportsAuthenticate()) {
       throw const SocialAuthException(_googleNeedsApp);
     }
@@ -188,6 +228,16 @@ Future<SocialCredential?> googleCredential() async {
     // Cancellation isn't an error, just a no-op return.
     if (e.code == GoogleSignInExceptionCode.canceled) return null;
     throw SocialAuthException(e.description ?? 'Google Sign-In failed.');
+  } on PlatformException catch (e) {
+    // What the native SDK could not put into a GoogleSignInException (e.g. Google's token server refusing the
+    // request). Its text is a dump of nested native errors: keep that for the run console, not for her.
+    if (kDebugMode) debugPrint('Google Sign-In: $e');
+    if ('${e.code} ${e.message}'.contains('invalid_audience')) {
+      throw const SocialAuthException(_googleNotSetUp);
+    }
+    throw const SocialAuthException(
+      'Google could not finish signing you in. Try again, or use your email instead.',
+    );
   }
 }
 
@@ -204,9 +254,13 @@ Future<SocialSignInResult> signInWithApple(UserBloc user) async {
   }
 }
 
-Future<SocialSignInResult> signInWithGoogle(UserBloc user) async {
+/// [credential] is a parameter only so tests can stand in for the account sheet.
+Future<SocialSignInResult> signInWithGoogle(
+  UserBloc user, {
+  Future<SocialCredential?> Function() credential = googleCredential,
+}) async {
   try {
-    final c = await googleCredential();
+    final c = await credential();
     if (c == null) return (signedIn: false, error: null);
     await user.loginWithGoogle(
       c.idToken,

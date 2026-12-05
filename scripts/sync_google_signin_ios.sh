@@ -28,6 +28,19 @@ if not ios.endswith(suffix):
     sys.exit(f"GOOGLE_IOS_CLIENT_ID must end with {suffix}, got: {ios!r}")
 if not web.endswith(suffix):
     sys.exit(f"GOOGLE_WEB_CLIENT_ID must end with {suffix}, got: {web!r}")
+# Google refuses the sign-in ("invalid_audience: The audience client and the client need to be in the same
+# project") when the platform's client and the web client come from different Google Cloud projects. The
+# project number is the part before the first dash.
+android = (data.get("GOOGLE_ANDROID_CLIENT_ID") or "").strip()
+project = lambda cid: cid.split("-", 1)[0]
+for name, cid in (("GOOGLE_IOS_CLIENT_ID", ios), ("GOOGLE_ANDROID_CLIENT_ID", android)):
+    if cid and project(cid) != project(web):
+        sys.exit(
+            f"{name} is from Google Cloud project {project(cid)} but GOOGLE_WEB_CLIENT_ID is from "
+            f"{project(web)}. Google sign-in cannot work until both come from the same project: create a "
+            f"'Web application' OAuth client in project {project(cid)} and use its id as GOOGLE_WEB_CLIENT_ID "
+            "(the server must accept it too: add it to GOOGLE_WEB_CLIENT_ID there, comma-separated)."
+        )
 scheme = "com.googleusercontent.apps." + ios[: -len(suffix)]
 dest.write_text(
     # xcconfig comments must use // — a leading # is treated as a directive.

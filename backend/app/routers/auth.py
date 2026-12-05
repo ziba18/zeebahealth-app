@@ -92,10 +92,13 @@ def login_with_apple(body: SocialAuthRequest, db: Session = Depends(get_db)):
 
 @router.post("/google", response_model=TokenResponse, dependencies=[_auth_limit])
 def login_with_google(body: SocialAuthRequest, db: Session = Depends(get_db)):
-    if not settings.google_web_client_id:
+    # GOOGLE_WEB_CLIENT_ID may hold several ids, comma-separated: builds made with an older OAuth client keep
+    # working while newer builds use a new one (the app's native and web clients must share one Google project).
+    audiences = [c.strip() for c in settings.google_web_client_id.split(",") if c.strip()]
+    if not audiences:
         raise HTTPException(status_code=500, detail="Google sign-in is not configured on the server")
     try:
-        claims = verify_google_id_token(body.id_token, settings.google_web_client_id, body.access_token)
+        claims = verify_google_id_token(body.id_token, audiences, body.access_token)
     except SocialAuthError as e:
         raise HTTPException(status_code=401, detail=_social_detail(e, "Google"))
     return _issue_tokens_for_social_user(db, claims["email"], body.display_name or claims.get("name"))

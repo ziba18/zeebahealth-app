@@ -71,3 +71,7 @@ android/local.properties
 # Flutter build-time settings (may hold client ids)
 # dart_defines.json
 # ios/Flutter/GoogleSignIn.xcconfig
+
+# iOS signing files (certificate, profile, password): never commit
+ios/ios-signing-*
+credentials.json
