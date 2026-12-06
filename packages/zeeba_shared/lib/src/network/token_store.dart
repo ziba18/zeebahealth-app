@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../cache/hive_store.dart';
+import '../cache/storage_keys.dart';
 
 class TokenStore {
   // This device only: tokens are not carried to another phone by a backup restore. On web (design preview
@@ -12,13 +13,13 @@ class TokenStore {
       accessibility: KeychainAccessibility.unlocked_this_device,
     ),
   );
-  static const _accessKey = 'zeeba_access_token';
-  static const _refreshKey = 'zeeba_refresh_token';
+  static const _accessKey = SecureKeys.accessToken;
+  static const _refreshKey = SecureKeys.refreshToken;
 
   // Keychain items can outlive an uninstall on iOS, while the app's Hive boxes are wiped with the app. A
   // marker kept in Hive tells a fresh install from an update, so a reinstalled app never wakes up signed in
   // as the previous user.
-  static const _installMarker = 'zeeba_install_marker';
+  static const _installMarker = PrefKeys.installMarker;
 
   final HiveStore _hive;
   TokenStore(this._hive);

@@ -2,9 +2,11 @@
 library;
 
 export 'src/bloc/bloc.dart';
+export 'src/cache/hive_box_manager.dart';
 export 'src/cache/hive_store.dart';
 export 'src/cache/offline_cache.dart';
 export 'src/cache/outbox.dart';
+export 'src/cache/storage_keys.dart';
 export 'src/data_manager/data_manager.dart';
 export 'src/env.dart';
 export 'src/models/profile.dart';

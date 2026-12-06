@@ -7,11 +7,12 @@ import 'dart:convert';
 import '../models/profile.dart';
 import '../models/records.dart';
 import 'hive_store.dart';
+import 'storage_keys.dart';
 
 class OfflineCache {
-  static const _sessionKey = 'session.v1';
-  static const _ownerKey = 'records.v1.owner';
-  static String _kindKey(RecordKind kind) => 'records.v1.${kind.wire}';
+  static const _sessionKey = CacheKeys.session;
+  static const _ownerKey = CacheKeys.recordsOwner;
+  static String _kindKey(RecordKind kind) => CacheKeys.records(kind.wire);
 
   final HiveStore _hive;
   OfflineCache(this._hive);
@@ -83,7 +84,9 @@ class OfflineCache {
   Future<void> clearRecords() async {
     try {
       await _hive.cache.deleteAll(
-        _hive.cache.keys.where((k) => '$k'.startsWith('records.')).toList(),
+        _hive.cache.keys
+            .where((k) => '$k'.startsWith(CacheKeys.recordsPrefix))
+            .toList(),
       );
     } catch (_) {}
   }

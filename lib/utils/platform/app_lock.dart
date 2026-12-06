@@ -8,7 +8,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../locator.dart';
 
-const _key = 'zeeba_app_lock';
+const _key = PrefKeys.appLock;
 final _auth = LocalAuthentication();
 
 /// The choice in force, for listeners (PrivacyCover). Seeded by [isAppLockOn].

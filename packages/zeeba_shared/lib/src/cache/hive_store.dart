@@ -10,8 +10,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
+import 'hive_box_manager.dart';
+import 'storage_keys.dart';
+
 class HiveStore {
-  static const _keyName = 'zeeba_hive_key';
   static const _secure = FlutterSecureStorage(
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.unlocked_this_device,
@@ -24,47 +26,66 @@ class HiveStore {
   late final Box<String> prefs;
 
   /// [testPath]: tests open plain boxes in a temporary folder (no plugins, no key store).
-  Future<void> open({String? testPath}) async {
+  /// [testKey]: tests that need encrypted boxes pass the key themselves, and whether it was only just made.
+  Future<void> open({
+    String? testPath,
+    ({List<int> key, bool isNew})? testKey,
+  }) async {
     if (testPath != null) {
       Hive.init(testPath);
     } else {
       await Hive.initFlutter();
     }
-    final cipher = testPath != null ? null : await _cipher();
+    final HiveAesCipher? cipher;
+    final bool keyIsNew;
+    if (testKey != null) {
+      cipher = HiveAesCipher(testKey.key);
+      keyIsNew = testKey.isNew;
+    } else if (testPath != null) {
+      cipher = null;
+      keyIsNew = false;
+    } else {
+      (cipher, keyIsNew) = await _cipher();
+    }
     Future<Box<String>> openBox(String name, {bool encrypted = true}) async {
+      final boxCipher = encrypted ? cipher : null;
+      // A key made a moment ago cannot read a box written with an earlier one (the key store was reset, or the
+      // app is now signed by another team and can no longer see the old key). Start the box again up front,
+      // so opening it does not throw at all.
+      if (boxCipher != null && keyIsNew) {
+        try {
+          await Hive.deleteBoxFromDisk(name);
+        } catch (_) {}
+      }
       try {
-        return await Hive.openBox<String>(
-          name,
-          encryptionCipher: encrypted ? cipher : null,
-        );
+        return await HiveBoxManager.getBox<String>(name, cipher: boxCipher);
       } catch (_) {
-        // Unreadable (e.g. the key was lost with a keychain reset): start the box again rather than fail to open.
+        // Unreadable for any other reason (a damaged file): start the box again rather than fail to open.
         await Hive.deleteBoxFromDisk(name);
-        return Hive.openBox<String>(
-          name,
-          encryptionCipher: encrypted ? cipher : null,
-        );
+        return HiveBoxManager.getBox<String>(name, cipher: boxCipher);
       }
     }
 
-    cache = await openBox('zeeba_cache');
-    outbox = await openBox('zeeba_outbox');
-    chats = await openBox('zeeba_chats');
-    prefs = await openBox('zeeba_prefs', encrypted: false);
+    cache = await openBox(HiveBoxes.cache);
+    outbox = await openBox(HiveBoxes.outbox);
+    chats = await openBox(HiveBoxes.chats);
+    prefs = await openBox(HiveBoxes.prefs, encrypted: false);
   }
 
-  Future<HiveAesCipher?> _cipher() async {
+  /// The boxes' key, and whether it was made just now (true = nothing on disk can have been written with it).
+  Future<(HiveAesCipher?, bool)> _cipher() async {
     // Web (design preview only) has no secure key store worth the name; leave the browser's boxes plain.
-    if (kIsWeb) return null;
+    if (kIsWeb) return (null, false);
     try {
-      var b64 = await _secure.read(key: _keyName);
+      var b64 = await _secure.read(key: SecureKeys.hiveKey);
+      final isNew = b64 == null;
       if (b64 == null) {
         b64 = base64UrlEncode(Hive.generateSecureKey());
-        await _secure.write(key: _keyName, value: b64);
+        await _secure.write(key: SecureKeys.hiveKey, value: b64);
       }
-      return HiveAesCipher(base64Url.decode(b64));
+      return (HiveAesCipher(base64Url.decode(b64)), isNew);
     } catch (_) {
-      return null;
+      return (null, false);
     }
   }
 }

@@ -4,8 +4,9 @@
 //
 // Storage (app side): the chosen `value`s are a JSON string list under the pref key [focusPrefKey]
 // (DataManager.pref/setPref). Read once at start-up; write on every change; a read/parse failure means [].
+import '../cache/storage_keys.dart';
 
-const focusPrefKey = 'zeeba.focus';
+const focusPrefKey = PrefKeys.focus;
 
 class FocusArea {
   final String value;

@@ -16,7 +16,7 @@ class PeriodToolBloc extends BaseBloc {
     _records.addListener(_onRecords);
   }
 
-  static const _key = 'zeeba.periodTool';
+  static const _key = PrefKeys.periodTool;
   final RecordsBloc _records;
 
   /// 'on' | 'off' | null (never asked).

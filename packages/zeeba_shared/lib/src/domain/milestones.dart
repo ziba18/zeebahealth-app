@@ -21,8 +21,9 @@ import '../models/records.dart';
 import 'records/dates.dart';
 import 'records/format.dart';
 import 'tour.dart' show previewParam;
+import '../cache/storage_keys.dart';
 
-const milestonesPrefKey = 'zeeba.milestones';
+const milestonesPrefKey = PrefKeys.milestones;
 
 // Saved by name, so new ones can be added anywhere; never rename one.
 enum MilestoneId {

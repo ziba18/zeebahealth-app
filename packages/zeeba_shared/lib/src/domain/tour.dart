@@ -15,8 +15,9 @@
 // (reviewers' screenshots stay clean). Whenever a transition returns `remember: true`, write
 // DateTime.now().toUtc().toIso8601String() to [tourPrefKey] (skip in preview).
 import '../env.dart';
+import '../cache/storage_keys.dart';
 
-const tourPrefKey = 'zeeba.tour.v1';
+const tourPrefKey = PrefKeys.tour;
 
 enum TourTarget {
   checkin('checkin'),
