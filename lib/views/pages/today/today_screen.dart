@@ -16,6 +16,8 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
+import '../../../blocs/records_bloc.dart';
+import '../../../blocs/timeline_bloc.dart';
 import '../../../blocs/today_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
 import '../../../router/routes.dart';
@@ -161,6 +163,7 @@ class _TodayViewState extends State<_TodayView> {
           const SizedBox(height: ZSpace.md),
         ],
         _Greeting(short: short, hour: hour),
+        const _DiaryRow(),
         const _NextReminder(),
         // Her record as pictures, first thing on the main screen (hidden until there is something to draw, so a
         // new record still opens on the check-in). Adding is one tap away on every tab: the + in the bar.
@@ -169,9 +172,7 @@ class _TodayViewState extends State<_TodayView> {
             padding: const EdgeInsets.only(top: ZSpace.md),
             child: Rise(
               index: 1,
-              child: TodayCharts(
-                onSeeAll: () => context.push('${Routes.charts}?from=Today'),
-              ),
+              child: TodayCharts(onSeeAll: () => context.go(Routes.charts)),
             ),
           ),
         Padding(
@@ -336,6 +337,56 @@ class _NextReminder extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+              ),
+              ZIcon('chevron-right', size: 18, color: ZColors.ink3),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Flow D: what today's Diary page holds so far, one tap from the page itself. A count of her own entries.
+class _DiaryRow extends StatelessWidget {
+  const _DiaryRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final records = context.select((RecordsBloc b) => b.records);
+    if (context.select((RecordsBloc b) => b.loadedFor) == null) {
+      return const SizedBox.shrink();
+    }
+    final today = todayKey();
+    final n =
+        records.symptom.where((r) => r.data.date == today).length +
+        records.periodDay.where((r) => r.data.date == today).length;
+    final count = n == 0
+        ? 'today.diary_row_none'.tr()
+        : n == 1
+        ? 'today.diary_row_one'.tr()
+        : 'today.diary_row_many'.tr(namedArgs: {'n': '$n'});
+    final label = '${'today.diary_row'.tr()} · $count';
+    return Padding(
+      padding: const EdgeInsets.only(top: ZSpace.md),
+      child: PressScale(
+        onPressed: () {
+          locator<TimelineSession>().mode = TimelineMode.day;
+          context.go(Routes.timeline);
+        },
+        haptic: PressHaptic.selection,
+        semanticsLabel: label,
+        child: ZCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ZSpace.md,
+            vertical: ZSpace.sm,
+          ),
+          child: Row(
+            children: [
+              ZIcon('book-open', size: 20, color: ZColors.accent),
+              const SizedBox(width: ZSpace.sm),
+              Expanded(
+                child: Txt(label, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               ZIcon('chevron-right', size: 18, color: ZColors.ink3),
             ],

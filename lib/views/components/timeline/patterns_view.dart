@@ -343,7 +343,7 @@ class _PatternsViewState extends State<PatternsView> {
         icon: 'bar-chart',
         variant: ButtonVariant.secondary,
         semanticsHint: 'timeline.charts_open_detail'.tr(),
-        onPressed: () => context.push('${Routes.charts}?from=Evidence'),
+        onPressed: () => context.go(Routes.charts),
       ),
       _EmptyLine(title: 'timeline.sleep_title'.tr(), line: sleepLine),
       if (m.latest != null)

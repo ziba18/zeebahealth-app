@@ -353,7 +353,7 @@ void main() {
       '/timeline/record/appointments/a1?from=Click%20here',
     );
     expect(find.text('Click here'), findsNothing);
-    expect(find.text('Evidence'), findsOneWidget);
+    expect(find.text('Records'), findsOneWidget);
   });
 
   testWidgets('a record that is gone says so', (tester) async {

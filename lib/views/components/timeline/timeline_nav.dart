@@ -14,22 +14,22 @@ import '../../../router/routes.dart';
 
 String _q(String from) => 'from=${Uri.encodeComponent(from)}';
 
-String entryHref(String id, {String from = 'Evidence'}) =>
+String entryHref(String id, {String from = 'Records'}) =>
     '${Routes.entry(id)}?${_q(from)}';
 
-String bleedingHref(String date, {String from = 'Evidence'}) =>
+String bleedingHref(String date, {String from = 'Records'}) =>
     '${Routes.bleedingDay(date)}?${_q(from)}';
 
 /// The period tracker tool (opened from Profile and from the Evidence calendar).
-String periodTrackerHref({String from = 'Evidence'}) =>
+String periodTrackerHref({String from = 'Records'}) =>
     '${Routes.periodTracker}?${_q(from)}';
 
 /// A run of consecutive bleeding days (List card) → the list of those days.
-String periodHref(String start, {String from = 'Evidence'}) =>
+String periodHref(String start, {String from = 'Records'}) =>
     '${Routes.period(start)}?${_q(from)}';
 
 /// 'appointments' | 'medicines'.
-String recordHref(String kind, String id, {String from = 'Evidence'}) =>
+String recordHref(String kind, String id, {String from = 'Records'}) =>
     '${Routes.timelineRecord(kind, id)}?${_q(from)}';
 
 /// Tab root for a `from` label, used when there is no history to go back to.
@@ -38,12 +38,16 @@ const _roots = <String, String>{
   'Timeline': Routes.timeline,
   'For my doctor': Routes.doctor,
   'Evidence': Routes.timeline,
+  'Records': Routes.timeline,
+  'Charts': Routes.charts,
   'Profile': Routes.profile,
 };
 
 const _knownLabels = {
   'Today',
   'Evidence',
+  'Records',
+  'Charts',
   'Timeline',
   'For my doctor',
   'Profile',
@@ -62,7 +66,7 @@ final _dateLabel = RegExp(
 
 /// A back-button label taken from a link's `from` param. Anything that is not a screen title or a date range
 /// falls back, so a crafted zeebahealth:// link cannot put its own text in the app's chrome.
-String safeBackLabel(String? raw, {String fallback = 'Evidence'}) {
+String safeBackLabel(String? raw, {String fallback = 'Records'}) {
   final v = raw?.trim();
   return v != null &&
           v.isNotEmpty &&
@@ -88,7 +92,7 @@ String fromLabelOf(BuildContext context) {
 /// - Otherwise pop when there is history, else the Timeline list.
 void goBack(BuildContext context, String from) {
   final root = _roots[from];
-  if (root != null && from != 'Timeline' && from != 'Evidence') {
+  if (root != null && from != 'Timeline' && from != 'Evidence' && from != 'Records') {
     context.go(root);
   } else if (context.canPop()) {
     context.pop();

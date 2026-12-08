@@ -2,8 +2,8 @@
 // views/components/shell/main_tab_bar.dart). Its side effects (records follow the signed-in user, the offline
 // notice and quiet refresh, sending queued notes on resume) live in MainShellBloc.
 //
-// Tabs: Today · Evidence · For my doctor. Branch 3 (Profile) is reached from the avatar (HeaderAvatar) top-left
-// on every tab; the tab bar draws only the first three and, on Profile, keeps the tab it came from tinted.
+// Tabs (flow D, 8 Dec 2026): Home · Records · + · Charts · Report. Branch 4 (Profile) is reached from the avatar (HeaderAvatar) top-left
+// on every tab; the tab bar draws only the first four and, on Profile, keeps the tab it came from tinted.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -45,7 +45,7 @@ class _MainShellView extends StatefulWidget {
 }
 
 class _MainShellViewState extends State<_MainShellView> {
-  static const _visibleTabs = 3;
+  static const _visibleTabs = 4;
 
   late final MainShellBloc _bloc = context.read<MainShellBloc>();
   int _seenStaleNotice = 0;
@@ -90,7 +90,7 @@ class _MainShellViewState extends State<_MainShellView> {
   // The + in the bar: one sheet for everything she can add. A record form opened from it goes back to the tab
   // she was on.
   void _openAdd() {
-    const titles = ['Today', 'Evidence', 'For my doctor'];
+    const titles = ['Today', 'Records', 'Charts', 'For my doctor'];
     final current = widget.shell.currentIndex;
     showAddSheet(
       context,

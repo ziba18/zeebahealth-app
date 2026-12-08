@@ -25,7 +25,8 @@ abstract final class Routes {
   static const today = '/today';
   static const chat = '/today/chat';
   static const timeline = '/timeline';
-  static const charts = '/timeline/charts';
+  // Its own tab since 8 Dec 2026 (flow D): Home · Records · + · Charts · Report.
+  static const charts = '/charts';
   static const periodTracker = '/timeline/period-tracker';
   static String entry(String id) =>
       '/timeline/entry/${Uri.encodeComponent(id)}';

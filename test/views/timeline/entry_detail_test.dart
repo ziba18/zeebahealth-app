@@ -124,10 +124,10 @@ void main() {
     expect(find.text('“Typed with no signal.”'), findsOneWidget);
   });
 
-  testWidgets('a crafted from label falls back to Evidence', (tester) async {
+  testWidgets('a crafted from label falls back to Records', (tester) async {
     final RecordsBloc _ = await setUpTimeline(tester, records: one());
     await pumpTimeline(tester, '/timeline/entry/n1?from=Click%20here%20now');
     expect(find.text('Click here now'), findsNothing);
-    expect(find.text('Evidence'), findsOneWidget);
+    expect(find.text('Records'), findsOneWidget);
   });
 }

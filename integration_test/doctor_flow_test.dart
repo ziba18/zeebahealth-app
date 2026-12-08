@@ -82,7 +82,7 @@ Future<(FakeServer, FakeDoctorPdf)> openDoctorTab(
     ..registerSingleton<DoctorPdf>(pdf);
   await expectPath(tester, router, Routes.today);
   await skipTourIfShown(tester);
-  await tapOn(tester, find.text('Doctor').last);
+  await tapOn(tester, find.text('Report').last);
   await expectPath(tester, router, Routes.doctor);
   return (server, pdf);
 }

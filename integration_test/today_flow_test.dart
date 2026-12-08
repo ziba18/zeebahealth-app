@@ -300,11 +300,11 @@ void main() {
 
   flow('the tab bar moves between Today, Evidence and Doctor', (tester) async {
     final router = await _launch(tester, FakeServer.onboarded());
-    await _tap(tester, find.bySemanticsLabel('Evidence'));
+    await _tap(tester, find.bySemanticsLabel('Records'));
     await expectPath(tester, router, Routes.timeline);
-    await _tap(tester, find.bySemanticsLabel('Doctor'));
+    await _tap(tester, find.bySemanticsLabel('Report'));
     await expectPath(tester, router, Routes.doctor);
-    await _tap(tester, find.bySemanticsLabel('Today'));
+    await _tap(tester, find.bySemanticsLabel('Home'));
     await expectPath(tester, router, Routes.today);
     expectNoErrors(tester, 'tabs');
   });

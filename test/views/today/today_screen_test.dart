@@ -149,6 +149,8 @@ void main() {
       await pumpInApp(tester, const TodayScreen());
 
       // The large slider shows the digits under its track: one tap on a digit is a full entry.
+      await tester.ensureVisible(find.text('6').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('6').last);
       await tester.pumpAndSettle();
       expect(find.text('Save 6/10 to my record'), findsOneWidget);

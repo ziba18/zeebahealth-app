@@ -24,9 +24,16 @@ class _TabSpec {
 
 const _tabs = [
   _TabSpec('shell.tab_today', 'sun', null),
-  _TabSpec('shell.tab_evidence', 'bar-chart', TourTarget.tabEvidence),
+  _TabSpec('shell.tab_evidence', 'book-open', TourTarget.tabEvidence),
+  _TabSpec('shell.tab_charts', 'bar-chart', null),
   _TabSpec('shell.tab_doctor', 'file-text', TourTarget.tabDoctor),
 ];
+
+/// The branch that is the Doctor / Report tab (its glyph hops when a saved entry's chip lands there).
+const _doctorTab = 3;
+
+/// The "+" sits in the middle of the capsule, between the second and third tab: five equal slots.
+const _slots = 5;
 
 /// The tab bar. [currentIndex] is the tab to show as selected (0 Today, 1 Evidence, 2 Doctor; on Profile pass
 /// the tab Profile was opened from, so she is never "nowhere" — V18). [onTap] gets the tapped index.
@@ -144,7 +151,17 @@ class _MainTabBarState extends State<MainTabBar>
                         ),
                         child: LayoutBuilder(
                           builder: (context, c) {
-                            final tabW = c.maxWidth / _tabs.length;
+                            final tabW =
+                                c.maxWidth /
+                                (widget.onAdd != null ? _slots : _tabs.length);
+                            double slot(double tab) => widget.onAdd == null
+                                ? tab
+                                : tab <= 1
+                                ? tab
+                                // Between tab 1 and 2 the lozenge crosses the + (two slots).
+                                : tab < 2
+                                ? 1 + (tab - 1) * 2
+                                : tab + 1;
                             return Stack(
                               children: [
                                 // The selected tab sits on a soft accent lozenge, like iOS 26's tab bar.
@@ -158,7 +175,7 @@ class _MainTabBarState extends State<MainTabBar>
                                     builder: (context, child) =>
                                         Transform.translate(
                                           offset: Offset(
-                                            _slide.value * tabW,
+                                            slot(_slide.value) * tabW,
                                             0,
                                           ),
                                           child: child,
@@ -203,7 +220,15 @@ class _MainTabBarState extends State<MainTabBar>
                                   explicitChildNodes: true,
                                   child: Row(
                                     children: [
-                                      for (var i = 0; i < _tabs.length; i++)
+                                      for (
+                                        var i = 0;
+                                        i < _tabs.length;
+                                        i++
+                                      ) ...[
+                                        if (i == 2 && widget.onAdd != null)
+                                          // The + is drawn over this gap, outside the tab-bar node (a
+                                          // tab bar may only hold tabs).
+                                          const Expanded(child: SizedBox()),
                                         Expanded(
                                           child: TourTargetBox(
                                             target: _tabs[i].tour,
@@ -211,26 +236,33 @@ class _MainTabBarState extends State<MainTabBar>
                                               label: _tabs[i].labelKey.tr(),
                                               icon: _tabs[i].icon,
                                               focused: widget.currentIndex == i,
-                                              bump: i == 2
+                                              bump: i == _doctorTab
                                                   ? widget.doctorBump
                                                   : null,
                                               onPressed: () => widget.onTap(i),
                                             ),
                                           ),
                                         ),
+                                      ],
                                     ],
                                   ),
                                 ),
+                                if (widget.onAdd != null)
+                                  Positioned(
+                                    top: 0,
+                                    bottom: 0,
+                                    left: 2 * tabW,
+                                    width: tabW,
+                                    child: Center(
+                                      child: _AddFab(onPressed: widget.onAdd!),
+                                    ),
+                                  ),
                               ],
                             );
                           },
                         ),
                       ),
                     ),
-                    if (widget.onAdd != null) ...[
-                      const SizedBox(width: ZSpace.sm),
-                      _AddFab(onPressed: widget.onAdd!),
-                    ],
                   ],
                 ),
               ),
@@ -256,21 +288,21 @@ class _AddFab extends StatelessWidget {
       onPressed();
     },
     child: Container(
-      width: ZHeights.tabBar + 4,
-      height: ZHeights.tabBar + 4,
+      width: ZHeights.tabBar - 10,
+      height: ZHeights.tabBar - 10,
       decoration: BoxDecoration(
         gradient: ZGradients.accent,
         shape: BoxShape.circle,
         boxShadow: const [
           BoxShadow(
-            offset: Offset(0, 8),
-            blurRadius: 20,
+            offset: Offset(0, 4),
+            blurRadius: 12,
             color: Color(0x4D6C3BD9),
           ),
         ],
       ),
       alignment: Alignment.center,
-      child: ZIcon('plus', size: 28, color: ZColors.onAccent, strokeWidth: 2.2),
+      child: ZIcon('plus', size: 24, color: ZColors.onAccent, strokeWidth: 2.2),
     ),
   );
 }

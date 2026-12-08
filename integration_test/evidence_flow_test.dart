@@ -100,17 +100,26 @@ List<Map<String, dynamic>> _seed({bool periods = true}) => [
 void main() {
   initIntegration();
 
-  flow('Evidence: Overview, Notes and Calendar each show her record', (
+  flow('Records: Day, Charts, Overview, Notes and Calendar each show her record', (
     tester,
   ) async {
     final router = await _launch(
       tester,
       FakeServer.onboarded(records: _seed()),
     );
-    await _tap(tester, find.bySemanticsLabel('Evidence'));
+    await _tap(tester, find.bySemanticsLabel('Records'));
     await expectPath(tester, router, Routes.timeline);
 
-    // Overview is the default.
+    // The day page is the default: one section per kind of entry, then the Charts tab for all charts.
+    expect(find.text('Pain and symptoms'), findsOneWidget);
+    expect(find.text('Appointments'), findsOneWidget);
+    expectNoErrors(tester, 'day');
+    await _tap(tester, find.bySemanticsLabel('Charts'));
+    await expectPath(tester, router, Routes.charts);
+    expectNoErrors(tester, 'charts tab');
+    await _tap(tester, find.bySemanticsLabel('Records'));
+
+    await _tapText(tester, 'Overview');
     expect(find.textContaining('of the last 28 days.'), findsOneWidget);
     await _tapText(tester, 'Last 12 weeks');
     expect(find.textContaining('of the last 84 days.'), findsOneWidget);
@@ -131,7 +140,7 @@ void main() {
   ) async {
     final server = FakeServer.onboarded(records: _seed());
     final router = await _launch(tester, server);
-    await _tap(tester, find.bySemanticsLabel('Evidence'));
+    await _tap(tester, find.bySemanticsLabel('Records'));
     await _tapText(tester, 'Notes');
     await _scrollTo(tester, find.textContaining('dragging ache'));
     await _tap(tester, find.textContaining('dragging ache'));
@@ -203,7 +212,7 @@ void main() {
 
       // Never on Today, and not on Calendar while off.
       expect(find.text('Period tracker'), findsNothing);
-      await _tap(tester, find.bySemanticsLabel('Evidence'));
+      await _tap(tester, find.bySemanticsLabel('Records'));
       await _tapText(tester, 'Calendar');
       expect(find.text('Period tracker'), findsNothing);
       expect(find.text('Add bleeding'), findsWidgets);

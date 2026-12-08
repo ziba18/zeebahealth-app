@@ -481,7 +481,7 @@
     "wren_label": "Wren, a knitted hot-water bottle, waving",
     "brand": "ZEEBA HEALTH",
     "tab_today": "Today",
-    "tab_evidence": "Evidence",
+    "tab_evidence": "Records",
     "tab_doctor": "For my doctor",
     "avatar_label": "Profile and settings",
     "avatar_hint": "Your details, reminders, app lock, privacy and account",
@@ -504,7 +504,8 @@
     "cancel": "Cancel",
     "future_date": "This date is in the future. Is that right?",
     "keep_it": "Yes, keep it",
-    "change_date": "Change date"
+    "change_date": "Change date",
+    "tab_charts": "Charts"
   },
   "onboarding": {
     "lets_start": "Let’s start",
@@ -815,16 +816,17 @@
   },
   "shell": {
     "nav_label": "Main",
-    "tab_today": "Today",
-    "tab_evidence": "Evidence",
-    "tab_doctor": "Doctor",
+    "tab_today": "Home",
+    "tab_evidence": "Records",
+    "tab_doctor": "Report",
     "offline": "No connection. Showing what is saved on this phone.",
     "not_found_title": "That page isn’t here",
     "not_found_message": "The link may be old, or the page may have moved.",
-    "not_found_home": "Go to the start"
+    "not_found_home": "Go to the start",
+    "tab_charts": "Charts"
   },
   "timeline": {
-    "title": "Evidence",
+    "title": "Records",
     "view_label": "Evidence view",
     "mode_overview": "Overview",
     "mode_notes": "Notes",
@@ -1010,7 +1012,22 @@
     "chart_affected_sentence": "Days you ticked each one.",
     "chart_recorded_title": "Days recorded each week",
     "chart_recorded_sentence": "You recorded on {n} of {total} days.",
-    "chart_week_of": "Week of {from}"
+    "chart_week_of": "Week of {from}",
+    "mode_day": "Day",
+    "diary_today": "Today",
+    "diary_yesterday": "Yesterday",
+    "diary_prev": "Day before",
+    "diary_next": "Day after",
+    "diary_back_today": "Back to today",
+    "diary_pain": "Pain and symptoms",
+    "diary_bleeding": "Bleeding",
+    "diary_medicines": "Medicines",
+    "diary_appointments": "Appointments",
+    "diary_nothing": "Nothing yet",
+    "diary_add": "Add",
+    "diary_add_a11y": "Add to {section}",
+    "diary_edit_bleeding": "Change",
+    "diary_hint": "One page per day. Tap Add in any section."
   },
   "today": {
     "title": "Today",
@@ -1138,7 +1155,11 @@
     "charts_all": "All charts",
     "charts_pain_weeks": "Pain by week",
     "charts_bleeding": "Bleeding",
-    "charts_pain_levels": "Pain levels"
+    "charts_pain_levels": "Pain levels",
+    "diary_row": "Today’s records",
+    "diary_row_none": "nothing yet",
+    "diary_row_one": "1 entry",
+    "diary_row_many": "{n} entries"
   },
   "plus": {
     "title": "Zeeba Health Plus",

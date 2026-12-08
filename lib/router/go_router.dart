@@ -26,6 +26,7 @@ class GoRouterProvider {
       const tabs = [
         Routes.today,
         Routes.timeline,
+        Routes.charts,
         Routes.doctor,
         Routes.profile,
       ];

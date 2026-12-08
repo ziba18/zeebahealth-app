@@ -186,6 +186,21 @@ class TimelineBloc extends BaseBloc {
   /// The "Add bleeding" sheet: null closed; otherwise the preset date ('' = today).
   String? bleedingFor;
 
+  /// The day the Diary's day page shows. Never in the future.
+  String diaryDay = todayKey();
+
+  bool get diaryIsToday => diaryDay.compareTo(todayKey()) >= 0;
+
+  void shiftDiaryDay(int n) => setDiaryDay(addDays(diaryDay, n));
+
+  void setDiaryDay(String key) {
+    final today = todayKey();
+    final next = key.compareTo(today) > 0 ? today : key;
+    if (next == diaryDay) return;
+    diaryDay = next;
+    notify();
+  }
+
   void shiftMonth(int n) {
     final t = month0 + n;
     monthYear += (t / 12).floor();

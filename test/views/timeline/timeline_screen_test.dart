@@ -42,7 +42,7 @@ void main() {
         locator<TimelineSession>().mode = TimelineMode.list;
         await pumpTimeline(tester, Routes.timeline);
 
-        expect(find.text('Evidence'), findsWidgets);
+        expect(find.text('Records'), findsWidgets);
         // Today is Thu 24 Sep 2026: the newest group is this week, then the week before.
         expect(find.text('This week'), findsOneWidget);
         expect(find.text('LAST 14 DAYS'), findsOneWidget);
@@ -145,6 +145,7 @@ void main() {
       'no records: Wren points to Today, and the header has no second Add button',
       (tester) async {
         await setUpTimeline(tester, records: const Buckets());
+        locator<TimelineSession>().mode = TimelineMode.list;
         final router = await pumpTimeline(tester, Routes.timeline);
         expect(find.text('Your evidence starts on Today.'), findsOneWidget);
         expect(find.text('Add a note'), findsNothing);
@@ -184,9 +185,57 @@ void main() {
     });
   });
 
+  group('Diary day', () {
+    testWidgets(
+      'opens on today with a section per kind, and the arrows move a day at a time',
+      (tester) async {
+        await setUpTimeline(
+          tester,
+          records: Buckets(
+            symptom: [
+              note('n1', '2026-09-24', 'Sharp pain on the left.', worst: 7),
+              note('n2', '2026-09-23', 'A dull ache.', worst: 4),
+            ],
+          ),
+        );
+        await pumpTimeline(tester, Routes.timeline);
+
+        expect(locator<TimelineSession>().mode, TimelineMode.day);
+        expect(find.text('Today'), findsOneWidget);
+        for (final section in [
+          'Pain and symptoms',
+          'Bleeding',
+          'Medicines',
+          'Appointments',
+        ]) {
+          expect(find.text(section), findsOneWidget);
+        }
+        expect(find.textContaining('Sharp pain on the left.'), findsOneWidget);
+        // Three sections are empty and say so; each still offers Add.
+        expect(find.text('Nothing yet'), findsNWidgets(3));
+        // Four sections, plus the header's own Add.
+        expect(find.text('Add'), findsNWidgets(5));
+        // Today is the last day: no going into the future.
+        expect(find.bySemanticsLabel('Day after'), findsOneWidget);
+        expect(find.text('Back to today'), findsNothing);
+
+        await tester.tap(find.bySemanticsLabel('Day before'));
+        await tester.pumpAndSettle();
+        expect(find.text('Yesterday'), findsOneWidget);
+        expect(find.textContaining('A dull ache.'), findsOneWidget);
+        expect(find.textContaining('Sharp pain on the left.'), findsNothing);
+
+        await tester.tap(find.text('Back to today'));
+        await tester.pumpAndSettle();
+        expect(find.text('Today'), findsOneWidget);
+      },
+    );
+  });
+
   group('Overview', () {
     testWidgets('counts for 4 weeks, then 12 weeks', (tester) async {
       await setUpTimeline(tester);
+      locator<TimelineSession>().mode = TimelineMode.patterns;
       await pumpTimeline(tester, Routes.timeline);
       // Overview is the default view.
       expect(find.textContaining('of the last 28 days.'), findsOneWidget);
@@ -204,6 +253,7 @@ void main() {
       tester,
     ) async {
       await setUpTimeline(tester);
+      locator<TimelineSession>().mode = TimelineMode.patterns;
       await pumpTimeline(tester, Routes.timeline);
       await _scrollTo(tester, find.text('Where you felt it'.toUpperCase()));
       await tester.tap(find.text('Where you felt it'.toUpperCase()));
@@ -228,6 +278,7 @@ void main() {
             symptom: [note('n1', '2026-09-20', 'A dull ache.', worst: 4)],
           ),
         );
+        locator<TimelineSession>().mode = TimelineMode.patterns;
         await pumpTimeline(tester, Routes.timeline);
         expect(
           find.text('Charts appear after 7 days of notes.'),

@@ -13,7 +13,6 @@ import '../../../blocs/records_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../components/kit/kit.dart';
 import '../../components/timeline/overview_charts.dart';
-import '../../components/timeline/timeline_nav.dart';
 
 class ChartsScreen extends StatefulWidget {
   const ChartsScreen({super.key});
@@ -52,7 +51,6 @@ class _ChartsScreenState extends State<ChartsScreen> {
     final records = context.select((RecordsBloc b) => b.records);
     _build(records);
     final m = _m!, c = _c!;
-    final from = fromLabelOf(context);
     final empty = m.notes == 0 && c.bleedingDays == 0;
     final recorded = [
       for (final w in m.weeks)
@@ -78,7 +76,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
           'to': formatShortDate(m.to, YearMode.never),
         },
       ),
-      back: ScreenBack(from, onPressed: () => goBack(context, from)),
+      left: const HeaderAvatar(),
       children: [
         SegmentedControl<PatternsRange>(
           semanticsLabel: 'timeline.charts_range'.tr(),

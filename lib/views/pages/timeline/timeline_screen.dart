@@ -20,6 +20,7 @@ import '../../../utils/platform/page_title.dart' as web;
 import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/kit/kit.dart';
 import '../../components/timeline/day_sheet.dart';
+import '../../components/timeline/diary_day.dart';
 import '../../components/timeline/entry_card.dart';
 import '../../components/timeline/month_calendar.dart';
 import '../../components/timeline/patterns_view.dart';
@@ -107,9 +108,10 @@ class _TimelineViewState extends State<_TimelineView> {
         child: SegmentedControl<TimelineMode>(
           semanticsLabel: 'timeline.view_label'.tr(),
           options: [
-            SegmentOption(TimelineMode.patterns, 'timeline.mode_overview'.tr()),
+            SegmentOption(TimelineMode.day, 'timeline.mode_day'.tr()),
             SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
             SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
+            SegmentOption(TimelineMode.patterns, 'timeline.mode_overview'.tr()),
           ],
           value: mode,
           onChanged: bloc.setMode,
@@ -129,6 +131,10 @@ class _TimelineViewState extends State<_TimelineView> {
     } else if (emptyList) {
       slivers.add(
         const SliverFillRemaining(hasScrollBody: false, child: NothingYet()),
+      );
+    } else if (mode == TimelineMode.day) {
+      children.add(
+        DiaryDay(onOpenItem: (item) => openTimelineItem(context, item)),
       );
     } else if (mode == TimelineMode.list) {
       slivers.addAll(_listSlivers(context));

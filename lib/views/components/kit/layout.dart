@@ -373,6 +373,7 @@ class _NavBar extends StatelessWidget {
 /// Tab path → its visible title, so Profile's BackChevron can name the tab it came from.
 String _tabTitleFor(String path) {
   if (path.startsWith(Routes.timeline)) return 'kit.tab_evidence'.tr();
+  if (path.startsWith(Routes.charts)) return 'kit.tab_charts'.tr();
   if (path.startsWith(Routes.doctor)) return 'kit.tab_doctor'.tr();
   return 'kit.tab_today'.tr();
 }

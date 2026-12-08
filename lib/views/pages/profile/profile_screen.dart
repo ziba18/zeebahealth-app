@@ -26,7 +26,9 @@ const _tabRoutes = <String, (String, int)>{
   'Today': (Routes.today, 0),
   'Evidence': (Routes.timeline, 1),
   'Timeline': (Routes.timeline, 1),
-  'For my doctor': (Routes.doctor, 2),
+  'Records': (Routes.timeline, 1),
+  'Charts': (Routes.charts, 2),
+  'For my doctor': (Routes.doctor, 3),
 };
 
 const _recordIcons = <RecordKind, IconName>{

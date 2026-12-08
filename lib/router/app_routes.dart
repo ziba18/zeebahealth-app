@@ -97,7 +97,6 @@ List<RouteBase> get appRoutes => [
             (_) => const TimelineScreen(),
             routes: [
               _r('period-tracker', (_) => const PeriodTrackerScreen()),
-              _r('charts', (_) => const ChartsScreen()),
               _r('entry/:id', (s) => EntryScreen(id: _p(s, 'id'))),
               _r(
                 'bleeding/:date',
@@ -114,6 +113,9 @@ List<RouteBase> get appRoutes => [
         ],
       ),
       StatefulShellBranch(
+        routes: [_r(Routes.charts, (_) => const ChartsScreen())],
+      ),
+      StatefulShellBranch(
         routes: [
           _r(
             Routes.doctor,
@@ -126,7 +128,7 @@ List<RouteBase> get appRoutes => [
           ),
         ],
       ),
-      // Reached from the avatar top-left on every tab; the tab bar draws only the first three.
+      // Reached from the avatar top-left on every tab; the tab bar draws only the first four.
       StatefulShellBranch(
         routes: [
           _r(

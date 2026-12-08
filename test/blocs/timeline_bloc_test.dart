@@ -70,7 +70,7 @@ void main() {
         PeriodToolBloc(dm, records),
         TimelineSession(),
       );
-      expect(b.mode, TimelineMode.patterns);
+      expect(b.mode, TimelineMode.day);
       b.openWeek((from: '2026-09-11', to: '2026-09-17'));
       expect(b.mode, TimelineMode.list);
       expect(b.filter, TimelineFilter.symptoms);

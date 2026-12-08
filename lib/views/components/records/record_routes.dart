@@ -4,6 +4,8 @@
 const _knownLabels = {
   'Today',
   'Evidence',
+  'Records',
+  'Charts',
   'Timeline',
   'For my doctor',
   'Profile',
@@ -23,7 +25,7 @@ final _dateLabel = RegExp(
 
 /// A back-button label taken from a link's `from` param. Anything that is not a screen title or a date range
 /// falls back, so a crafted zeebahealth:// link cannot put its own text in the app's chrome.
-String safeBackLabel(String? raw, [String fallback = 'Evidence']) {
+String safeBackLabel(String? raw, [String fallback = 'Records']) {
   final v = raw?.trim();
   return v != null &&
           v.isNotEmpty &&
