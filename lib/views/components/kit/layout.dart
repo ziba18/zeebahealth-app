@@ -603,12 +603,12 @@ enum CardTone {
 
 // Depth: white cards float on the tinted page on a soft, violet-tinted two-layer shadow.
 const _depthCard = [
-  BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0A3B1E7A)),
-  BoxShadow(offset: Offset(0, 8), blurRadius: 24, color: Color(0x143B1E7A)),
+  BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0A7A1E3B)),
+  BoxShadow(offset: Offset(0, 8), blurRadius: 24, color: Color(0x147A1E3B)),
 ];
 const _depthHero = [
-  BoxShadow(offset: Offset(0, 2), blurRadius: 4, color: Color(0x0F3B1E7A)),
-  BoxShadow(offset: Offset(0, 18), blurRadius: 40, color: Color(0x243B1E7A)),
+  BoxShadow(offset: Offset(0, 2), blurRadius: 4, color: Color(0x0F7A1E3B)),
+  BoxShadow(offset: Offset(0, 18), blurRadius: 40, color: Color(0x247A1E3B)),
 ];
 
 ({Color bg, Color border, List<BoxShadow>? shadow}) _tone(CardTone tone) =>

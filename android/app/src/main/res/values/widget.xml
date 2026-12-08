@@ -2,12 +2,12 @@
 <!-- Home-screen widget (ReminderWidgetProvider). Light look; values-night/widget.xml holds the dark one.
      The app's own Light / Dark choice overrides these in code. Colours mirror lib/styles/tokens.dart. -->
 <resources>
-    <color name="widget_ink">#FF1D1530</color>
-    <color name="widget_ink2">#FF5B5270</color>
-    <color name="widget_accent">#FF6C3BD9</color>
+    <color name="widget_ink">#FF2A1019</color>
+    <color name="widget_ink2">#FF6B5059</color>
+    <color name="widget_accent">#FF8E1B3F</color>
     <color name="widget_bg_top">#FFFFFFFF</color>
-    <color name="widget_bg_bottom">#FFF1E9FF</color>
-    <color name="widget_edge">#1F6C3BD9</color>
+    <color name="widget_bg_bottom">#FFFBE6EC</color>
+    <color name="widget_edge">#1F8E1B3F</color>
     <string name="widget_name">Zeeba Health</string>
     <string name="widget_description">Your next medicine and appointment reminders.</string>
     <string name="widget_heading">Coming up</string>

@@ -116,8 +116,8 @@ class ReminderWidgetProvider : AppWidgetProvider() {
         // The app's own Light / Dark choice wins over the phone's; "system" leaves the layout's colours, which
         // have night variants.
         when (read(context, "theme")) {
-            "light" -> paint(views, R.drawable.widget_bg_light, 0xFF1D1530.toInt(), 0xFF5B5270.toInt(), 0xFF6C3BD9.toInt())
-            "dark" -> paint(views, R.drawable.widget_bg_dark, 0xFFF4F0FB.toInt(), 0xFFB9AFCF.toInt(), 0xFFB79CFF.toInt())
+            "light" -> paint(views, R.drawable.widget_bg_light, 0xFF2A1019.toInt(), 0xFF6B5059.toInt(), 0xFF8E1B3F.toInt())
+            "dark" -> paint(views, R.drawable.widget_bg_dark, 0xFFFBF0F3.toInt(), 0xFFCBB0B8.toInt(), 0xFFFF9DB6.toInt())
         }
 
         // A tap anywhere opens the app.

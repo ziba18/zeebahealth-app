@@ -191,12 +191,12 @@ class Button extends StatelessWidget {
                       BoxShadow(
                         offset: Offset(0, 1),
                         blurRadius: 2,
-                        color: Color(0x1F6C3BD9),
+                        color: Color(0x1F8E1B3F),
                       ),
                       BoxShadow(
                         offset: Offset(0, 8),
                         blurRadius: 20,
-                        color: Color(0x476C3BD9),
+                        color: Color(0x478E1B3F),
                       ),
                     ]
                   : null,

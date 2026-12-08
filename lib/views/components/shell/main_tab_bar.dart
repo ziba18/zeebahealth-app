@@ -145,7 +145,7 @@ class _MainTabBarState extends State<MainTabBar>
                             BoxShadow(
                               offset: Offset(0, 10),
                               blurRadius: 28,
-                              color: Color(0x293B1E7A),
+                              color: Color(0x297A1E3B),
                             ),
                           ],
                         ),
@@ -204,7 +204,7 @@ class _MainTabBarState extends State<MainTabBar>
                                           BoxShadow(
                                             offset: Offset(0, 2),
                                             blurRadius: 8,
-                                            color: Color(0x1F6C3BD9),
+                                            color: Color(0x1F8E1B3F),
                                           ),
                                         ],
                                       ),
@@ -274,7 +274,7 @@ class _MainTabBarState extends State<MainTabBar>
   }
 }
 
-/// The one way in to adding anything, on every tab: a round accent button with a plus, the size of the bar.
+/// The one way in to adding anything, on every tab: a hexagonal accent button with a plus, in the middle of the bar.
 class _AddFab extends StatelessWidget {
   const _AddFab({required this.onPressed});
   final VoidCallback onPressed;
@@ -288,16 +288,21 @@ class _AddFab extends StatelessWidget {
       onPressed();
     },
     child: Container(
-      width: ZHeights.tabBar - 10,
-      height: ZHeights.tabBar - 10,
-      decoration: BoxDecoration(
-        gradient: ZGradients.accent,
-        shape: BoxShape.circle,
-        boxShadow: const [
+      width: ZHeights.tabBar - 2,
+      height: ZHeights.tabBar - 2,
+      // A soft-cornered hexagon (owner, 8 Dec 2026), point up.
+      decoration: ShapeDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [ZColors.accent2, ZColors.accent],
+        ),
+        shape: const StarBorder.polygon(sides: 6, pointRounding: 0.35),
+        shadows: const [
           BoxShadow(
             offset: Offset(0, 4),
             blurRadius: 12,
-            color: Color(0x4D6C3BD9),
+            color: Color(0x4D8E1B3F),
           ),
         ],
       ),

@@ -455,7 +455,7 @@ class _RingScrubRecognizer extends PanGestureRecognizer {
 // beside a track that all but vanished, and the thumb's core disappeared into its white ring. So in dark the
 // chosen phase is the accent, the track is lifted off the card, and the thumb's core is the deep ink.
 Color get _strong => ZTheme.dark ? ZColors.accent : ZColors.ink;
-Color get _track => ZTheme.dark ? const Color(0xFF453A68) : ZColors.chartTrack;
+Color get _track => ZTheme.dark ? const Color(0xFF5A3542) : ZColors.chartTrack;
 Color get _thumbCore => ZTheme.dark ? ZColors.onAccent : ZColors.ink;
 
 class _WheelPainter extends CustomPainter {

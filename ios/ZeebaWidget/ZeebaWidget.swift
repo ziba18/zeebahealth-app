@@ -98,17 +98,17 @@ struct Palette {
 
     static let light = Palette(
         top: .white,
-        bottom: Color(red: 0xF1 / 255, green: 0xE9 / 255, blue: 0xFF / 255),
-        ink: Color(red: 0x1D / 255, green: 0x15 / 255, blue: 0x30 / 255),
-        ink2: Color(red: 0x5B / 255, green: 0x52 / 255, blue: 0x70 / 255),
-        accent: Color(red: 0x6C / 255, green: 0x3B / 255, blue: 0xD9 / 255)
+        bottom: Color(red: 0xFB / 255, green: 0xE6 / 255, blue: 0xEC / 255),
+        ink: Color(red: 0x2A / 255, green: 0x10 / 255, blue: 0x19 / 255),
+        ink2: Color(red: 0x6B / 255, green: 0x50 / 255, blue: 0x59 / 255),
+        accent: Color(red: 0x8E / 255, green: 0x1B / 255, blue: 0x3F / 255)
     )
     static let dark = Palette(
-        top: Color(red: 0x24 / 255, green: 0x1C / 255, blue: 0x3B / 255),
-        bottom: Color(red: 0x17 / 255, green: 0x12 / 255, blue: 0x26 / 255),
-        ink: Color(red: 0xF4 / 255, green: 0xF0 / 255, blue: 0xFB / 255),
-        ink2: Color(red: 0xB9 / 255, green: 0xAF / 255, blue: 0xCF / 255),
-        accent: Color(red: 0xB7 / 255, green: 0x9C / 255, blue: 0xFF / 255)
+        top: Color(red: 0x2E / 255, green: 0x1C / 255, blue: 0x23 / 255),
+        bottom: Color(red: 0x18 / 255, green: 0x0E / 255, blue: 0x12 / 255),
+        ink: Color(red: 0xFB / 255, green: 0xF0 / 255, blue: 0xF3 / 255),
+        ink2: Color(red: 0xCB / 255, green: 0xB0 / 255, blue: 0xB8 / 255),
+        accent: Color(red: 0xFF / 255, green: 0x9D / 255, blue: 0xB6 / 255)
     )
 }
 
@@ -178,7 +178,7 @@ struct ReminderWidgetView: View {
                         .frame(width: 28, height: 28)
                         .background(
                             LinearGradient(
-                                colors: [Palette.light.accent, Color(red: 0xA2 / 255, green: 0x3B / 255, blue: 0xCB / 255)],
+                                colors: [Palette.light.accent, Color(red: 0xC2 / 255, green: 0x31 / 255, blue: 0x5A / 255)],
                                 startPoint: .topLeading, endPoint: .bottomTrailing
                             )
                         )

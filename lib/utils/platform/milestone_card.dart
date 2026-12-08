@@ -33,8 +33,8 @@ const _wrenAsset = 'assets/wren/wren-knitted.png';
 /// mode the tokens flip, which put pale text on the white panels.)
 const _p = ZPalette.light;
 
-const _raspberry = Color(0xFF93103A);
-const _raspberryPale = Color(0xFFF9D3DE);
+const _raspberry = Color(0xFF6E1230);
+const _raspberryPale = Color(0xFFF8DCE3);
 
 /// The designs, in the order they unlock. Saved nowhere: never rename for storage reasons, but the order is the
 /// order she earns them in.
