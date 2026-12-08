@@ -92,7 +92,7 @@ class Group extends StatelessWidget {
             ),
           ),
           if (clayEdge)
-            const Positioned(
+            Positioned(
               left: 0,
               top: 0,
               bottom: 0,
@@ -168,7 +168,7 @@ class GroupRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: ZSpace.sm),
-              const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+              ZIcon('chevron-right', size: 20, color: ZColors.ink3),
             ],
           ),
         ),

@@ -22,6 +22,7 @@ import '../views/pages/onboarding/reminders_screen.dart';
 import '../views/pages/profile/edit_profile_screen.dart';
 import '../views/pages/profile/friends_screen.dart';
 import '../views/pages/profile/pictures_screen.dart';
+import '../views/pages/profile/reminders_screen.dart';
 import '../views/pages/profile/plus_screen.dart';
 import '../views/pages/profile/profile_screen.dart';
 import '../views/pages/profile/record_detail_screen.dart';
@@ -29,6 +30,7 @@ import '../views/pages/profile/records_list_screen.dart';
 import '../views/pages/profile/settings_screen.dart';
 import '../views/pages/timeline/bleeding_day_screen.dart';
 import '../views/pages/timeline/entry_screen.dart';
+import '../views/pages/timeline/charts_screen.dart';
 import '../views/pages/timeline/period_screen.dart';
 import '../views/pages/timeline/period_tracker_screen.dart';
 import '../views/pages/timeline/timeline_record_screen.dart';
@@ -95,6 +97,7 @@ List<RouteBase> get appRoutes => [
             (_) => const TimelineScreen(),
             routes: [
               _r('period-tracker', (_) => const PeriodTrackerScreen()),
+              _r('charts', (_) => const ChartsScreen()),
               _r('entry/:id', (s) => EntryScreen(id: _p(s, 'id'))),
               _r(
                 'bleeding/:date',
@@ -134,6 +137,7 @@ List<RouteBase> get appRoutes => [
               _r('friends', (_) => const FriendsScreen()),
               _r('settings', (_) => const SettingsScreen()),
               _r('pictures', (_) => const PicturesScreen()),
+              _r('reminders', (_) => const RemindersScreen()),
               // The paid plan: no such page in a build that does not sell it.
               if (subscriptionsEnabled) _r('plus', (_) => const PlusScreen()),
               _r(

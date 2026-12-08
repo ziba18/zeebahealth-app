@@ -16,7 +16,8 @@ class App extends StatelessWidget {
       title: 'Zeeba Health',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
-      themeMode: ThemeMode.light, // light only for now (owner, 20 Nov 2026)
+      // One theme, built from the palette showing now (styles/tokens.dart ZTheme); app_appearance.dart rebuilds
+      // this when the palette changes.
       routerConfig: locator<GoRouterProvider>().router,
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,

@@ -481,7 +481,7 @@ class _SheetFrameState extends State<_SheetFrame>
       constraints: BoxConstraints(maxHeight: maxHeight < 0 ? 0 : maxHeight),
       padding: EdgeInsets.only(bottom: widget.footer != null ? 0 : bottomPad),
       clipBehavior: Clip.antiAlias,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: ZColors.canvas,
         borderRadius: BorderRadius.vertical(top: Radius.circular(ZRadii.sheet)),
         boxShadow: ZShadows.sheet,
@@ -514,7 +514,7 @@ class _SheetFrameState extends State<_SheetFrame>
                     duration: const Duration(milliseconds: 160),
                     child: child,
                   ),
-                  child: const ColoredBox(
+                  child: ColoredBox(
                     color: ZColors.hairline,
                     child: SizedBox(height: 1, width: double.infinity),
                   ),
@@ -533,7 +533,7 @@ class _SheetFrameState extends State<_SheetFrame>
                   ZLayout.gutter,
                   bottomPad,
                 ),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: ZColors.canvas,
                   border: Border(top: BorderSide(color: ZColors.hairline)),
                 ),
@@ -569,7 +569,7 @@ class _SheetFrameState extends State<_SheetFrame>
                       behavior: HitTestBehavior.opaque,
                       excludeFromSemantics: true,
                       onTap: widget.onClose,
-                      child: const ColoredBox(color: ZColors.scrim),
+                      child: ColoredBox(color: ZColors.scrim),
                     ),
                   ),
                 ),
@@ -620,7 +620,7 @@ class _SheetFrameState extends State<_SheetFrame>
                   height: doneBar,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: ZSpace.md),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: ZColors.tabBar,
                       border: Border(
                         top: BorderSide(color: ZColors.hairline, width: 0.5),
@@ -684,12 +684,12 @@ class _CloseButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const ZIcon('x', size: 18, color: ZColors.ink),
+              ZIcon('x', size: 18, color: ZColors.ink),
               const SizedBox(width: 4),
               Txt(
                 word,
                 maxScale: 1.4,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 20 / 15,
                   fontWeight: FontWeight.w600,

@@ -24,9 +24,12 @@ import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart';
 import '../../components/bleeding/log_bleeding_sheet.dart';
+import '../../components/reminders/reminder_words.dart';
+import '../../../blocs/reminders_bloc.dart';
 import '../../components/capture/record_strip.dart';
 import '../../components/capture/report_card.dart';
 import '../../components/capture/today_cards.dart';
+import '../../components/capture/today_charts.dart';
 import '../../components/kit/kit.dart';
 
 /// "Wednesday 24 September": the date under the title, so "today" is never in doubt.
@@ -158,6 +161,19 @@ class _TodayViewState extends State<_TodayView> {
           const SizedBox(height: ZSpace.md),
         ],
         _Greeting(short: short, hour: hour),
+        const _NextReminder(),
+        // Her record as pictures, first thing on the main screen (hidden until there is something to draw, so a
+        // new record still opens on the check-in). Adding is one tap away on every tab: the + in the bar.
+        if (loadedFor != null)
+          Padding(
+            padding: const EdgeInsets.only(top: ZSpace.md),
+            child: Rise(
+              index: 1,
+              child: TodayCharts(
+                onSeeAll: () => context.push('${Routes.charts}?from=Today'),
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.only(top: ZSpace.md),
           child: Rise(
@@ -249,11 +265,11 @@ class _Greeting extends StatelessWidget {
         ? 'today.state_back'.tr(namedArgs: {'holds': _holds(days)})
         : 'today.state_add'.tr(namedArgs: {'holds': _holds(days)});
 
-    // While the tour's or a celebration's Wren is on screen this one steps aside (one Wren per screen).
-    final touring = context.select((TourBloc b) => b.touring);
+    // While a celebration's Wren is on screen this one steps aside (one Wren per screen). The tour has no Wren
+    // of its own, so this one stays.
     final celebrationUp = context.select((MilestonesBloc b) => b.showing);
     return Opacity(
-      opacity: touring || celebrationUp ? 0 : 1,
+      opacity: celebrationUp ? 0 : 1,
       child: WrenSays(
         text: hello(name, hour),
         mood: mood,
@@ -285,4 +301,47 @@ class _Report extends StatelessWidget {
     next: context.select((TodayBloc b) => b.nextAppt),
     count: context.select((TodayBloc b) => b.notes),
   );
+}
+
+/// Her next medicine or appointment reminder, when she has set one (Profile → Tools). One quiet row: tap to
+/// see them all. Nothing here when there is none: Today stays about today.
+class _NextReminder extends StatelessWidget {
+  const _NextReminder();
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.watch<RemindersBloc>();
+    final r = bloc.next;
+    if (r == null) return const SizedBox.shrink();
+    final when = reminderNextLabel(r, bloc.now);
+    final title = reminderTitle(r);
+    return Padding(
+      padding: const EdgeInsets.only(top: ZSpace.md),
+      child: PressScale(
+        onPressed: () => context.push(Routes.reminders),
+        haptic: PressHaptic.selection,
+        semanticsLabel: '${'reminders.today_card'.tr()}. $when. $title',
+        child: ZCard(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ZSpace.md,
+            vertical: ZSpace.sm,
+          ),
+          child: Row(
+            children: [
+              ZIcon('bell', size: 20, color: ZColors.accent),
+              const SizedBox(width: ZSpace.sm),
+              Expanded(
+                child: Txt(
+                  '$when · $title',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              ZIcon('chevron-right', size: 18, color: ZColors.ink3),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

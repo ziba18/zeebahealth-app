@@ -11,8 +11,11 @@ import 'package:provider/provider.dart';
 
 import '../../../blocs/main_shell_bloc.dart';
 import '../../../blocs/save_moment_bloc.dart';
+import '../../../blocs/tour_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
+import '../../components/add/add_sheet.dart';
+import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/capture/capture_sheet.dart';
 import '../../components/capture/save_flight.dart';
 import '../../components/guide/milestone_host.dart';
@@ -82,6 +85,20 @@ class _MainShellViewState extends State<_MainShellView> {
     widget.shell.goBranch(i, initialLocation: true);
   }
 
+  bool _bleeding = false;
+
+  // The + in the bar: one sheet for everything she can add. A record form opened from it goes back to the tab
+  // she was on.
+  void _openAdd() {
+    const titles = ['Today', 'Evidence', 'For my doctor'];
+    final current = widget.shell.currentIndex;
+    showAddSheet(
+      context,
+      onBleeding: () => setState(() => _bleeding = true),
+      from: current < _visibleTabs ? titles[current] : 'Profile',
+    );
+  }
+
   @override
   void dispose() {
     _bloc.removeListener(_onBloc);
@@ -91,36 +108,48 @@ class _MainShellViewState extends State<_MainShellView> {
   @override
   Widget build(BuildContext context) {
     final current = widget.shell.currentIndex;
+    // While the tour is showing, nothing underneath can be pressed (a tap inside its spotlight would otherwise
+    // reach the control it points at). The tour's own card sits in the root overlay, outside this.
+    final touring = context.select((TourBloc b) => b.touring);
     return ColoredBox(
       color: ZColors.canvas,
       child: Stack(
         children: [
-          Column(
-            children: [
-              // The tab bar owns the bottom safe area; the screens above it only keep the top one.
-              Expanded(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeBottom: true,
-                  child: widget.shell,
+          IgnorePointer(
+            ignoring: touring,
+            child: Column(
+              children: [
+                // The tab bar owns the bottom safe area; the screens above it only keep the top one.
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: widget.shell,
+                  ),
                 ),
-              ),
-              MainTabBar(
-                currentIndex: current < _visibleTabs ? current : _origin,
-                onTap: _onTap,
-                // The save moment's bump (RN useSaveMoment(st => st.bump)): pulses the Doctor tab when a chip lands.
-                doctorBump: locator<SaveMomentBloc>().doctorBump,
-              ),
-            ],
+                MainTabBar(
+                  currentIndex: current < _visibleTabs ? current : _origin,
+                  onTap: _onTap,
+                  // The save moment's bump (RN useSaveMoment(st => st.bump)): pulses the Doctor tab when a chip lands.
+                  doctorBump: locator<SaveMomentBloc>().doctorBump,
+                  onAdd: _openAdd,
+                ),
+              ],
+            ),
           ),
           // ───────────────────────────────── OVERLAY SLOT ─────────────────────────────────
           // Overlays that sit above every tab, in this order (RN app/(tabs)/_layout.tsx):
           //   CaptureSheet()   — components/capture/capture_sheet.dart
           //   SaveFlight()     — the save moment (a chip flies to the Doctor tab)
           //   MilestoneHost()  — milestones of the record
-          //   TourOverlay()    — Wren's first-visit tour (measures TourTargets from kit/tour_target.dart)
+          //   TourOverlay()    — the guided tour through every tab (flow_showcase; targets from kit/tour_target.dart)
           // ────────────────────────────────────────────────────────────────────────────────
           const CaptureSheet(),
+          // Bleeding chosen in Add (the + in the bar), on whichever tab she is.
+          LogBleedingSheet(
+            visible: _bleeding,
+            onClose: () => setState(() => _bleeding = false),
+          ),
           const SaveFlight(),
           const MilestoneHost(),
           const TourOverlay(),

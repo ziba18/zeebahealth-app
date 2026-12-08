@@ -50,7 +50,7 @@ class _ReportCardState extends State<ReportCard> {
 
     return Container(
       padding: const EdgeInsets.all(ZSpace.md),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: ZColors.surface,
         borderRadius: BorderRadius.all(Radius.circular(ZRadii.card)),
         border: Border.fromBorderSide(BorderSide(color: ZColors.cardBorder)),
@@ -117,15 +117,11 @@ class _ReportCardState extends State<ReportCard> {
                       width: 40,
                       height: 40,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: ZColors.accentTint,
                         shape: BoxShape.circle,
                       ),
-                      child: const ZIcon(
-                        'calendar',
-                        size: 20,
-                        color: ZColors.accent,
-                      ),
+                      child: ZIcon('calendar', size: 20, color: ZColors.accent),
                     ),
                     Expanded(
                       child: Column(

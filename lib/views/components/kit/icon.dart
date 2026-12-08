@@ -52,7 +52,7 @@ class ZIcon extends StatelessWidget {
     this.name, {
     super.key,
     this.size = 24,
-    this.color = ZColors.ink,
+    this.color,
     this.strokeWidth = iconStroke,
   });
 
@@ -60,7 +60,9 @@ class ZIcon extends StatelessWidget {
 
   /// 20 (inline / rows), 24 (default, tab bar, buttons) or 32 (large).
   final double size;
-  final Color color;
+
+  /// Null = the ink of the palette showing.
+  final Color? color;
 
   /// Visual stroke width in points, independent of size (Lucide's "absoluteStrokeWidth").
   /// The design system uses 1.75 everywhere — don't override it in new code.
@@ -75,7 +77,13 @@ class ZIcon extends StatelessWidget {
         dimension: size,
         child: shapes == null
             ? null
-            : CustomPaint(painter: _IconPainter(shapes, color, strokeWidth)),
+            : CustomPaint(
+                painter: _IconPainter(
+                  shapes,
+                  color ?? ZColors.ink,
+                  strokeWidth,
+                ),
+              ),
       ),
     );
   }

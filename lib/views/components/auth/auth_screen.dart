@@ -109,7 +109,7 @@ class OrLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: ZSpace.md),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: SizedBox(
               height: 0.5,
               child: ColoredBox(color: ZColors.borderStrong),
@@ -118,7 +118,7 @@ class OrLine extends StatelessWidget {
           const SizedBox(width: ZSpace.sm),
           Txt(label, variant: TxtVariant.caption),
           const SizedBox(width: ZSpace.sm),
-          const Expanded(
+          Expanded(
             child: SizedBox(
               height: 0.5,
               child: ColoredBox(color: ZColors.borderStrong),

@@ -64,11 +64,11 @@ class _AppointmentCardState extends State<AppointmentCard> {
                 width: 44,
                 height: 44,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: ZColors.accentTint,
                   shape: BoxShape.circle,
                 ),
-                child: const ZIcon('calendar', size: 22, color: ZColors.ink),
+                child: ZIcon('calendar', size: 22, color: ZColors.ink),
               ),
             ),
             Expanded(

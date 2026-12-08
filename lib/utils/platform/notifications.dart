@@ -13,6 +13,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:zeeba_shared/zeeba_shared.dart';
 
 final FlutterLocalNotificationsPlugin _plugin =
     FlutterLocalNotificationsPlugin();
@@ -47,6 +48,11 @@ const _channel = AndroidNotificationChannel(
 /// opened the app (cold start). The app shell listens and goes to Today (where capture starts). A listener
 /// added after a cold-start tap sees `value > 0` and should act on it once.
 final ValueNotifier<int> dailyLogReminderTaps = ValueNotifier<int>(0);
+
+/// Bumped when she taps a medicine or appointment reminder (same rules as [dailyLogReminderTaps]). The app
+/// shell opens the reminders screen.
+final ValueNotifier<int> reminderTaps = ValueNotifier<int>(0);
+const _reminderPayload = 'reminder';
 
 bool _ready = false;
 Future<void>? _initFuture;
@@ -91,6 +97,7 @@ Future<void> _init() async {
 
 void _onResponse(NotificationResponse r) {
   if (r.payload == _dailyLogPayload) dailyLogReminderTaps.value++;
+  if (r.payload == _reminderPayload) reminderTaps.value++;
 }
 
 Future<bool> _ensureReady() async {
@@ -237,5 +244,64 @@ Future<void> cancelAllScheduledNotifications() async {
     await _plugin.cancelAll();
   } catch (_) {
     // ignore
+  }
+}
+
+/// Brings the phone's scheduled notifications in line with her medicine and appointment reminders
+/// (domain/reminders.dart). Everything in the id range 2001…2999 is replaced each time, so a reminder she
+/// deleted or switched off can never fire. Never asks for permission (the reminders screen does, when she
+/// adds the first one); without it the phone simply shows nothing.
+///   medicine     every day at its time
+///   appointment  once, at the appointment time less its lead
+Future<void> syncReminders(RemindersState state, {DateTime? now}) async {
+  if (!await _ensureReady()) return;
+  try {
+    for (final p in await _plugin.pendingNotificationRequests()) {
+      if (p.id > 2000 && p.id < 3000) await _plugin.cancel(id: p.id);
+    }
+    final t = now ?? DateTime.now();
+    for (final r in state.items) {
+      final at = nextAlert(r, t);
+      if (at == null) continue;
+      final text = reminderNotification(r, showNames: state.showNames);
+      await _plugin.zonedSchedule(
+        id: r.notificationId,
+        title: text.title,
+        body: text.body,
+        payload: _reminderPayload,
+        scheduledDate: tz.TZDateTime(
+          tz.local,
+          at.year,
+          at.month,
+          at.day,
+          at.hour,
+          at.minute,
+        ),
+        matchDateTimeComponents: r.kind == ReminderKind.medicine
+            ? DateTimeComponents.time
+            : null,
+        // Inexact, as for the daily reminder: no SCHEDULE_EXACT_ALARM permission. Android may show it a few
+        // minutes late when the phone is dozing; the reminders screen says so.
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channel.id,
+            _channel.name,
+            importance: Importance.defaultImportance,
+            // Hidden on a locked screen unless she chose to show names.
+            visibility: state.showNames
+                ? NotificationVisibility.private
+                : NotificationVisibility.public,
+          ),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: true,
+            presentBadge: false,
+          ),
+        ),
+      );
+    }
+  } catch (_) {
+    // Scheduling not supported in this environment.
   }
 }

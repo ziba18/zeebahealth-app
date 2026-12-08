@@ -74,7 +74,7 @@ class _NotedCardState extends State<NotedCard> {
           padding: const EdgeInsets.symmetric(vertical: ZSpace.md),
           decoration: first
               ? null
-              : const BoxDecoration(
+              : BoxDecoration(
                   border: Border(top: BorderSide(color: ZColors.hairline)),
                 ),
           child: Column(

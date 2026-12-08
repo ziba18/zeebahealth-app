@@ -292,6 +292,19 @@ class TimelineBloc extends BaseBloc {
     return _patterns!;
   }
 
+  /// Her records as numbers, for the drawn charts on Overview (same dates as [patterns]).
+  ChartsModel get charts {
+    final m = patterns;
+    if (!identical(_chartsFor, m)) {
+      _chartsFor = m;
+      _charts = buildCharts(m, _b.periodDay.map((r) => r.data));
+    }
+    return _charts!;
+  }
+
+  PatternsModel? _chartsFor;
+  ChartsModel? _charts;
+
   /// Retry is offered only when there is a signed-in user to load for.
   bool get canRetry => (_user.user?.id ?? '').isNotEmpty;
 

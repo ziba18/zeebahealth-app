@@ -109,6 +109,11 @@ Information Commission (still known as the ICO), number {ico}.</p>
   answer to "Do you have periods?"), app lock, and which tips you have seen.</li>
   <li>Reminders are scheduled on your phone; we don't send them from our servers, and they never
   contain advertising.</li>
+  <li>Medicine and appointment reminders you set yourself (the time, the day, and a name if you
+  type one). They stay on your phone and are never sent to us or added to your report. If you add
+  the Zeeba Health widget to your home screen, it shows the times of your next reminders there.
+  Alerts and the widget say only "Medicine" or "Appointment" unless you switch "Show names" on;
+  anyone who can see your screen can read what they show.</li>
   <li>The last summary PDF you shared, until you make a new one or sign out.</li>
 </ul>
 <p>Signing out or deleting your account removes these from the phone. We only store on your phone

@@ -1,561 +1,354 @@
-// The guided tour's picture: a dimmed screen with a spotlight on ONE control, Wren standing next to it and
-// pointing, a bubble of eight words or fewer, and two big buttons ("Skip tour" is always there, so nobody is
-// ever trapped). Steps and memory live in blocs/tour_bloc.dart (+ shared domain/tour.dart). Port of
-// rn_legacy/components/zeeba/guide/TourOverlay.tsx; mounted once in MainShell's overlay Stack.
+// The guided tour's picture, drawn with the flow_showcase package: a softly blurred screen with a spotlight on
+// ONE control and a card that says what it is, with Next, dots for each step, and "Skip tour" always there, so
+// nobody is ever trapped. Since 7 Dec 2026 the tour walks through the whole app (Today → Evidence → For my
+// doctor → Profile): before each step this file opens the screen the step is on and scrolls its target into
+// view. Steps and memory live in blocs/tour_bloc.dart (+ shared domain/tour.dart).
 //
-// How it is drawn: it fills the shell (RN: a full-window Modal) and converts each target's global rectangle
-// (kit/tour_target.dart) into its own coordinates; the dim is one path with a rounded hole cut out of it
-// (even-odd fill), which glides from one target to the next. Under Reduce Motion the hole jumps and nothing
-// loops. While the tour runs, the dim takes every touch, so nothing underneath can be pressed by mistake (as in
-// RN); when no tour is running it draws nothing and takes no taps.
+// Mounted once in MainShell's overlay Stack; it draws nothing itself (the card is an entry in the root overlay,
+// above the tab bar). While the tour runs MainShell ignores touches, so a tap that lands inside the spotlight
+// cannot press the thing underneath by mistake.
+//
+// What flow_showcase does not offer, and how it is done here:
+//   - a step on another screen → [AppTour] prepares the step (route, scroll) before showing it;
+//   - telling "skipped" from "finished" → [AppTour.skipped];
+//   - a target that is not on screen (a new account has no report yet) → that step is passed over;
+//   - a picture in the card → [AppTour] lays the knitted Wren (assets/wren/wren-knitted.png, the kit's Wren)
+//     over the card's stock "tap" icon on every step, in an entry of its own just above the card.
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flow_showcase/flow_showcase.dart';
+// The card's widget is not exported; it is only used here to find the card's icon, where Wren goes.
+// ignore: implementation_imports
+import 'package:flow_showcase/src/overlay/flow_showcase_overlay.dart'
+    show FlowShowcaseOverlay;
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
-import '../../../blocs/records_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
+import '../../../router/go_router.dart';
+import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
+import '../../../utils/locator.dart';
 import '../kit/kit.dart';
 
-const _dim = Color(0xA8080A16); // rgba(8,10,22,0.66)
-const _wren = 96.0;
-const _gutter = 16.0;
+/// The screen a step's target lives on, as a route.
+String tourRoute(TourScreen screen) => switch (screen) {
+  TourScreen.today => Routes.today,
+  TourScreen.evidence => Routes.timeline,
+  TourScreen.doctor => Routes.doctor,
+  TourScreen.profile => Routes.profile,
+};
+
+/// A flow_showcase walk whose steps may be on different screens.
+///
+/// [prepare] is called before a step is shown: it opens the step's screen and answers whether the target is
+/// there to point at. A step whose target is missing is passed over; if none is left the walk ends.
+class AppTour extends FlowShowcaseController {
+  AppTour({
+    required super.steps,
+    required this.prepare,
+    this.wren,
+    super.onComplete,
+    super.style,
+  }) : super(useRootOverlay: true);
+
+  final Future<bool> Function(int index) prepare;
+
+  /// Whether the step's card carries Wren's picture. Null = never.
+  final bool Function(int index)? wren;
+
+  /// Wren's width on the card. The stock icon underneath is 30 across.
+  static const wrenSize = 46.0;
+
+  /// True when she pressed "Skip tour" (as opposed to reaching the end).
+  bool skipped = false;
+
+  int _at = -1;
+  bool _busy = false;
+  bool _closed = false;
+
+  /// Next (and the first step).
+  @override
+  void show(BuildContext context) => unawaited(_goTo(context, _at + 1));
+
+  /// A dot was pressed.
+  @override
+  void jumpTo(BuildContext context, int index) {
+    if (index == _at || index < 0 || index >= steps.length) return;
+    unawaited(_goTo(context, index));
+  }
+
+  Future<void> _goTo(BuildContext context, int from) async {
+    if (_busy || _closed) return; // a second tap while a screen is opening
+    _busy = true;
+    try {
+      var i = from;
+      while (i < steps.length && !await prepare(i)) {
+        if (_closed) return;
+        i++;
+      }
+      if (_closed) return;
+      if (i >= steps.length || !context.mounted) {
+        _closed = true;
+        _removeWren();
+        super.skip(); // takes the card away and calls onComplete; [skipped] stays false
+        return;
+      }
+      _at = i;
+      _removeWren();
+      super.jumpTo(context, i);
+      if (wren?.call(i) ?? false) _addWren(context, i);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  // ---- Wren on the card ---------------------------------------------------------------------------
+
+  OverlayEntry? _wren;
+
+  void _removeWren() {
+    final entry = _wren;
+    if (entry != null && entry.mounted) entry.remove();
+    _wren = null;
+  }
+
+  /// Once the card for step [i] is laid out, finds its icon and puts Wren over it.
+  void _addWren(BuildContext context, int i) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_closed || _at != i || !context.mounted) return;
+      final overlay = Overlay.maybeOf(context, rootOverlay: true);
+      if (overlay == null) return;
+      final icon = _cardIcon(overlay.context);
+      if (icon == null) return;
+      final centre = icon.localToGlobal(icon.size.center(Offset.zero));
+      final still = style.fadeDuration == Duration.zero;
+      _removeWren();
+      final entry = OverlayEntry(
+        builder: (_) => Positioned(
+          left: centre.dx - wrenSize / 2,
+          top: centre.dy - wrenSize / 2,
+          width: wrenSize,
+          height: wrenSize,
+          // Never in the way of the card's buttons.
+          child: IgnorePointer(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: still ? 1 : 0, end: 1),
+              duration: style.fadeDuration,
+              builder: (_, t, child) => Opacity(opacity: t, child: child),
+              // The card-coloured disc hides the stock icon; Wren sits on it.
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: ZColors.raised,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Wren(
+                    size: wrenSize - 4,
+                    decorative: true,
+                    animated: !still,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      _wren = entry;
+      overlay.insert(entry);
+    });
+  }
+
+  /// The icon at the top left of the card on screen, or null.
+  static RenderBox? _cardIcon(BuildContext overlay) {
+    Element? find(Element from, bool Function(Widget) test) {
+      Element? hit;
+      void visit(Element e) {
+        if (hit != null) return;
+        if (test(e.widget)) {
+          hit = e;
+          return;
+        }
+        e.visitChildren(visit);
+      }
+
+      from.visitChildren(visit);
+      return hit;
+    }
+
+    final card = find(overlay as Element, (w) => w is FlowShowcaseOverlay);
+    if (card == null) return null;
+    final box = find(card, (w) => w is Icon)?.findRenderObject();
+    return box is RenderBox && box.hasSize ? box : null;
+  }
+
+  @override
+  void skip() {
+    if (_closed) return;
+    skipped = true;
+    _closed = true;
+    _removeWren();
+    super.skip();
+  }
+
+  @override
+  void dispose() {
+    _closed = true;
+    _removeWren();
+    super.dispose();
+  }
+}
+
+/// How the tour changes screen. The app's router by default; a test gives its own.
+class TourNav {
+  const TourNav({required this.path, required this.go});
+
+  /// The app's router.
+  factory TourNav.router() {
+    final router = locator<GoRouterProvider>().router;
+    return TourNav(
+      path: () => router.routerDelegate.currentConfiguration.uri.path,
+      go: router.go,
+    );
+  }
+
+  final String Function() path;
+  final void Function(String route) go;
+}
 
 class TourOverlay extends StatefulWidget {
-  const TourOverlay({super.key});
+  const TourOverlay({super.key, this.nav});
+
+  /// Null = the app's router.
+  final TourNav? nav;
 
   @override
   State<TourOverlay> createState() => _TourOverlayState();
 }
 
-class _TourOverlayState extends State<TourOverlay>
-    with TickerProviderStateMixin {
+class _TourOverlayState extends State<TourOverlay> {
   late final TourBloc _bloc = context.read<TourBloc>();
-  late final AnimationController _fade = AnimationController(vsync: this);
-  late final AnimationController _glide = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 280),
-  );
-  late final Animation<double> _glideCurve = CurvedAnimation(
-    parent: _glide,
-    curve: Curves.easeOutCubic,
-  );
-  late final AnimationController _ring = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
-
-  /// Where the spotlight glides from and to (this widget's coordinates, padded). `_to` is the step's resting place.
-  Rect? _from;
-  Rect? _to;
-
-  /// The step whose words are on screen.
-  int? _shown;
-  int? _handled;
-  Size? _size;
-  int _seq = 0;
+  late final TourNav _nav = widget.nav ?? TourNav.router();
+  AppTour? _tour;
 
   @override
   void initState() {
     super.initState();
-    _bloc.addListener(_onTour);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _bloc.step != null) unawaited(_goTo(_bloc.step));
-    });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // The window changed size (rotation, browser resize): find the target again.
-    final size = MediaQuery.sizeOf(context);
-    if (_size != null && _size != size && _bloc.step != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_goTo(_bloc.step));
-      });
-    }
-    _size = size;
-    _syncRing();
-  }
-
-  bool get _reduce => MediaQuery.disableAnimationsOf(context);
-
-  // After the frame that reacts to the change: the overlay has laid out by then, so it can measure.
-  void _onTour() {
-    if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final step = _bloc.step;
-      if (step == _handled) return;
-      unawaited(_goTo(step));
-    });
-  }
-
-  void _syncRing() {
-    if (_bloc.step == null || _reduce) {
-      _ring.stop();
-      _ring.value = 0;
-    } else if (!_ring.isAnimating) {
-      unawaited(_ring.repeat());
-    }
-  }
-
-  /// Find the step's target, then glide the spotlight to it.
-  Future<void> _goTo(int? step) async {
-    _handled = step;
-    final seq = ++_seq;
-    if (step == null) {
-      _glide.stop();
-      _fade.value = 0;
-      setState(() {
-        _from = null;
-        _to = null;
-        _shown = null;
-      });
-      _syncRing();
-      return;
-    }
-    final meta = tourSteps[step];
-    final target = meta.target;
-    // A couple of tries: the screen may still be settling when the tour opens.
-    Rect? r;
-    for (var i = 0; i < 4 && r == null; i++) {
-      if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 120));
-      if (!mounted || seq != _seq) return;
-      r = _measure(target);
-    }
-    if (!mounted || seq != _seq) return;
-    if (r == null) {
-      _bloc.next(); // nothing to point at: move on rather than point at nothing
-      return;
-    }
-    final to = r.inflate(meta.pad);
-    final start = _to;
-    final reduce = _reduce;
-    setState(() {
-      _shown = step;
-      _from = start ?? to;
-      _to = to;
-    });
-    _syncRing();
-    if (start == null || reduce) {
-      _glide.value = 1;
-      _fade.duration = Duration(milliseconds: reduce ? 0 : 220);
-      unawaited(_fade.animateTo(1, curve: Curves.easeOutCubic));
-      return;
-    }
-    _glide.value = 0;
-    unawaited(_glide.forward());
-  }
-
-  /// The target's rectangle in this overlay's coordinates (the shell may not start at the window's corner).
-  Rect? _measure(TourTarget t) {
-    final global = TourTargets.measure(t);
-    final box = context.findRenderObject();
-    if (global == null ||
-        global.width <= 0 ||
-        global.height <= 0 ||
-        box is! RenderBox ||
-        !box.hasSize) {
-      return null;
-    }
-    final topLeft = box.globalToLocal(global.topLeft);
-    return topLeft & global.size;
+    _bloc.addListener(_sync);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
   }
 
   @override
   void dispose() {
-    _bloc.removeListener(_onTour);
-    _fade.dispose();
-    _glide.dispose();
-    _ring.dispose();
+    _bloc.removeListener(_sync);
+    _tour?.dispose();
+    _tour = null;
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final step = context.select((TourBloc b) => b.step);
-    // Today's first step reads differently once today is already on the record (the slider is put away then).
-    final doneToday = context.select(
-      (RecordsBloc b) =>
-          b.records.symptom.any((r) => r.data.date == todayKey()),
-    );
-    if (step == null) return const SizedBox.shrink();
+  void _sync() {
+    if (!mounted) return;
+    if (_bloc.touring && _tour == null) {
+      _begin();
+    } else if (!_bloc.touring && _tour != null) {
+      // Ended from outside (signed out, a test): take the card away without the finishing steps.
+      _tour?.dispose();
+      _tour = null;
+    }
+  }
 
-    final shown = _shown;
-    final meta = shown != null ? tourSteps[shown] : null;
-    final from = _from, to = _to;
-
-    return Positioned.fill(
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _bloc.end();
-        },
-        child: FadeTransition(
-          opacity: _fade,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final size = box.biggest;
-              return Stack(
-                children: [
-                  // The dim takes every touch, so nothing underneath can be pressed by mistake.
-                  Positioned.fill(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {},
-                      child: RepaintBoundary(
-                        child: meta != null && from != null && to != null
-                            ? CustomPaint(
-                                size: size,
-                                painter: _DimPainter(
-                                  _glideCurve,
-                                  from,
-                                  to,
-                                  meta.radius,
-                                ),
-                              )
-                            : const ColoredBox(color: _dim),
-                      ),
-                    ),
-                  ),
-                  if (meta != null && from != null && to != null)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            painter: _RingPainter(
-                              _glideCurve,
-                              _ring,
-                              from,
-                              to,
-                              meta.radius,
-                              pulse: !_reduce,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (meta != null && to != null)
-                    _callout(
-                      size,
-                      to,
-                      shown!,
-                      shown == 0 && doneToday
-                          ? 'guide.tour_today_done'.tr()
-                          : meta.text,
-                    ),
-                ],
-              );
-            },
+  void _begin() {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    // The smallest phones (320 wide): tighter edges, so the row of step dots and the button fit.
+    final narrow = MediaQuery.sizeOf(context).width < 360;
+    final tour = AppTour(
+      steps: [
+        for (final s in tourSteps)
+          FlowShowcaseStep(
+            key: TourTargets.keyFor(s.target),
+            title: s.title,
+            content: s.text,
           ),
+      ],
+      prepare: _prepare,
+      // Wren takes the place of the stock icon on every card (developer's instruction, 7 Dec 2026), the two
+      // steps on the For my doctor screen included. She is on the tour's card only, never in the report.
+      wren: (_) => true,
+      onComplete: _finished,
+      style: FlowShowcaseStyle(
+        overlayColor: const Color(0x73101014),
+        blurSigma: 5,
+        // Small corners: the spotlight is cut exactly at the target's edge, and round corners would clip
+        // text that reaches into them (the ends of the pain scale).
+        spotlightBorderRadius: 10,
+        tooltipBorderRadius: 24,
+        tooltipPadding: EdgeInsets.symmetric(
+          horizontal: narrow ? 14 : 20,
+          vertical: 18,
         ),
+        tooltipMargin: EdgeInsets.symmetric(horizontal: narrow ? 8 : 16),
+        fadeDuration: reduce
+            ? Duration.zero
+            : const Duration(milliseconds: 260),
+        nextButtonLabel: 'guide.next'.tr(),
+        skipButtonLabel: 'guide.skip_tour'.tr(),
       ),
     );
+    _tour = tour;
+    // The card goes in the app's top overlay, above the tab bar (useRootOverlay finds it from here).
+    tour.show(context);
   }
 
-  // Wren stands between the bubble and the target, on whichever side has more room, and points at the target.
-  Widget _callout(Size size, Rect target, int shown, String text) {
-    final insets = MediaQuery.paddingOf(context);
-    final w = size.width, h = size.height;
-    const wrenH = _wren * wrenAspect;
-    final spaceBelow = h - insets.bottom - target.bottom;
-    final spaceAbove = target.top - insets.top;
-    final below = spaceBelow >= wrenH + 150 || spaceBelow >= spaceAbove;
-    final wrenLeft = (target.center.dx - _wren / 2).clamp(
-      _gutter,
-      (w - _gutter - _wren).clamp(_gutter, double.infinity),
-    );
-    final last = shown == tourSteps.length - 1;
-    final tailLeft = (wrenLeft - _gutter + _wren / 2 - 8).clamp(
-      26.0,
-      (w - _gutter * 2 - 42).clamp(26.0, double.infinity),
-    );
-
-    final wren = Padding(
-      padding: EdgeInsets.only(left: wrenLeft - _gutter),
-      child: SizedBox(
-        width: _wren,
-        child: Wren(
-          mood: WrenMood.point,
-          pointAt: below ? WrenPointAt.up : WrenPointAt.down,
-          size: _wren,
-          decorative: true,
-        ),
-      ),
-    );
-    final bubble = Pop(
-      key: ValueKey(shown),
-      from: 0.94,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              _Bubble(
-                text: text,
-                shown: shown,
-                last: last,
-                onSkip: _bloc.end,
-                onNext: last ? _bloc.end : _bloc.next,
-              ),
-              Positioned(
-                left: tailLeft,
-                top: below ? -7 : null,
-                bottom: below ? null : -7,
-                child: Transform.rotate(
-                  angle: 0.785398, // 45°
-                  child: Container(
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: ZColors.surface,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    final column = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: below
-          ? [wren, const SizedBox(height: 4), bubble]
-          : [bubble, const SizedBox(height: 4), wren],
-    );
-    return Positioned(
-      left: 0,
-      right: 0,
-      top: below
-          ? (target.bottom + 6).clamp(
-              0.0,
-              (h - insets.bottom - 300).clamp(0.0, double.infinity),
-            )
-          : null,
-      bottom: below
-          ? null
-          : (h - target.top + 6).clamp(
-              0.0,
-              (h - insets.top - 300).clamp(0.0, double.infinity),
-            ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: _gutter),
-        child: column,
-      ),
-    );
+  void _finished() {
+    final tour = _tour;
+    _tour = null;
+    if (!mounted) return;
+    _bloc.end();
+    // Finished (not skipped): bring her back to where recording starts. Skipped: leave her where she is.
+    if (tour != null && !tour.skipped) {
+      _nav.go(Routes.today);
+    }
   }
-}
 
-class _Bubble extends StatelessWidget {
-  const _Bubble({
-    required this.text,
-    required this.shown,
-    required this.last,
-    required this.onSkip,
-    required this.onNext,
-  });
-  final String text;
-  final int shown;
-  final bool last;
-  final VoidCallback onSkip;
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(ZSpace.md),
-        decoration: BoxDecoration(
-          color: ZColors.surface,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: ZColors.cardBorder),
-          boxShadow: const [
-            BoxShadow(
-              offset: Offset(0, 2),
-              blurRadius: 6,
-              color: Color(0x1F000000),
-            ),
-            BoxShadow(
-              offset: Offset(0, 16),
-              blurRadius: 40,
-              color: Color(0x47000000),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Txt(
-              text,
-              variant: TxtVariant.title,
-              header: true,
-              style: const TextStyle(
-                fontSize: 22,
-                height: 28 / 22,
-                letterSpacing: -0.2,
-              ),
-            ),
-            const SizedBox(height: ZSpace.sm),
-            Semantics(
-              container: true,
-              label: 'guide.tour_step_a11y'.tr(
-                namedArgs: {
-                  'n': '${shown + 1}',
-                  'total': '${tourSteps.length}',
-                },
-              ),
-              excludeSemantics: true,
-              child: Row(
-                children: [
-                  for (var i = 0; i < tourSteps.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Container(
-                      width: i == shown ? 22 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: i == shown ? ZColors.accent : ZColors.hairline,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: ZSpace.sm + ZSpace.xxs),
-            Row(
-              children: [
-                if (!last) ...[
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    child: Button(
-                      label: 'guide.skip_tour'.tr(),
-                      variant: ButtonVariant.text,
-                      onPressed: onSkip,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ZSpace.md,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: ZSpace.xs),
-                ],
-                Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    child: Button(
-                      label: (last ? 'guide.done' : 'guide.next').tr(),
-                      onPressed: onNext,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
+  /// Opens the step's screen, waits for its target and scrolls it into view. False = nothing to point at.
+  Future<bool> _prepare(int index) async {
+    final step = tourSteps[index];
+    final route = tourRoute(step.screen);
+    if (_nav.path() != route) _nav.go(route);
+    // A few tries: the screen may be opening for the first time, or its records may still be loading.
+    for (var i = 0; i < 10; i++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !_bloc.touring) return false;
+      final onScreen = _nav.path() == route;
+      final target = TourTargets.keyFor(step.target).currentContext;
+      if (onScreen && target != null && target.mounted) {
+        await _reveal(target);
+        if (!mounted) return false;
+        final rect = TourTargets.measure(step.target);
+        if (rect != null && !rect.isEmpty) return true;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    }
+    return false;
   }
-}
 
-Rect _lerpRect(Rect a, Rect b, double t) => Rect.lerp(a, b, t)!;
-
-RRect _rrect(Rect r, double radius) {
-  final rad = radius.clamp(0, (r.shortestSide / 2)).toDouble();
-  return RRect.fromRectAndRadius(r, Radius.circular(rad));
-}
-
-/// The dim with a rounded hole (even-odd fill).
-class _DimPainter extends CustomPainter {
-  _DimPainter(this.t, this.from, this.to, this.radius) : super(repaint: t);
-  final Animation<double> t;
-  final Rect from;
-  final Rect to;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final hole = _lerpRect(from, to, t.value);
-    final path = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(Offset.zero & size)
-      ..addRRect(_rrect(hole, radius));
-    canvas.drawPath(path, Paint()..color = _dim);
+  /// Scrolls [target] into view only when part of it is outside its list (so Today does not jump for a target
+  /// that is already showing).
+  Future<void> _reveal(BuildContext target) async {
+    final scrollable = Scrollable.maybeOf(target);
+    final box = target.findRenderObject();
+    final port = scrollable?.context.findRenderObject();
+    if (box is! RenderBox || port is! RenderBox) return;
+    if (!box.hasSize || !port.hasSize) return;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final view = port.localToGlobal(Offset.zero) & port.size;
+    if (rect.top >= view.top + 8 && rect.bottom <= view.bottom - 8) return;
+    await Scrollable.ensureVisible(target, alignment: 0.3);
+    await WidgetsBinding.instance.endOfFrame;
   }
 
   @override
-  bool shouldRepaint(_DimPainter old) =>
-      old.from != from || old.to != to || old.radius != radius || old.t != t;
-}
-
-/// A white ring round the spotlight, and a slow pulse out of it: "this one".
-class _RingPainter extends CustomPainter {
-  _RingPainter(
-    this.t,
-    this.ring,
-    this.from,
-    this.to,
-    this.radius, {
-    required this.pulse,
-  }) : super(repaint: Listenable.merge([t, ring]));
-  final Animation<double> t;
-  final Animation<double> ring;
-  final Rect from;
-  final Rect to;
-  final double radius;
-  final bool pulse;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final hole = _lerpRect(from, to, t.value);
-    final rad = radius.clamp(0, hole.height / 2).toDouble();
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..color = const Color(0xFFFFFFFF);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(hole.deflate(1.25), Radius.circular(rad)),
-      stroke,
-    );
-    if (!pulse) return;
-    // 1400 ms out, then a 400 ms rest (RN loop of timing + delay).
-    final v = (ring.value * 1800 / 1400).clamp(0.0, 1.0);
-    final e = Curves.easeOutCubic.transform(v);
-    final opacity = 0.7 * (1 - e);
-    if (opacity <= 0) return;
-    final scale = 1 + 0.12 * e;
-    final grown = Rect.fromCenter(
-      center: hole.center,
-      width: hole.width * scale,
-      height: hole.height * scale,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        grown.deflate(1.25 * scale),
-        Radius.circular(rad * scale),
-      ),
-      stroke
-        ..strokeWidth = 2.5 * scale
-        ..color = const Color(0xFFFFFFFF).withValues(alpha: opacity),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.from != from ||
-      old.to != to ||
-      old.radius != radius ||
-      old.pulse != pulse ||
-      old.t != t ||
-      old.ring != ring;
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

@@ -29,6 +29,10 @@ const _w = 1080.0, _h = 1350.0, _pad = 84.0;
 const _wrenAsset = 'assets/wren/wren-knitted.png';
 
 /// Wren's own knit colour, for the 90-day card (the deepest step of the pain ramp's raspberry).
+/// A shared picture is the same picture whatever the app's look: always drawn with the light palette. (In dark
+/// mode the tokens flip, which put pale text on the white panels.)
+const _p = ZPalette.light;
+
 const _raspberry = Color(0xFF93103A);
 const _raspberryPale = Color(0xFFF9D3DE);
 
@@ -229,73 +233,61 @@ Future<void> _draw(
   switch (style) {
     case MilestoneCardStyle.outline:
       final wren = await _loadWren(264);
-      _fill(canvas, ZColors.canvas);
-      _brand(canvas, t, ZColors.ink, wren: wren);
+      _fill(canvas, _p.canvas);
+      _brand(canvas, t, _p.ink, wren: wren);
       _panelCard(
         canvas,
         t,
-        fill: ZColors.ink,
-        number: ZColors.ink,
-        label: ZColors.ink,
+        fill: _p.ink,
+        number: _p.ink,
+        label: _p.ink,
         outline: true,
       );
-      _tagline(canvas, t, ZColors.ink2);
+      _tagline(canvas, t, _p.ink2);
       wren?.dispose();
 
     case MilestoneCardStyle.soft:
       final wren = await _loadWren(264);
-      _fill(canvas, ZColors.sunken);
-      _brand(canvas, t, ZColors.ink, wren: wren);
-      _panelCard(
-        canvas,
-        t,
-        fill: ZColors.white,
-        number: ZColors.ink,
-        label: ZColors.ink,
-      );
-      _tagline(canvas, t, ZColors.ink2);
+      _fill(canvas, _p.sunken);
+      _brand(canvas, t, _p.ink, wren: wren);
+      _panelCard(canvas, t, fill: _p.white, number: _p.ink, label: _p.ink);
+      _tagline(canvas, t, _p.ink2);
       wren?.dispose();
 
     case MilestoneCardStyle.neutral:
       final wren = await _loadWren(264);
-      _fill(canvas, ZColors.canvas);
-      _brand(canvas, t, ZColors.ink, wren: wren);
-      _panelCard(
-        canvas,
-        t,
-        fill: ZColors.sunken,
-        number: ZColors.ink,
-        label: ZColors.ink,
-      );
-      _tagline(canvas, t, ZColors.ink2);
+      _fill(canvas, _p.canvas);
+      _brand(canvas, t, _p.ink, wren: wren);
+      _panelCard(canvas, t, fill: _p.sunken, number: _p.ink, label: _p.ink);
+      _tagline(canvas, t, _p.ink2);
       wren?.dispose();
 
     case MilestoneCardStyle.ink:
       final wren = await _loadWren(264);
-      _fill(canvas, ZColors.ink);
-      _brand(canvas, t, ZColors.white, wren: wren);
+      _fill(canvas, _p.ink);
+      _brand(canvas, t, _p.white, wren: wren);
       _leftBlock(
         canvas,
         t,
         top: 330,
         size: 520,
         labelSize: 72,
-        color: ZColors.white,
+        color: _p.white,
       );
       canvas.drawRect(
         const Rect.fromLTWH(_pad, _h - 232, _w - 2 * _pad, 2),
-        Paint()..color = ZColors.accentPressed,
+        Paint()..color = _p.accentPressed,
       );
       _tagline(canvas, t, const Color(0xFFB4B4B4));
       wren?.dispose();
 
     case MilestoneCardStyle.stamp:
       final wren = await _loadWren(264);
-      _fill(canvas, ZColors.canvas);
-      _brand(canvas, t, ZColors.ink, wren: wren);
+      _fill(canvas, _p.canvas);
+      _brand(canvas, t, _p.ink, wren: wren);
       const centre = Offset(_w / 2, 690);
       final line = Paint()
-        ..color = ZColors.ink
+        ..color = _p.ink
         ..style = PaintingStyle.stroke;
       canvas.drawCircle(centre, 395, line..strokeWidth = 10);
       canvas.drawCircle(centre, 372, line..strokeWidth = 3);
@@ -303,17 +295,17 @@ Future<void> _draw(
         t.stampTop,
         ZFont.semibold.copyWith(
           fontSize: 40,
-          color: ZColors.ink,
+          color: _p.ink,
           letterSpacing: 9,
           height: 1.1,
         ),
         maxWidth: 560,
         align: TextAlign.center,
       );
-      final n = _number(t.days, 380, 600, ZColors.ink);
+      final n = _number(t.days, 380, 600, _p.ink);
       final l = _text(
         t.stampLabel,
-        ZFont.semibold.copyWith(fontSize: 52, color: ZColors.ink, height: 1.1),
+        ZFont.semibold.copyWith(fontSize: 52, color: _p.ink, height: 1.1),
         maxWidth: 560,
         align: TextAlign.center,
       );
@@ -324,14 +316,14 @@ Future<void> _draw(
       n.paint(canvas, Offset((_w - n.width) / 2, y));
       y += n.height + gap;
       l.paint(canvas, Offset((_w - l.width) / 2, y));
-      _tagline(canvas, t, ZColors.ink2);
+      _tagline(canvas, t, _p.ink2);
       wren?.dispose();
 
     case MilestoneCardStyle.wren:
       // Wren is the picture here, so the name stands alone at the top.
       final wren = await _loadWren(1040);
-      _fill(canvas, ZColors.canvas);
-      _brand(canvas, t, ZColors.ink);
+      _fill(canvas, _p.canvas);
+      _brand(canvas, t, _p.ink);
       if (wren != null) {
         paintImage(
           canvas: canvas,
@@ -341,28 +333,15 @@ Future<void> _draw(
           filterQuality: FilterQuality.high,
         );
       }
-      _leftBlock(
-        canvas,
-        t,
-        top: 680,
-        size: 330,
-        labelSize: 64,
-        color: ZColors.ink,
-      );
-      _tagline(canvas, t, ZColors.ink2);
+      _leftBlock(canvas, t, top: 680, size: 330, labelSize: 64, color: _p.ink);
+      _tagline(canvas, t, _p.ink2);
       wren?.dispose();
 
     case MilestoneCardStyle.raspberry:
       final wren = await _loadWren(264);
       _fill(canvas, _raspberry);
-      _brand(canvas, t, ZColors.white, wren: wren);
-      _panelCard(
-        canvas,
-        t,
-        fill: ZColors.white,
-        number: _raspberry,
-        label: ZColors.ink,
-      );
+      _brand(canvas, t, _p.white, wren: wren);
+      _panelCard(canvas, t, fill: _p.white, number: _raspberry, label: _p.ink);
       _tagline(canvas, t, _raspberryPale);
       wren?.dispose();
   }

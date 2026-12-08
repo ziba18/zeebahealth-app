@@ -70,7 +70,7 @@ class _Bullets extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ExcludeSemantics(child: Txt('•', color: ZColors.ink3)),
+              ExcludeSemantics(child: Txt('•', color: ZColors.ink3)),
               const SizedBox(width: ZSpace.xs),
               Expanded(child: Txt(b)),
             ],

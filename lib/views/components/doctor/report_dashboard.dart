@@ -47,7 +47,7 @@ class _AnimateSize extends StatelessWidget {
 }
 
 /// The strip in app colours: the pain ramp and the period colour of the app.
-final _appPalette = StripPalette(
+StripPalette get _appPalette => StripPalette(
   ink: ZColors.ink,
   ink2: ZColors.ink2,
   borderStrong: ZColors.borderStrong,
@@ -125,7 +125,7 @@ class _Meter extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: pct.toDouble(),
                 heightFactor: 1,
-                child: const DecoratedBox(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: ZColors.accent,
                     borderRadius: BorderRadius.all(Radius.circular(3)),
@@ -168,7 +168,7 @@ class _QuoteRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Opacity(
               opacity: 0.5,
               child: DecoratedBox(
@@ -216,7 +216,7 @@ class _QuoteRow extends StatelessWidget {
                     ),
                     child: child,
                   ),
-                  child: const SizedBox.square(
+                  child: SizedBox.square(
                     dimension: 36,
                     child: Center(
                       child: ZIcon('eye-off', size: 18, color: ZColors.ink2),
@@ -243,7 +243,7 @@ class _DatedRow extends StatelessWidget {
       padding: EdgeInsets.only(top: first ? 0 : ZSpace.sm),
       decoration: first
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               border: Border(top: BorderSide(color: ZColors.hairline)),
             ),
       child: _gapColumn(4, [
@@ -256,7 +256,7 @@ class _DatedRow extends StatelessWidget {
               children: [
                 TextSpan(
                   text: '${l.label}: ',
-                  style: const TextStyle(color: ZColors.ink2),
+                  style: TextStyle(color: ZColors.ink2),
                 ),
                 TextSpan(text: l.text),
               ],
@@ -412,7 +412,7 @@ class _CalendarHeatPainter extends CustomPainter {
       _text(
         canvas,
         rows[i],
-        const TextStyle(fontSize: 10, color: ZColors.ink2),
+        TextStyle(fontSize: 10, color: ZColors.ink2),
         0,
         head + i * 2 * l.rowPitch + l.cell / 2 + 4,
       );
@@ -632,7 +632,7 @@ class _SectionBody extends StatelessWidget {
             Container(
               padding: EdgeInsets.only(top: i > 0 ? ZSpace.sm : 0),
               decoration: i > 0
-                  ? const BoxDecoration(
+                  ? BoxDecoration(
                       border: Border(top: BorderSide(color: ZColors.hairline)),
                     )
                   : null,
@@ -640,7 +640,7 @@ class _SectionBody extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const ExcludeSemantics(
+                    ExcludeSemantics(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: ZColors.clay,
@@ -695,7 +695,7 @@ class _SectionBody extends StatelessWidget {
             Container(
               padding: EdgeInsets.only(top: i > 0 ? ZSpace.sm : 0),
               decoration: i > 0
-                  ? const BoxDecoration(
+                  ? BoxDecoration(
                       border: Border(top: BorderSide(color: ZColors.hairline)),
                     )
                   : null,
@@ -967,7 +967,7 @@ class CoverageCard extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: pct,
                 heightFactor: 1,
-                child: const DecoratedBox(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: ZColors.saved,
                     borderRadius: BorderRadius.all(Radius.circular(3)),

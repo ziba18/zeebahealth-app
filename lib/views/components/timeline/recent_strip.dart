@@ -145,7 +145,7 @@ class _StripCell extends StatelessWidget {
                 ? Container(
                     width: 6,
                     height: 6,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: ZColors.ink2,
                       shape: BoxShape.circle,
                     ),

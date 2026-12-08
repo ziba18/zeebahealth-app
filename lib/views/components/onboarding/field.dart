@@ -255,7 +255,7 @@ class _FieldState extends State<Field> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const ZIcon('alert-circle', size: 18, color: ZColors.error),
+                  ZIcon('alert-circle', size: 18, color: ZColors.error),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Txt(

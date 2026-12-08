@@ -102,7 +102,7 @@ class _MilestonePictureState extends State<MilestonePicture> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(widget.radius),
           child: bytes == null
-              ? const ColoredBox(color: ZColors.sunken)
+              ? ColoredBox(color: ZColors.sunken)
               : Image.memory(
                   bytes,
                   fit: BoxFit.cover,

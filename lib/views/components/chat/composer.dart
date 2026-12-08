@@ -291,7 +291,7 @@ class _AttachmentChip extends StatelessWidget {
               child: LocalImage(uri: a.uri, width: 40, height: 40),
             )
           else
-            const ZIcon('file-text', size: 20, color: ZColors.ink2),
+            ZIcon('file-text', size: 20, color: ZColors.ink2),
           const SizedBox(width: ZSpace.xs),
           Flexible(
             child: Txt(

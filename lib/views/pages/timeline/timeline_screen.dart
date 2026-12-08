@@ -102,15 +102,18 @@ class _TimelineViewState extends State<_TimelineView> {
             onRetry: canRetry ? bloc.retry : null,
           ),
         ),
-      SegmentedControl<TimelineMode>(
-        semanticsLabel: 'timeline.view_label'.tr(),
-        options: [
-          SegmentOption(TimelineMode.patterns, 'timeline.mode_overview'.tr()),
-          SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
-          SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
-        ],
-        value: mode,
-        onChanged: bloc.setMode,
+      TourTargetBox(
+        target: TourTarget.evidenceViews,
+        child: SegmentedControl<TimelineMode>(
+          semanticsLabel: 'timeline.view_label'.tr(),
+          options: [
+            SegmentOption(TimelineMode.patterns, 'timeline.mode_overview'.tr()),
+            SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
+            SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
+          ],
+          value: mode,
+          onChanged: bloc.setMode,
+        ),
       ),
     ];
     final slivers = <Widget>[];
@@ -388,7 +391,7 @@ class _GroupBlock extends StatelessWidget {
                 ),
                 const SizedBox(width: ZSpace.sm),
                 // Hairline rule runs out from the label so each week reads as its own block.
-                const Expanded(
+                Expanded(
                   child: SizedBox(
                     height: 1,
                     child: ColoredBox(color: ZColors.hairline),
@@ -526,7 +529,7 @@ class _MonthView extends StatelessWidget {
                   runSpacing: ZSpace.xs,
                   children: [
                     _KeyItem(
-                      swatch: const _Swatch(color: ZColors.clay, width: 30),
+                      swatch: _Swatch(color: ZColors.clay, width: 30),
                       label: 'timeline.key_bleeding'.tr(),
                     ),
                     _KeyItem(
@@ -537,7 +540,7 @@ class _MonthView extends StatelessWidget {
                       swatch: Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: ZColors.accent,
                           shape: BoxShape.circle,
                         ),

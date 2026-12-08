@@ -59,8 +59,15 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Bleeding stays on Today for everyone.
-      expect(find.text('Bleeding'), findsOneWidget);
+      // Bleeding stays on Today for everyone (the topic chip), and is one of the three charts.
+      expect(find.text('Bleeding'), findsNWidgets(2));
+      // Her charts are on the main screen: pain by week first, the other two one tap away.
+      expect(find.text('Your last 4 weeks'), findsOneWidget);
+      expect(find.text('STRONGEST PAIN EACH WEEK'), findsOneWidget);
+      await tester.tap(find.text('Pain levels'));
+      await tester.pumpAndSettle();
+      expect(find.text('DAYS BY PAIN NUMBER'), findsOneWidget);
+      expect(find.text('STRONGEST PAIN EACH WEEK'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

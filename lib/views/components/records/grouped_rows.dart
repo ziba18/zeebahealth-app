@@ -19,7 +19,7 @@ const _groupShadow = [
 ];
 
 /// The group card's look (also used by slivered lists: RecordsList).
-final groupDecoration = BoxDecoration(
+BoxDecoration get groupDecoration => BoxDecoration(
   color: ZColors.surface,
   borderRadius: BorderRadius.circular(ZRadii.card),
   border: Border.all(color: ZColors.cardBorder),
@@ -112,10 +112,7 @@ class GroupDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.only(left: inset),
-    child: const SizedBox(
-      height: 0.5,
-      child: ColoredBox(color: ZColors.hairline),
-    ),
+    child: SizedBox(height: 0.5, child: ColoredBox(color: ZColors.hairline)),
   );
 }
 
@@ -278,7 +275,7 @@ class GroupRow extends StatelessWidget {
           ],
           if (chevron) ...[
             SizedBox(width: tight ? ZSpace.xs : ZSpace.sm),
-            const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+            ZIcon('chevron-right', size: 20, color: ZColors.ink3),
           ],
         ],
       ),
@@ -303,7 +300,7 @@ class FieldGroup extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(ZSpace.md),
               decoration: i > 0
-                  ? const BoxDecoration(
+                  ? BoxDecoration(
                       border: Border(
                         top: BorderSide(color: ZColors.hairline, width: 0.5),
                       ),
@@ -372,12 +369,7 @@ class GroupChoiceRow extends StatelessWidget {
             ),
           ),
           if (selected)
-            const ZIcon(
-              'check',
-              size: 22,
-              color: ZColors.accent,
-              strokeWidth: 2.4,
-            ),
+            ZIcon('check', size: 22, color: ZColors.accent, strokeWidth: 2.4),
         ],
       ),
     );
@@ -453,7 +445,7 @@ class GroupSwitchRow extends StatelessWidget {
                 onChanged: (_) {},
                 activeTrackColor: ZColors.accent,
                 inactiveTrackColor: ZColors.borderStrong,
-                thumbColor: const WidgetStatePropertyAll(ZColors.white),
+                thumbColor: WidgetStatePropertyAll(ZColors.white),
                 trackOutlineColor: const WidgetStatePropertyAll(
                   Color(0x00000000),
                 ),

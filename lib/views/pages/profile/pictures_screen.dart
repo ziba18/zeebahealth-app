@@ -76,7 +76,8 @@ class _Tile extends StatelessWidget {
         Stack(
           children: [
             Opacity(
-              opacity: unlocked ? 1 : 0.35,
+              // A pale picture fades towards the page: on a dark page it needs a little more to stay readable.
+              opacity: unlocked ? 1 : (ZTheme.dark ? 0.5 : 0.35),
               // A locked design shows the number that unlocks it, never hers.
               child: MilestonePicture(
                 days: unlocked ? days : unlockAt,
@@ -84,7 +85,7 @@ class _Tile extends StatelessWidget {
               ),
             ),
             if (!unlocked)
-              const Positioned(
+              Positioned(
                 top: ZSpace.sm,
                 right: ZSpace.sm,
                 child: ZIcon('lock', size: 22, color: ZColors.ink),
@@ -96,7 +97,7 @@ class _Tile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (unlocked && canShare) ...[
-              const ZIcon('share-2', size: 18, color: ZColors.ink),
+              ZIcon('share-2', size: 18, color: ZColors.ink),
               const SizedBox(width: ZSpace.xxs),
             ],
             Flexible(

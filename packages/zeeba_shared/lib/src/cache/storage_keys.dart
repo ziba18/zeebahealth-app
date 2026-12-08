@@ -54,4 +54,10 @@ abstract final class PrefKeys {
   static const focus = 'zeeba.focus';
   static const milestones = 'zeeba.milestones';
   static const tour = 'zeeba.tour.v1';
+
+  /// 'light' | 'dark'; absent = follow the phone (app: utils/platform/app_appearance.dart).
+  static const appearance = 'zeeba.appearance';
+
+  /// Her medicine and appointment reminders (JSON; domain/reminders.dart). Phone only.
+  static const reminders = 'zeeba.reminders.v1';
 }

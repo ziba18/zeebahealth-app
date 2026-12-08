@@ -479,7 +479,7 @@ class Section extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(top: ZSpace.xxl),
     padding: const EdgeInsets.only(top: ZSpace.xl),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border(top: BorderSide(color: ZColors.hairline)),
     ),
     child: Column(
@@ -627,7 +627,7 @@ class ZBackButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const ZIcon('chevron-left', size: 24, color: ZColors.accent),
+                  ZIcon('chevron-left', size: 24, color: ZColors.accent),
                   Txt(text, variant: TxtVariant.body, color: ZColors.accent),
                 ],
               ),
@@ -673,7 +673,7 @@ class StepProgress extends StatelessWidget {
                     widthFactor: total == 0
                         ? 0
                         : (step / total).clamp(0.0, 1.0),
-                    child: const ColoredBox(color: ZColors.accent),
+                    child: ColoredBox(color: ZColors.accent),
                   ),
                 ),
               ),
@@ -699,7 +699,7 @@ class LoadingScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CupertinoActivityIndicator(radius: 16, color: ZColors.accent),
+            CupertinoActivityIndicator(radius: 16, color: ZColors.accent),
             if (message != null) ...[
               const SizedBox(height: ZSpace.md),
               Txt(message!, variant: TxtVariant.body, color: ZColors.ink2),
@@ -856,7 +856,7 @@ class RecordRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: ZSpace.sm),
-          const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+          ZIcon('chevron-right', size: 20, color: ZColors.ink3),
         ],
       ),
     );

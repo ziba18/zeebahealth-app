@@ -2,7 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
+import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/guide/tour_overlay.dart';
 import 'package:zeebahealth/views/components/kit/kit.dart';
@@ -10,58 +12,90 @@ import 'package:zeebahealth/views/components/kit/kit.dart';
 import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
 
-/// Four marked targets with a button underneath, and the overlay on top (as in MainShell's Stack).
-class _Page extends StatelessWidget {
-  const _Page({required this.onTap});
-  final VoidCallback onTap;
-
-  Widget _box(TourTarget t, double top, double left) => Positioned(
-    top: top,
-    left: left,
-    child: TourTargetBox(
-      target: t,
-      child: SizedBox(width: 80, height: 40, child: Text(t.name)),
-    ),
-  );
+/// A stand-in for the app: one "screen" at a time, chosen by [route], each holding the targets the real
+/// screen holds, with the two tab targets always there (as the tab bar is). [without] leaves targets out.
+class _App extends StatefulWidget {
+  const _App({this.without = const {}});
+  final Set<TourTarget> without;
 
   @override
-  Widget build(BuildContext context) => MediaQuery(
-    // Reduce Motion: the spotlight jumps and the ring does not loop, so the test can settle.
-    data: MediaQuery.of(context).copyWith(disableAnimations: true),
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        const SizedBox.expand(),
-        _box(TourTarget.avatar, 20, 16),
-        _box(TourTarget.checkin, 120, 16),
-        _box(TourTarget.tabEvidence, 520, 120),
-        _box(TourTarget.tabDoctor, 520, 220),
-        Positioned(
-          top: 300,
-          left: 200,
-          child: GestureDetector(
-            onTap: onTap,
-            child: const SizedBox(width: 120, height: 60, child: Text('Under')),
+  State<_App> createState() => _AppState();
+}
+
+class _AppState extends State<_App> {
+  String route = Routes.today;
+  final visits = <String>[];
+
+  void go(String r) {
+    visits.add(r);
+    setState(() => route = r);
+  }
+
+  Widget _box(TourTarget t) => widget.without.contains(t)
+      ? const SizedBox.shrink()
+      : TourTargetBox(
+          target: t,
+          child: SizedBox(width: 120, height: 40, child: Text(t.name)),
+        );
+
+  @override
+  Widget build(BuildContext context) {
+    final here = [
+      for (final s in tourSteps)
+        if (tourRoute(s.screen) == route &&
+            s.target != TourTarget.tabEvidence &&
+            s.target != TourTarget.tabDoctor)
+          s.target,
+    ];
+    return MediaQuery(
+      // Reduce Motion: the card does not fade, so the test can settle.
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Column(
+            children: [
+              Text('screen $route'),
+              for (final t in here) _box(t),
+              const Spacer(),
+              Row(
+                children: [
+                  _box(TourTarget.tabEvidence),
+                  _box(TourTarget.tabDoctor),
+                ],
+              ),
+            ],
           ),
-        ),
-        const TourOverlay(),
-      ],
-    ),
-  );
+          TourOverlay(
+            nav: TourNav(path: () => route, go: go),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-/// Runs [fn] on the real clock (it writes the phone's memory, which the fake test clock never finishes), then
-/// lets the screen settle.
-Future<void> act(WidgetTester tester, void Function() fn) async {
-  await tester.runAsync(() async {
-    fn();
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-  });
-  await tester.pumpAndSettle();
+// These tests run the app in design-preview mode: there the tour bloc saves nothing to the phone's memory, so
+// everything stays on the test clock (a storage write that starts on it never finishes). What the bloc remembers
+// is covered in test/blocs/tour_bloc_test.dart.
+Future<void> settleTour(WidgetTester tester) async {
+  for (var i = 0; i < 14; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
-Future<void> tapReal(WidgetTester tester, String text) =>
-    act(tester, () => tester.tap(find.text(text)));
+Future<void> begin(WidgetTester tester) async {
+  locator<TourBloc>().start();
+  await settleTour(tester);
+}
+
+Future<void> tapReal(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text));
+  await settleTour(tester);
+}
+
+// ignore: library_private_types_in_public_api
+_AppState app(WidgetTester tester) => tester.state(find.byType(_App));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -71,111 +105,116 @@ void main() {
   });
   tearDown(disposeTestStorage);
 
-  testWidgets('no tour: draws nothing and taps reach the screen underneath', (
-    tester,
-  ) async {
-    await tester.runAsync(() => setUpTestApp());
-    var taps = 0;
-    await pumpInApp(tester, _Page(onTap: () => taps++));
+  test('every step names a screen the app has', () {
+    expect(tourSteps, hasLength(9));
+    expect(tourSteps.map((s) => s.screen).toSet(), TourScreen.values.toSet());
+    expect(tourSteps.map((s) => s.target).toSet(), hasLength(9));
+    expect(tourRoute(TourScreen.evidence), Routes.timeline);
+  });
+
+  testWidgets('no tour: draws nothing', (tester) async {
+    await tester.runAsync(() => setUpTestApp(preview: true));
+    await pumpInApp(tester, const _App());
     expect(find.text('Skip tour'), findsNothing);
-    await tester.tap(find.text('Under'));
-    expect(taps, 1);
+    expect(app(tester).visits, isEmpty);
   });
 
   testWidgets(
-    'shows each step\'s words, advances, and Done ends and remembers it',
+    'walks every screen in order, shows each step\'s words, and Done ends it on Today',
     (tester) async {
-      await tester.runAsync(() => setUpTestApp());
-      var taps = 0;
-      await pumpInApp(tester, _Page(onTap: () => taps++));
+      await tester.runAsync(() => setUpTestApp(preview: true));
+      await pumpInApp(tester, const _App());
       final tour = locator<TourBloc>();
-      expect(tour.wanted, isTrue);
-      await act(tester, tour.start);
+      await begin(tester);
 
-      expect(find.text('Start here. Slide or tap a number.'), findsOneWidget);
-      expect(find.text('Skip tour'), findsOneWidget);
-      expect(find.bySemanticsLabel('Step 1 of 4'), findsOneWidget);
+      final seenOn = <String>[];
+      for (var i = 0; i < tourSteps.length; i++) {
+        final step = tourSteps[i];
+        expect(find.text(step.title), findsOneWidget, reason: 'step $i');
+        expect(find.text(step.text), findsOneWidget, reason: 'step $i');
+        expect(app(tester).route, tourRoute(step.screen), reason: 'step $i');
+        // Wren's picture is on every card, in place of the stock icon, beside the title.
+        expect(find.byType(Wren), findsOneWidget, reason: 'step $i');
+        final wren = tester.getRect(find.byType(Wren));
+        final title = tester.getRect(find.text(step.title));
+        expect(wren.right, lessThanOrEqualTo(title.left), reason: 'step $i');
+        expect((wren.center.dy - title.center.dy).abs(), lessThan(8));
+        seenOn.add(app(tester).route);
+        final last = i == tourSteps.length - 1;
+        expect(find.text('Skip tour'), findsOneWidget);
+        if (last) {
+          await tapReal(tester, 'Done');
+        } else {
+          await tester.tap(find.text('Next'));
+          await settleTour(tester);
+        }
+      }
+      expect(seenOn.toSet(), {
+        Routes.today,
+        Routes.timeline,
+        Routes.doctor,
+        Routes.profile,
+      });
 
-      // While the tour runs the dim takes every touch (RN), so nothing underneath is pressed by mistake.
-      await tester.tap(find.text('Under'), warnIfMissed: false);
-      expect(taps, 0);
-
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(find.text('Your entries turn into charts here.'), findsOneWidget);
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(find.text('Your report for the doctor is here.'), findsOneWidget);
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      expect(find.text('Your profile and settings are here.'), findsOneWidget);
-      expect(
-        find.text('Skip tour'),
-        findsNothing,
-        reason: 'the last step has only Done',
-      );
-
-      await tapReal(tester, 'Done');
-      expect(tour.step, isNull);
+      expect(tour.touring, isFalse);
       expect(find.text('Done'), findsNothing);
-      expect(tour.seen, isTrue);
-
-      await tester.tap(find.text('Under'));
-      expect(taps, 1);
+      expect(find.byType(Wren), findsNothing);
+      expect(app(tester).route, Routes.today, reason: 'finishing goes home');
     },
   );
 
   testWidgets(
-    'Skip tour ends it at once; replay starts again from the first step',
+    'Skip tour ends it at once and leaves her where she is; replay starts again',
     (tester) async {
-      await tester.runAsync(() => setUpTestApp());
-      await pumpInApp(tester, _Page(onTap: () {}));
+      await tester.runAsync(() => setUpTestApp(preview: true));
+      await pumpInApp(tester, const _App());
       final tour = locator<TourBloc>();
-      await act(tester, tour.start);
+      await begin(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.text('Next'));
+        await settleTour(tester);
+      }
+      expect(app(tester).route, Routes.timeline);
       await tapReal(tester, 'Skip tour');
-      expect(tour.step, isNull);
+      expect(tour.touring, isFalse);
       expect(find.text('Skip tour'), findsNothing);
+      expect(find.byType(Wren), findsNothing);
+      expect(app(tester).route, Routes.timeline);
 
       tour.replay();
-      expect(tour.wanted, isTrue);
-      await act(tester, tour.start);
-      expect(find.text('Start here. Slide or tap a number.'), findsOneWidget);
+      await begin(tester);
+      expect(find.text(tourSteps.first.title), findsOneWidget);
+      expect(app(tester).route, Routes.today);
     },
   );
 
-  testWidgets('a step whose target is not on screen is skipped', (
+  testWidgets('a step whose target is not on screen is passed over', (
     tester,
   ) async {
-    await tester.runAsync(() => setUpTestApp());
-    await pumpInApp(
-      tester,
-      MediaQuery(
-        data: const MediaQueryData(
-          disableAnimations: true,
-          size: Size(800, 600),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 40,
-              left: 16,
-              child: TourTargetBox(
-                target: TourTarget.avatar,
-                child: const SizedBox(width: 40, height: 40),
-              ),
-            ),
-            const TourOverlay(),
-          ],
-        ),
-      ),
-    );
-    await tester.runAsync(() async {
-      locator<TourBloc>().start();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    });
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 150));
+    await tester.runAsync(() => setUpTestApp(preview: true));
+    // A new account has no report yet, so "Your report" has nothing to point at.
+    await pumpInApp(tester, const _App(without: {TourTarget.doctorReport}));
+    await begin(tester);
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.text('Next'));
+      await settleTour(tester);
     }
-    expect(find.text('Your profile and settings are here.'), findsOneWidget);
+    await settleTour(tester);
+    expect(find.text('Your report'), findsNothing);
+    expect(find.text('Share it your way'), findsOneWidget);
+    expect(app(tester).route, Routes.doctor);
+  });
+
+  testWidgets('ending the tour from outside takes the card away', (
+    tester,
+  ) async {
+    await tester.runAsync(() => setUpTestApp(preview: true));
+    await pumpInApp(tester, const _App());
+    final tour = locator<TourBloc>();
+    await begin(tester);
+    expect(find.text('Skip tour'), findsOneWidget);
+    tour.end();
+    await settleTour(tester);
+    expect(find.text('Skip tour'), findsNothing);
   });
 }

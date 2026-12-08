@@ -503,7 +503,7 @@ class _SegmentState extends State<_Segment>
           transform: Matrix4.diagonal3Values(_t.value.clamp(0.0, 1.2), 1, 1),
           child: child,
         ),
-        child: const DecoratedBox(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             color: ZColors.accent,
             borderRadius: BorderRadius.all(Radius.circular(3)),
@@ -549,12 +549,14 @@ class Pulse extends StatefulWidget {
   const Pulse({
     super.key,
     this.active = true,
-    this.color = ZColors.accent,
+    this.color,
     this.radius = ZRadii.pill,
     required this.child,
   });
   final bool active;
-  final Color color;
+
+  /// Null = the accent of the palette showing.
+  final Color? color;
   final double radius;
   final Widget child;
 
@@ -629,7 +631,7 @@ class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
                   },
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: widget.color,
+                      color: widget.color ?? ZColors.accent,
                       borderRadius: BorderRadius.circular(widget.radius),
                     ),
                   ),
@@ -709,13 +711,13 @@ class WrenSays extends StatelessWidget {
                   color: ZColors.surface,
                   borderRadius: BorderRadius.circular(3),
                   border: Border(
-                    left: const BorderSide(color: ZColors.hairline, width: 0.5),
+                    left: BorderSide(color: ZColors.hairline, width: 0.5),
                     bottom: left
-                        ? const BorderSide(color: ZColors.hairline, width: 0.5)
+                        ? BorderSide(color: ZColors.hairline, width: 0.5)
                         : BorderSide.none,
                     top: left
                         ? BorderSide.none
-                        : const BorderSide(color: ZColors.hairline, width: 0.5),
+                        : BorderSide(color: ZColors.hairline, width: 0.5),
                   ),
                 ),
               ),

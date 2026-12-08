@@ -370,7 +370,7 @@ class _PainSliderState extends State<PainSlider>
                     child: Txt(
                       'kit.clear'.tr(),
                       variant: TxtVariant.caption,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: ZColors.accent,
                         fontWeight: FontWeight.w600,
                       ),

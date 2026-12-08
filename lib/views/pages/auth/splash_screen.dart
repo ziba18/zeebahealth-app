@@ -132,7 +132,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     Curves.easeOutCubic.transform(
                                       _progress.value,
                                     ),
-                          child: const ColoredBox(color: ZColors.ink),
+                          child: ColoredBox(color: ZColors.ink),
                         ),
                       ),
                     ),

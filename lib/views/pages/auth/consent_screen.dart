@@ -132,7 +132,7 @@ class _ConsentView extends StatelessWidget {
                     value: adult,
                     onChanged: bloc.setAdult,
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(left: ZSpace.md),
                     child: SizedBox(
                       height: 0.5,
@@ -228,7 +228,7 @@ class _ConsentView extends StatelessWidget {
                           vertical: ZSpace.sm,
                         ),
                         decoration: i > 0
-                            ? const BoxDecoration(
+                            ? BoxDecoration(
                                 border: Border(
                                   top: BorderSide(
                                     color: ZColors.hairline,

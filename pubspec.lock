@@ -305,6 +305,78 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  flow_showcase:
+    dependency: "direct main"
+    description:
+      name: flow_showcase
+      sha256: "64b8ef8f38ba0c279e40e28a1b47c491812cb1e4e12b7d12a78d24a2e065e32c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
+  flow_widget:
+    dependency: "direct main"
+    description:
+      name: flow_widget
+      sha256: c6e40bc39878e725f1d328d3d562091bd526cf4b1a6f9f896c9133545491fd00
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.4"
+  flow_widget_android:
+    dependency: transitive
+    description:
+      name: flow_widget_android
+      sha256: "223c1850b95f1fb498bf4c8c4988b1873688868e7c4c37957b6cf0c1c5f5628c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
+  flow_widget_annotation:
+    dependency: transitive
+    description:
+      name: flow_widget_annotation
+      sha256: "1c0e572d7792dca3835ba0ac8e0bcc511e188485eed937afd829dc2f6c0e4cc4"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  flow_widget_ios:
+    dependency: transitive
+    description:
+      name: flow_widget_ios
+      sha256: a6abe45af56f461dc7ab13af01fffcac37f2c1062d525b51b9cf11b36fe7e231
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
+  flow_widget_linux:
+    dependency: transitive
+    description:
+      name: flow_widget_linux
+      sha256: "4e0aa6252883ce0e1f298ed563e051adb4ed37b2b4ef9a6fe00446a4b76d1222"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  flow_widget_macos:
+    dependency: transitive
+    description:
+      name: flow_widget_macos
+      sha256: "031842caa3e23725e6873de8d2e223638a480a79fd803eff2f163e0aba53026c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.2"
+  flow_widget_platform_interface:
+    dependency: transitive
+    description:
+      name: flow_widget_platform_interface
+      sha256: aa2cb1f2f129fbfd17d5df8e4ffc5e9dc275acbf548ebb8a865bc9a7c48c7560
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
+  flow_widget_windows:
+    dependency: transitive
+    description:
+      name: flow_widget_windows
+      sha256: "1d8a16a897c8b7e38508ae69f2a926e5baebc48f30fa0cc4d9c88bb49876ef89"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   flutter:
     dependency: "direct main"
     description: flutter

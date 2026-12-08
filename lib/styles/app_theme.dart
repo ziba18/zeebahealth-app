@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 ThemeData buildAppTheme() {
-  const scheme = ColorScheme.light(
+  final scheme = (ZTheme.dark ? ColorScheme.dark : ColorScheme.light)(
     primary: ZColors.accent,
     onPrimary: ZColors.onAccent,
     secondary: ZColors.ink2,
@@ -42,7 +42,7 @@ ThemeData buildAppTheme() {
         TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
       },
     ),
-    textSelectionTheme: const TextSelectionThemeData(cursorColor: ZColors.ink),
+    textSelectionTheme: TextSelectionThemeData(cursorColor: ZColors.ink),
     dividerColor: ZColors.hairline,
   );
 }

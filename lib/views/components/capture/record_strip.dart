@@ -21,7 +21,7 @@ const _stitchH = 18.0;
 const _rowStep = 13.0; // rows overlap, the way knitted rows sit into each other
 const _maxRows = 3;
 
-const _cardDecoration = BoxDecoration(
+BoxDecoration get _cardDecoration => BoxDecoration(
   color: ZColors.surface,
   borderRadius: BorderRadius.all(Radius.circular(ZRadii.card)),
   border: Border.fromBorderSide(BorderSide(color: ZColors.cardBorder)),
@@ -166,7 +166,7 @@ class RecordStrip extends StatelessWidget {
                   color: ZColors.accent,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const ZIcon('chevron-right', size: 16, color: ZColors.accent),
+                ZIcon('chevron-right', size: 16, color: ZColors.accent),
               ],
             ),
           ),

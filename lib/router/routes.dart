@@ -25,6 +25,7 @@ abstract final class Routes {
   static const today = '/today';
   static const chat = '/today/chat';
   static const timeline = '/timeline';
+  static const charts = '/timeline/charts';
   static const periodTracker = '/timeline/period-tracker';
   static String entry(String id) =>
       '/timeline/entry/${Uri.encodeComponent(id)}';
@@ -42,6 +43,7 @@ abstract final class Routes {
   static const settings = '/profile/settings';
   static const plus = '/profile/plus';
   static const pictures = '/profile/pictures';
+  static const reminders = '/profile/reminders';
   static String records(String kind) => '/profile/records/$kind';
   static String recordDetail(String kind, String id) =>
       '/profile/records/$kind/${Uri.encodeComponent(id)}';

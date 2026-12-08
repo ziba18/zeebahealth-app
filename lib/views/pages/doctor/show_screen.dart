@@ -93,7 +93,7 @@ class _ShowHostState extends State<_ShowHost>
         ).animate(CurvedAnimation(parent: _t, curve: Curves.easeOutCubic)),
         child: const _ShowView(),
       ),
-      child: const ColoredBox(color: ZColors.surface, child: SizedBox.expand()),
+      child: ColoredBox(color: ZColors.surface, child: SizedBox.expand()),
     );
   }
 }

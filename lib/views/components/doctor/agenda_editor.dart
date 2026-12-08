@@ -233,7 +233,7 @@ class _AgendaEditorState extends State<AgendaEditor> {
                 ),
               ),
               const SizedBox(width: ZSpace.sm),
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: ZColors.accentTint,
@@ -511,7 +511,7 @@ class _AddQuestionButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
             child: Row(
               children: [
-                const ZIcon('plus', size: 18, color: ZColors.accent),
+                ZIcon('plus', size: 18, color: ZColors.accent),
                 const SizedBox(width: ZSpace.xs),
                 Flexible(child: Txt(label, color: ZColors.accent)),
               ],

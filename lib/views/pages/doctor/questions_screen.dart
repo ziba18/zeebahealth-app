@@ -156,7 +156,7 @@ class _QuestionRow extends StatelessWidget {
           color: pressed ? ZColors.sunken : null,
           border: first
               ? null
-              : const Border(top: BorderSide(color: ZColors.hairline)),
+              : Border(top: BorderSide(color: ZColors.hairline)),
         ),
         child: child,
       ),
@@ -174,7 +174,7 @@ class _QuestionRow extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: on
-                ? const ZIcon('check', size: 16, color: ZColors.onAccent)
+                ? ZIcon('check', size: 16, color: ZColors.onAccent)
                 : null,
           ),
           const SizedBox(width: ZSpace.sm),

@@ -100,7 +100,10 @@ class _DoctorView extends StatelessWidget {
     return ScreenLarge(
       title: title,
       left: const HeaderAvatar(),
-      footer: const _ShareBar(),
+      footer: const TourTargetBox(
+        target: TourTarget.doctorShare,
+        child: _ShareBar(),
+      ),
       children: [
         // Photograph (owner, 23 Nov 2026): made in ChatGPT, no face, no real person. Decorative only.
         ExcludeSemantics(
@@ -136,7 +139,10 @@ class _DoctorView extends StatelessWidget {
               padding: EdgeInsets.only(
                 top: upcoming != null ? ZSpace.sm : ZSpace.xl,
               ),
-              child: const _Preview(),
+              child: const TourTargetBox(
+                target: TourTarget.doctorReport,
+                child: _Preview(),
+              ),
             ),
           ),
         if (!(nothingYet && !olderData))
@@ -205,7 +211,7 @@ class _AppointmentCard extends StatelessWidget {
         child: Row(
           children: [
             if (!narrow) ...[
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: ZColors.accentTint,

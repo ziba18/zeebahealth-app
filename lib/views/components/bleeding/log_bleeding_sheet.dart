@@ -134,7 +134,7 @@ class _SheetState extends State<_Sheet> {
       visible: widget.visible,
       onClose: widget.onClose,
       title: 'bleeding.title'.tr(),
-      titleIcon: const ZSheetTitleIcon('droplet', color: ZColors.clay),
+      titleIcon: ZSheetTitleIcon('droplet', color: ZColors.clay),
       header: DatePill(value: date, onPressed: bloc.toggleChoosingDate),
       footer: Button(
         label: 'bleeding.save'.tr(),

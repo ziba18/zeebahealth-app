@@ -165,7 +165,7 @@ class _ChatDrawerState extends State<ChatDrawer>
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onClose,
-                child: const ColoredBox(color: ZColors.scrim),
+                child: ColoredBox(color: ZColors.scrim),
               ),
             ),
           ),
@@ -191,7 +191,7 @@ class _ChatDrawerState extends State<ChatDrawer>
                   ZSpace.sm,
                   insets.bottom + ZSpace.xs,
                 ),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: ZColors.canvas,
                   borderRadius: BorderRadius.only(
                     topRight: Radius.circular(ZRadii.card),
@@ -253,7 +253,7 @@ class _ChatDrawerState extends State<ChatDrawer>
           ),
           child: Row(
             children: [
-              const ZIcon('search', size: 20, color: ZColors.ink2),
+              ZIcon('search', size: 20, color: ZColors.ink2),
               const SizedBox(width: ZSpace.xs),
               Expanded(
                 child: Semantics(
@@ -364,7 +364,7 @@ class _ChatDrawerState extends State<ChatDrawer>
         Container(
           margin: const EdgeInsets.only(top: ZSpace.xs),
           padding: const EdgeInsets.only(top: ZSpace.xs),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: ZColors.hairline)),
           ),
           child: _RowButton(
@@ -470,11 +470,7 @@ class _ChatRow extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const ZIcon(
-                      'message-circle',
-                      size: 20,
-                      color: ZColors.ink2,
-                    ),
+                    ZIcon('message-circle', size: 20, color: ZColors.ink2),
                     const SizedBox(width: ZSpace.sm),
                     Expanded(
                       child: Txt(

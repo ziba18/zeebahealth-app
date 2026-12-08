@@ -61,7 +61,7 @@ class Tile extends StatelessWidget {
           children: [
             Expanded(child: Txt(label, variant: TxtVariant.eyebrow)),
             if (onPressed != null)
-              const ZIcon('chevron-right', size: 14, color: ZColors.ink3),
+              ZIcon('chevron-right', size: 14, color: ZColors.ink3),
           ],
         ),
         Row(
@@ -74,7 +74,7 @@ class Tile extends StatelessWidget {
                 child: Txt(
                   unit!,
                   variant: TxtVariant.secondary,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: ZColors.ink2,
                   ),

@@ -19,6 +19,7 @@ import 'utils/locale_loader.dart';
 import 'utils/locator.dart';
 import 'utils/main_providers.dart';
 import 'utils/platform/crash_guard.dart';
+import 'utils/platform/app_appearance.dart';
 import 'utils/platform/notifications.dart';
 
 Future<void> main() async {
@@ -41,9 +42,8 @@ Future<void> main() async {
   locator.registerSingleton<GoRouterProvider>(
     GoRouterProvider(locator<UserBloc>()),
   );
-  SystemChrome.setSystemUIOverlayStyle(
-    SystemUiOverlayStyle.dark,
-  ); // light mode only for now
+  // Light or dark: her choice, or the phone's setting (also sets the status-bar icons).
+  AppAppearance.instance.init(locator<DataManager>());
 
   runApp(
     MultiProvider(

@@ -176,7 +176,11 @@ class Button extends StatelessWidget {
           opacity: opacity,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: bg,
+              // The one main action carries the accent gradient.
+              color: v == ButtonVariant.primary && !inactive ? null : bg,
+              gradient: v == ButtonVariant.primary && !inactive
+                  ? (pressed ? ZGradients.accentPressed : ZGradients.accent)
+                  : null,
               borderRadius: BorderRadius.circular(ZRadii.pill),
               border: v == ButtonVariant.destructiveOutline
                   ? Border.all(color: ZColors.error)
@@ -187,12 +191,12 @@ class Button extends StatelessWidget {
                       BoxShadow(
                         offset: Offset(0, 1),
                         blurRadius: 2,
-                        color: Color(0x1A000000),
+                        color: Color(0x1F6C3BD9),
                       ),
                       BoxShadow(
-                        offset: Offset(0, 6),
-                        blurRadius: 14,
-                        color: Color(0x1A000000),
+                        offset: Offset(0, 8),
+                        blurRadius: 20,
+                        color: Color(0x476C3BD9),
                       ),
                     ]
                   : null,
@@ -297,7 +301,7 @@ class AddButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const ZIcon('plus', size: 20, color: ZColors.accent),
+              ZIcon('plus', size: 20, color: ZColors.accent),
               const SizedBox(width: 4),
               Txt(
                 'kit.add'.tr(),
@@ -713,7 +717,7 @@ class AddFieldChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ZIcon('plus', size: 20, color: ZColors.accent),
+                ZIcon('plus', size: 20, color: ZColors.accent),
                 const SizedBox(width: ZSpace.xxs),
                 // Flexible: a long label shortens instead of overflowing a narrow row.
                 Flexible(
@@ -940,7 +944,7 @@ class DatePill extends StatelessWidget {
               style: _medium15.copyWith(color: ZColors.ink),
             ),
             const SizedBox(width: ZSpace.xxs),
-            const ZIcon('chevron-down', size: 20, color: ZColors.ink),
+            ZIcon('chevron-down', size: 20, color: ZColors.ink),
           ],
         ),
       ),

@@ -22,10 +22,8 @@ import '../../../utils/platform/haptics.dart';
 import '../kit/kit.dart';
 import 'dash.dart';
 
-const _cardHairline = SizedBox(
-  height: 0.5,
-  child: ColoredBox(color: ZColors.hairline),
-);
+Widget get _cardHairline =>
+    SizedBox(height: 0.5, child: ColoredBox(color: ZColors.hairline));
 
 /// "This week" dashboard: worst pain (gauge) + days recorded (bars), then the days it got in the way.
 class WeekDashboard extends StatelessWidget {
@@ -104,7 +102,7 @@ class WeekDashboard extends StatelessWidget {
                                 ? 'today.week_in_way_days_one'
                                 : 'today.week_in_way_days_other')
                             .tr(namedArgs: {'n': '$inTheWay'}),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: ZColors.ink,
                     ),
@@ -163,7 +161,7 @@ class PillarHeader extends StatelessWidget {
                 width: 18,
                 height: 18,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: ZColors.accentTint,
                   shape: BoxShape.circle,
                 ),
@@ -281,7 +279,7 @@ class _TodayEntries extends StatelessWidget {
                       color: ZColors.ink,
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
-                    const ZIcon('chevron-right', size: 14, color: ZColors.ink3),
+                    ZIcon('chevron-right', size: 14, color: ZColors.ink3),
                   ],
                 ),
               ),
@@ -303,16 +301,11 @@ class _DoneTick extends StatelessWidget {
       width: 52,
       height: 52,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: ZColors.savedTint,
         shape: BoxShape.circle,
       ),
-      child: const ZIcon(
-        'check',
-        size: 26,
-        color: ZColors.saved,
-        strokeWidth: 2.6,
-      ),
+      child: ZIcon('check', size: 26, color: ZColors.saved, strokeWidth: 2.6),
     ),
   );
 }
@@ -439,7 +432,7 @@ class _CheckInCardState extends State<CheckInCard> {
       child: Stack(
         children: [
           // Light glow at the top of the hero card (transparent in the current neutral palette).
-          const Positioned.fill(
+          Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -546,13 +539,16 @@ class _CheckInCardState extends State<CheckInCard> {
                     ],
                   ),
                 ],
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: ZSpace.xs,
-                  children: [
-                    Txt('today.note_else'.tr(), variant: TxtVariant.caption),
-                    QuickRows(onPeriod: bloc.openBleeding, onCard: true),
-                  ],
+                TourTargetBox(
+                  target: TourTarget.noteMore,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: ZSpace.xs,
+                    children: [
+                      Txt('today.note_else'.tr(), variant: TxtVariant.caption),
+                      QuickRows(onPeriod: bloc.openBleeding, onCard: true),
+                    ],
+                  ),
                 ),
               ],
             ),

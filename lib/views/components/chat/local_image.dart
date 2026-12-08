@@ -48,7 +48,7 @@ class _LocalImageState extends State<LocalImage> {
     final placeholder = SizedBox(
       width: widget.width,
       height: widget.height,
-      child: const ColoredBox(color: ZColors.sunken),
+      child: ColoredBox(color: ZColors.sunken),
     );
     return FutureBuilder<Uint8List>(
       future: _bytes,

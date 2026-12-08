@@ -348,7 +348,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 2, right: ZSpace.xs),
                           child: ExcludeSemantics(
                             child: ZIcon(
@@ -504,7 +504,7 @@ class _ReportCard extends StatelessWidget {
                 border: Border.all(color: ZColors.borderStrong),
               ),
               alignment: Alignment.center,
-              child: const ZIcon('file-text', size: 22, color: ZColors.accent),
+              child: ZIcon('file-text', size: 22, color: ZColors.accent),
             ),
             const SizedBox(width: ZSpace.sm),
             Expanded(
@@ -516,7 +516,7 @@ class _ReportCard extends StatelessWidget {
                 ],
               ),
             ),
-            const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+            ZIcon('chevron-right', size: 20, color: ZColors.ink3),
           ],
         ),
       ),

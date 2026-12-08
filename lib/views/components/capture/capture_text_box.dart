@@ -24,7 +24,7 @@ class CaptureTextBox extends StatefulWidget {
     required this.semanticsLabel,
     this.semanticsHint,
     this.placeholder,
-    this.placeholderColor = ZColors.ink2,
+    this.placeholderColor,
     this.look = CaptureBoxLook.outline,
     this.multiline = false,
     this.minHeight = 52,
@@ -41,7 +41,9 @@ class CaptureTextBox extends StatefulWidget {
   final String semanticsLabel;
   final String? semanticsHint;
   final String? placeholder;
-  final Color placeholderColor;
+
+  /// Null = the secondary ink.
+  final Color? placeholderColor;
   final CaptureBoxLook look;
   final bool multiline;
   final double minHeight;
@@ -140,7 +142,7 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
           hintStyle: ZFont.regular.copyWith(
             fontSize: 17,
             height: 24 / 17,
-            color: w.placeholderColor,
+            color: w.placeholderColor ?? ZColors.ink2,
           ),
           filled: true,
           fillColor: fill,

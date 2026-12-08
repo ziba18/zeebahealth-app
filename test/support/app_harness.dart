@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
+import 'package:zeebahealth/blocs/reminders_bloc.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/chat_bloc.dart';
@@ -46,6 +47,7 @@ Future<DataManager> setUpTestApp({
   for (final create in <void Function()>[
     () => locator<RecordsBloc>(),
     () => locator<PeriodToolBloc>(),
+    () => locator<RemindersBloc>(),
     () => locator<MilestonesBloc>(),
     () => locator<TourBloc>(),
     () => locator<ChatBloc>(),

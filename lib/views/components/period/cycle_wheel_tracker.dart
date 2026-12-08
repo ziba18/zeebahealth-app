@@ -323,7 +323,7 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
             child: Container(
               width: hub,
               height: hub,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: ZColors.raised,
                 shape: BoxShape.circle,
                 boxShadow: [
@@ -375,13 +375,13 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
             mainAxisSize: MainAxisSize.min,
             children: [
               if (logged) ...[
-                const ZIcon('droplet', size: 14, color: ZColors.clay),
+                ZIcon('droplet', size: 14, color: ZColors.clay),
                 const SizedBox(width: ZSpace.xxs),
               ],
               Txt(
                 wheelBadge(_day, _data),
                 variant: TxtVariant.caption,
-                color: logged ? ZColors.ink : ZColors.ink2,
+                color: logged || ZTheme.dark ? ZColors.ink : ZColors.ink2,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ],
@@ -451,6 +451,13 @@ class _RingScrubRecognizer extends PanGestureRecognizer {
 
 // ---- Painter ---------------------------------------------------------------------------------------------------
 
+// Light: the chosen phase is ink on a pale track (the approved ring). Dark: ink is near-white, which glared
+// beside a track that all but vanished, and the thumb's core disappeared into its white ring. So in dark the
+// chosen phase is the accent, the track is lifted off the card, and the thumb's core is the deep ink.
+Color get _strong => ZTheme.dark ? ZColors.accent : ZColors.ink;
+Color get _track => ZTheme.dark ? const Color(0xFF453A68) : ZColors.chartTrack;
+Color get _thumbCore => ZTheme.dark ? ZColors.onAccent : ZColors.ink;
+
 class _WheelPainter extends CustomPainter {
   _WheelPainter({
     required this.data,
@@ -493,9 +500,7 @@ class _WheelPainter extends CustomPainter {
       // Clay is the app's bleeding colour: only the days she logged carry it.
       if (data.logged.contains(day)) return ZColors.clay;
       final phase = phaseOn(day);
-      return phase != null && phase == chosenPhase
-          ? ZColors.ink
-          : ZColors.chartTrack;
+      return phase != null && phase == chosenPhase ? _strong : _track;
     }
 
     for (var i = 0; i < total; i++) {
@@ -522,7 +527,7 @@ class _WheelPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
             ..strokeWidth = width
-            ..color = (data.logged.contains(day) ? ZColors.clay : ZColors.ink)
+            ..color = (data.logged.contains(day) ? ZColors.clay : _strong)
                 .withValues(alpha: 0.28 * lift)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
         );
@@ -546,10 +551,9 @@ class _WheelPainter extends CustomPainter {
       canvas.drawCircle(
         c,
         4 + 3 * pulse.value,
-        Paint()
-          ..color = ZColors.ink.withValues(alpha: 0.12 * (1 - pulse.value)),
+        Paint()..color = _strong.withValues(alpha: 0.12 * (1 - pulse.value)),
       );
-      canvas.drawCircle(c, 3, Paint()..color = ZColors.ink);
+      canvas.drawCircle(c, 3, Paint()..color = _strong);
     }
 
     // The thumb: shadow, white ring, core in the chosen day's colour.
@@ -565,8 +569,7 @@ class _WheelPainter extends CustomPainter {
     canvas.drawCircle(
       t,
       9.5,
-      Paint()
-        ..color = data.logged.contains(chosen) ? ZColors.clay : ZColors.ink,
+      Paint()..color = data.logged.contains(chosen) ? ZColors.clay : _thumbCore,
     );
   }
 

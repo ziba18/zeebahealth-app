@@ -197,7 +197,7 @@ class _Chip extends StatelessWidget {
                 color: sev!.fg,
               ),
             )
-          : const ZIcon('pencil', size: 18, color: ZColors.onAccent),
+          : ZIcon('pencil', size: 18, color: ZColors.onAccent),
     );
   }
 }

@@ -32,7 +32,18 @@ enum TxtVariant {
   tiny,
 }
 
-final Map<TxtVariant, TextStyle> _styles = {
+// Built once per palette (light / dark), not once per app run: the styles carry colours.
+ZPalette? _stylesFor;
+Map<TxtVariant, TextStyle>? _stylesCache;
+Map<TxtVariant, TextStyle> get _styles {
+  if (!identical(_stylesFor, ZTheme.palette) || _stylesCache == null) {
+    _stylesFor = ZTheme.palette;
+    _stylesCache = _buildStyles();
+  }
+  return _stylesCache!;
+}
+
+Map<TxtVariant, TextStyle> _buildStyles() => {
   TxtVariant.largeTitle: ZType.largeTitle,
   TxtVariant.hero: ZType.hero,
   TxtVariant.statement: ZType.statement,

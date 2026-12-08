@@ -15,6 +15,7 @@ import '../../../blocs/timeline_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
+import 'overview_charts.dart';
 
 // Motion on this view plays ONCE, the first time Overview is seen in a session: numbers count up, bars grow.
 // After that (switching to Notes and back, changing tab) everything is simply there. Numbers still glide to their
@@ -83,6 +84,7 @@ class _PatternsViewState extends State<PatternsView> {
     _markPlayed();
 
     final symptoms = context.select((TimelineBloc b) => b.symptoms);
+    final charts = context.select((TimelineBloc b) => b.charts);
     final inRange = symptoms
         .where(
           (r) =>
@@ -142,7 +144,7 @@ class _PatternsViewState extends State<PatternsView> {
                       text: 'timeline.statement_b'.tr(
                         namedArgs: {'total': '${m.totalDays}'},
                       ),
-                      style: const TextStyle(color: ZColors.accent),
+                      style: TextStyle(color: ZColors.accent),
                     ),
                     if (m.strongDays > 0) ...[
                       const TextSpan(text: ' '),
@@ -322,6 +324,27 @@ class _PatternsViewState extends State<PatternsView> {
             ),
           ),
         ),
+      // Her records as numbers, drawn: a line, bars and a pie (overview_charts.dart).
+      FadeIn(
+        index: 5,
+        child: BleedingLineCard(c: charts, animate: first),
+      ),
+      FadeIn(
+        index: 5,
+        child: PainBarsCard(c: charts, animate: first),
+      ),
+      FadeIn(
+        index: 6,
+        child: PainPieCard(c: charts, animate: first),
+      ),
+      // Every chart on one page (more of them, and 12 weeks as well as 4).
+      Button(
+        label: 'timeline.charts_open'.tr(),
+        icon: 'bar-chart',
+        variant: ButtonVariant.secondary,
+        semanticsHint: 'timeline.charts_open_detail'.tr(),
+        onPressed: () => context.push('${Routes.charts}?from=Evidence'),
+      ),
       _EmptyLine(title: 'timeline.sleep_title'.tr(), line: sleepLine),
       if (m.latest != null)
         FadeIn(
@@ -961,7 +984,7 @@ class _Tile extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Txt(label, variant: TxtVariant.eyebrow)),
-                const ZIcon('chevron-right', size: 14, color: ZColors.ink3),
+                ZIcon('chevron-right', size: 14, color: ZColors.ink3),
               ],
             ),
             const SizedBox(height: ZSpace.xxs),

@@ -1,12 +1,10 @@
-// Port of the pure part of rn_legacy/lib/tour.ts.
-// The guided tour (11 Nov 2026): the first time she reaches Today, Wren points at four things, one at a time.
-// This file is the tour's data and state rules; the picture is the app's guide/tour_overlay.dart, and the state
-// lives in an app-side bloc.
+// The guided tour. First built on 11 Nov 2026 as four steps on Today (port of rn_legacy/lib/tour.ts); since
+// 7 Dec 2026 it walks through the whole app: Today, Evidence, For my doctor and Profile, changing screen by
+// itself as it goes. This file is the tour's data and state rules; the picture is the app's
+// guide/tour_overlay.dart (drawn with the flow_showcase package), and the state lives in an app-side bloc.
 //
 //   - Seen once per phone (pref `zeeba.tour.v1`), replayable from Settings ("Show me around again").
-//   - Screens mark the things Wren points at (RN `useTourTarget('checkin')`; in Flutter a GlobalKey per
-//     TourTarget registered with the bloc) and the overlay asks where they are on screen (RN `measureTarget()`;
-//     in Flutter the key's RenderBox). That measuring is widget code, so it is not here.
+//   - Screens mark the things the tour points at with a GlobalKey per TourTarget (kit/tour_target.dart).
 //   - Nothing here touches her records or the network.
 //
 // Storage (app side): on start-up read pref [tourPrefKey]: present → seen = true, absent → seen = false, read
@@ -21,36 +19,94 @@ const tourPrefKey = PrefKeys.tour;
 
 enum TourTarget {
   checkin('checkin'),
+  noteMore('note-more'),
   tabEvidence('tab-evidence'),
+  evidenceViews('evidence-views'),
   tabDoctor('tab-doctor'),
-  avatar('avatar');
+  doctorReport('doctor-report'),
+  doctorShare('doctor-share'),
+  avatar('avatar'),
+  profileSettings('profile-settings'),
+  profileTools('profile-tools');
 
   const TourTarget(this.wire);
   final String wire;
 }
+
+/// The screen a step's target is on. The app opens it before the step shows.
+enum TourScreen { today, evidence, doctor, profile }
 
 /// Window rectangle of a target (logical pixels).
 typedef TourRect = ({double x, double y, double w, double h});
 
 class TourStep {
   final TourTarget target;
+  final TourScreen screen;
+
+  /// A few words: what this is.
+  final String title;
+
+  /// One or two short sentences: what she can do with it. No medical content.
   final String text;
-  final double pad;
-  final double radius;
-  const TourStep(this.target, this.text, this.pad, this.radius);
+  const TourStep(this.target, this.screen, this.title, this.text);
 }
 
-/// One step: what Wren points at and says. Eight words or fewer, no medical content.
+/// The walk, in order. Plain, warm words; "pain" is said plainly; nothing here predicts or advises.
 const tourSteps = <TourStep>[
-  TourStep(TourTarget.checkin, 'Start here. Slide or tap a number.', 10, 22),
+  TourStep(
+    TourTarget.checkin,
+    TourScreen.today,
+    'Start with one number',
+    'How strong is the pain today? One tap puts today on your record.',
+  ),
+  TourStep(
+    TourTarget.noteMore,
+    TourScreen.today,
+    'Anything else today?',
+    'Bleeding, mood, tiredness and more. Add only what matters to you.',
+  ),
   TourStep(
     TourTarget.tabEvidence,
-    'Your entries turn into charts here.',
-    2,
-    28,
+    TourScreen.today,
+    'Next stop: your evidence',
+    'Every note you save gathers here. Come and see.',
   ),
-  TourStep(TourTarget.tabDoctor, 'Your report for the doctor is here.', 2, 28),
-  TourStep(TourTarget.avatar, 'Your profile and settings are here.', 8, 30),
+  TourStep(
+    TourTarget.evidenceViews,
+    TourScreen.evidence,
+    'Three ways to look',
+    'Overview for charts, Notes for every entry, Calendar for the month.',
+  ),
+  TourStep(
+    TourTarget.tabDoctor,
+    TourScreen.evidence,
+    'Next stop: your doctor',
+    'Your record becomes one clear page for your appointment.',
+  ),
+  TourStep(
+    TourTarget.doctorReport,
+    TourScreen.doctor,
+    'Your report',
+    'Your words and your dates, on one page. Read it before you share it.',
+  ),
+  TourStep(
+    TourTarget.doctorShare,
+    TourScreen.doctor,
+    'Share it your way',
+    'Send a PDF, print it, or show it on your phone in the room.',
+  ),
+  TourStep(
+    TourTarget.profileSettings,
+    TourScreen.profile,
+    'Make it yours',
+    'Set a gentle daily reminder, and lock the app if you like.',
+  ),
+  TourStep(
+    TourTarget.profileTools,
+    TourScreen.profile,
+    'Extras, when you want them',
+    'The period tracker and pictures to share live here. That is the tour.',
+  ),
 ];
 
 /// Design preview only (never true in a real build): a value from the page address, so a reviewer can open a

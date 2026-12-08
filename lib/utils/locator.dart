@@ -16,6 +16,8 @@ import '../blocs/log_bleeding_bloc.dart';
 import '../blocs/main_shell_bloc.dart';
 import '../blocs/period_tool_bloc.dart';
 import '../blocs/records_bloc.dart';
+import '../blocs/reminders_bloc.dart';
+import 'platform/home_widget.dart';
 import '../blocs/subscription_bloc.dart';
 import '../blocs/user_bloc.dart';
 import 'locator/auth_blocs.dart';
@@ -45,6 +47,14 @@ class GetItLocator {
       ..registerLazySingleton<PeriodToolBloc>(
         () => PeriodToolBloc(dataManager, locator<RecordsBloc>()),
       )
+      ..registerLazySingleton<RemindersBloc>(
+        () => RemindersBloc(
+          dataManager,
+          schedule: syncReminders,
+          widget: pushHomeWidget,
+          askPermission: requestNotificationPermission,
+        ),
+      )
       ..registerLazySingleton<SaveMomentBloc>(() => SaveMomentBloc(dataManager))
       ..registerLazySingleton<TourBloc>(() => TourBloc(dataManager))
       ..registerLazySingleton<FocusBloc>(() => FocusBloc(dataManager))
@@ -72,14 +82,19 @@ class GetItLocator {
         () => UserBloc(dataManager)
           ..signOutHooks.addAll([
             (_) => locator<PeriodToolBloc>().clear(),
+            (_) => locator<RemindersBloc>().clear(),
             (id) async =>
                 id == null ? null : locator<ChatBloc>().clearLocalChats(id),
             (_) => deleteLastSharedPdf(),
           ])
-          ..onReady = (p) => syncDailyLogReminder(
-            p.dailyLogReminderEnabled,
-            p.dailyLogReminderTime,
-          ),
+          ..onReady = (p) {
+            // Signed in: put her reminders back on the schedule and the widget (a restart can drop both).
+            locator<RemindersBloc>().refresh();
+            return syncDailyLogReminder(
+              p.dailyLogReminderEnabled,
+              p.dailyLogReminderTime,
+            );
+          },
       );
 
     _registerPageBlocs();

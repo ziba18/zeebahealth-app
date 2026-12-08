@@ -96,17 +96,22 @@ class ScreenLarge extends StatefulWidget {
 
 class _ScreenLargeState extends State<ScreenLarge> {
   final ValueNotifier<double> _barOpacity = ValueNotifier(0);
+  final ValueNotifier<double> _pull = ValueNotifier(0);
 
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
     final o = ((n.metrics.pixels - 36) / 32).clamp(0.0, 1.0);
     if (o != _barOpacity.value) _barOpacity.value = o;
+    // Pulled down past the top: the large title grows a little (up to 12%), like iOS.
+    final pull = (-n.metrics.pixels).clamp(0.0, 140.0) / 140.0;
+    if (pull != _pull.value) _pull.value = pull;
     return false;
   }
 
   @override
   void dispose() {
     _barOpacity.dispose();
+    _pull.dispose();
     super.dispose();
   }
 
@@ -156,11 +161,24 @@ class _ScreenLargeState extends State<ScreenLarge> {
               children: [
                 // RN shrinks the large title to fit two lines (adjustsFontSizeToFit); here it wraps to two lines.
                 Expanded(
-                  child: Txt(
-                    w.title,
-                    variant: TxtVariant.largeTitle,
-                    header: true,
-                    maxLines: 2,
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _pull,
+                    builder: (context, pull, child) =>
+                        pull <= 0 || MediaQuery.disableAnimationsOf(context)
+                        ? child!
+                        : Transform.scale(
+                            scale: 1 + 0.12 * Curves.easeOut.transform(pull),
+                            alignment: AlignmentDirectional.centerStart.resolve(
+                              Directionality.of(context),
+                            ),
+                            child: child,
+                          ),
+                    child: Txt(
+                      w.title,
+                      variant: TxtVariant.largeTitle,
+                      header: true,
+                      maxLines: 2,
+                    ),
                   ),
                 ),
                 if (w.right != null && w.left == null) ...[
@@ -296,7 +314,7 @@ class _ScreenLargeState extends State<ScreenLarge> {
                       horizontal: ZLayout.gutter,
                       vertical: ZSpace.sm,
                     ),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: ZColors.canvas,
                       border: Border(top: BorderSide(color: ZColors.hairline)),
                     ),
@@ -332,7 +350,7 @@ class _NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       color: ZColors.canvas,
       border: Border(
         bottom: BorderSide(color: ZColors.borderStrong, width: 0.5),
@@ -465,7 +483,7 @@ class HeaderAvatar extends StatelessWidget {
                     ],
                   ),
                   alignment: Alignment.center,
-                  child: const ZIcon('settings', size: 12, color: ZColors.ink2),
+                  child: ZIcon('settings', size: 12, color: ZColors.ink2),
                 ),
               ),
             ],
@@ -517,7 +535,7 @@ class BackChevron extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ZIcon('chevron-left', size: 22, color: ZColors.ink),
+                ZIcon('chevron-left', size: 22, color: ZColors.ink),
                 const SizedBox(width: 2),
                 Flexible(
                   child: Txt(
@@ -582,14 +600,14 @@ enum CardTone {
   plain,
 }
 
-// Depth (11 Nov 2026): white cards sit on the canvas with a soft two-layer shadow.
+// Depth: white cards float on the tinted page on a soft, violet-tinted two-layer shadow.
 const _depthCard = [
-  BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0A101228)),
-  BoxShadow(offset: Offset(0, 6), blurRadius: 18, color: Color(0x0F101228)),
+  BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0A3B1E7A)),
+  BoxShadow(offset: Offset(0, 8), blurRadius: 24, color: Color(0x143B1E7A)),
 ];
 const _depthHero = [
-  BoxShadow(offset: Offset(0, 1), blurRadius: 3, color: Color(0x0D101228)),
-  BoxShadow(offset: Offset(0, 14), blurRadius: 34, color: Color(0x1A101228)),
+  BoxShadow(offset: Offset(0, 2), blurRadius: 4, color: Color(0x0F3B1E7A)),
+  BoxShadow(offset: Offset(0, 18), blurRadius: 40, color: Color(0x243B1E7A)),
 ];
 
 ({Color bg, Color border, List<BoxShadow>? shadow}) _tone(CardTone tone) =>
@@ -707,7 +725,7 @@ class _CardBox extends StatelessWidget {
             child: child,
           ),
           if (clayEdge)
-            const Positioned(
+            Positioned(
               left: 0,
               top: 0,
               bottom: 0,
@@ -774,7 +792,7 @@ class PressableCard extends StatelessWidget {
             Expanded(child: child),
             if (chevron) ...[
               const SizedBox(width: ZSpace.sm),
-              const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+              ZIcon('chevron-right', size: 20, color: ZColors.ink3),
             ],
           ],
         ),
@@ -940,7 +958,7 @@ class QuickTile extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: ZColors.accentTint,
               shape: BoxShape.circle,
             ),
@@ -996,7 +1014,7 @@ class NotedRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: ZSpace.sm),
       decoration: first
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               border: Border(top: BorderSide(color: ZColors.hairline)),
             ),
       child: child,
@@ -1035,7 +1053,7 @@ class NotedRow extends StatelessWidget {
         ),
         if (onPressed != null && !(empty && addLabel != null)) ...[
           const SizedBox(width: ZSpace.sm),
-          const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+          ZIcon('chevron-right', size: 20, color: ZColors.ink3),
         ],
       ],
     );
@@ -1163,7 +1181,7 @@ class InlineError extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ZIcon('alert-circle', size: 20, color: ZColors.error),
+            ZIcon('alert-circle', size: 20, color: ZColors.error),
             const SizedBox(width: ZSpace.xs),
             Expanded(
               child: Column(

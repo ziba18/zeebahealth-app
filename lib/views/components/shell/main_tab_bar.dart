@@ -38,7 +38,12 @@ class MainTabBar extends StatefulWidget {
     required this.currentIndex,
     required this.onTap,
     this.doctorBump,
+    this.onAdd,
   });
+
+  /// The round "+" beside the tabs: opens Add (a note, bleeding, a medicine, an appointment, a reminder) from
+  /// any tab. Null = no button.
+  final VoidCallback? onAdd;
   final int currentIndex;
   final ValueChanged<int> onTap;
   final ValueListenable<int>? doctorBump;
@@ -85,7 +90,7 @@ class _MainTabBarState extends State<MainTabBar>
       children: [
         // Content fades out under the floating bar instead of ending on a hard line. 12 pt: short enough never
         // to wash over a pinned footer button (the Doctor tab's share bar).
-        const Positioned(
+        Positioned(
           left: 0,
           right: 0,
           top: -12,
@@ -96,7 +101,7 @@ class _MainTabBarState extends State<MainTabBar>
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x00FFFFFF), ZColors.canvas],
+                  colors: [ZColors.canvas.withValues(alpha: 0), ZColors.canvas],
                 ),
               ),
             ),
@@ -117,77 +122,116 @@ class _MainTabBarState extends State<MainTabBar>
                 constraints: const BoxConstraints(
                   maxWidth: ZLayout.maxContentWidth,
                 ),
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: kIsWeb ? ZColors.tabBar : ZColors.tabBarTranslucent,
-                    borderRadius: BorderRadius.circular(32),
-                    border: Border.all(color: ZColors.glassEdge),
-                    boxShadow: const [
-                      BoxShadow(
-                        offset: Offset(0, 8),
-                        blurRadius: 24,
-                        color: Color(0x1F000000),
-                      ),
-                    ],
-                  ),
-                  child: LayoutBuilder(
-                    builder: (context, c) {
-                      final tabW = c.maxWidth / _tabs.length;
-                      return Stack(
-                        children: [
-                          // The selected tab sits on a soft accent lozenge, like iOS 26's tab bar.
-                          Positioned(
-                            top: 0,
-                            bottom: 0,
-                            left: 0,
-                            width: tabW,
-                            child: AnimatedBuilder(
-                              animation: _slide,
-                              builder: (context, child) => Transform.translate(
-                                offset: Offset(_slide.value * tabW, 0),
-                                child: child,
-                              ),
-                              child: const DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: ZColors.accentTint,
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(26),
-                                  ),
-                                ),
-                              ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        clipBehavior: Clip.antiAlias,
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: kIsWeb
+                              ? ZColors.tabBar
+                              : ZColors.tabBarTranslucent,
+                          borderRadius: BorderRadius.circular(32),
+                          border: Border.all(color: ZColors.glassEdge),
+                          boxShadow: const [
+                            BoxShadow(
+                              offset: Offset(0, 10),
+                              blurRadius: 28,
+                              color: Color(0x293B1E7A),
                             ),
-                          ),
-                          // The tab-bar node covers only the tabs, so it can never reach the platform
-                          // without them ("a TabBar cannot be empty") when something clips the tabs away.
-                          Semantics(
-                            container: true,
-                            label: 'shell.nav_label'.tr(),
-                            role: SemanticsRole.tabBar,
-                            explicitChildNodes: true,
-                            child: Row(
+                          ],
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, c) {
+                            final tabW = c.maxWidth / _tabs.length;
+                            return Stack(
                               children: [
-                                for (var i = 0; i < _tabs.length; i++)
-                                  Expanded(
-                                    child: TourTargetBox(
-                                      target: _tabs[i].tour,
-                                      child: _TabItem(
-                                        label: _tabs[i].labelKey.tr(),
-                                        icon: _tabs[i].icon,
-                                        focused: widget.currentIndex == i,
-                                        bump: i == 2 ? widget.doctorBump : null,
-                                        onPressed: () => widget.onTap(i),
+                                // The selected tab sits on a soft accent lozenge, like iOS 26's tab bar.
+                                Positioned(
+                                  top: 0,
+                                  bottom: 0,
+                                  left: 0,
+                                  width: tabW,
+                                  child: AnimatedBuilder(
+                                    animation: _slide,
+                                    builder: (context, child) =>
+                                        Transform.translate(
+                                          offset: Offset(
+                                            _slide.value * tabW,
+                                            0,
+                                          ),
+                                          child: child,
+                                        ),
+                                    // A soft two-tone lozenge with a faint glow, so the selected tab reads at a
+                                    // glance without shouting.
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            ZColors.accentTint,
+                                            // A touch of the accent's warm end, in either palette.
+                                            Color.lerp(
+                                              ZColors.accentTint,
+                                              ZColors.accent2,
+                                              0.14,
+                                            )!,
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(26),
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            offset: Offset(0, 2),
+                                            blurRadius: 8,
+                                            color: Color(0x1F6C3BD9),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
+                                ),
+                                // The tab-bar node covers only the tabs, so it can never reach the platform
+                                // without them ("a TabBar cannot be empty") when something clips the tabs away.
+                                Semantics(
+                                  container: true,
+                                  label: 'shell.nav_label'.tr(),
+                                  role: SemanticsRole.tabBar,
+                                  explicitChildNodes: true,
+                                  child: Row(
+                                    children: [
+                                      for (var i = 0; i < _tabs.length; i++)
+                                        Expanded(
+                                          child: TourTargetBox(
+                                            target: _tabs[i].tour,
+                                            child: _TabItem(
+                                              label: _tabs[i].labelKey.tr(),
+                                              icon: _tabs[i].icon,
+                                              focused: widget.currentIndex == i,
+                                              bump: i == 2
+                                                  ? widget.doctorBump
+                                                  : null,
+                                              onPressed: () => widget.onTap(i),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                               ],
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    if (widget.onAdd != null) ...[
+                      const SizedBox(width: ZSpace.sm),
+                      _AddFab(onPressed: widget.onAdd!),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -196,6 +240,39 @@ class _MainTabBarState extends State<MainTabBar>
       ],
     );
   }
+}
+
+/// The one way in to adding anything, on every tab: a round accent button with a plus, the size of the bar.
+class _AddFab extends StatelessWidget {
+  const _AddFab({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressSpring(
+    to: 0.92,
+    semanticsLabel: 'add.button_a11y'.tr(),
+    onPressed: () {
+      KitHaptics.selection();
+      onPressed();
+    },
+    child: Container(
+      width: ZHeights.tabBar + 4,
+      height: ZHeights.tabBar + 4,
+      decoration: BoxDecoration(
+        gradient: ZGradients.accent,
+        shape: BoxShape.circle,
+        boxShadow: const [
+          BoxShadow(
+            offset: Offset(0, 8),
+            blurRadius: 20,
+            color: Color(0x4D6C3BD9),
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: ZIcon('plus', size: 28, color: ZColors.onAccent, strokeWidth: 2.2),
+    ),
+  );
 }
 
 /// One tab: a clear, simple glyph with its word always under it. When it becomes the selected tab the glyph

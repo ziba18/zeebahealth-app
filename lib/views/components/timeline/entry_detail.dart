@@ -473,7 +473,7 @@ class _EditorBlock extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: ZSpace.sm),
       decoration: first
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               border: Border(top: BorderSide(color: ZColors.hairline)),
             ),
       child: Column(

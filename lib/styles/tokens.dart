@@ -1,51 +1,214 @@
 // Design tokens: port of rn_legacy/constants/zeebaUI.ts.
-// Light = "ChatGPT neutral" (23 Nov 2026): white page, near-black ink, grey fills, hairline borders, one black
-// main button. Colour is kept for DATA only (the pain scale, bleeding, saved, errors).
-// Light mode only for now (owner, 20 Nov 2026: "keep everything in light mode for now"). The dark palette is
-// kept in git history (rn_legacy/constants/zeebaUI.ts) for a later redesign.
+// Light = "Bloom" (7 Dec 2026, asked for by the owner through the developer; NOT yet seen or approved by her):
+// lilac-white page, white cards with a soft tinted shadow, aubergine ink, a violet accent with a gradient main
+// button. Before it: "ChatGPT neutral" (23 Nov 2026, owner-approved), in git history. Data colours unchanged.
+// Light and dark (dark added 7 Dec 2026 at the developer's request; the owner said "keep everything in light
+// mode for now" on 20 Nov 2026 and has not seen it). The app follows the phone's appearance setting.
 import 'package:flutter/painting.dart';
 import 'package:zeeba_shared/zeeba_shared.dart' show severityStep;
 
 // One severityStep for the app (shared domain, used by the doctor document too).
 export 'package:zeeba_shared/zeeba_shared.dart' show severityStep;
 
+/// One set of colours. The app has two: [ZPalette.light] and [ZPalette.dark].
+///
+/// "Bloom" (7 Dec 2026): a lilac-white page, white cards, aubergine ink and a violet accent; at night a deep
+/// aubergine page, raised plum cards, soft-white ink and a light violet accent that carries DARK text (so both a
+/// filled button and an accent-coloured link stay readable). Colour for DATA keeps its meaning in both (the pain
+/// scale, bleeding, saved, errors) and the doctor's report keeps its own ink-on-white colours (shared
+/// DocColors). Contrast, both palettes: ink and ink2 on canvas and on cards above 7:1; onAccent on accent and on
+/// accent2 above 5:1; accent as text on cards above 5.9:1.
+class ZPalette {
+  const ZPalette({
+    required this.canvas,
+    required this.surface,
+    required this.raised,
+    required this.sunken,
+    required this.hairline,
+    required this.cardBorder,
+    required this.borderStrong,
+    required this.ink,
+    required this.ink2,
+    required this.ink3,
+    required this.accent,
+    required this.accent2,
+    required this.accentPressed,
+    required this.accentTint,
+    required this.onAccent,
+    required this.glow,
+    required this.clay,
+    required this.clayTint,
+    required this.onClay,
+    required this.saved,
+    required this.savedTint,
+    required this.error,
+    required this.errorTint,
+    required this.chartTrack,
+    required this.white,
+    required this.scrim,
+    required this.tabBar,
+    required this.tabBarTranslucent,
+    required this.glassEdge,
+  });
+  final Color canvas;
+  final Color surface;
+  final Color raised;
+  final Color sunken;
+  final Color hairline;
+  final Color cardBorder;
+  final Color borderStrong;
+  final Color ink;
+  final Color ink2;
+  final Color ink3;
+  final Color accent;
+  final Color accent2;
+  final Color accentPressed;
+  final Color accentTint;
+  final Color onAccent;
+  final Color glow;
+  final Color clay;
+  final Color clayTint;
+  final Color onClay;
+  final Color saved;
+  final Color savedTint;
+  final Color error;
+  final Color errorTint;
+  final Color chartTrack;
+  final Color white;
+  final Color scrim;
+  final Color tabBar;
+  final Color tabBarTranslucent;
+  final Color glassEdge;
+
+  static const light = ZPalette(
+    canvas: Color(0xFFFBF8FE),
+    surface: Color(0xFFFFFFFF),
+    raised: Color(0xFFFFFFFF),
+    sunken: Color(0xFFF3EEFB),
+    hairline: Color(0xFFEAE3F3),
+    cardBorder: Color(0x0F5B3FA8),
+    borderStrong: Color(0xFF857C9A),
+    ink: Color(0xFF1D1530),
+    ink2: Color(0xFF5F5873),
+    ink3: Color(0xFF5F5873),
+    accent: Color(0xFF6C3BD9),
+    accent2: Color(0xFFA23BCB),
+    accentPressed: Color(0xFF5A2CC2),
+    accentTint: Color(0xFFF0E9FE),
+    onAccent: Color(0xFFFFFFFF),
+    glow: Color(0x1F8B5CF6),
+    clay: Color(0xFFE8562A),
+    clayTint: Color(0xFFFDE6DC),
+    onClay: Color(0xFFFFFFFF),
+    saved: Color(0xFF1E7A35),
+    savedTint: Color(0xFFE3F4E6),
+    error: Color(0xFFD70015),
+    errorTint: Color(0xFFFDE4E6),
+    chartTrack: Color(0xFFEEE8F5),
+    white: Color(0xFFFFFFFF),
+    scrim: Color(0x591D1530),
+    tabBar: Color(0xF5FFFFFF),
+    tabBarTranslucent: Color(0xE6FFFFFF),
+    glassEdge: Color(0x145B3FA8),
+  );
+
+  static const dark = ZPalette(
+    canvas: Color(0xFF120E1C),
+    surface: Color(0xFF1D1730),
+    raised: Color(0xFF251E3B),
+    sunken: Color(0xFF2A2242),
+    hairline: Color(0xFF322A4A),
+    cardBorder: Color(0x14FFFFFF),
+    borderStrong: Color(0xFF8D85A6),
+    ink: Color(0xFFF4F0FB),
+    ink2: Color(0xFFB4ACC8),
+    ink3: Color(0xFFB4ACC8),
+    accent: Color(0xFFB79CFF),
+    accent2: Color(0xFFD9A3FF),
+    accentPressed: Color(0xFFA488F0),
+    accentTint: Color(0xFF2E2550),
+    onAccent: Color(0xFF160F26),
+    glow: Color(0x338B5CF6),
+    clay: Color(0xFFFF7A52),
+    clayTint: Color(0xFF3D2019),
+    onClay: Color(0xFF2A0F06),
+    saved: Color(0xFF5BD07A),
+    savedTint: Color(0xFF173322),
+    error: Color(0xFFFF6B78),
+    errorTint: Color(0xFF3D1A20),
+    chartTrack: Color(0xFF2C2444),
+    white: Color(0xFFFFFFFF),
+    scrim: Color(0x99000000),
+    tabBar: Color(0xF51D1730),
+    tabBarTranslucent: Color(0xE61D1730),
+    glassEdge: Color(0x1FFFFFFF),
+  );
+}
+
+/// Which palette is showing. Set by [ZTheme.apply] (utils/platform/app_appearance.dart follows the phone's
+/// setting); every `ZColors.x` and `ZType.x` reads it when a widget builds, so NOTHING that uses them may be
+/// `const` or kept in a `final` across builds.
+abstract final class ZTheme {
+  static ZPalette _palette = ZPalette.light;
+  static bool _dark = false;
+
+  static bool get dark => _dark;
+  static ZPalette get palette => _palette;
+
+  /// Returns true when it changed (the caller then rebuilds the screen).
+  static bool apply({required bool dark}) {
+    if (dark == _dark) return false;
+    _dark = dark;
+    _palette = dark ? ZPalette.dark : ZPalette.light;
+    return true;
+  }
+}
+
+/// The app's colours, from the palette showing now. (Getters, not constants: see [ZTheme].)
 class ZColors {
-  static const canvas = Color(0xFFFFFFFF);
-  static const surface = Color(
-    0xFFFFFFFF,
-  ); // cards sit on white with a hairline edge
-  static const raised = Color(0xFFFFFFFF);
-  static const sunken = Color(
-    0xFFF4F4F4,
-  ); // input wells, pressed rows, segmented track
-  static const hairline = Color(0xFFE5E5E5); // separators
-  static const cardBorder = Color(0x1A000000);
-  static const borderStrong = Color(
-    0xFF8F8F8F,
-  ); // input + chip outlines (3.2:1)
-  static const ink = Color(0xFF0D0D0D);
-  static const ink2 = Color(0xFF5D5D5D); // secondary label (6.7:1 on white)
-  static const ink3 = Color(0xFF5D5D5D);
-  static const accent = Color(
-    0xFF0D0D0D,
-  ); // actions, selected tab, links: ink, not a colour
-  static const accentPressed = Color(0xFF3A3A3A);
-  static const accentTint = Color(0xFFF4F4F4);
-  static const onAccent = Color(0xFFFFFFFF);
-  static const glow = Color(0x00000000); // no colour washes
-  static const clay = Color(0xFFE8562A); // PERIOD / BLEEDING only
-  static const clayTint = Color(0xFFFDE6DC);
-  static const onClay = Color(0xFFFFFFFF);
-  static const saved = Color(0xFF1E7A35);
-  static const savedTint = Color(0xFFE3F4E6);
-  static const error = Color(0xFFD70015);
-  static const errorTint = Color(0xFFFDE4E6);
-  static const chartTrack = Color(0xFFECECEC); // empty days / chart tracks
-  static const white = Color(0xFFFFFFFF);
-  static const scrim = Color(0x4D000000);
-  static const tabBar = Color(0xF0FFFFFF);
-  static const tabBarTranslucent = Color(0xB8FFFFFF);
-  static const glassEdge = Color(0x1A000000);
+  static Color get canvas => ZTheme.palette.canvas;
+  static Color get surface => ZTheme.palette.surface;
+  static Color get raised => ZTheme.palette.raised;
+  static Color get sunken => ZTheme.palette.sunken;
+  static Color get hairline => ZTheme.palette.hairline;
+  static Color get cardBorder => ZTheme.palette.cardBorder;
+  static Color get borderStrong => ZTheme.palette.borderStrong;
+  static Color get ink => ZTheme.palette.ink;
+  static Color get ink2 => ZTheme.palette.ink2;
+  static Color get ink3 => ZTheme.palette.ink3;
+  static Color get accent => ZTheme.palette.accent;
+  static Color get accent2 => ZTheme.palette.accent2;
+  static Color get accentPressed => ZTheme.palette.accentPressed;
+  static Color get accentTint => ZTheme.palette.accentTint;
+  static Color get onAccent => ZTheme.palette.onAccent;
+  static Color get glow => ZTheme.palette.glow;
+  static Color get clay => ZTheme.palette.clay;
+  static Color get clayTint => ZTheme.palette.clayTint;
+  static Color get onClay => ZTheme.palette.onClay;
+  static Color get saved => ZTheme.palette.saved;
+  static Color get savedTint => ZTheme.palette.savedTint;
+  static Color get error => ZTheme.palette.error;
+  static Color get errorTint => ZTheme.palette.errorTint;
+  static Color get chartTrack => ZTheme.palette.chartTrack;
+  static Color get white => ZTheme.palette.white;
+  static Color get scrim => ZTheme.palette.scrim;
+  static Color get tabBar => ZTheme.palette.tabBar;
+  static Color get tabBarTranslucent => ZTheme.palette.tabBarTranslucent;
+  static Color get glassEdge => ZTheme.palette.glassEdge;
+}
+
+/// Gradients: the main button and small highlights. Text on them is `ZColors.onAccent`.
+class ZGradients {
+  static LinearGradient get accent => LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [ZColors.accent, ZColors.accent2],
+  );
+  static LinearGradient get accentPressed => LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [ZColors.accentPressed, ZColors.accent],
+  );
 }
 
 /// Pain scale 0–10 in five steps (raspberry). Always shown with the digit.
@@ -123,7 +286,7 @@ double _h(double size, double lineHeight) => lineHeight / size;
 /// iOS text styles. Everything the app says = SF Pro; numbers = tabular; ONLY her quoted words = serif italic.
 /// Names match the RN `type` variants so ported code reads the same: `ZType.headline`.
 class ZType {
-  static final largeTitle = ZFont.bold.copyWith(
+  static TextStyle get largeTitle => ZFont.bold.copyWith(
     fontSize: 34,
     height: _h(34, 41),
     letterSpacing: 0.37,
@@ -131,7 +294,7 @@ class ZType {
   );
 
   /// The Today prompt.
-  static final hero = ZFont.bold.copyWith(
+  static TextStyle get hero => ZFont.bold.copyWith(
     fontSize: 22,
     height: _h(22, 27),
     letterSpacing: -0.26,
@@ -139,73 +302,73 @@ class ZType {
   );
 
   /// A data sentence above a chart ("Symptoms on 10 of the last 28 days.").
-  static final statement = ZFont.bold.copyWith(
+  static TextStyle get statement => ZFont.bold.copyWith(
     fontSize: 26,
     height: _h(26, 31),
     letterSpacing: -0.4,
     color: ZColors.ink,
   );
-  static final title = ZFont.bold.copyWith(
+  static TextStyle get title => ZFont.bold.copyWith(
     fontSize: 22,
     height: _h(22, 28),
     letterSpacing: 0.35,
     color: ZColors.ink,
   );
-  static final quote = ZFont.serifItalic.copyWith(
+  static TextStyle get quote => ZFont.serifItalic.copyWith(
     fontSize: 18,
     height: _h(18, 25),
     color: ZColors.ink,
   );
-  static final headline = ZFont.semibold.copyWith(
+  static TextStyle get headline => ZFont.semibold.copyWith(
     fontSize: 17,
     height: _h(17, 22),
     letterSpacing: -0.41,
     color: ZColors.ink,
   );
-  static final body = ZFont.regular.copyWith(
+  static TextStyle get body => ZFont.regular.copyWith(
     fontSize: 17,
     height: _h(17, 22),
     letterSpacing: -0.41,
     color: ZColors.ink,
   );
-  static final secondary = ZFont.regular.copyWith(
+  static TextStyle get secondary => ZFont.regular.copyWith(
     fontSize: 15,
     height: _h(15, 20),
     letterSpacing: -0.24,
     color: ZColors.ink2,
   );
-  static final caption = ZFont.regular.copyWith(
+  static TextStyle get caption => ZFont.regular.copyWith(
     fontSize: 13,
     height: _h(13, 18),
     letterSpacing: -0.08,
     color: ZColors.ink2,
   );
-  static final numeral = ZFont.roundedBold.copyWith(
+  static TextStyle get numeral => ZFont.roundedBold.copyWith(
     fontSize: 48,
     height: _h(48, 52),
     color: ZColors.ink,
   );
 
   /// Dashboard tile number.
-  static final metric = ZFont.roundedBold.copyWith(
+  static TextStyle get metric => ZFont.roundedBold.copyWith(
     fontSize: 34,
     height: _h(34, 40),
     color: ZColors.ink,
   );
-  static final tab = ZFont.medium.copyWith(
+  static TextStyle get tab => ZFont.medium.copyWith(
     fontSize: 10,
     height: _h(10, 12),
     letterSpacing: 0.1,
     color: ZColors.ink3,
   );
-  static final fieldLabel = ZFont.semibold.copyWith(
+  static TextStyle get fieldLabel => ZFont.semibold.copyWith(
     fontSize: 17,
     height: _h(17, 22),
     color: ZColors.ink,
   );
 
   /// iOS grouped-list header: small uppercase (uppercase the string yourself; Flutter has no textTransform).
-  static final groupLabel = ZFont.regular.copyWith(
+  static TextStyle get groupLabel => ZFont.regular.copyWith(
     fontSize: 13,
     height: _h(13, 18),
     letterSpacing: -0.08,
@@ -213,7 +376,7 @@ class ZType {
   );
 
   /// A section over cards ("This week").
-  static final section = ZFont.bold.copyWith(
+  static TextStyle get section => ZFont.bold.copyWith(
     fontSize: 20,
     height: _h(20, 25),
     letterSpacing: 0.38,
@@ -221,7 +384,7 @@ class ZType {
   );
 
   /// Small caps label above a big number ("WORST THIS WEEK"); uppercase the string yourself.
-  static final eyebrow = ZFont.semibold.copyWith(
+  static TextStyle get eyebrow => ZFont.semibold.copyWith(
     fontSize: 12,
     height: _h(12, 16),
     letterSpacing: 0.4,
@@ -243,10 +406,10 @@ class ZSpace {
 }
 
 class ZRadii {
-  static const input = 12.0,
-      card = 20.0,
-      tile = 20.0,
-      row = 12.0,
+  static const input = 14.0,
+      card = 24.0,
+      tile = 22.0,
+      row = 14.0,
       sheet = 28.0,
       pill = 999.0;
 }

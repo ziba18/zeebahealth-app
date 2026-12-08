@@ -6,12 +6,14 @@ import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/period_tool_bloc.dart';
+import '../../../blocs/reminders_bloc.dart';
 import '../../../blocs/profile_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../blocs/subscription_bloc.dart';
 import '../../../blocs/user_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
+import '../../../utils/platform/app_appearance.dart';
 import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
 import '../../components/kit/kit.dart';
@@ -147,7 +149,10 @@ class _ProfileViewState extends State<_ProfileView> {
                 title: 'profile.settings'.tr(),
                 top: ZSpace.xl,
               ),
-              _SettingsGroup(onShowAround: _showAround),
+              TourTargetBox(
+                target: TourTarget.profileSettings,
+                child: _SettingsGroup(onShowAround: _showAround),
+              ),
             ],
           ),
         ),
@@ -163,7 +168,10 @@ class _ProfileViewState extends State<_ProfileView> {
                 title: 'profile.tools'.tr(),
                 top: ZSpace.xl,
               ),
-              const _ToolsGroup(),
+              const TourTargetBox(
+                target: TourTarget.profileTools,
+                child: _ToolsGroup(),
+              ),
             ],
           ),
         ),
@@ -340,7 +348,7 @@ class _MeCard extends StatelessWidget {
               child: Container(
                 width: 64,
                 height: 64,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: ZColors.accentTint,
                   shape: BoxShape.circle,
                 ),
@@ -384,7 +392,7 @@ class _MeCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: ZSpace.md),
-            const ZIcon('chevron-right', size: 20, color: ZColors.ink3),
+            ZIcon('chevron-right', size: 20, color: ZColors.ink3),
           ],
         ),
       ),
@@ -443,6 +451,23 @@ class _SettingsGroup extends StatelessWidget {
             detail: 'profile.friends_detail'.tr(),
             onPressed: () => context.push(Routes.friends),
           ),
+        // Light, dark, or whatever the phone is set to. One tap moves to the next.
+        ValueListenableBuilder<AppearanceMode>(
+          valueListenable: AppAppearance.instance.mode,
+          builder: (context, mode, _) {
+            final value = 'profile.appearance_${mode.name}'.tr();
+            return GroupRow(
+              icon: ZTheme.dark ? 'moon' : 'sun',
+              label: 'profile.appearance'.tr(),
+              value: value,
+              chevron: false,
+              onPressed: AppAppearance.instance.cycle,
+              semanticsLabel: 'profile.appearance_a11y'.tr(
+                namedArgs: {'value': value},
+              ),
+            );
+          },
+        ),
         GroupRow(
           icon: 'play',
           label: 'profile.show_around'.tr(),
@@ -477,8 +502,19 @@ class _ToolsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = context.select((PeriodToolBloc b) => b.isOn);
+    final reminders = context.select((RemindersBloc b) => b.state.items.length);
     return Group(
       children: [
+        // Her own alarms for a medicine time or an appointment (this phone only).
+        GroupRow(
+          icon: 'bell',
+          label: 'reminders.row'.tr(),
+          detail: 'reminders.row_detail'.tr(),
+          value: reminders > 0
+              ? 'reminders.row_count'.tr(namedArgs: {'n': '$reminders'})
+              : null,
+          onPressed: () => context.push(Routes.reminders),
+        ),
         GroupRow(
           icon: 'droplet',
           label: 'profile.period_tracker'.tr(),

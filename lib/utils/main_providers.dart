@@ -7,6 +7,7 @@ import '../blocs/capture_bloc.dart';
 import '../blocs/chat_bloc.dart';
 import '../blocs/period_tool_bloc.dart';
 import '../blocs/records_bloc.dart';
+import '../blocs/reminders_bloc.dart';
 import '../blocs/save_moment_bloc.dart';
 import '../blocs/subscription_bloc.dart';
 import '../blocs/milestones_bloc.dart';
@@ -21,6 +22,7 @@ List<SingleChildWidget> get mainProviders => [
   ChangeNotifierProvider<PeriodToolBloc>.value(
     value: locator<PeriodToolBloc>(),
   ),
+  ChangeNotifierProvider<RemindersBloc>.value(value: locator<RemindersBloc>()),
   ChangeNotifierProvider<ChatBloc>.value(value: locator<ChatBloc>()),
   ChangeNotifierProvider<CaptureBloc>.value(value: locator<CaptureBloc>()),
   ChangeNotifierProvider<SaveMomentBloc>.value(

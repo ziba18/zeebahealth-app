@@ -182,7 +182,7 @@ class _Now extends StatelessWidget {
         children: [
           Row(
             children: [
-              const ZIcon('droplet', size: 18, color: ZColors.clay),
+              ZIcon('droplet', size: 18, color: ZColors.clay),
               const SizedBox(width: ZSpace.xs),
               Flexible(
                 child: Txt(

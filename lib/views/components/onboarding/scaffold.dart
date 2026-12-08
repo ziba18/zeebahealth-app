@@ -120,7 +120,7 @@ class FlowBackButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ZIcon('chevron-left', size: 22, color: ZColors.ink),
+            ZIcon('chevron-left', size: 22, color: ZColors.ink),
             const SizedBox(width: 2),
             Txt(
               text,
@@ -294,7 +294,7 @@ class FlowScreen extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               if (solidFooter)
-                const Positioned(
+                Positioned(
                   left: 0,
                   right: 0,
                   top: -28,
@@ -305,7 +305,10 @@ class FlowScreen extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x00FFFFFF), ZColors.canvas],
+                          colors: [
+                            ZColors.canvas.withValues(alpha: 0),
+                            ZColors.canvas,
+                          ],
                         ),
                       ),
                     ),

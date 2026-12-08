@@ -25,6 +25,8 @@ void main() {
     expect(PrefKeys.focus, 'zeeba.focus');
     expect(PrefKeys.milestones, 'zeeba.milestones');
     expect(PrefKeys.tour, 'zeeba.tour.v1');
+    expect(PrefKeys.appearance, 'zeeba.appearance');
+    expect(PrefKeys.reminders, 'zeeba.reminders.v1');
     expect(focusPrefKey, PrefKeys.focus);
     expect(milestonesPrefKey, PrefKeys.milestones);
     expect(tourPrefKey, PrefKeys.tour);

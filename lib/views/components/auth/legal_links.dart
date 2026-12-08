@@ -78,7 +78,7 @@ class LegalLinks extends StatelessWidget {
           Container(
             width: 3,
             height: 3,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: ZColors.ink3,
               shape: BoxShape.circle,
             ),

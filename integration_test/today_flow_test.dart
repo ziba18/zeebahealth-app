@@ -258,25 +258,37 @@ void main() {
     expectNoErrors(tester, 'bleeding');
   });
 
-  flow('first-run tour: four steps with Wren, then never again', (
-    tester,
-  ) async {
-    await _launch(tester, FakeServer.onboarded(), tourSeen: false);
-    await settle(tester, frames: 20);
-    expect(find.text('Skip tour'), findsOneWidget);
-    expect(find.text('Start here. Slide or tap a number.'), findsOneWidget);
-    await _tapText(tester, 'Next');
-    expect(find.text('Your entries turn into charts here.'), findsOneWidget);
-    await _tapText(tester, 'Next');
-    expect(find.text('Your report for the doctor is here.'), findsOneWidget);
-    await _tapText(tester, 'Next');
-    expect(find.text('Your profile and settings are here.'), findsOneWidget);
-    await _tapText(tester, 'Done');
-    expect(find.text('Skip tour'), findsNothing);
-    expect(locator<TourBloc>().seen, isTrue);
-    expect(locator<DataManager>().pref(tourPrefKey), isNotNull);
-    expectNoErrors(tester, 'tour');
-  });
+  flow(
+    'first-run tour: walks Today, Evidence, Doctor and Profile, then never again',
+    (tester) async {
+      final router = await _launch(
+        tester,
+        FakeServer.onboarded(),
+        tourSeen: false,
+      );
+      await settle(tester, frames: 20);
+      expect(find.text('Skip tour'), findsOneWidget);
+      expect(find.text(tourSteps.first.title), findsOneWidget);
+      // Every screen the tour opened. (A step with nothing to point at, such as the report on an empty account,
+      // is passed over, so the number of cards is not fixed.)
+      final opened = <String>{};
+      for (var i = 0; i < tourSteps.length; i++) {
+        opened.add(router.routerDelegate.currentConfiguration.uri.path);
+        if (find.text('Next').evaluate().isEmpty) break;
+        await _tapText(tester, 'Next');
+        await settle(tester, frames: 20);
+      }
+      expect(opened, {'/today', '/timeline', '/doctor', '/profile'});
+      expect(find.text(tourSteps.last.title), findsOneWidget);
+      await _tapText(tester, 'Done');
+      await settle(tester, frames: 10);
+      expect(find.text('Skip tour'), findsNothing);
+      expect(router.routerDelegate.currentConfiguration.uri.path, '/today');
+      expect(locator<TourBloc>().seen, isTrue);
+      expect(locator<DataManager>().pref(tourPrefKey), isNotNull);
+      expectNoErrors(tester, 'tour');
+    },
+  );
 
   flow('first-run tour can be skipped', (tester) async {
     await _launch(tester, FakeServer.onboarded(), tourSeen: false);

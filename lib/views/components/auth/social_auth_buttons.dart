@@ -153,7 +153,7 @@ class _SocialAuthView extends StatelessWidget {
     ),
   );
 
-  static const _loading = SizedBox(
+  static Widget get _loading => SizedBox(
     height: _height,
     child: Center(child: CupertinoActivityIndicator(color: ZColors.ink)),
   );

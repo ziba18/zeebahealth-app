@@ -210,7 +210,7 @@ class _ReadyViewState extends State<_ReadyView> {
                                   minHeight: 56,
                                 ),
                                 decoration: i > 0
-                                    ? const BoxDecoration(
+                                    ? BoxDecoration(
                                         border: Border(
                                           top: BorderSide(
                                             color: ZColors.hairline,

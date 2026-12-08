@@ -212,7 +212,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: ZColors.hairline)),
     ),
     child: Center(
@@ -492,7 +492,7 @@ class _Message extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const ZIcon('file-text', size: 20, color: ZColors.ink2),
+                        ZIcon('file-text', size: 20, color: ZColors.ink2),
                         const SizedBox(width: ZSpace.xs),
                         Flexible(
                           child: Txt(

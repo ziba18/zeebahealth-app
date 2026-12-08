@@ -54,6 +54,20 @@
             </intent-filter>
         </receiver>
 
+        <!-- Home-screen widget: her next medicine / appointment reminders (ReminderWidgetProvider.kt).
+             Fed by the app through flow_widget; shows reminder times only, never anything from her record. -->
+        <receiver
+            android:name=".ReminderWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/reminder_widget_info" />
+        </receiver>
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
