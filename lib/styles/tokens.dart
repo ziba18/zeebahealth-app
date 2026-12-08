@@ -49,6 +49,10 @@ class ZPalette {
     required this.tabBar,
     required this.tabBarTranslucent,
     required this.glassEdge,
+    required this.teal,
+    required this.tealTint,
+    required this.gold,
+    required this.goldTint,
   });
   final Color canvas;
   final Color surface;
@@ -80,68 +84,83 @@ class ZPalette {
   final Color tabBarTranslucent;
   final Color glassEdge;
 
+  /// Supporting colours beside the burgundy (owner, 8 Dec 2026): a dusty blue and a caramel brown, for chart
+  /// series and small icons. Never for a button or for anything that means saved, bleeding or an error.
+  final Color teal;
+  final Color tealTint;
+  final Color gold;
+  final Color goldTint;
+
   static const light = ZPalette(
-    canvas: Color(0xFFFDF8F9),
+    canvas: Color(0xFFFBF6F1),
     surface: Color(0xFFFFFFFF),
     raised: Color(0xFFFFFFFF),
-    sunken: Color(0xFFF8ECEF),
-    hairline: Color(0xFFF1E1E6),
-    cardBorder: Color(0x0F8E1B3F),
-    borderStrong: Color(0xFF8F7A81),
-    ink: Color(0xFF2A1019),
-    ink2: Color(0xFF6B5059),
-    ink3: Color(0xFF6B5059),
-    accent: Color(0xFF8E1B3F),
-    accent2: Color(0xFFC2315A),
-    accentPressed: Color(0xFF74142F),
-    accentTint: Color(0xFFFBE6EC),
+    sunken: Color(0xFFF3E8DF),
+    hairline: Color(0xFFEADDD2),
+    cardBorder: Color(0x147A1B38),
+    borderStrong: Color(0xFF8C7A70),
+    ink: Color(0xFF2E1218),
+    ink2: Color(0xFF6A544D),
+    ink3: Color(0xFF6A544D),
+    accent: Color(0xFF7A1B38),
+    accent2: Color(0xFFA8284C),
+    accentPressed: Color(0xFF5F1229),
+    accentTint: Color(0xFFF7E3E2),
     onAccent: Color(0xFFFFFFFF),
-    glow: Color(0x1FC2315A),
-    clay: Color(0xFFE8562A),
-    clayTint: Color(0xFFFDE6DC),
+    glow: Color(0x1FA8284C),
+    clay: Color(0xFFC4572E),
+    clayTint: Color(0xFFFAE5DA),
     onClay: Color(0xFFFFFFFF),
-    saved: Color(0xFF1E7A35),
-    savedTint: Color(0xFFE3F4E6),
-    error: Color(0xFFD70015),
-    errorTint: Color(0xFFFDE4E6),
-    chartTrack: Color(0xFFF4E6EA),
+    saved: Color(0xFF2E7566),
+    savedTint: Color(0xFFDFF0EA),
+    error: Color(0xFFC4161C),
+    errorTint: Color(0xFFFCE3E3),
+    chartTrack: Color(0xFFF1E6DD),
     white: Color(0xFFFFFFFF),
-    scrim: Color(0x592A1019),
+    scrim: Color(0x592E1218),
     tabBar: Color(0xF5FFFFFF),
     tabBarTranslucent: Color(0xE6FFFFFF),
-    glassEdge: Color(0x148E1B3F),
+    glassEdge: Color(0x147A1B38),
+    teal: Color(0xFF3F7C8C),
+    tealTint: Color(0xFFE0EEF1),
+    gold: Color(0xFFA8732A),
+    goldTint: Color(0xFFF6EAD3),
   );
 
   static const dark = ZPalette(
-    canvas: Color(0xFF180E12),
-    surface: Color(0xFF24161B),
-    raised: Color(0xFF2E1C23),
-    sunken: Color(0xFF34202A),
-    hairline: Color(0xFF3F2832),
+    canvas: Color(0xFF171013),
+    surface: Color(0xFF23181B),
+    raised: Color(0xFF2D1F23),
+    sunken: Color(0xFF33242A),
+    hairline: Color(0xFF402D33),
     cardBorder: Color(0x14FFFFFF),
-    borderStrong: Color(0xFFA68D95),
-    ink: Color(0xFFFBF0F3),
-    ink2: Color(0xFFCBB0B8),
-    ink3: Color(0xFFCBB0B8),
-    accent: Color(0xFFFF9DB6),
-    accent2: Color(0xFFFFB8A6),
-    accentPressed: Color(0xFFF0879F),
-    accentTint: Color(0xFF4A2230),
+    borderStrong: Color(0xFFA89189),
+    ink: Color(0xFFFBF3EE),
+    ink2: Color(0xFFCDB6AE),
+    ink3: Color(0xFFCDB6AE),
+    accent: Color(0xFFF4A3B5),
+    accent2: Color(0xFFF7BFA8),
+    accentPressed: Color(0xFFE58CA1),
+    accentTint: Color(0xFF4A222E),
     onAccent: Color(0xFF2A0F18),
-    glow: Color(0x33C2315A),
-    clay: Color(0xFFFF7A52),
-    clayTint: Color(0xFF3D2019),
+    glow: Color(0x33A8284C),
+    clay: Color(0xFFF08A5E),
+    clayTint: Color(0xFF3D2218),
     onClay: Color(0xFF2A0F06),
-    saved: Color(0xFF5BD07A),
-    savedTint: Color(0xFF173322),
+    saved: Color(0xFF7FCDB6),
+    savedTint: Color(0xFF16332C),
     error: Color(0xFFFF6B78),
     errorTint: Color(0xFF3D1A20),
-    chartTrack: Color(0xFF3A242D),
+    chartTrack: Color(0xFF3A282C),
     white: Color(0xFFFFFFFF),
     scrim: Color(0x99000000),
-    tabBar: Color(0xF524161B),
-    tabBarTranslucent: Color(0xE624161B),
+    tabBar: Color(0xF523181B),
+    tabBarTranslucent: Color(0xE623181B),
     glassEdge: Color(0x1FFFFFFF),
+    teal: Color(0xFF8CC4D4),
+    tealTint: Color(0xFF1B323A),
+    gold: Color(0xFFE5B96B),
+    goldTint: Color(0xFF3A2C14),
   );
 }
 
@@ -195,6 +214,10 @@ class ZColors {
   static Color get tabBar => ZTheme.palette.tabBar;
   static Color get tabBarTranslucent => ZTheme.palette.tabBarTranslucent;
   static Color get glassEdge => ZTheme.palette.glassEdge;
+  static Color get teal => ZTheme.palette.teal;
+  static Color get tealTint => ZTheme.palette.tealTint;
+  static Color get gold => ZTheme.palette.gold;
+  static Color get goldTint => ZTheme.palette.goldTint;
 }
 
 /// Gradients: the main button and small highlights. Text on them is `ZColors.onAccent`.

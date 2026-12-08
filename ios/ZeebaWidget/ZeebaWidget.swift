@@ -98,10 +98,10 @@ struct Palette {
 
     static let light = Palette(
         top: .white,
-        bottom: Color(red: 0xFB / 255, green: 0xE6 / 255, blue: 0xEC / 255),
-        ink: Color(red: 0x2A / 255, green: 0x10 / 255, blue: 0x19 / 255),
-        ink2: Color(red: 0x6B / 255, green: 0x50 / 255, blue: 0x59 / 255),
-        accent: Color(red: 0x8E / 255, green: 0x1B / 255, blue: 0x3F / 255)
+        bottom: Color(red: 0xF7 / 255, green: 0xE3 / 255, blue: 0xE2 / 255),
+        ink: Color(red: 0x2E / 255, green: 0x12 / 255, blue: 0x18 / 255),
+        ink2: Color(red: 0x6A / 255, green: 0x54 / 255, blue: 0x4D / 255),
+        accent: Color(red: 0x7A / 255, green: 0x1B / 255, blue: 0x38 / 255)
     )
     static let dark = Palette(
         top: Color(red: 0x2E / 255, green: 0x1C / 255, blue: 0x23 / 255),
@@ -178,7 +178,7 @@ struct ReminderWidgetView: View {
                         .frame(width: 28, height: 28)
                         .background(
                             LinearGradient(
-                                colors: [Palette.light.accent, Color(red: 0xC2 / 255, green: 0x31 / 255, blue: 0x5A / 255)],
+                                colors: [Palette.light.accent, Color(red: 0xA8 / 255, green: 0x28 / 255, blue: 0x4C / 255)],
                                 startPoint: .topLeading, endPoint: .bottomTrailing
                             )
                         )

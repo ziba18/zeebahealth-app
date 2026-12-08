@@ -329,7 +329,7 @@ class _NextReminder extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ZIcon('bell', size: 20, color: ZColors.accent),
+              ZIcon('bell', size: 20, color: ZColors.teal),
               const SizedBox(width: ZSpace.sm),
               Expanded(
                 child: Txt(
@@ -383,7 +383,7 @@ class _DiaryRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ZIcon('book-open', size: 20, color: ZColors.accent),
+              ZIcon('book-open', size: 20, color: ZColors.gold),
               const SizedBox(width: ZSpace.sm),
               Expanded(
                 child: Txt(label, maxLines: 1, overflow: TextOverflow.ellipsis),

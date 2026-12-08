@@ -102,6 +102,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
           card(
             4,
             CountBarsCard(
+              color: ZColors.teal,
               title: 'timeline.where_title'.tr(),
               sentence: m.zones.isEmpty
                   ? 'timeline.where_none'.tr()
@@ -119,7 +120,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
               sentence: m.impacts.isEmpty
                   ? 'timeline.affected_none'.tr()
                   : 'timeline.chart_affected_sentence'.tr(),
-              color: ZColors.clay,
+              color: ZColors.gold,
               rows: [
                 for (final i in m.impacts)
                   (label: i.label, count: i.days, of: m.totalDays),
