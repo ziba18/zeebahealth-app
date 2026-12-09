@@ -9,6 +9,7 @@ import '../../models/records.dart';
 import 'dates.dart';
 import 'format.dart';
 import 'patterns.dart';
+import 'summary.dart' show HeatDay;
 
 /// The bleeding scale as numbers.
 abstract final class BleedLevel {
@@ -93,6 +94,14 @@ class ChartsModel {
 
   /// Days with a pain number.
   final int numberDays;
+
+  /// Every day in the range, oldest first, for the pain line. The Overview's own day list starts at her first
+  /// entry; here the days before it are in, with no number, so the line is drawn over the weeks she chose and
+  /// 4 weeks and 12 weeks never draw the same picture (9 Dec 2026).
+  final List<HeatDay> painDays;
+
+  /// Days in the range.
+  int get totalDays => bleeding.length;
   const ChartsModel({
     required this.bleeding,
     required this.bleedingDays,
@@ -100,6 +109,7 @@ class ChartsModel {
     required this.weeks,
     required this.bands,
     required this.numberDays,
+    required this.painDays,
   });
 }
 
@@ -129,6 +139,19 @@ ChartsModel buildCharts(PatternsModel m, Iterable<PeriodDayData> periodDays) {
     levelDays[level ?? 0]++;
   }
 
+  final known = {for (final d in m.days) d.date: d};
+  final painDays = <HeatDay>[
+    for (var d = m.from; d.compareTo(m.to) <= 0; d = addDays(d, 1))
+      known[d] ??
+          HeatDay(
+            date: d,
+            value: null,
+            logged: false,
+            bleeding: false,
+            spotting: false,
+          ),
+  ];
+
   const ranges = [(0, 3), (4, 6), (7, 10)];
   final counts = [0, 0, 0];
   for (final day in m.days) {
@@ -153,6 +176,7 @@ ChartsModel buildCharts(PatternsModel m, Iterable<PeriodDayData> periodDays) {
         PainBand(lo: ranges[i].$1, hi: ranges[i].$2, days: counts[i]),
     ],
     numberDays: counts[0] + counts[1] + counts[2],
+    painDays: painDays,
   );
 }
 

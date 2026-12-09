@@ -79,6 +79,7 @@ class PainSlider extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.label,
+    this.hint,
     this.showLabel = true,
     this.minLabel,
     this.maxLabel,
@@ -93,6 +94,9 @@ class PainSlider extends StatefulWidget {
   /// Read by screen readers; shown above as a FieldLabel unless showLabel is false.
   final String? label;
   final bool showLabel;
+
+  /// One line under the visible label saying what the number means ("How strong it is most of the time").
+  final String? hint;
 
   /// Default "None" / "Worst imaginable".
   final String? minLabel;
@@ -200,7 +204,7 @@ class _PainSliderState extends State<PainSlider>
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.label != null && widget.showLabel)
-          FieldLabel(label: widget.label!),
+          FieldLabel(label: widget.label!, hint: widget.hint),
         if (widget.readout)
           Row(
             children: [

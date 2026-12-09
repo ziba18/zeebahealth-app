@@ -256,6 +256,37 @@ const severityFg = [
   return (bg: severityRamp[step], fg: severityFg[step]);
 }
 
+/// One colour for each of the four textbook cycle phases (9 Dec 2026), so the cycle ring, the wheel and the
+/// calendar's Cycle layer read the same. All four are colours the palette already had: clay (the bleeding
+/// colour) for the period, the two supporting colours for the middle phases, the burgundy for the last. They are
+/// always shown with the phase's name; an id that is not a phase gets the neutral track.
+abstract final class CyclePhaseColors {
+  static const ids = ['period', 'follicular', 'ovulation', 'luteal'];
+
+  static Color of(String? id) => switch (id) {
+    'period' => ZColors.clay,
+    'follicular' => ZColors.teal,
+    'ovulation' => ZColors.gold,
+    'luteal' => ZColors.accent,
+    _ => ZColors.chartTrack,
+  };
+
+  /// The same phase, quiet: the phases she is not in.
+  static Color quiet(String? id) => id == null || !ids.contains(id)
+      ? ZColors.chartTrack
+      : of(id).withValues(alpha: ZTheme.dark ? 0.42 : 0.32);
+}
+
+/// The one colour for a whole pain number, 0 to 10: the same ramp on the calendar, the charts, the notes and the
+/// doctor's document. Anything outside 0–10 is a mistake in the caller, not a pain level, so it throws instead of
+/// being quietly drawn as 0 or 10. "No number given" has no colour: do not call this with a made-up 0.
+Color painColor(int level) {
+  if (level < 0 || level > 10) {
+    throw RangeError.range(level, 0, 10, 'level', 'A pain number is 0 to 10');
+  }
+  return severityRamp[severityStep(level)];
+}
+
 // ---------- Type: Apple's own faces ----------
 // Sans = the platform system font (SF Pro on iOS, Roboto on Android). Flutter's default family on iOS is
 // already SF, so `null` keeps it. Numbers use tabular figures; the serif is Newsreader (bundled stand-in for

@@ -42,7 +42,7 @@ class _BasicsView extends StatelessWidget {
   Future<void> _next(BuildContext context, {required bool skip}) async {
     if (await context.read<OnboardingBasicsBloc>().next(skip: skip) &&
         context.mounted) {
-      context.push(Routes.onboardingLastPeriod);
+      context.pushNamed(RouteNames.onboardingLastPeriod);
     }
   }
 

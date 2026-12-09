@@ -248,4 +248,51 @@ void main() {
       expect(posted, isEmpty);
     },
   );
+
+  testWidgets(
+    'a topic chip changes the form: its own heading and example, and no pain questions for mood',
+    (tester) async {
+      await start(
+        tester,
+        const CaptureOptions(mode: CaptureMode.type, tag: 'Mood'),
+      );
+      expect(
+        find.text('How have you been feeling in yourself?'),
+        findsOneWidget,
+      );
+      expect(find.text('What’s been going on\nwith your body?'), findsNothing);
+      await tester.enterText(find.byType(EditableText), 'Low all week');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      // Mood is not a pain to rate or place.
+      expect(find.textContaining('How strong'), findsNothing);
+      expect(find.textContaining('Where do you feel it'), findsNothing);
+      expect(
+        find.text(
+          'Is it only around your period, at other times too, or all the time?',
+        ),
+        findsOneWidget,
+      );
+      // Back on a later question → the question before; back on the first → her words, still there.
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Did it stop you doing'), findsOneWidget);
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Is it only around your period, at other times too, or all the time?',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('How have you been feeling in yourself?'),
+        findsOneWidget,
+      );
+      expect(find.text('Low all week'), findsOneWidget);
+    },
+  );
 }

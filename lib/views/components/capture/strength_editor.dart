@@ -43,12 +43,14 @@ class StrengthEditor extends StatelessWidget {
       children: [
         SeverityRow(
           label: 'capture.usually'.tr(),
+          hint: 'capture.usually_hint'.tr(),
           value: t?.round(),
           onChanged: (n) =>
               onChanged((typical: n, worst: w, strengthText: null)),
         ),
         SeverityRow(
           label: 'capture.at_worst'.tr(),
+          hint: 'capture.at_worst_hint'.tr(),
           value: w?.round(),
           onChanged: (n) =>
               onChanged((typical: t, worst: n, strengthText: null)),

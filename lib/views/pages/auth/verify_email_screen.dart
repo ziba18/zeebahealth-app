@@ -33,7 +33,7 @@ class _VerifyView extends StatelessWidget {
 
   Future<void> _confirm(BuildContext context) async {
     final route = await context.read<VerifyEmailBloc>().confirm();
-    if (route != null && context.mounted) context.go(route);
+    if (route != null && context.mounted) context.pushNamed(route);
   }
 
   @override
@@ -118,7 +118,7 @@ class _VerifyView extends StatelessWidget {
                   variant: ButtonVariant.text,
                   onPressed: () async {
                     await bloc.signOut();
-                    if (context.mounted) context.go(Routes.welcome);
+                    if (context.mounted) context.pushNamed(RouteNames.welcome);
                   },
                 ),
               ],

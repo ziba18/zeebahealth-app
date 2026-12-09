@@ -63,7 +63,7 @@ class _RedirectState extends State<_Redirect> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) GoRouter.maybeOf(context)?.go(Routes.today);
+      if (mounted) GoRouter.maybeOf(context)?.pushNamed(RouteNames.today);
     });
   }
 
@@ -126,9 +126,9 @@ class _ChatViewState extends State<_ChatView> {
     _bloc.send(words);
   }
 
-  void _openProfile() => GoRouter.maybeOf(context)?.go(
-    Uri(path: Routes.profile, queryParameters: {'from': 'Today'}).toString(),
-  );
+  void _openProfile() =>
+      GoRouter.maybeOf(context)
+          ?.pushNamed(RouteNames.profile, queryParameters: {'from': 'Today'});
 
   @override
   void dispose() {
@@ -232,7 +232,7 @@ class _Header extends StatelessWidget {
                 onPressed: () {
                   final r = GoRouter.maybeOf(context);
                   if (r == null) return;
-                  r.canPop() ? r.pop() : r.go(Routes.today);
+                  r.canPop() ? r.pop() : r.pushNamed(RouteNames.today);
                 },
               ),
               Expanded(

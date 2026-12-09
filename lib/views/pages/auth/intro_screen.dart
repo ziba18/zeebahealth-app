@@ -48,7 +48,7 @@ class IntroScreen extends StatelessWidget {
 class _IntroView extends StatelessWidget {
   const _IntroView();
 
-  void _signUp(BuildContext context) => context.push(Routes.register);
+  void _signUp(BuildContext context) => context.pushNamed(RouteNames.register);
 
   @override
   Widget build(BuildContext context) {

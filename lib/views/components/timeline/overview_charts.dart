@@ -519,7 +519,7 @@ class PainPieCard extends StatelessWidget {
       return _ChartCard(title: title, sentence: none, a11y: none);
     }
     final sentence = 'timeline.chart_pie_sentence'.tr(
-      namedArgs: {'days': _daysWord(c.numberDays)},
+      namedArgs: {'n': '${c.numberDays}', 'total': '${c.totalDays}'},
     );
     final spoken = [
       for (final b in c.bands)
@@ -527,10 +527,20 @@ class PainPieCard extends StatelessWidget {
           namedArgs: {'range': '${b.lo} to ${b.hi}', 'days': _daysWord(b.days)},
         ),
     ].join(', ');
+    // The rest of the chosen days: no pain number (no entry, or an entry without one). It has its own neutral
+    // slice, so the pie is of all the days she chose and 4 weeks never looks like 12 weeks (9 Dec 2026).
+    final none = c.totalDays - c.numberDays;
+    final noneSpoken = none > 0
+        ? ', ${'timeline.chart_pie_none_a11y'.tr(namedArgs: {'days': _daysWord(none)})}'
+        : '';
+    final slices = <_Slice>[
+      for (final b in c.bands) (color: _bandColor(b), days: b.days),
+      (color: ZColors.chartTrack, days: none),
+    ];
     return _ChartCard(
       title: title,
       sentence: sentence,
-      a11y: '$sentence $spoken.',
+      a11y: '$sentence $spoken$noneSpoken.',
       chart: Row(
         children: [
           SizedBox(
@@ -539,7 +549,7 @@ class PainPieCard extends StatelessWidget {
             child: _DrawIn(
               animate: animate,
               builder: (t) => CustomPaint(
-                painter: _PiePainter(c.bands, total: c.numberDays, t: t),
+                painter: _PiePainter(slices, total: c.totalDays, t: t),
               ),
             ),
           ),
@@ -571,7 +581,32 @@ class PainPieCard extends StatelessWidget {
                             variant: TxtVariant.body,
                           ),
                         ),
-                        Txt(_daysWord(b.days), variant: TxtVariant.secondary),
+                        _PieCount(b.days),
+                      ],
+                    ),
+                  ),
+                if (none > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: ZColors.chartTrack,
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: ZColors.borderStrong),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Txt(
+                            'timeline.chart_pie_none'.tr(),
+                            variant: TxtVariant.body,
+                          ),
+                        ),
+                        _PieCount(none),
                       ],
                     ),
                   ),
@@ -584,9 +619,28 @@ class PainPieCard extends StatelessWidget {
   }
 }
 
+/// A legend row's count ("20 days"). Held to 72 wide and scaled down past that, so a two-digit count with
+/// large text cannot push the row off a narrow phone.
+class _PieCount extends StatelessWidget {
+  const _PieCount(this.days);
+  final int days;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 72),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Txt(_daysWord(days), variant: TxtVariant.secondary),
+    ),
+  );
+}
+
+/// One slice of the pie: its colour and how many days it stands for.
+typedef _Slice = ({Color color, int days});
+
 class _PiePainter extends CustomPainter {
   _PiePainter(this.bands, {required this.total, this.t = 1});
-  final List<PainBand> bands;
+  final List<_Slice> bands;
   final int total;
 
   /// 0..1: how far round the pie has swept.
@@ -604,7 +658,7 @@ class _PiePainter extends CustomPainter {
     for (final b in bands) {
       if (b.days == 0) continue;
       final sweep = 2 * math.pi * b.days / total * t;
-      final paint = Paint()..color = _bandColor(b);
+      final paint = Paint()..color = b.color;
       canvas.drawArc(rect, start, sweep, true, paint);
       // A white hairline between slices (not on a pie that is all one slice).
       if (shown > 1) canvas.drawArc(rect, start, sweep, true, gap);
@@ -613,8 +667,15 @@ class _PiePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PiePainter old) =>
-      !identical(old.bands, bands) || old.total != total || old.t != t;
+  bool shouldRepaint(_PiePainter old) {
+    if (old.total != total || old.t != t || old.bands.length != bands.length) {
+      return true;
+    }
+    for (var i = 0; i < bands.length; i++) {
+      if (old.bands[i] != bands[i]) return true;
+    }
+    return false;
+  }
 }
 
 // ---- 4. pain number, day by day ---------------------------------------------------------------------
@@ -639,7 +700,8 @@ class PainLineCard extends StatelessWidget {
     }
     final sentence = 'timeline.chart_line_sentence'.tr(
       namedArgs: {
-        'days': _dayCount(values.length),
+        'n': '${values.length}',
+        'total': '${days.length}',
         'top': _num(values.reduce(math.max)),
         'low': _num(values.reduce(math.min)),
       },

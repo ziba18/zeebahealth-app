@@ -199,14 +199,11 @@ class _RingPainter extends CustomPainter {
       final from = (p.from - 1) * _perDay + _gap;
       final to = p.to * _perDay - _gap;
       final here = phaseId == p.id;
-      final period = p.id == 'period';
-      // Clay is the app's bleeding colour, so only the period arc carries it; today's phase is the dark one.
-      var color = period
-          ? ZColors.clay
-          : here
-          ? ZColors.ink
-          : ZColors.hairline;
-      if (period && !here) color = color.withValues(alpha: 0.4);
+      // Each phase has its own colour (CyclePhaseColors: clay stays the period's); today's phase is the full
+      // one and the other three are quiet. The name beside each arc and the marker still say which is which.
+      final color = here
+          ? CyclePhaseColors.of(p.id)
+          : CyclePhaseColors.quiet(p.id);
       canvas.drawArc(
         rect,
         (from - 90) * math.pi / 180,

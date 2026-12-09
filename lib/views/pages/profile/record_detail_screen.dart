@@ -17,7 +17,7 @@ class RecordDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = toDataKind(kind);
-    if (k == null) return const RedirectTo(Routes.profile);
+    if (k == null) return const RedirectTo(RouteNames.profile);
     final info = kindInfo[k]!;
     String? from;
     try {
@@ -27,7 +27,10 @@ class RecordDetailScreen extends StatelessWidget {
 
     void done() => context.canPop()
         ? context.pop()
-        : context.go(Routes.records(info.slug));
+        : context.pushNamed(
+            RouteNames.records,
+            pathParameters: {'kind': info.slug},
+          );
 
     return RecordDetail(kind: k, id: id, backLabel: backLabel, onDone: done);
   }

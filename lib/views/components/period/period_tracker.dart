@@ -4,18 +4,19 @@
 //   wheel     her day on a ring she can scrub, with "Add bleeding" for the day she stops on
 //   calendar  tap days to mark or unmark them, then Save (the "edit period dates" pattern from Flo and Clue)
 //   history   each period she logged: dates, length, days since the one before, her highest pain number
-// Logged facts only: no next-period date, no fertile window, no "regular / irregular".
+// Logged facts, plus (since 9 Dec 2026, owner-approved) an estimate of the next period and the ovulation window
+// from her own logged cycles, always worded and drawn as an estimate. No fertile window, no "regular / irregular".
 // Off for women who don't have periods; bleeding can still be recorded from Today either way.
 // Port of rn_legacy/components/zeeba/period/PeriodTracker.tsx; state in PeriodTrackerBloc.
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/period_tracker_bloc.dart';
+import '../../../blocs/timeline_bloc.dart' show DayEstimate;
 import '../../../styles/tokens.dart';
 import '../../../utils/platform/haptics.dart';
 import '../bleeding/log_bleeding_sheet.dart';
@@ -51,6 +52,7 @@ class PeriodTracker extends StatelessWidget {
       children: [
         const _Now(),
         if (hasPeriods) const _Ring(),
+        const CycleEstimateSection(),
         GroupHeading(title: 'period.your_days'.tr(), top: ZSpace.xl),
         const _Calendar(),
         if (hasPeriods) const _History(),
@@ -69,7 +71,7 @@ class PeriodTracker extends StatelessWidget {
             ),
           ],
         ),
-        GroupFooter('period.no_predict'.tr()),
+        GroupFooter('period.est_footer'.tr()),
         // Unmounted while a page is pushed on top (see the note in timeline_screen.dart).
         if (ModalRoute.isCurrentOf(context) ?? true) const _Sheet(),
       ],
@@ -429,8 +431,7 @@ class _History extends StatelessWidget {
                   label: range,
                   detail: detail,
                   semanticsLabel: '$range. $detail',
-                  onPressed: () =>
-                      context.push(periodHref(p.start, from: title)),
+                  onPressed: () => openPeriod(context, p.start, from: title),
                 );
               }(),
           ],
@@ -489,4 +490,177 @@ class _Sheet extends StatelessWidget {
       onClose: context.read<PeriodTrackerBloc>().closeSheet,
     );
   }
+}
+
+/// "Estimates": when her next period may start and the estimated ovulation window, from her own logged cycles
+/// (shared cycle_estimate.dart). A range, the basis in one line, and the caveat, every time. With too few
+/// periods logged it says how many more are needed and shows no dates at all: nothing is made up.
+class CycleEstimateSection extends StatelessWidget {
+  const CycleEstimateSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final result = context.select((PeriodTrackerBloc b) => b.estimate);
+    final e = result.estimate;
+    final today = todayKey();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GroupHeading(title: 'period.est_title'.tr(), top: ZSpace.xl),
+        ZCard(
+          padding: const EdgeInsets.all(ZSpace.lg),
+          child: e == null
+              ? Txt(
+                  (result.periodsNeeded == 1
+                          ? 'period.est_need_one'
+                          : 'period.est_need_many')
+                      .tr(namedArgs: {'n': '${result.periodsNeeded}'}),
+                  variant: TxtVariant.secondary,
+                  color: ZColors.ink,
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _EstimateRow(
+                      key: const ValueKey('est-period'),
+                      swatch: const EstimateSwatch(DayEstimate.period),
+                      label: 'period.est_next'.tr(),
+                      value: cycleEstimateNextText(e, today),
+                    ),
+                    const SizedBox(height: ZSpace.md),
+                    _EstimateRow(
+                      key: const ValueKey('est-ovulation'),
+                      swatch: const EstimateSwatch(DayEstimate.ovulation),
+                      label: 'period.est_ovulation'.tr(),
+                      value: formatRange(e.ovulationFrom, e.ovulationTo),
+                    ),
+                    const SizedBox(height: ZSpace.md),
+                    Txt(
+                      (e.shortest == e.longest
+                              ? 'period.est_basis_same'
+                              : 'period.est_basis')
+                          .tr(
+                            namedArgs: {
+                              'n': '${e.cyclesUsed}',
+                              'low': '${e.shortest}',
+                              'high': '${e.longest}',
+                            },
+                          ),
+                      variant: TxtVariant.caption,
+                      color: ZColors.ink2,
+                    ),
+                    const SizedBox(height: ZSpace.xs),
+                    Txt(
+                      'period.est_caveat'.tr(),
+                      variant: TxtVariant.caption,
+                      color: ZColors.ink2,
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "19–23 Oct" (or one day when her cycles were all the same length); once the whole range has gone by it says
+/// so in plain words and makes no comment on why.
+String cycleEstimateNextText(CycleEstimate e, String today) {
+  final range = e.nextEarliest == e.nextLatest
+      ? 'period.est_around'.tr(namedArgs: {'day': formatDay(e.nextLikely)})
+      : formatRange(e.nextEarliest, e.nextLatest);
+  return e.passed(today)
+      ? 'period.est_passed'.tr(namedArgs: {'range': range})
+      : range;
+}
+
+class _EstimateRow extends StatelessWidget {
+  const _EstimateRow({
+    super.key,
+    required this.swatch,
+    required this.label,
+    required this.value,
+  });
+  final Widget swatch;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(padding: const EdgeInsets.only(top: 2), child: swatch),
+        const SizedBox(width: ZSpace.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Txt(label, variant: TxtVariant.eyebrow, color: ZColors.ink2),
+              const SizedBox(height: 2),
+              Txt(value, variant: TxtVariant.headline),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The calendar's own mark for an estimated day, small: a dashed clay ring (period) or a hollow bar in the
+/// ovulation colour. Used in the estimate card and in the calendar keys.
+class EstimateSwatch extends StatelessWidget {
+  const EstimateSwatch(this.kind, {super.key});
+  final DayEstimate kind;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 20,
+    height: 20,
+    child: CustomPaint(painter: _EstimateSwatchPainter(kind, ZTheme.dark)),
+  );
+}
+
+class _EstimateSwatchPainter extends CustomPainter {
+  _EstimateSwatchPainter(this.kind, this.dark);
+  final DayEstimate kind;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    if (kind == DayEstimate.period) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round
+        ..color = ZColors.clay;
+      final rect = Rect.fromCircle(center: c, radius: size.width / 2 - 1.5);
+      const dashes = 10;
+      for (var i = 0; i < dashes; i++) {
+        canvas.drawArc(
+          rect,
+          i * 2 * math.pi / dashes,
+          math.pi / dashes,
+          false,
+          paint,
+        );
+      }
+    } else {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: c, width: size.width - 2, height: 6),
+          const Radius.circular(3),
+        ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.25
+          ..color = CyclePhaseColors.of('ovulation'),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EstimateSwatchPainter o) =>
+      o.kind != kind || o.dark != dark;
 }

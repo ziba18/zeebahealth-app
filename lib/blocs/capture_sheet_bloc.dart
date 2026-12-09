@@ -344,6 +344,23 @@ class CaptureSheetBloc extends BaseBloc {
     notify();
   }
 
+  /// Back from a follow-up: the question before it, or her words from the first one. Nothing she already
+  /// answered is cleared; answering again replaces it.
+  void previousQuestion() {
+    if (stage != CaptureStage.questions) return;
+    if (recording) unawaited(_dictation.cancel());
+    other = '';
+    if (qIndex > 0) {
+      qIndex -= 1;
+    } else {
+      stage = CaptureStage.capture;
+      if (!(voiceSupported && mode == CaptureMode.speak)) {
+        mode = CaptureMode.type;
+      }
+    }
+    notify();
+  }
+
   /// A follow-up's ghost answer (Not sure / It varies are saved as values; Skip saves nothing), then move on.
   void chooseEscape(Question q, String a) {
     if (a != 'Skip') {

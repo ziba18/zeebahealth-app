@@ -520,7 +520,7 @@ class _Agenda extends StatelessWidget {
           variant: ButtonVariant.text,
           icon: 'list',
           alignStart: true,
-          onPressed: () => context.push(Routes.doctorQuestions),
+          onPressed: () => context.pushNamed(RouteNames.doctorQuestions),
         ),
       ],
     );
@@ -554,10 +554,17 @@ class _Learn extends StatelessWidget {
         row(
           'doctor.questions_title'.tr(),
           'doctor.questions_blurb'.tr(),
-          () => context.push(Routes.doctorQuestions),
+          () => context.pushNamed(RouteNames.doctorQuestions),
         ),
         for (final p in learnPages)
-          row(p.title, p.blurb, () => context.push(Routes.learn(p.id.wire))),
+          row(
+            p.title,
+            p.blurb,
+            () => context.pushNamed(
+              RouteNames.learn,
+              pathParameters: {'page': p.id.wire},
+            ),
+          ),
       ],
     );
   }
@@ -709,7 +716,7 @@ class _ShareBarState extends State<_ShareBar> {
               label: 'doctor.show_on_screen'.tr(),
               word: 'doctor.show'.tr(),
               disabled: empty,
-              onPressed: () => context.push(Routes.doctorShow),
+              onPressed: () => context.pushNamed(RouteNames.doctorShow),
             ),
           ],
         ),

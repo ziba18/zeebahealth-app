@@ -40,7 +40,7 @@ class _RemindersView extends StatelessWidget {
   Future<void> _finish(BuildContext context, bool enabled) async {
     if (await context.read<OnboardingRemindersBloc>().finish(enabled) &&
         context.mounted) {
-      context.go(Routes.onboardingReady);
+      context.pushNamed(RouteNames.onboardingReady);
     }
   }
 

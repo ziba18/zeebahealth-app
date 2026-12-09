@@ -6,6 +6,8 @@
 //   REACH   the way into her report, and her next appointment.
 // The three pillars are still here (design/BRAND.md §1) but no longer as a numbered form.
 // Returns after a gap say what she has ("Your record holds 23 days."), never what she missed. No streaks.
+// Kept minimal (9 Dec 2026, "it's so crowded"): greeting, the check-in, one line of small shortcuts, the record
+// strip, the report. Her charts are on the Charts tab only; nothing else gets a full-width row here.
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -16,7 +18,9 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
+import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
+import '../../../blocs/reminders_bloc.dart';
 import '../../../blocs/timeline_bloc.dart';
 import '../../../blocs/today_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
@@ -26,13 +30,13 @@ import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart';
 import '../../components/bleeding/log_bleeding_sheet.dart';
-import '../../components/reminders/reminder_words.dart';
-import '../../../blocs/reminders_bloc.dart';
 import '../../components/capture/record_strip.dart';
 import '../../components/capture/report_card.dart';
 import '../../components/capture/today_cards.dart';
-import '../../components/capture/today_charts.dart';
 import '../../components/kit/kit.dart';
+import '../../components/period/period_tracker.dart' show cycleEstimateNextText;
+import '../../components/reminders/reminder_words.dart';
+import '../../components/timeline/timeline_nav.dart' show openPeriodTracker;
 
 /// "Wednesday 24 September": the date under the title, so "today" is never in doubt.
 String longDate(String key) {
@@ -126,7 +130,6 @@ class _TodayViewState extends State<_TodayView> {
     final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final short = size.height - pad.top - pad.bottom < 700;
-    final today = todayKey();
     final hour = DateTime.now()
         .hour; // time of day only — dates always come from todayKey()
 
@@ -151,7 +154,7 @@ class _TodayViewState extends State<_TodayView> {
 
     return ScreenLarge(
       title: 'today.title'.tr(),
-      subtitle: short ? null : longDate(today),
+      subtitle: null,
       left: const HeaderAvatar(tour: true),
       scrollController: _scroll,
       children: [
@@ -163,18 +166,6 @@ class _TodayViewState extends State<_TodayView> {
           const SizedBox(height: ZSpace.md),
         ],
         _Greeting(short: short, hour: hour),
-        const _DiaryRow(),
-        const _NextReminder(),
-        // Her record as pictures, first thing on the main screen (hidden until there is something to draw, so a
-        // new record still opens on the check-in). Adding is one tap away on every tab: the + in the bar.
-        if (loadedFor != null)
-          Padding(
-            padding: const EdgeInsets.only(top: ZSpace.md),
-            child: Rise(
-              index: 1,
-              child: TodayCharts(onSeeAll: () => context.go(Routes.charts)),
-            ),
-          ),
         Padding(
           padding: const EdgeInsets.only(top: ZSpace.md),
           child: Rise(
@@ -189,12 +180,13 @@ class _TodayViewState extends State<_TodayView> {
                     variant: ButtonVariant.text,
                     small: true,
                     semanticsHint: 'today.talk_hint'.tr(),
-                    onPressed: () => context.push(Routes.chat),
+                    onPressed: () => context.pushNamed(RouteNames.chat),
                   ),
               ],
             ),
           ),
         ),
+        const _Shortcuts(),
         if (loading && loadedFor == null)
           Padding(
             padding: const EdgeInsets.only(top: ZSpace.xl),
@@ -304,8 +296,76 @@ class _Report extends StatelessWidget {
   );
 }
 
-/// Her next medicine or appointment reminder, when she has set one (Profile → Tools). One quiet row: tap to
-/// see them all. Nothing here when there is none: Today stays about today.
+/// One line of small shortcuts under the check-in (it wraps when the words need it): today's records, her next
+/// reminder, her next period as an estimate. Each shows only when it has something to say.
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.only(top: ZSpace.lg),
+    // No Wrap spacing: a pill that is not shown must leave no gap, so each pill carries its own.
+    child: Wrap(
+      children: [_DiaryRow(), _NextReminder(), _NextPeriodEstimate()],
+    ),
+  );
+}
+
+/// A pill as wide as its words: a shortcut, not a section. 44 high so it is easy to tap.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onPressed,
+    this.semanticsLabel,
+  });
+  final String icon;
+  final Color color;
+  final String label;
+  final VoidCallback onPressed;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: ZSpace.xs, bottom: ZSpace.xs),
+    child: PressScale(
+      onPressed: onPressed,
+      haptic: PressHaptic.selection,
+      semanticsLabel: semanticsLabel ?? label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.only(left: ZSpace.sm, right: ZSpace.xs),
+        decoration: BoxDecoration(
+          color: ZColors.surface,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: ZColors.hairline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ZIcon(icon, size: 18, color: color),
+            const SizedBox(width: ZSpace.xs),
+            Flexible(
+              child: Txt(
+                label,
+                variant: TxtVariant.secondary,
+                color: ZColors.ink,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: ZSpace.xxs),
+            ZIcon('chevron-right', size: 16, color: ZColors.ink3),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Her next medicine or appointment reminder, when she has set one (Profile → Tools). Tap to see them all.
+/// Nothing here when there is none: Today stays about today.
 class _NextReminder extends StatelessWidget {
   const _NextReminder();
 
@@ -316,33 +376,12 @@ class _NextReminder extends StatelessWidget {
     if (r == null) return const SizedBox.shrink();
     final when = reminderNextLabel(r, bloc.now);
     final title = reminderTitle(r);
-    return Padding(
-      padding: const EdgeInsets.only(top: ZSpace.md),
-      child: PressScale(
-        onPressed: () => context.push(Routes.reminders),
-        haptic: PressHaptic.selection,
-        semanticsLabel: '${'reminders.today_card'.tr()}. $when. $title',
-        child: ZCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: ZSpace.md,
-            vertical: ZSpace.sm,
-          ),
-          child: Row(
-            children: [
-              ZIcon('bell', size: 20, color: ZColors.teal),
-              const SizedBox(width: ZSpace.sm),
-              Expanded(
-                child: Txt(
-                  '$when · $title',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              ZIcon('chevron-right', size: 18, color: ZColors.ink3),
-            ],
-          ),
-        ),
-      ),
+    return _Pill(
+      icon: 'bell',
+      color: ZColors.teal,
+      label: '$when · $title',
+      semanticsLabel: '${'reminders.today_card'.tr()}. $when. $title',
+      onPressed: () => context.pushNamed(RouteNames.reminders),
     );
   }
 }
@@ -367,32 +406,41 @@ class _DiaryRow extends StatelessWidget {
         ? 'today.diary_row_one'.tr()
         : 'today.diary_row_many'.tr(namedArgs: {'n': '$n'});
     final label = '${'today.diary_row'.tr()} · $count';
-    return Padding(
-      padding: const EdgeInsets.only(top: ZSpace.md),
-      child: PressScale(
-        onPressed: () {
-          locator<TimelineSession>().mode = TimelineMode.day;
-          context.go(Routes.timeline);
-        },
-        haptic: PressHaptic.selection,
-        semanticsLabel: label,
-        child: ZCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: ZSpace.md,
-            vertical: ZSpace.sm,
-          ),
-          child: Row(
-            children: [
-              ZIcon('book-open', size: 20, color: ZColors.gold),
-              const SizedBox(width: ZSpace.sm),
-              Expanded(
-                child: Txt(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-              ZIcon('chevron-right', size: 18, color: ZColors.ink3),
-            ],
-          ),
-        ),
-      ),
+    return _Pill(
+      icon: 'book-open',
+      color: ZColors.gold,
+      label: label,
+      onPressed: () {
+        locator<TimelineSession>().mode = TimelineMode.day;
+        context.pushNamed(RouteNames.timeline);
+      },
+    );
+  }
+}
+
+/// Her next period, as an estimate, when the period tracker is on and she has logged enough cycles for one
+/// (9 Dec 2026, owner-approved). One small pill that opens the tracker, where the basis and the caveat are.
+/// Nothing here otherwise: no setup prompt on Today, and never for someone who does not have periods.
+class _NextPeriodEstimate extends StatelessWidget {
+  const _NextPeriodEstimate();
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.select((PeriodToolBloc b) => b.isOn)) {
+      return const SizedBox.shrink();
+    }
+    final records = context.select((RecordsBloc b) => b.records);
+    final e = estimateCycle(loggedPeriods(records.periodDay, records.symptom))
+        .estimate;
+    if (e == null) return const SizedBox.shrink();
+    final label = 'today.next_period'.tr(
+      namedArgs: {'when': cycleEstimateNextText(e, todayKey())},
+    );
+    return _Pill(
+      icon: 'droplet',
+      color: ZColors.clay,
+      label: label,
+      onPressed: () => openPeriodTracker(context, from: 'Today'),
     );
   }
 }

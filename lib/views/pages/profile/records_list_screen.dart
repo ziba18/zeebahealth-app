@@ -14,18 +14,20 @@ class RecordsListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = toDataKind(kind);
-    if (k == null) return const RedirectTo(Routes.profile);
+    if (k == null) return const RedirectTo(RouteNames.profile);
     final info = kindInfo[k]!;
 
-    // Routes.recordDetail already encodes the id; only the query is added here.
-    void open(String id) => context.push(
-      '${Routes.recordDetail(info.slug, id)}?from=${Uri.encodeQueryComponent(info.listTitle)}',
+    void open(String id) => context.pushNamed(
+      RouteNames.recordDetail,
+      pathParameters: {'kind': info.slug, 'id': id},
+      queryParameters: {'from': info.listTitle},
     );
 
     return RecordsList(
       kind: k,
-      onBack: () =>
-          context.canPop() ? context.pop() : context.go(Routes.profile),
+      onBack: () => context.canPop()
+          ? context.pop()
+          : context.pushNamed(RouteNames.profile),
       onOpen: open,
       onAdd: () => open('new'),
     );

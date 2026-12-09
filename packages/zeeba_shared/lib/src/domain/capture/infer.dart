@@ -450,16 +450,26 @@ class Answered {
   };
 }
 
+/// Topic tags (Today's "Note something else" chips) whose notes are not about a pain to place and rate.
+const topicsWithoutPainQuestions = {'Tired', 'Mood', 'Skin or hair'};
+
 const maxFollowUps =
     3; // owner decision 2026-10-26: capture first, at most 3 guided questions
 
 /// The follow-ups still worth asking, in order (impact last, so it is the one dropped when all four
 /// are open: site, timing and severity are the core of a standard pain history, SOCRATES). The starter tag decides the first one:
-/// "Pain today" → strength, "Something new" → when. "Just a quick note" asks nothing.
+/// "Pain today" → strength, "Something new" → when. "Just a quick note" asks nothing. A topic tag asks only
+/// what fits that topic.
 List<Question> questionsFor(Answered answered, [String? tag]) {
   if (tag == 'Just a quick note') return [];
   var order = [...allQuestions];
   if (tag == 'Something new') {
+    order = [Question.when, Question.where, Question.strength, Question.impact];
+  } else if (topicsWithoutPainQuestions.contains(tag)) {
+    // Tired, mood, skin or hair (9 Dec 2026): "how strong is the pain" and "where do you feel it" do not fit,
+    // and a pain number given here would land in her pain charts. When it happens and what it stopped still do.
+    order = [Question.when, Question.impact];
+  } else if (tag == 'Tummy, bowel or bladder') {
     order = [Question.when, Question.where, Question.strength, Question.impact];
   }
   return order.where((q) => !answered.of(q)).take(maxFollowUps).toList();

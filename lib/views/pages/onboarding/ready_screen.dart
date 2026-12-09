@@ -60,7 +60,7 @@ class _ReadyViewState extends State<_ReadyView> {
 
   void _go(bool note) {
     final capture = context.read<CaptureBloc>();
-    context.go(Routes.today);
+    context.pushNamed(RouteNames.today);
     if (note) {
       unawaited(
         Future<void>.delayed(

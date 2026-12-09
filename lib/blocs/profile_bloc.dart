@@ -15,6 +15,20 @@ import 'user_bloc.dart';
 /// survives the screen being rebuilt; adding a record after clearing must not hide "Restore".
 bool _previewCleared = false;
 
+enum CsvExport { shared, copied }
+
+/// The three files she can export (shared records_csv.dart).
+enum CsvFile {
+  notes('records'),
+  periods('periods'),
+  care('care');
+
+  const CsvFile(this.slug);
+
+  /// In the file name: `zeeba-health-<slug>-<date>.csv`.
+  final String slug;
+}
+
 class ProfileBloc extends BaseBloc {
   ProfileBloc(
     super.dataManager,
@@ -104,6 +118,47 @@ class ProfileBloc extends BaseBloc {
   void replayTour() => _tour.replay();
 
   Future<void> openLegal(String url) => _platform.openUrl(url);
+
+  /// The file being made, if any (its row shows "Making…").
+  CsvFile? exporting;
+
+  /// How many rows each file would hold: 0 = nothing to export, the row says so.
+  int exportRows(CsvFile f) {
+    final r = _records.records;
+    return switch (f) {
+      CsvFile.notes => r.symptom.length + r.periodDay.length,
+      CsvFile.periods => loggedPeriods(r.periodDay, r.symptom).length,
+      CsvFile.care =>
+        r.medicine.length + r.appointment.length + r.history.length,
+    };
+  }
+
+  /// One of her files, through the share sheet. It is made on the phone from the records already here: nothing
+  /// is asked of the server and nothing is sent unless she picks where. Resolves `copied` when it went to the
+  /// clipboard (a browser that would not download), `shared` otherwise; null when it failed or one is under way.
+  Future<CsvExport?> exportCsv(CsvFile file, String title) async {
+    if (exporting != null) return null;
+    exporting = file;
+    notify();
+    try {
+      final r = _records.records;
+      final copied = await _platform.shareCsv(
+        switch (file) {
+          CsvFile.notes => recordsToCsv(r),
+          CsvFile.periods => periodsToCsv(r),
+          CsvFile.care => careToCsv(r),
+        },
+        'zeeba-health-${file.slug}-${todayKey()}.csv',
+        title,
+      );
+      return copied ? CsvExport.copied : CsvExport.shared;
+    } catch (_) {
+      return null;
+    } finally {
+      exporting = null;
+      notify();
+    }
+  }
 
   /// Preview only. Returns true when the sample data was restored, false when it was cleared.
   bool toggleSampleData() {

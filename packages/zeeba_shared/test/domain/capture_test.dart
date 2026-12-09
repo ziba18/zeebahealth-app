@@ -45,6 +45,23 @@ void main() {
     }
   });
 
+  test('questionsFor: a topic asks only what fits it', () {
+    const none = Answered(
+      strength: false,
+      where: false,
+      when: false,
+      impact: false,
+    );
+    for (final t in ['Tired', 'Mood', 'Skin or hair']) {
+      expect(questionsFor(none, t), [Question.when, Question.impact]);
+    }
+    expect(questionsFor(none, 'Tummy, bowel or bladder'), [
+      Question.when,
+      Question.where,
+      Question.strength,
+    ]);
+  });
+
   test(
     'toSymptom keeps unanswered as null and derives stopped from impacts',
     () {

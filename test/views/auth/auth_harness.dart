@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
+import 'package:zeebahealth/router/go_router.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/styles/app_theme.dart';
 import 'package:zeebahealth/utils/locale_loader.dart';
@@ -59,8 +60,11 @@ class _Stub extends StatelessWidget {
       Scaffold(body: Center(child: Text('PAGE:$path')));
 }
 
-GoRoute _page(String path, Widget child) =>
-    GoRoute(path: path, builder: (_, _) => child);
+GoRoute _page(String path, Widget child) => GoRoute(
+  path: path,
+  name: RouteNames.forPath(path),
+  builder: (_, _) => child,
+);
 
 /// Phone sizes the pages must fit without overflow.
 const phone = Size(375, 667);
@@ -76,7 +80,7 @@ Future<GoRouter> pumpRouted(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   Localization.load(appLocale, translations: Translations(_strings));
-  final router = GoRouter(
+  final router = AppRouter(
     initialLocation: initial,
     routes: [
       _page(Routes.splash, const SplashScreen()),

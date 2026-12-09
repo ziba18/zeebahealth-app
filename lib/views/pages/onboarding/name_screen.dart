@@ -32,7 +32,7 @@ class _NameView extends StatelessWidget {
   Future<void> _save(BuildContext context) async {
     if (await context.read<OnboardingNameBloc>().save() && context.mounted) {
       // push, not replace: Back on the next question returns here.
-      context.push(Routes.onboardingBasics);
+      context.pushNamed(RouteNames.onboardingBasics);
     }
   }
 

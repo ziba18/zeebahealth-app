@@ -298,7 +298,7 @@ class _PatternsViewState extends State<PatternsView> {
         FadeIn(
           index: 6,
           child: PressableCard(
-            onPressed: () => context.go(Routes.doctor),
+            onPressed: () => context.pushNamed(RouteNames.doctor),
             semanticsLabel: 'timeline.tried_a11y'.tr(
               namedArgs: {
                 'list': m.tried
@@ -343,7 +343,7 @@ class _PatternsViewState extends State<PatternsView> {
         icon: 'bar-chart',
         variant: ButtonVariant.secondary,
         semanticsHint: 'timeline.charts_open_detail'.tr(),
-        onPressed: () => context.go(Routes.charts),
+        onPressed: () => context.pushNamed(RouteNames.charts),
       ),
       _EmptyLine(title: 'timeline.sleep_title'.tr(), line: sleepLine),
       if (m.latest != null)
@@ -366,7 +366,7 @@ class _PatternsViewState extends State<PatternsView> {
           ),
         ),
       PressableCard(
-        onPressed: () => context.go(Routes.doctor),
+        onPressed: () => context.pushNamed(RouteNames.doctor),
         semanticsLabel: 'timeline.report_a11y'.tr(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

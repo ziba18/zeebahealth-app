@@ -20,6 +20,7 @@ import '../../../styles/tokens.dart';
 import '../../../utils/platform/dictation.dart';
 import '../../../utils/platform/haptics.dart';
 import '../kit/kit.dart';
+import '../timeline/timeline_nav.dart' show openEntry;
 import 'dash.dart';
 
 Widget get _cardHairline =>
@@ -63,7 +64,7 @@ class WeekDashboard extends StatelessWidget {
       for (final d in days)
         letters[DateTime.parse('${d}T12:00:00').weekday % 7],
     ];
-    void toEvidence() => context.go(Routes.timeline);
+    void toEvidence() => context.pushNamed(RouteNames.timeline);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -240,7 +241,7 @@ class _TodayEntries extends StatelessWidget {
             ]);
             return PressScale(
               key: ValueKey(r.id),
-              onPressed: () => context.push('${Routes.entry(r.id)}?from=Today'),
+              onPressed: () => openEntry(context, r.id, from: 'Today'),
               haptic: PressHaptic.selection,
               semanticsLabel: 'today.entry_label'.tr(
                 namedArgs: {
@@ -733,7 +734,7 @@ class LatestNoteCard extends StatelessWidget {
         ? '${jsNum(worst)}/10${plain ? '' : 'today.at_worst'.tr()}'
         : '';
     return PressableCard(
-      onPressed: () => context.push('${Routes.entry(note.id)}?from=Today'),
+      onPressed: () => openEntry(context, note.id, from: 'Today'),
       semanticsLabel: 'today.latest_label'.tr(
         namedArgs: {
           'date': date,

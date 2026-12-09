@@ -19,9 +19,48 @@ class TimelineSession {
 
 enum DayBleeding { bleeding, spotting, noneFlow }
 
+/// What an estimated day is (shared domain/period/cycle_estimate.dart). Estimates only ever sit on days from
+/// today on that have nothing logged on them.
+enum DayEstimate { period, ovulation }
+
+/// Lays [e]'s days onto [marks]: from [today] on, and never over a day she logged bleeding on.
+void addEstimateMarks(
+  Map<String, DayMark> marks,
+  CycleEstimate? e,
+  String today,
+) {
+  if (e == null) return;
+  void put(Iterable<String> keys, DayEstimate kind) {
+    for (final k in keys) {
+      if (k.compareTo(today) < 0) continue;
+      final m = marks.putIfAbsent(k, DayMark.new);
+      if (m.bleeding == null) m.estimate = kind;
+    }
+  }
+
+  put(e.ovulationKeys, DayEstimate.ovulation);
+  // The period wins where the two meet (very short cycles).
+  put(e.periodKeys, DayEstimate.period);
+}
+
+/// What the calendar draws (9 Dec 2026): everything, or one layer at a time so a month of bleeding, of pain
+/// numbers or of notes can be read on its own. It only hides drawing: every day still opens in full.
+///
+/// `cycle` (only offered while the period tracker is on): her logged bleeding plus the day of her cycle, counted
+/// from each period start she logged up to the day before the next one (or today). A count of her own days:
+/// nothing is drawn after today, so it never shows a next period.
+enum CalendarShow { all, bleeding, pain, notes, cycle }
+
 /// What the month grid draws on one day (logged states only, never predictions).
 class DayMark {
-  DayMark({this.bleeding, this.notes = 0, this.worst, this.hasEntries = false});
+  DayMark({
+    this.bleeding,
+    this.notes = 0,
+    this.worst,
+    this.hasEntries = false,
+    this.cycleDay,
+    this.estimate,
+  });
   DayBleeding? bleeding;
 
   /// Symptom notes that day (from noteCount).
@@ -32,6 +71,14 @@ class DayMark {
 
   /// Anything at all on the day (incl. appointments) — future days are only tappable if true.
   bool hasEntries;
+
+  /// Days since the first day of the period she logged before this day, counting that day as 1. Only set on the
+  /// calendar's Cycle layer; null before her first logged period and on any day after today.
+  int? cycleDay;
+
+  /// An ESTIMATE for a day that has not happened yet (period tracker and the Cycle layer only): drawn dashed or
+  /// hollow, never in the solid colours of what she logged, and spoken as "estimated".
+  DayEstimate? estimate;
 }
 
 /// The month summary sentence parts ("Notes on 3 days this month." …).
@@ -132,13 +179,20 @@ class TimelineBloc extends BaseBloc {
     notify();
   }
 
-  void _onTool() => notify();
+  void _onTool() {
+    if (!periodToolOn && calendarShow == CalendarShow.cycle) {
+      calendarShow = CalendarShow.all;
+      _shown = null;
+    }
+    notify();
+  }
 
   void _invalidate() {
     _src = _b;
     _feed = null;
     _groups = null;
     _options = null;
+    _estimate = null;
     _marks = null;
     _patterns = null;
   }
@@ -235,6 +289,85 @@ class TimelineBloc extends BaseBloc {
     _check();
     return _marks ??= _buildMarks();
   }
+
+  CalendarShow calendarShow = CalendarShow.all;
+  Map<String, DayMark>? _shown;
+
+  void setCalendarShow(CalendarShow s) {
+    if (s == calendarShow) return;
+    calendarShow = s;
+    _shown = null;
+    notify();
+  }
+
+  /// [marks] with only the chosen layer left to draw. `hasEntries` is kept, so a day stays tappable and its
+  /// spoken label (built from these) names only what is shown.
+  Map<String, DayMark> get shownMarks {
+    final all = marks;
+    if (calendarShow == CalendarShow.all) return all;
+    final today = todayKey();
+    if (_shown != null && identical(_shownFrom, all) && _shownDay == today) {
+      return _shown!;
+    }
+    _shownFrom = all;
+    _shownDay = today;
+    if (calendarShow == CalendarShow.cycle) return _shown = _cycleMarks(all);
+    return _shown = {
+      for (final e in all.entries)
+        e.key: DayMark(
+          bleeding: calendarShow == CalendarShow.bleeding
+              ? e.value.bleeding
+              : null,
+          worst: calendarShow == CalendarShow.pain ? e.value.worst : null,
+          notes: calendarShow == CalendarShow.notes ? e.value.notes : 0,
+          hasEntries: e.value.hasEntries,
+        ),
+    };
+  }
+
+  Map<String, DayMark>? _shownFrom;
+  String? _shownDay;
+
+  /// The Cycle layer: bleeding as she logged it, and on every day from a logged period start to the day before
+  /// the next start (or today) which day of that cycle it is. The same counting as the cycle ring.
+  Map<String, DayMark> _cycleMarks(Map<String, DayMark> all) {
+    final out = {
+      for (final e in all.entries)
+        e.key: DayMark(
+          bleeding: e.value.bleeding,
+          hasEntries: e.value.hasEntries,
+        ),
+    };
+    final today = todayKey();
+    // Oldest first. A run of spotting alone does not start a cycle (loggedPeriods leaves it out).
+    final starts = [
+      for (final p in loggedPeriods(_b.periodDay, _b.symptom).reversed)
+        if (p.start.compareTo(today) <= 0) p.start,
+    ];
+    for (var i = 0; i < starts.length; i++) {
+      final last = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today;
+      final n = diffDays(starts[i], last) + 1;
+      for (var d = 1; d <= n; d++) {
+        out.putIfAbsent(addDays(starts[i], d - 1), DayMark.new).cycleDay = d;
+      }
+    }
+    addEstimateMarks(out, cycleEstimate.estimate, today);
+    return out;
+  }
+
+  /// Her estimate (or how far she is from one), from the periods she logged.
+  CycleEstimateResult get cycleEstimate {
+    _check();
+    return _estimate ??= estimateCycle(loggedPeriods(_b.periodDay, _b.symptom));
+  }
+
+  CycleEstimateResult? _estimate;
+
+  /// The Cycle layer needs the period tracker: switching the tool off puts the calendar back on All.
+  List<CalendarShow> get calendarLayers => [
+    for (final s in CalendarShow.values)
+      if (s != CalendarShow.cycle || periodToolOn) s,
+  ];
 
   Map<String, DayMark> _buildMarks() {
     final out = <String, DayMark>{};

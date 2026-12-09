@@ -17,3 +17,27 @@ Future<bool> browserShareText(String text, String title) async {
     return false;
   }
 }
+
+/// Saves [text] as a file through the browser's own download (a link to an in-memory Blob, clicked once and
+/// then released). Nothing is uploaded. False when the browser would not do it (the caller falls back).
+bool browserDownloadText(String text, String fileName, String mimeType) {
+  try {
+    final blob = globalContext
+        .getProperty<JSFunction>('Blob'.toJS)
+        .callAsConstructor<JSObject>(
+          <JSAny>[text.toJS].toJS,
+          JSObject()..setProperty('type'.toJS, mimeType.toJS),
+        );
+    final urls = globalContext.getProperty<JSObject>('URL'.toJS);
+    final url = urls.callMethod<JSString>('createObjectURL'.toJS, blob);
+    final document = globalContext.getProperty<JSObject>('document'.toJS);
+    final link = document.callMethod<JSObject>('createElement'.toJS, 'a'.toJS)
+      ..setProperty('href'.toJS, url)
+      ..setProperty('download'.toJS, fileName.toJS);
+    link.callMethod<JSAny?>('click'.toJS);
+    urls.callMethod<JSAny?>('revokeObjectURL'.toJS, url);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}

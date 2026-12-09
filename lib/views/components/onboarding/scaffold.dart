@@ -99,7 +99,7 @@ class FlowBackButton extends StatelessWidget {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go(Routes.welcome);
+              context.pushNamed(RouteNames.welcome);
             }
           },
       child: Container(

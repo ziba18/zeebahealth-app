@@ -24,8 +24,10 @@ Future<void> showAddSheet(
   // The sheet lives on the root navigator; the tiles act on the screen underneath once it has closed.
   final capture = context.read<CaptureBloc>();
   final router = GoRouter.of(context);
-  void record(RecordKind kind) => router.push(
-    '${Routes.recordDetail(kindInfo[kind]!.slug, 'new')}?from=${Uri.encodeQueryComponent(from)}',
+  void record(RecordKind kind) => router.pushNamed(
+    RouteNames.recordDetail,
+    pathParameters: {'kind': kindInfo[kind]!.slug, 'id': 'new'},
+    queryParameters: {'from': from},
   );
   // What she chose. It runs only once the sheet has gone: a sheet leaves with an animation and then removes the
   // top route, which would otherwise be the form the tile had just opened.

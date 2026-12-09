@@ -63,7 +63,8 @@ class ScreenLarge extends StatefulWidget {
   /// … or any widget under the title.
   final Widget? subtitleChild;
 
-  /// Top-left corner, above the title (the profile avatar on tab roots).
+  /// The profile avatar on tab roots. It sits on the title's own line, at the far end (9 Dec 2026: it used to
+  /// have a row to itself above the title, which the owner read as an empty gap).
   final Widget? left;
   final Widget? right;
   final ScreenBack? back;
@@ -141,20 +142,6 @@ class _ScreenLargeState extends State<ScreenLarge> {
                 ),
               ),
             ),
-          if (w.left != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: ZSpace.xs),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    w.left!,
-                    const Spacer(),
-                    if (w.right != null) w.right!,
-                  ],
-                ),
-              ),
-            ),
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(
@@ -181,9 +168,13 @@ class _ScreenLargeState extends State<ScreenLarge> {
                     ),
                   ),
                 ),
-                if (w.right != null && w.left == null) ...[
+                if (w.right != null) ...[
                   const SizedBox(width: ZSpace.xs),
                   w.right!,
+                ],
+                if (w.left != null) ...[
+                  const SizedBox(width: ZSpace.xs),
+                  w.left!,
                 ],
               ],
             ),
@@ -422,11 +413,9 @@ class HeaderAvatar extends StatelessWidget {
         onPressed: () {
           KitHaptics.selection();
           final from = _tabTitleFor(GoRouterState.of(context).uri.path);
-          context.go(
-            Uri(
-              path: Routes.profile,
-              queryParameters: {'from': from},
-            ).toString(),
+          context.pushNamed(
+            RouteNames.profile,
+            queryParameters: {'from': from},
           );
         },
         semanticsLabel: 'kit.avatar_label'.tr(),

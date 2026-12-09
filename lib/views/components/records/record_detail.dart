@@ -193,7 +193,10 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
             // The same link on every saved appointment, whatever she ticked: a fixed reading page, never chosen
             // by her data.
             PressableCard(
-              onPressed: () => context.go(Routes.learn('next-steps')),
+              onPressed: () => context.pushNamed(
+                RouteNames.learn,
+                pathParameters: {'page': 'next-steps'},
+              ),
               semanticsLabel: 'records.referrals'.tr(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

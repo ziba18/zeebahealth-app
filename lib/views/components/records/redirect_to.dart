@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 class RedirectTo extends StatefulWidget {
   const RedirectTo(this.to, {super.key});
+
+  /// A route NAME (RouteNames) that needs no parameters.
   final String to;
 
   @override
@@ -16,7 +18,7 @@ class _RedirectToState extends State<RedirectTo> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.go(widget.to);
+      if (mounted) context.pushNamed(widget.to);
     });
   }
 

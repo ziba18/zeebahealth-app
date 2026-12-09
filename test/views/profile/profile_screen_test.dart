@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/focus_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
@@ -207,6 +209,86 @@ void main() {
     expect(platform.cancelAll, 0);
   });
 
+  testWidgets(
+    'Export my records: each file is made on the phone and handed to the share sheet',
+    (tester) async {
+      // Tall enough that the Privacy group is on screen without scrolling.
+      setWindow(tester, 400, 2600);
+      final server = FakeServer(
+        rows: [
+          row(
+            's1',
+            RecordKind.symptom,
+            SymptomData(date: '2026-09-02', words: 'Sharp pain', worst: 8),
+          ),
+          row(
+            'p1',
+            RecordKind.periodDay,
+            PeriodDayData(date: '2026-09-01', status: 'started', flow: 'Heavy'),
+          ),
+          row(
+            'p2',
+            RecordKind.periodDay,
+            PeriodDayData(
+              date: '2026-09-02',
+              status: 'ongoing',
+              flow: 'Medium',
+            ),
+          ),
+        ],
+      );
+      final platform = FakePlatform();
+      await setUpProfileApp(tester, server, platform);
+      await pumpRouted(tester, '/profile');
+
+      await tester.tap(find.text('Export my records'));
+      await tester.pumpAndSettle();
+      // No treatments, appointments or history: that file says so and makes nothing.
+      expect(find.text('Nothing to export yet'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('export-care')));
+      await tester.pumpAndSettle();
+      expect(platform.csvs, isEmpty);
+
+      await tester.tap(find.byKey(const ValueKey('export-notes')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('export-periods')));
+      await tester.pumpAndSettle();
+      expect(platform.csvs, hasLength(2));
+
+      final (name, title, csv) = platform.csvs[0];
+      expect(
+        name,
+        matches(RegExp(r'^zeeba-health-records-\d{4}-\d{2}-\d{2}\.csv$')),
+      );
+      expect(title, 'Zeeba Health records');
+      expect(csv.trimRight().split('\r\n').skip(1), [
+        '2026-09-01,bleeding,,,,,,,,Period started,Heavy,',
+        '2026-09-02,bleeding,,,,,,,,Period,Medium,',
+        '2026-09-02,note,,8,,,,,,,,Sharp pain',
+      ]);
+      final (pName, pTitle, periods) = platform.csvs[1];
+      expect(pName, startsWith('zeeba-health-periods-'));
+      expect(pTitle, 'Zeeba Health periods');
+      expect(periods.trimRight().split('\r\n').skip(1), [
+        '2026-09-01,2026-09-02,2,"Heavy, Medium",,8',
+      ]);
+      // Made on the phone: the export asked nothing of the server.
+      expect(server.requests.where((r) => r.$2.contains('export')), isEmpty);
+
+      // A phone that cannot share says so and stays usable.
+      platform.csvFails = true;
+      await tester.tap(find.byKey(const ValueKey('export-notes')));
+      await tester.pumpAndSettle();
+      expect(find.text('Couldn’t make the file. Try again.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 8));
+
+      // The PDF is the report: the sheet closes and the Report tab opens.
+      await tester.tap(find.text('Report for my doctor (PDF)'));
+      await tester.pumpAndSettle();
+      expect(find.text('STUB doctor'), findsOneWidget);
+    },
+  );
+
   testWidgets('renders at 320 wide without overflow', (tester) async {
     setWindow(tester, 320, 2400);
     await setUpProfileApp(tester, FakeServer(), FakePlatform(canLock: true));
@@ -215,4 +297,29 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Delete your account?'), findsOneWidget);
   });
+
+  testWidgets(
+    'Settings → "What I keep a record of" changes her onboarding answer and saves it on the phone',
+    (tester) async {
+      final server = FakeServer();
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile');
+      expect(find.text('Not chosen yet'), findsOneWidget);
+      await tester.tap(find.text('What I keep a record of'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mood or anxiety'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Skin or hair'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('focus-save')));
+      // Saving writes to the phone's store: on the real clock (else tearDown hangs), then let the toast go.
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const ValueKey('focus-save')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      expect(locator<FocusBloc>().areas, ['mood', 'skin']);
+      expect(find.text('Mood or anxiety, Skin or hair'), findsOneWidget);
+    },
+  );
 }

@@ -1,10 +1,12 @@
 // Port of rn_legacy/app/(tabs)/profile/index.tsx (page state in blocs/profile_bloc.dart).
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/focus_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
 import '../../../blocs/profile_bloc.dart';
@@ -21,14 +23,14 @@ import '../../components/records/grouped_rows.dart';
 import '../../components/records/records_list.dart';
 import 'data_location.dart';
 
-/// Visible tab title (the `from` param HeaderAvatar passes) → the tab's route and shell branch index.
+/// Visible tab title (the `from` param HeaderAvatar passes) → the tab's route NAME and shell branch index.
 const _tabRoutes = <String, (String, int)>{
-  'Today': (Routes.today, 0),
-  'Evidence': (Routes.timeline, 1),
-  'Timeline': (Routes.timeline, 1),
-  'Records': (Routes.timeline, 1),
-  'Charts': (Routes.charts, 2),
-  'For my doctor': (Routes.doctor, 3),
+  'Today': (RouteNames.today, 0),
+  'Evidence': (RouteNames.timeline, 1),
+  'Timeline': (RouteNames.timeline, 1),
+  'Records': (RouteNames.timeline, 1),
+  'Charts': (RouteNames.charts, 2),
+  'For my doctor': (RouteNames.doctor, 3),
 };
 
 const _recordIcons = <RecordKind, IconName>{
@@ -43,7 +45,7 @@ void _goTab(BuildContext context, (String, int) tab) {
   if (shell != null) {
     shell.goBranch(tab.$2);
   } else {
-    context.go(tab.$1);
+    context.pushNamed(tab.$1);
   }
 }
 
@@ -82,8 +84,10 @@ class _ProfileViewState extends State<_ProfileView> {
   // tab's own stack), rather than always returning to the first tab.
   void _goBack() => _goTab(context, _tabRoutes[_from]!);
 
-  void _openList(RecordKind kind) =>
-      context.push(Routes.records(kindInfo[kind]!.slug));
+  void _openList(RecordKind kind) => context.pushNamed(
+    RouteNames.records,
+    pathParameters: {'kind': kindInfo[kind]!.slug},
+  );
 
   // Scrolls an in-page confirm card into view once it has laid out.
   void _scrollToCard(GlobalKey key) {
@@ -108,14 +112,14 @@ class _ProfileViewState extends State<_ProfileView> {
 
   Future<void> _signOut() async {
     await context.read<ProfileBloc>().signOut();
-    if (mounted) context.go(Routes.welcome);
+    if (mounted) context.pushNamed(RouteNames.welcome);
   }
 
   Future<void> _deleteAccount() async {
     final ok = await context.read<ProfileBloc>().deleteAccount();
     if (!mounted) return;
     if (ok) {
-      context.go(Routes.welcome);
+      context.pushNamed(RouteNames.welcome);
     } else if (!context.read<ProfileBloc>().deleting) {
       showToast('profile.delete_failed'.tr());
     }
@@ -221,6 +225,7 @@ class _ProfileViewState extends State<_ProfileView> {
                       ],
                     ),
                   ),
+                  const _ExportRow(),
                   GroupRow(
                     icon: 'file-text',
                     label: 'profile.privacy_policy'.tr(),
@@ -314,6 +319,11 @@ class _ProfileViewState extends State<_ProfileView> {
           textAlign: TextAlign.center,
         ),
 
+        // Development builds only (never in a release build): walk the first-run flow again.
+        if (kDebugMode) ...[
+          const SizedBox(height: ZSpace.xl),
+          const _ReplayOnboarding(),
+        ],
         if (preview) ...[
           const SizedBox(height: ZSpace.xl),
           const _SampleDataButton(),
@@ -337,7 +347,7 @@ class _MeCard extends StatelessWidget {
     final who =
         '${name.isNotEmpty ? name : 'profile.your_details'.tr()}${hasEmail ? ', $email' : ''}';
     return PressScale(
-      onPressed: () => context.push(Routes.editProfile),
+      onPressed: () => context.pushNamed(RouteNames.editProfile),
       haptic: PressHaptic.selection,
       to: 0.98,
       semanticsLabel: 'profile.me_a11y'.tr(namedArgs: {'who': who}),
@@ -427,11 +437,12 @@ class _SettingsGroup extends StatelessWidget {
     }
     return Group(
       children: [
+        const _FocusRow(),
         GroupRow(
           icon: 'bell',
           label: 'profile.reminders'.tr(),
           value: reminderLabel,
-          onPressed: () => context.push(Routes.settings),
+          onPressed: () => context.pushNamed(RouteNames.settings),
           semanticsLabel: reminderOn
               ? 'profile.reminders_a11y_on'.tr(
                   namedArgs: {'time': reminderLabel},
@@ -451,7 +462,7 @@ class _SettingsGroup extends StatelessWidget {
             icon: 'users',
             label: 'profile.friends'.tr(),
             detail: 'profile.friends_detail'.tr(),
-            onPressed: () => context.push(Routes.friends),
+            onPressed: () => context.pushNamed(RouteNames.friends),
           ),
         // Light, dark, or whatever the phone is set to. One tap moves to the next.
         ValueListenableBuilder<AppearanceMode>(
@@ -493,7 +504,7 @@ class _PlusRow extends StatelessWidget {
       icon: 'star',
       label: 'plus.row'.tr(),
       value: (isPlus ? 'plus.row_plus' : 'plus.row_free').tr(),
-      onPressed: () => context.push(Routes.plus),
+      onPressed: () => context.pushNamed(RouteNames.plus),
     );
   }
 }
@@ -515,7 +526,7 @@ class _ToolsGroup extends StatelessWidget {
           value: reminders > 0
               ? 'reminders.row_count'.tr(namedArgs: {'n': '$reminders'})
               : null,
-          onPressed: () => context.push(Routes.reminders),
+          onPressed: () => context.pushNamed(RouteNames.reminders),
         ),
         GroupRow(
           icon: 'droplet',
@@ -525,11 +536,9 @@ class _ToolsGroup extends StatelessWidget {
               : 'profile.period_off_detail'.tr(),
           value: on ? 'profile.on'.tr() : 'profile.off'.tr(),
           // The tracker lives under Evidence; its back button names Profile (a route value, not display text).
-          onPressed: () => context.go(
-            Uri(
-              path: Routes.periodTracker,
-              queryParameters: {'from': 'Profile'},
-            ).toString(),
+          onPressed: () => context.pushNamed(
+            RouteNames.periodTracker,
+            queryParameters: {'from': 'Profile'},
           ),
         ),
         // Designs her record unlocks as it grows (the count of days and the brand only, never what she recorded).
@@ -537,7 +546,7 @@ class _ToolsGroup extends StatelessWidget {
           icon: 'image',
           label: 'guide.pictures_title'.tr(),
           detail: 'guide.pictures_detail'.tr(),
-          onPressed: () => context.push(Routes.pictures),
+          onPressed: () => context.pushNamed(RouteNames.pictures),
         ),
       ],
     );
@@ -609,6 +618,190 @@ class _DeleteCard extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Settings → "What I keep a record of" (9 Dec 2026): the answer she gave in onboarding ("What would you like
+/// to keep a record of?"), changeable here without running onboarding again. Same store as onboarding
+/// (FocusBloc: kept on this phone, puts her topics first on Today). Her name and date of birth are under her
+/// card at the top; "Do you have periods?" is Tools → Period tracker; the daily reminder is the next row.
+class _FocusRow extends StatelessWidget {
+  const _FocusRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final areas = context.select((FocusBloc b) => b.areas);
+    final chosen = [
+      for (final a in focusAreas)
+        if (areas.contains(a.value)) a.label,
+    ];
+    return GroupRow(
+      icon: 'heart',
+      label: 'profile.focus'.tr(),
+      detail: chosen.isEmpty ? 'profile.focus_none'.tr() : chosen.join(', '),
+      onPressed: () => _open(context),
+    );
+  }
+
+  void _open(BuildContext context) {
+    final focus = context.read<FocusBloc>();
+    var picked = List<String>.of(focus.areas);
+    showZSheet(
+      context,
+      title: 'profile.focus'.tr(),
+      builder: (sheetContext, close) => StatefulBuilder(
+        builder: (_, setState) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Txt('profile.focus_lede'.tr(), variant: TxtVariant.secondary),
+            const SizedBox(height: ZSpace.md),
+            ChipGroup.multi(
+              semanticsLabel: 'profile.focus'.tr(),
+              options: [
+                for (final a in focusAreas) ChipOption(a.value, label: a.label),
+              ],
+              values: picked,
+              exclusive: const [],
+              onChanged: (v) => setState(() => picked = v),
+            ),
+            const SizedBox(height: ZSpace.xl),
+            Button(
+              key: const ValueKey('focus-save'),
+              label: 'profile.focus_save'.tr(),
+              icon: 'check',
+              onPressed: () {
+                // In the order of the list, as onboarding saves them.
+                focus.set([
+                  for (final a in focusAreas)
+                    if (picked.contains(a.value)) a.value,
+                ]);
+                close();
+                showToast('profile.focus_saved'.tr());
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Privacy → "Export my records" (9 Dec 2026): a sheet with her three files (notes and bleeding, periods, care
+/// records) and the way to the PDF report. Each file is made on the phone; the share sheet (or the browser's
+/// download) is the only way it leaves. A file with nothing in it says so and does nothing.
+class _ExportRow extends StatelessWidget {
+  const _ExportRow();
+
+  @override
+  Widget build(BuildContext context) => GroupRow(
+    icon: 'list',
+    label: 'profile.export'.tr(),
+    detail: 'profile.export_detail'.tr(),
+    onPressed: () => _open(context),
+  );
+
+  void _open(BuildContext context) {
+    final bloc = context.read<ProfileBloc>();
+    final router = GoRouter.of(context);
+    var toReport = false;
+    showZSheet(
+      context,
+      title: 'profile.export'.tr(),
+      builder: (sheetContext, close) => ListenableBuilder(
+        listenable: bloc,
+        builder: (_, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Txt('profile.export_lede'.tr(), variant: TxtVariant.secondary),
+            const SizedBox(height: ZSpace.md),
+            Group(
+              children: [
+                for (final f in CsvFile.values)
+                  GroupRow(
+                    key: ValueKey('export-${f.name}'),
+                    icon: switch (f) {
+                      CsvFile.notes => 'pen-line',
+                      CsvFile.periods => 'droplet',
+                      CsvFile.care => 'stethoscope',
+                    },
+                    label: 'profile.export_${f.name}'.tr(),
+                    detail: bloc.exporting == f
+                        ? 'profile.export_making'.tr()
+                        : bloc.exportRows(f) == 0
+                        ? 'profile.export_none'.tr()
+                        : 'profile.export_${f.name}_detail'.tr(),
+                    chevron: false,
+                    onPressed: () async {
+                      if (bloc.exportRows(f) == 0) return;
+                      final done = await bloc.exportCsv(
+                        f,
+                        'profile.export_${f.name}_title'.tr(),
+                      );
+                      if (done == null) {
+                        showToast('profile.export_failed'.tr(), notice: true);
+                      } else if (done == CsvExport.copied) {
+                        showToast('profile.export_copied'.tr());
+                      }
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: ZSpace.md),
+            Group(
+              children: [
+                GroupRow(
+                  icon: 'file-text',
+                  label: 'profile.export_pdf'.tr(),
+                  detail: 'profile.export_pdf_detail'.tr(),
+                  onPressed: () {
+                    toReport = true;
+                    close();
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      // The sheet leaves with an animation and then removes the top route: go only once it has gone.
+    ).then((_) {
+      if (toReport) router.pushNamed(RouteNames.doctor);
+    });
+  }
+}
+
+/// Development builds only: see the first-run flow again while signed in. "From the welcome screen" shows
+/// welcome → intro → sign-up (do not submit that form: it would make a real account); "From the first
+/// question" walks name → what to record → last period → reminders → ready, and those steps SAVE what is
+/// entered to the signed-in account, as they do for a new user (name, the default cycle lengths, a period
+/// day if a date is given, the reminder time).
+class _ReplayOnboarding extends StatelessWidget {
+  const _ReplayOnboarding();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Txt(
+        'profile.dev_onboarding'.tr(),
+        variant: TxtVariant.caption,
+        textAlign: TextAlign.center,
+      ),
+      Button(
+        key: const ValueKey('dev-onboarding-welcome'),
+        label: 'profile.dev_onboarding_welcome'.tr(),
+        variant: ButtonVariant.text,
+        onPressed: () => context.pushNamed(RouteNames.welcome),
+      ),
+      Button(
+        key: const ValueKey('dev-onboarding-questions'),
+        label: 'profile.dev_onboarding_questions'.tr(),
+        variant: ButtonVariant.text,
+        onPressed: () => context.pushNamed(RouteNames.onboardingName),
+      ),
+    ],
+  );
 }
 
 /// Design preview only: clear / restore Sam's sample data.

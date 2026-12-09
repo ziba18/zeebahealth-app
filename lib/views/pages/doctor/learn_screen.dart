@@ -35,7 +35,7 @@ class _LearnScreenState extends State<LearnScreen> {
     // Unknown page: back to the tab (RN <Redirect>). After the frame: navigating during build is not allowed.
     if (learnPage(widget.page) == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) GoRouter.maybeOf(context)?.go(Routes.doctor);
+        if (mounted) GoRouter.maybeOf(context)?.pushNamed(RouteNames.doctor);
       });
     }
   }

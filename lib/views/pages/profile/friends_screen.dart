@@ -20,7 +20,7 @@ class FriendsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!friendsEnabled) return const RedirectTo(Routes.profile);
+    if (!friendsEnabled) return const RedirectTo(RouteNames.profile);
     return ChangeNotifierProvider(
       create: (_) => locator<FriendsBloc>(),
       child: const _FriendsView(),

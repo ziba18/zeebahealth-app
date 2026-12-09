@@ -12,35 +12,62 @@ import 'package:go_router/go_router.dart';
 
 import '../../../router/routes.dart';
 
-String _q(String from) => 'from=${Uri.encodeComponent(from)}';
+Map<String, String> _q(String from) => {'from': from};
 
-String entryHref(String id, {String from = 'Records'}) =>
-    '${Routes.entry(id)}?${_q(from)}';
+void openEntry(BuildContext context, String id, {String from = 'Records'}) =>
+    context.pushNamed(
+      RouteNames.entry,
+      pathParameters: {'id': id},
+      queryParameters: _q(from),
+    );
 
-String bleedingHref(String date, {String from = 'Records'}) =>
-    '${Routes.bleedingDay(date)}?${_q(from)}';
+void openBleedingDay(
+  BuildContext context,
+  String date, {
+  String from = 'Records',
+}) => context.pushNamed(
+  RouteNames.bleedingDay,
+  pathParameters: {'date': date},
+  queryParameters: _q(from),
+);
 
-/// The period tracker tool (opened from Profile and from the Evidence calendar).
-String periodTrackerHref({String from = 'Records'}) =>
-    '${Routes.periodTracker}?${_q(from)}';
+/// The period tracker tool (opened from Profile, Today and the Evidence calendar).
+void openPeriodTracker(BuildContext context, {String from = 'Records'}) =>
+    context.pushNamed(RouteNames.periodTracker, queryParameters: _q(from));
 
 /// A run of consecutive bleeding days (List card) → the list of those days.
-String periodHref(String start, {String from = 'Records'}) =>
-    '${Routes.period(start)}?${_q(from)}';
+void openPeriod(
+  BuildContext context,
+  String start, {
+  String from = 'Records',
+}) => context.pushNamed(
+  RouteNames.period,
+  pathParameters: {'start': start},
+  queryParameters: _q(from),
+);
 
 /// 'appointments' | 'medicines'.
-String recordHref(String kind, String id, {String from = 'Records'}) =>
-    '${Routes.timelineRecord(kind, id)}?${_q(from)}';
+void openRecord(
+  BuildContext context,
+  String kind,
+  String id, {
+  String from = 'Records',
+}) => context.pushNamed(
+  RouteNames.timelineRecord,
+  pathParameters: {'kind': kind, 'id': id},
+  queryParameters: _q(from),
+);
 
 /// Tab root for a `from` label, used when there is no history to go back to.
+/// Screen title → the NAME of that tab's root route.
 const _roots = <String, String>{
-  'Today': Routes.today,
-  'Timeline': Routes.timeline,
-  'For my doctor': Routes.doctor,
-  'Evidence': Routes.timeline,
-  'Records': Routes.timeline,
-  'Charts': Routes.charts,
-  'Profile': Routes.profile,
+  'Today': RouteNames.today,
+  'Timeline': RouteNames.timeline,
+  'For my doctor': RouteNames.doctor,
+  'Evidence': RouteNames.timeline,
+  'Records': RouteNames.timeline,
+  'Charts': RouteNames.charts,
+  'Profile': RouteNames.profile,
 };
 
 const _knownLabels = {
@@ -92,12 +119,15 @@ String fromLabelOf(BuildContext context) {
 /// - Otherwise pop when there is history, else the Timeline list.
 void goBack(BuildContext context, String from) {
   final root = _roots[from];
-  if (root != null && from != 'Timeline' && from != 'Evidence' && from != 'Records') {
-    context.go(root);
+  if (root != null &&
+      from != 'Timeline' &&
+      from != 'Evidence' &&
+      from != 'Records') {
+    context.pushNamed(root);
   } else if (context.canPop()) {
     context.pop();
   } else {
-    context.go(Routes.timeline);
+    context.pushNamed(RouteNames.timeline);
   }
 }
 

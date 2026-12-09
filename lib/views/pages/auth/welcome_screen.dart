@@ -46,13 +46,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             children: [
               FlowButton(
                 label: 'auth.get_started'.tr(),
-                onPressed: () => context.push(Routes.intro),
+                onPressed: () => context.pushNamed(RouteNames.intro),
               ),
               const SizedBox(height: ZSpace.xxs),
               FlowButton(
                 label: 'auth.have_account'.tr(),
                 variant: ButtonVariant.text,
-                onPressed: () => context.push(Routes.login),
+                onPressed: () => context.pushNamed(RouteNames.login),
               ),
             ],
           ),

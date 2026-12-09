@@ -4,6 +4,8 @@
 // (printing). Web: the browser's print dialog for the document only (it can "Save as PDF"), as the RN web
 // build did; no file is written.
 
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:printing/printing.dart';
@@ -18,10 +20,54 @@ import 'web_share.dart';
 String? _lastPdfPath;
 
 Future<void> deleteLastSharedPdf() async {
-  final path = _lastPdfPath;
+  final paths = [_lastPdfPath, _lastCsvPath];
   _lastPdfPath = null;
-  if (path == null || kIsWeb) return;
-  await deleteFileQuietly(path);
+  _lastCsvPath = null;
+  if (kIsWeb) return;
+  for (final path in paths) {
+    if (path != null) await deleteFileQuietly(path);
+  }
+}
+
+// The CSV of her notes is kept and removed the same way as the PDF (see above).
+String? _lastCsvPath;
+
+/// Her records as a CSV file, through the share sheet (Save to Files, email to herself…). Nothing is sent
+/// anywhere unless she picks where. Web: the browser downloads the file; if it will not, the text goes to the
+/// browser's share, else to the clipboard (resolves `copied`). Throws on failure.
+Future<TextShareResult> shareRecordsCsv(
+  String csv,
+  String fileName,
+  String title, {
+  Rect? sharePositionOrigin,
+}) async {
+  if (kIsWeb) {
+    // The byte-order mark again, so a spreadsheet reads the download as UTF-8.
+    if (browserDownloadText('\uFEFF$csv', fileName, 'text/csv;charset=utf-8')) {
+      return TextShareResult.shared;
+    }
+    return shareSummaryText(csv, title);
+  }
+  final old = _lastCsvPath;
+  _lastCsvPath = null;
+  if (old != null) await deleteFileQuietly(old);
+  // A byte-order mark, so a spreadsheet reads her words as UTF-8 (’ and £ would otherwise come out wrong).
+  final bytes = Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(csv)]);
+  final path = await writeTempFile(bytes, fileName);
+  if (path == null) throw StateError('csv unavailable');
+  _lastCsvPath = path;
+  final res = await SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(path, mimeType: 'text/csv', name: fileName)],
+      title: title,
+      subject: title,
+      sharePositionOrigin: sharePositionOrigin,
+    ),
+  );
+  if (res.status == ShareResultStatus.unavailable) {
+    throw StateError('sharing unavailable');
+  }
+  return TextShareResult.shared;
 }
 
 /// Saves the PDF and opens the share sheet. [onReady] fires once the file exists (success haptic + toast),

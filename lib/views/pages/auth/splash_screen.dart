@@ -63,8 +63,10 @@ class _SplashScreenState extends State<SplashScreen>
     final u = context.read<UserBloc>();
     if (!u.isInitialized) return;
     _left = true;
-    context.go(
-      u.session != null ? routeForSignIn(u.profile, u.user) : Routes.welcome,
+    context.pushNamed(
+      u.session != null
+          ? routeForSignIn(u.profile, u.user)
+          : RouteNames.welcome,
     );
   }
 

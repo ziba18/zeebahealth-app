@@ -13,6 +13,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/timeline_bloc.dart';
+import '../../components/period/period_tracker.dart' show EstimateSwatch;
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
@@ -44,15 +45,15 @@ class TimelineScreen extends StatelessWidget {
 void openTimelineItem(BuildContext context, ListItem item) {
   switch (item) {
     case SymptomItem(:final rec):
-      context.push(entryHref(rec.id));
+      openEntry(context, rec.id);
     case BleedingItem(:final rec):
-      context.push(bleedingHref(rec.data.date));
+      openBleedingDay(context, rec.data.date);
     case BleedingRunItem(:final start):
-      context.push(periodHref(start));
+      openPeriod(context, start);
     case AppointmentItem(:final rec):
-      context.push(recordHref('appointments', rec.id));
+      openRecord(context, 'appointments', rec.id);
     case MedicineItem(:final rec):
-      context.push(recordHref('medicines', rec.id));
+      openRecord(context, 'medicines', rec.id);
   }
 }
 
@@ -108,9 +109,10 @@ class _TimelineViewState extends State<_TimelineView> {
         child: SegmentedControl<TimelineMode>(
           semanticsLabel: 'timeline.view_label'.tr(),
           options: [
+            // One family of names, smallest span first (9 Dec 2026): Day · Month · All · Summary.
             SegmentOption(TimelineMode.day, 'timeline.mode_day'.tr()),
-            SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
             SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
+            SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
             SegmentOption(TimelineMode.patterns, 'timeline.mode_overview'.tr()),
           ],
           value: mode,
@@ -210,7 +212,7 @@ class NothingYet extends StatelessWidget {
           child: Button(
             label: 'timeline.go_today'.tr(),
             icon: 'sun',
-            onPressed: () => context.go(Routes.today),
+            onPressed: () => context.pushNamed(RouteNames.today),
           ),
         ),
       ],
@@ -446,7 +448,8 @@ class _MonthView extends StatelessWidget {
     final toolOn = context.select((TimelineBloc b) => b.periodToolOn);
     final y = context.select((TimelineBloc b) => b.monthYear);
     final m0 = context.select((TimelineBloc b) => b.month0);
-    final marks = context.select((TimelineBloc b) => b.marks);
+    final marks = context.select((TimelineBloc b) => b.shownMarks);
+    final show = context.select((TimelineBloc b) => b.calendarShow);
     final counts = context.select((TimelineBloc b) => b.monthCounts);
     final summary = [
       if (counts.noteDays > 0)
@@ -485,13 +488,29 @@ class _MonthView extends StatelessWidget {
                     variant: ButtonVariant.secondary,
                     icon: 'calendar',
                     label: 'timeline.period_tracker'.tr(),
-                    onPressed: () => context.push(periodTrackerHref()),
+                    onPressed: () => openPeriodTracker(context),
                   ),
                 ),
               ],
             ],
           ),
           const SizedBox(height: ZSpace.lg),
+          ChipGroup.single(
+            semanticsLabel: 'timeline.cal_show'.tr(),
+            scroll: true,
+            bleed: true,
+            options: [
+              for (final s in bloc.calendarLayers)
+                ChipOption(s.name, label: 'timeline.cal_show_${s.name}'.tr()),
+            ],
+            value: show.name,
+            onChanged: (v) {
+              if (v != null) {
+                bloc.setCalendarShow(CalendarShow.values.byName(v));
+              }
+            },
+          ),
+          const SizedBox(height: ZSpace.md),
           MonthCalendar(
             year: y,
             month0: m0,
@@ -503,6 +522,10 @@ class _MonthView extends StatelessWidget {
           if (summary.isNotEmpty) ...[
             const SizedBox(height: ZSpace.lg),
             Txt(summary, variant: TxtVariant.secondary, color: ZColors.ink2),
+          ],
+          if (show == CalendarShow.cycle) ...[
+            const SizedBox(height: ZSpace.lg),
+            const _CycleKey(),
           ],
           const SizedBox(height: ZSpace.lg),
           // The key is drawn with the calendar's own colours.
@@ -516,7 +539,7 @@ class _MonthView extends StatelessWidget {
                 Row(
                   children: [
                     for (final v in const [2, 5, 7, 10]) ...[
-                      _Swatch(color: severityColor(v).bg),
+                      _Swatch(color: painColor(v)),
                       const SizedBox(width: 3),
                     ],
                     const SizedBox(width: ZSpace.xs - 3),
@@ -570,6 +593,59 @@ class _MonthView extends StatelessWidget {
   }
 }
 
+/// The Cycle layer's key: the four textbook phases in their colours, then what the bars are and are not, in the
+/// cycle ring's own words. Read as one sentence by a screen reader.
+class _CycleKey extends StatelessWidget {
+  const _CycleKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final names = {
+      for (final id in CyclePhaseColors.ids) id: 'period.phase_$id'.tr(),
+    };
+    final estimated =
+        context.select((TimelineBloc b) => b.cycleEstimate.estimate) != null;
+    final caveat = [
+      'timeline.cycle_key'.tr(),
+      if (estimated) 'timeline.cycle_key_est'.tr(),
+      'period.ring_caveat'.tr(),
+    ].join(' ');
+    return Semantics(
+      label: '${names.values.join(', ')}. $caveat',
+      excludeSemantics: true,
+      container: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: ZSpace.lg,
+            runSpacing: ZSpace.xs,
+            children: [
+              for (final id in CyclePhaseColors.ids)
+                _KeyItem(
+                  swatch: _Swatch(color: CyclePhaseColors.of(id), width: 22),
+                  label: names[id]!,
+                ),
+              if (estimated) ...[
+                _KeyItem(
+                  swatch: const EstimateSwatch(DayEstimate.period),
+                  label: 'timeline.key_est_period'.tr(),
+                ),
+                _KeyItem(
+                  swatch: const EstimateSwatch(DayEstimate.ovulation),
+                  label: 'timeline.key_est_ovulation'.tr(),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: ZSpace.xs),
+          Txt(caveat, variant: TxtVariant.caption, color: ZColors.ink2),
+        ],
+      ),
+    );
+  }
+}
+
 class _Swatch extends StatelessWidget {
   const _Swatch({this.color, this.width = 16, this.outline = false});
   final Color? color;
@@ -599,7 +675,10 @@ class _KeyItem extends StatelessWidget {
     children: [
       swatch,
       const SizedBox(width: ZSpace.xs),
-      Txt(label, variant: TxtVariant.caption, color: ZColors.ink2),
+      // Flexible: a long label wraps on a narrow phone instead of running past the edge.
+      Flexible(
+        child: Txt(label, variant: TxtVariant.caption, color: ZColors.ink2),
+      ),
     ],
   );
 }

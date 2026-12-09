@@ -92,12 +92,12 @@ class _ConsentView extends StatelessWidget {
 
   Future<void> _accept(BuildContext context) async {
     final route = await context.read<ConsentBloc>().accept();
-    if (route != null && context.mounted) context.go(route);
+    if (route != null && context.mounted) context.pushNamed(route);
   }
 
   Future<void> _decline(BuildContext context) async {
     await context.read<ConsentBloc>().decline();
-    if (context.mounted) context.go(Routes.welcome);
+    if (context.mounted) context.pushNamed(RouteNames.welcome);
   }
 
   @override

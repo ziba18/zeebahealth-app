@@ -119,7 +119,7 @@ class _CodeStep extends StatelessWidget {
 
   Future<void> _finish(BuildContext context) async {
     final route = await context.read<ForgotPasswordBloc>().finish();
-    if (route != null && context.mounted) context.go(route);
+    if (route != null && context.mounted) context.pushNamed(route);
   }
 
   @override

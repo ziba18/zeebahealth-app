@@ -106,7 +106,7 @@ class _SocialAuthView extends StatelessWidget {
         namedArgs: {'provider': _name(p), 'message': m},
       ),
     );
-    if (route != null && context.mounted) context.go(route);
+    if (route != null && context.mounted) context.pushNamed(route);
   }
 
   Widget _button({

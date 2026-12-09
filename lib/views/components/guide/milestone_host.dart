@@ -118,7 +118,7 @@ class _MilestoneHostState extends State<MilestoneHost>
     setState(() => _showing = null);
     _bloc.setShowing(false);
     unawaited(_bloc.markSeen(id));
-    if (openReport) _router?.go(Routes.doctor);
+    if (openReport) _router?.pushNamed(RouteNames.doctor);
   }
 
   @override

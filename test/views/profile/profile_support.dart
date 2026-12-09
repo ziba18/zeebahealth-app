@@ -8,6 +8,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/profile_platform.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
+import 'package:zeebahealth/router/go_router.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/utils/main_providers.dart';
@@ -44,6 +45,16 @@ class FakePlatform extends ProfilePlatform {
   Future<void> cancelAllScheduledNotifications() async => cancelAll++;
   @override
   Future<void> openUrl(String url) async => opened.add(url);
+
+  /// (file name, title, csv) for each export; [csvFails] makes the next one throw.
+  final csvs = <(String, String, String)>[];
+  bool csvFails = false;
+  @override
+  Future<bool> shareCsv(String csv, String fileName, String title) async {
+    if (csvFails) throw StateError('no share sheet');
+    csvs.add((fileName, title, csv));
+    return false;
+  }
 }
 
 /// The scripted server. Records are kept in [rows] and change with POST / PUT / DELETE.
@@ -133,22 +144,33 @@ Future<void> setUpProfileApp(
 
 Widget _stub(String name) => Center(child: Text('STUB $name'));
 
-GoRouter testRouter(String initial) => GoRouter(
+GoRouter testRouter(String initial) => AppRouter(
   initialLocation: initial,
   routes: [
-    GoRoute(path: Routes.welcome, builder: (_, _) => _stub('welcome')),
-    GoRoute(path: Routes.today, builder: (_, _) => _stub('today')),
+    GoRoute(
+      path: Routes.welcome,
+      name: RouteNames.welcome,
+      builder: (_, _) => _stub('welcome'),
+    ),
+    GoRoute(
+      path: Routes.today,
+      name: RouteNames.today,
+      builder: (_, _) => _stub('today'),
+    ),
     GoRoute(
       path: Routes.timeline,
+      name: RouteNames.timeline,
       builder: (_, _) => _stub('timeline'),
       routes: [
         GoRoute(
           path: 'period-tracker',
+          name: RouteNames.periodTracker,
           builder: (_, s) =>
               _stub('tracker from ${s.uri.queryParameters['from']}'),
         ),
         GoRoute(
           path: 'record/:kind/:id',
+          name: RouteNames.timelineRecord,
           builder: (_, s) => TimelineRecordScreen(
             kind: s.pathParameters['kind']!,
             id: s.pathParameters['id']!,
@@ -156,27 +178,44 @@ GoRouter testRouter(String initial) => GoRouter(
         ),
       ],
     ),
-    GoRoute(path: Routes.doctor, builder: (_, _) => _stub('doctor')),
+    GoRoute(
+      path: Routes.doctor,
+      name: RouteNames.doctor,
+      builder: (_, _) => _stub('doctor'),
+    ),
     GoRoute(
       path: '/doctor/learn/:page',
+      name: RouteNames.learn,
       builder: (_, s) => _stub('learn ${s.pathParameters['page']}'),
     ),
     GoRoute(
       path: Routes.profile,
+      name: RouteNames.profile,
       builder: (_, _) => const ProfileScreen(),
       routes: [
         GoRoute(
           path: 'edit-profile',
+          name: RouteNames.editProfile,
           builder: (_, _) => const EditProfileScreen(),
         ),
-        GoRoute(path: 'friends', builder: (_, _) => const FriendsScreen()),
-        GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+        GoRoute(
+          path: 'friends',
+          name: RouteNames.friends,
+          builder: (_, _) => const FriendsScreen(),
+        ),
+        GoRoute(
+          path: 'settings',
+          name: RouteNames.settings,
+          builder: (_, _) => const SettingsScreen(),
+        ),
         GoRoute(
           path: 'records/:kind',
+          name: RouteNames.records,
           builder: (_, s) => RecordsListScreen(kind: s.pathParameters['kind']!),
           routes: [
             GoRoute(
               path: ':id',
+              name: RouteNames.recordDetail,
               builder: (_, s) => RecordDetailScreen(
                 kind: s.pathParameters['kind']!,
                 id: s.pathParameters['id']!,

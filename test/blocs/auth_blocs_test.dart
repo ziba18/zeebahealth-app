@@ -59,29 +59,29 @@ void main() {
     test('maps every step to its route, in the RN order', () {
       expect(
         routeForSignIn(null, const AuthUser({'verification_required': true})),
-        Routes.verifyEmail,
+        RouteNames.verifyEmail,
       );
       expect(
         routeForSignIn(null, const AuthUser({'health_consent_version': 'old'})),
-        Routes.consent,
+        RouteNames.consent,
       );
       expect(
         routeForSignIn(const Profile(_profile), const AuthUser(_me)),
-        Routes.today,
+        RouteNames.today,
       );
       expect(
         routeForSignIn(
           const Profile({'display_name': 'a1b2'}),
           const AuthUser(_me),
         ),
-        Routes.onboardingName,
+        RouteNames.onboardingName,
       );
       expect(
         routeForSignIn(
           const Profile({'display_name': 'Sam'}),
           const AuthUser(_me),
         ),
-        Routes.onboardingBasics,
+        RouteNames.onboardingBasics,
       );
     });
   });
@@ -118,7 +118,7 @@ void main() {
         expect(b.error, 'auth.login_failed');
 
         reply = const Reply(200, _tokens);
-        expect(await b.submit(), Routes.today);
+        expect(await b.submit(), RouteNames.today);
         expect(log.lastWhere((r) => r.path == '/auth/login').body, {
           'email': 'sam@example.com',
           'password': 'password1',
@@ -256,7 +256,7 @@ void main() {
     );
     expect(
       await ok.signIn(SocialProvider.apple, previewNote: note, failed: failed),
-      Routes.today,
+      RouteNames.today,
     );
   });
 

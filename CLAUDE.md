@@ -1,5 +1,26 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-09): cycle estimates are allowed (Flutter app, uncommitted on `new-version`)
+The developer (Amirhassan) said in chat on 9 Dec 2026 that the owner "approved all changes", in answer to the
+question whether she had approved predictions and the new health fields. This is her approval as relayed by him:
+she has not been shown the screens. It replaces "still no personal predictions" in the 26 Nov entry below.
+- **Built that day:** an estimate of the next period (a range) and of the ovulation window on the period tracker,
+  dashed/hollow marks for estimated days on the tracker calendar and the Records calendar's Cycle layer, and one
+  line on Today while the tracker is on. Logic: `packages/zeeba_shared/lib/src/domain/period/cycle_estimate.dart`.
+- **Rules that hold for estimates:** made only from cycles she logged (at least two, the last six); with fewer,
+  no dates at all and the screen says how many more periods to log. Always a range or "around", always the word
+  "estimated", always drawn dashed or hollow (solid = logged). Still never "fertile window", never "you are
+  ovulating", never "regular / irregular", and the "don't use it to plan or avoid pregnancy" line stays: a fertile
+  window or contraception/conception claim is what MHRA guidance treats as a medical device.
+- **Also built that day:** a colour per textbook phase (`CyclePhaseColors` in `lib/styles/tokens.dart`), calendar
+  layers (All, Bleeding, Pain, Notes, Cycle), two cycle-history charts, and Profile → Privacy → "Export my
+  records" (three CSV files made on the phone, plus the way to the PDF).
+- **Not built yet:** mood / energy / sleep scores, height, weight, health status, contraception. Approved in the
+  same message, but they are new kinds of health data: consent wording, privacy page, DPIA and `CONSENT_VERSION`
+  go in the same change, and the privacy page must be live before a build that collects them ships.
+- **Owner to check:** the App Store purpose text (4 Nov) says "never a cycle/fertility predictor"; the listing
+  must match the app before submission.
+
 ## NEWEST (2026-11-29): say "health", not "women's health" (owner)
 Owner: "I want to keep the naming: health instead of women health. It doesn't mean I'm excluding women but just to
 fit in a broader spectrum." In the name, taglines, README, store text and general descriptions write "health".

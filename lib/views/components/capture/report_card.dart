@@ -149,7 +149,7 @@ class _ReportCardState extends State<ReportCard> {
               label: 'today.open_report'.tr(),
               icon: 'file-text',
               variant: ButtonVariant.secondary,
-              onPressed: () => context.go(Routes.doctor),
+              onPressed: () => context.pushNamed(RouteNames.doctor),
             ),
           ),
           if (next == null) ...[

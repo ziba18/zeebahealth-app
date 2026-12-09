@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
+import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/save_moment_bloc.dart';
@@ -30,6 +31,36 @@ void main() {
   }
 
   testWidgets(
+    'the next period shows as an estimate while the period tracker is on, and not at all when it is off',
+    (tester) async {
+      reduceMotion(tester);
+      tester.view.physicalSize = const Size(400 * 3, 900 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => setUpTestApp(preview: true));
+      await tester.runAsync(() => locator<RecordsBloc>().load('preview-sam'));
+      await tester.runAsync(() async {
+        locator<MilestonesBloc>();
+        locator<TourBloc>();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await pumpInApp(tester, const TodayScreen());
+      // Seed: three even 28-day cycles, last start 18 Sep.
+      expect(
+        find.text('Next period, estimated: around Fri 16 Oct'),
+        findsOneWidget,
+      );
+
+      await tester.runAsync(() async {
+        locator<PeriodToolBloc>().set(false);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Next period'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'renders with the preview seed: greeting, check-in, record strip and report card',
     (tester) async {
       reduceMotion(tester);
@@ -47,7 +78,8 @@ void main() {
       await pumpInApp(tester, const TodayScreen());
 
       expect(find.text('Today'), findsWidgets);
-      expect(find.text(longDate(todayKey())), findsOneWidget);
+      // No date line under the title (removed 9 Dec 2026 to keep the header small).
+      expect(find.text(longDate(todayKey())), findsNothing);
       expect(find.text('Record'.toUpperCase()), findsOneWidget);
       expect(find.text('Prove'.toUpperCase()), findsOneWidget);
       expect(find.text('Reach'.toUpperCase()), findsOneWidget);
@@ -59,15 +91,11 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Bleeding stays on Today for everyone (the topic chip), and is one of the three charts.
-      expect(find.text('Bleeding'), findsNWidgets(2));
-      // Her charts are on the main screen: pain by week first, the other two one tap away.
-      expect(find.text('Your last 4 weeks'), findsOneWidget);
-      expect(find.text('STRONGEST PAIN EACH WEEK'), findsOneWidget);
-      await tester.tap(find.text('Pain levels'));
-      await tester.pumpAndSettle();
-      expect(find.text('DAYS BY PAIN NUMBER'), findsOneWidget);
-      expect(find.text('STRONGEST PAIN EACH WEEK'), findsNothing);
+      // Bleeding stays on Today for everyone (the topic chip).
+      expect(find.text('Bleeding'), findsOneWidget);
+      // Today is kept minimal: her charts are on the Charts tab, not here.
+      expect(find.text('Your last 4 weeks'), findsNothing);
+      expect(find.text('Today’s records · 1 entry'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

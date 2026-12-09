@@ -52,7 +52,8 @@ class _LastPeriodView extends StatelessWidget {
       : const _AskPeriods();
 }
 
-void _goOn(BuildContext context) => context.push(Routes.onboardingReminders);
+void _goOn(BuildContext context) =>
+    context.pushNamed(RouteNames.onboardingReminders);
 
 class _AskPeriods extends StatelessWidget {
   const _AskPeriods();

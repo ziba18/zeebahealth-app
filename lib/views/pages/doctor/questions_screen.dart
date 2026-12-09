@@ -40,7 +40,7 @@ void backToDoctor(BuildContext context) {
   if (context.canPop()) {
     context.pop();
   } else {
-    context.go(Routes.doctor);
+    context.pushNamed(RouteNames.doctor);
   }
 }
 

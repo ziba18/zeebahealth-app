@@ -115,8 +115,14 @@ void main() {
         );
 
         expect(find.text('DAYS BY PAIN NUMBER'), findsOneWidget);
-        expect(find.text('You gave a pain number on 8 days.'), findsOneWidget);
+        expect(
+          find.text('You gave a pain number on 8 of these 28 days.'),
+          findsOneWidget,
+        );
         expect(find.text('Pain 7–10'), findsOneWidget);
+        // The days with no pain number have their own slice and row: 28 days, 8 with a number.
+        expect(find.text('No number'), findsOneWidget);
+        expect(find.text('20 days'), findsOneWidget);
         expect(find.text('3 days'), findsNWidgets(2)); // 7–10 and 4–6
         expect(find.text('2 days'), findsOneWidget); // 0–3
 

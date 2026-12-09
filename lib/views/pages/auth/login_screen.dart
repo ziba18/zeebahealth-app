@@ -46,7 +46,7 @@ class _LoginViewState extends State<_LoginView> {
 
   Future<void> _login() async {
     final route = await context.read<LoginBloc>().submit();
-    if (route != null && mounted) context.go(route);
+    if (route != null && mounted) context.pushNamed(route);
   }
 
   @override
@@ -114,7 +114,7 @@ class _LoginViewState extends State<_LoginView> {
                   label: 'auth.forgot_link'.tr(),
                   variant: ButtonVariant.text,
                   alignStart: true,
-                  onPressed: () => context.push(Routes.forgotPassword),
+                  onPressed: () => context.pushNamed(RouteNames.forgotPassword),
                 ),
               ),
             ],
@@ -140,7 +140,7 @@ class _LoginViewState extends State<_LoginView> {
                 FlowButton(
                   label: 'auth.new_here'.tr(),
                   variant: ButtonVariant.text,
-                  onPressed: () => context.pushReplacement(Routes.register),
+                  onPressed: () => context.pushNamed(RouteNames.register),
                 ),
               ],
             ),

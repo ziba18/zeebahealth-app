@@ -18,15 +18,16 @@ class TimelineRecordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = toDataKind(kind);
-    if (k == null) return const RedirectTo(Routes.timeline);
+    if (k == null) return const RedirectTo(RouteNames.timeline);
     String? from;
     try {
       from = GoRouterState.of(context).uri.queryParameters['from'];
     } catch (_) {}
     final backLabel = safeBackLabel(from);
 
-    void done() =>
-        context.canPop() ? context.pop() : context.go(Routes.timeline);
+    void done() => context.canPop()
+        ? context.pop()
+        : context.pushNamed(RouteNames.timeline);
 
     return RecordDetail(kind: k, id: id, backLabel: backLabel, onDone: done);
   }

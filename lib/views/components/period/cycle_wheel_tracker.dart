@@ -5,7 +5,8 @@
 // What it shows, and what it deliberately leaves out (CLAUDE.md, 26 Nov 2026: fixed purpose + medical-device
 // rules):
 //   - Her facts: the day of her cycle (counted from the start she logged), its date, and the days she logged
-//     bleeding (clay, the app's bleeding colour, and nothing else is clay).
+//     bleeding (solid clay, the app's bleeding colour, and nothing else is solid clay).
+//   - Since 9 Dec 2026 each textbook phase has its own colour (CyclePhaseColors in tokens.dart).
 //   - The textbook 28-day pattern from cycle_ring.dart, in the same words ("In a textbook 28-day cycle, day N
 //     falls in…") and never scaled to her cycle. On a longer ring the days past 28 carry no phase.
 //   - NOT here: a fertile window, a chance of pregnancy, her own ovulation day, a next-period date. Ask the
@@ -497,10 +498,17 @@ class _WheelPainter extends CustomPainter {
     }
 
     Color colorOf(int day) {
-      // Clay is the app's bleeding colour: only the days she logged carry it.
+      // Solid clay is a day she logged bleeding, and nothing else is solid clay. The rest carry their textbook
+      // phase's colour (CyclePhaseColors): full for the chosen day's phase, quiet for the others; days past the
+      // textbook 28 have no phase and stay the plain track.
       if (data.logged.contains(day)) return ZColors.clay;
       final phase = phaseOn(day);
-      return phase != null && phase == chosenPhase ? _strong : _track;
+      if (phase == null) return _track;
+      if (phase != chosenPhase) return CyclePhaseColors.quiet(phase.id);
+      // The textbook period phase on a day she did not log: never the solid clay of a logged day.
+      return phase.id == 'period'
+          ? ZColors.clay.withValues(alpha: 0.6)
+          : CyclePhaseColors.of(phase.id);
     }
 
     for (var i = 0; i < total; i++) {
@@ -527,8 +535,13 @@ class _WheelPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
             ..strokeWidth = width
-            ..color = (data.logged.contains(day) ? ZColors.clay : _strong)
-                .withValues(alpha: 0.28 * lift)
+            ..color =
+                (data.logged.contains(day)
+                        ? ZColors.clay
+                        : phaseOn(day) == null
+                        ? _strong
+                        : CyclePhaseColors.of(phaseOn(day)!.id))
+                    .withValues(alpha: 0.28 * lift)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
         );
       }

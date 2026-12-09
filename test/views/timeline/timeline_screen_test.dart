@@ -178,9 +178,9 @@ void main() {
       expect(tester.takeException(), isNull);
       // Narrow: the strip drops to the last 7 days.
       expect(find.text('LAST 7 DAYS'), findsOneWidget);
-      await _mode(tester, 'Overview');
+      await _mode(tester, 'Summary');
       expect(tester.takeException(), isNull);
-      await _mode(tester, 'Calendar');
+      await _mode(tester, 'Month');
       expect(tester.takeException(), isNull);
     });
   });
@@ -356,6 +356,117 @@ void main() {
       expect(find.text('Add bleeding'), findsOneWidget);
       expect(find.text('Period tracker'), findsNothing);
     });
+
+    testWidgets(
+      'the filter draws one layer at a time and every day still opens in full',
+      (tester) async {
+        await setUpTimeline(tester);
+        locator<TimelineSession>().mode = TimelineMode.month;
+        final semantics = tester.ensureSemantics();
+        await pumpTimeline(tester, Routes.timeline);
+        // All, by default: the bleeding day and the note day both read in full.
+        expect(
+          find.bySemanticsLabel(RegExp(r'^Fri 18 Sep 2026, bleeding logged')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Pain'));
+        await tester.pumpAndSettle();
+        expect(
+          find.bySemanticsLabel(
+            RegExp(r'^Wed 2 Sep 2026, at worst 8 out of 10$'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel(RegExp('bleeding logged')), findsNothing);
+
+        await tester.tap(find.text('Bleeding').first);
+        await tester.pumpAndSettle();
+        expect(
+          find.bySemanticsLabel(RegExp(r'^Fri 18 Sep 2026, bleeding logged$')),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel(RegExp('at worst')), findsNothing);
+        // The month's sentence still counts everything she recorded.
+        expect(find.textContaining('Bleeding on 6 days.'), findsOneWidget);
+
+        // A note day is not drawn now, but it still opens with her note in it.
+        await tester.tap(find.byKey(const ValueKey('day-2026-09-02')));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Sharp pain across my lower belly.'),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      },
+    );
+
+    testWidgets(
+      'the Cycle layer counts her days from each logged start; after today there are only estimates',
+      (tester) async {
+        // Seed: a period logged 18–23 Sep 2026; today is Thu 24 Sep.
+        await setUpTimeline(tester);
+        locator<TimelineSession>().mode = TimelineMode.month;
+        final semantics = tester.ensureSemantics();
+        await pumpTimeline(tester, Routes.timeline);
+        // The fifth chip can sit past the edge of the scrolling row.
+        await tester.ensureVisible(find.text('Cycle'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cycle'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.bySemanticsLabel(
+            RegExp(
+              r'^Fri 18 Sep 2026, bleeding logged, day 1 of your cycle, '
+              r'in a textbook 28-day cycle this falls in the period phase$',
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(
+            RegExp(
+              r'^Thu 24 Sep 2026, today, day 7 of your cycle, .*follicular phase$',
+            ),
+          ),
+          findsOneWidget,
+        );
+        // Tomorrow has no cycle day: her count stops at today. What follows is marked as an estimate.
+        expect(
+          find.bySemanticsLabel(RegExp(r'^Fri 25 Sep 2026.*cycle')),
+          findsNothing,
+        );
+        expect(
+          find.bySemanticsLabel(
+            RegExp(r'^Wed 30 Sep 2026, estimated ovulation window$'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Estimated period'), findsOneWidget);
+        expect(find.text('Follicular'), findsOneWidget);
+        expect(
+          find.textContaining('Don’t use it to plan or avoid pregnancy.'),
+          findsOneWidget,
+        );
+        semantics.dispose();
+      },
+    );
+
+    testWidgets(
+      'the Cycle layer is not offered while the period tracker is off',
+      (tester) async {
+        await setUpTimeline(tester);
+        await tester.runAsync(() async {
+          locator<PeriodToolBloc>().set(false);
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        locator<TimelineSession>().mode = TimelineMode.month;
+        await pumpTimeline(tester, Routes.timeline);
+        expect(find.text('Pain'), findsOneWidget);
+        expect(find.text('Cycle'), findsNothing);
+      },
+    );
 
     testWidgets('a day with nothing on it says so', (tester) async {
       await setUpTimeline(tester);

@@ -46,11 +46,13 @@ String _p(GoRouterState s, String name) => s.pathParameters[name] ?? '';
 
 GoRoute _r(
   String path,
+  String name,
   Widget Function(GoRouterState s) build, {
   List<RouteBase> routes = const [],
   bool fade = false,
 }) => GoRoute(
   path: path,
+  name: name,
   routes: routes,
   pageBuilder: (context, state) => fade
       ? CustomTransitionPage(
@@ -64,20 +66,49 @@ GoRoute _r(
 );
 
 List<RouteBase> get appRoutes => [
-  _r(Routes.splash, (_) => const SplashScreen(), fade: true),
-  _r(Routes.welcome, (_) => const WelcomeScreen()),
-  _r(Routes.intro, (_) => const IntroScreen()),
-  _r(Routes.login, (_) => const LoginScreen()),
-  _r(Routes.register, (_) => const RegisterScreen()),
-  _r(Routes.forgotPassword, (_) => const ForgotPasswordScreen()),
+  _r(Routes.splash, RouteNames.splash, (_) => const SplashScreen(), fade: true),
+  _r(Routes.welcome, RouteNames.welcome, (_) => const WelcomeScreen()),
+  _r(Routes.intro, RouteNames.intro, (_) => const IntroScreen()),
+  _r(Routes.login, RouteNames.login, (_) => const LoginScreen()),
+  _r(Routes.register, RouteNames.register, (_) => const RegisterScreen()),
+  _r(
+    Routes.forgotPassword,
+    RouteNames.forgotPassword,
+    (_) => const ForgotPasswordScreen(),
+  ),
   // The steps that must not be swiped away switch the back gesture off inside the screen (PopScope).
-  _r(Routes.verifyEmail, (_) => const VerifyEmailScreen()),
-  _r(Routes.consent, (_) => const ConsentScreen()),
-  _r(Routes.onboardingName, (_) => const OnboardingNameScreen()),
-  _r(Routes.onboardingBasics, (_) => const OnboardingBasicsScreen()),
-  _r(Routes.onboardingLastPeriod, (_) => const OnboardingLastPeriodScreen()),
-  _r(Routes.onboardingReminders, (_) => const OnboardingRemindersScreen()),
-  _r(Routes.onboardingReady, (_) => const OnboardingReadyScreen(), fade: true),
+  _r(
+    Routes.verifyEmail,
+    RouteNames.verifyEmail,
+    (_) => const VerifyEmailScreen(),
+  ),
+  _r(Routes.consent, RouteNames.consent, (_) => const ConsentScreen()),
+  _r(
+    Routes.onboardingName,
+    RouteNames.onboardingName,
+    (_) => const OnboardingNameScreen(),
+  ),
+  _r(
+    Routes.onboardingBasics,
+    RouteNames.onboardingBasics,
+    (_) => const OnboardingBasicsScreen(),
+  ),
+  _r(
+    Routes.onboardingLastPeriod,
+    RouteNames.onboardingLastPeriod,
+    (_) => const OnboardingLastPeriodScreen(),
+  ),
+  _r(
+    Routes.onboardingReminders,
+    RouteNames.onboardingReminders,
+    (_) => const OnboardingRemindersScreen(),
+  ),
+  _r(
+    Routes.onboardingReady,
+    RouteNames.onboardingReady,
+    (_) => const OnboardingReadyScreen(),
+    fade: true,
+  ),
   StatefulShellRoute.indexedStack(
     builder: (context, state, shell) => MainShell(shell: shell),
     branches: [
@@ -85,8 +116,9 @@ List<RouteBase> get appRoutes => [
         routes: [
           _r(
             Routes.today,
+            RouteNames.today,
             (_) => const TodayScreen(),
-            routes: [_r('chat', (_) => const ChatScreen())],
+            routes: [_r('chat', RouteNames.chat, (_) => const ChatScreen())],
           ),
         ],
       ),
@@ -94,17 +126,32 @@ List<RouteBase> get appRoutes => [
         routes: [
           _r(
             Routes.timeline,
+            RouteNames.timeline,
             (_) => const TimelineScreen(),
             routes: [
-              _r('period-tracker', (_) => const PeriodTrackerScreen()),
-              _r('entry/:id', (s) => EntryScreen(id: _p(s, 'id'))),
+              _r(
+                'period-tracker',
+                RouteNames.periodTracker,
+                (_) => const PeriodTrackerScreen(),
+              ),
+              _r(
+                'entry/:id',
+                RouteNames.entry,
+                (s) => EntryScreen(id: _p(s, 'id')),
+              ),
               _r(
                 'bleeding/:date',
+                RouteNames.bleedingDay,
                 (s) => BleedingDayScreen(date: _p(s, 'date')),
               ),
-              _r('period/:start', (s) => PeriodScreen(start: _p(s, 'start'))),
+              _r(
+                'period/:start',
+                RouteNames.period,
+                (s) => PeriodScreen(start: _p(s, 'start')),
+              ),
               _r(
                 'record/:kind/:id',
+                RouteNames.timelineRecord,
                 (s) =>
                     TimelineRecordScreen(kind: _p(s, 'kind'), id: _p(s, 'id')),
               ),
@@ -113,17 +160,28 @@ List<RouteBase> get appRoutes => [
         ],
       ),
       StatefulShellBranch(
-        routes: [_r(Routes.charts, (_) => const ChartsScreen())],
+        routes: [
+          _r(Routes.charts, RouteNames.charts, (_) => const ChartsScreen()),
+        ],
       ),
       StatefulShellBranch(
         routes: [
           _r(
             Routes.doctor,
+            RouteNames.doctor,
             (_) => const DoctorScreen(),
             routes: [
-              _r('questions', (_) => const QuestionsScreen()),
-              _r('show', (_) => const ShowScreen()),
-              _r('learn/:page', (s) => LearnScreen(page: _p(s, 'page'))),
+              _r(
+                'questions',
+                RouteNames.doctorQuestions,
+                (_) => const QuestionsScreen(),
+              ),
+              _r('show', RouteNames.doctorShow, (_) => const ShowScreen()),
+              _r(
+                'learn/:page',
+                RouteNames.learn,
+                (s) => LearnScreen(page: _p(s, 'page')),
+              ),
             ],
           ),
         ],
@@ -133,21 +191,41 @@ List<RouteBase> get appRoutes => [
         routes: [
           _r(
             Routes.profile,
+            RouteNames.profile,
             (_) => const ProfileScreen(),
             routes: [
-              _r('edit-profile', (_) => const EditProfileScreen()),
-              _r('friends', (_) => const FriendsScreen()),
-              _r('settings', (_) => const SettingsScreen()),
-              _r('pictures', (_) => const PicturesScreen()),
-              _r('reminders', (_) => const RemindersScreen()),
+              _r(
+                'edit-profile',
+                RouteNames.editProfile,
+                (_) => const EditProfileScreen(),
+              ),
+              _r('friends', RouteNames.friends, (_) => const FriendsScreen()),
+              _r(
+                'settings',
+                RouteNames.settings,
+                (_) => const SettingsScreen(),
+              ),
+              _r(
+                'pictures',
+                RouteNames.pictures,
+                (_) => const PicturesScreen(),
+              ),
+              _r(
+                'reminders',
+                RouteNames.reminders,
+                (_) => const RemindersScreen(),
+              ),
               // The paid plan: no such page in a build that does not sell it.
-              if (subscriptionsEnabled) _r('plus', (_) => const PlusScreen()),
+              if (subscriptionsEnabled)
+                _r('plus', RouteNames.plus, (_) => const PlusScreen()),
               _r(
                 'records/:kind',
+                RouteNames.records,
                 (s) => RecordsListScreen(kind: _p(s, 'kind')),
                 routes: [
                   _r(
                     ':id',
+                    RouteNames.recordDetail,
                     (s) => RecordDetailScreen(
                       kind: _p(s, 'kind'),
                       id: _p(s, 'id'),

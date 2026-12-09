@@ -14,6 +14,7 @@ class SeverityRow extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.label,
+    this.hint,
     this.showLabel = true,
   });
 
@@ -23,6 +24,9 @@ class SeverityRow extends StatelessWidget {
   /// Group name: shown as a FieldLabel above the slider and read by screen readers.
   final String? label;
 
+  /// One line under the label saying what the number means.
+  final String? hint;
+
   /// Set false to keep `label` for screen readers only.
   final bool showLabel;
 
@@ -31,6 +35,7 @@ class SeverityRow extends StatelessWidget {
     value: value,
     onChanged: onChanged,
     label: label,
+    hint: hint,
     showLabel: showLabel,
     clearable: true,
   );

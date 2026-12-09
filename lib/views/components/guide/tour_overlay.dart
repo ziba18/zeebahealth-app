@@ -211,7 +211,8 @@ class TourNav {
     final router = locator<GoRouterProvider>().router;
     return TourNav(
       path: () => router.routerDelegate.currentConfiguration.uri.path,
-      go: router.go,
+      // The tour holds its screens as paths (it compares them with where she is); the jump itself is by name.
+      go: (path) => router.pushNamed(RouteNames.forPath(path)!),
     );
   }
 

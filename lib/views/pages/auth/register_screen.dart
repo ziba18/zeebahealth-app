@@ -84,7 +84,7 @@ class _Choose extends StatelessWidget {
               FlowButton(
                 label: 'auth.have_account'.tr(),
                 variant: ButtonVariant.text,
-                onPressed: () => context.pushReplacement(Routes.login),
+                onPressed: () => context.pushNamed(RouteNames.login),
               ),
               const SizedBox(height: ZSpace.xxs),
               const LegalLinks(),
@@ -186,7 +186,7 @@ class _EmailFormState extends State<_EmailForm> {
 
   Future<void> _register() async {
     final route = await context.read<RegisterBloc>().submit();
-    if (route != null && mounted) context.go(route);
+    if (route != null && mounted) context.pushNamed(route);
   }
 
   @override
@@ -266,7 +266,7 @@ class _EmailFormState extends State<_EmailForm> {
                 FlowButton(
                   label: 'auth.have_account'.tr(),
                   variant: ButtonVariant.text,
-                  onPressed: () => context.pushReplacement(Routes.login),
+                  onPressed: () => context.pushNamed(RouteNames.login),
                 ),
               ],
             ),

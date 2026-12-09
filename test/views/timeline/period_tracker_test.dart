@@ -10,6 +10,7 @@ import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/period/cycle_ring.dart';
 import 'package:zeebahealth/views/components/period/cycle_wheel_tracker.dart';
+import 'package:zeebahealth/views/components/period/period_tracker.dart';
 
 import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
@@ -61,7 +62,7 @@ void main() {
   });
 
   testWidgets(
-    'on: her day from her own log, the ring in textbook words, no predictions',
+    'on: her day from her own log, the ring in textbook words, and estimates worded as estimates',
     (tester) async {
       // Seed: last period 18–23 Sep, today 24 Sep → 6 days since it started; on the ring that is day 7.
       await setUpTimeline(tester);
@@ -94,23 +95,39 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Never a prediction, never "fertile", never "you are ovulating", never regular/irregular.
-      for (final w in [
-        'fertile',
-        'ovulating',
-        'Next period',
-        'expected',
-        'irregular',
-        'Regular',
-      ]) {
-        expect(find.textContaining(w), findsNothing, reason: w);
-      }
+      // Estimates (owner-approved 9 Dec 2026): the seed has three 28-day cycles and the last period started on
+      // 18 Sep, so the next is estimated around Fri 16 Oct, and ovulation 10 to 16 days before that.
+      expect(find.text('NEXT PERIOD, ESTIMATED'), findsOneWidget);
+      expect(find.text('around Fri 16 Oct'), findsOneWidget);
+      expect(find.text('OVULATION WINDOW, ESTIMATED'), findsOneWidget);
+      expect(find.text('30 Sep–6 Oct'), findsOneWidget);
       expect(
         find.text(
-          'This shows the days you logged. It doesn’t predict your next period.',
+          'From your last 3 cycles, which each ran 28 days from one start to the next.',
         ),
         findsOneWidget,
       );
+      expect(
+        find.textContaining('Don’t use it to plan or avoid pregnancy.'),
+        findsNWidgets(2),
+      );
+      expect(
+        find.text(
+          'Solid days are days you logged. Dashed and hollow marks are estimates.',
+        ),
+        findsOneWidget,
+      );
+      // Still never "fertile", never "you are ovulating", never regular/irregular, never a promise.
+      for (final w in [
+        'fertile',
+        'ovulating',
+        'expected',
+        'irregular',
+        'Regular',
+        'will start',
+      ]) {
+        expect(find.textContaining(w), findsNothing, reason: w);
+      }
     },
   );
 
@@ -235,6 +252,67 @@ void main() {
       },
     );
   });
+
+  testWidgets(
+    'too few periods logged: no dates at all, and it says how many more are needed',
+    (tester) async {
+      final records = sampleBuckets();
+      await setUpTimeline(
+        tester,
+        records: records.withKind(RecordKind.periodDay, [
+          periodDay('a', '2026-09-18', status: 'started'),
+          periodDay('b', '2026-09-19'),
+        ]),
+      );
+      await _setTool(tester, true);
+      await pumpTimeline(tester, Routes.periodTracker);
+      expect(find.text('ESTIMATES'), findsOneWidget);
+      expect(
+        find.text(
+          'Log 2 more periods and an estimate of your next one appears here. Until then there is nothing to base it on.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('NEXT PERIOD, ESTIMATED'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('estimated')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'estimated days are spoken as estimates, sit after today, and never cover a logged day',
+    (tester) async {
+      await setUpTimeline(tester);
+      await _setTool(tester, true);
+      final semantics = tester.ensureSemantics();
+      await pumpTimeline(tester, Routes.periodTracker);
+      // September: the ovulation window starts on Wed 30 Sep; nothing estimated on or before today (24 Sep).
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^Wed 30 Sep 2026, estimated ovulation window$'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^(Fri 18|Wed 23|Thu 24) Sep 2026.*estimated'),
+        ),
+        findsNothing,
+      );
+      tester
+          .element(find.byType(CycleEstimateSection))
+          .read<PeriodTrackerBloc>()
+          .shiftMonth(1);
+      await tester.pumpAndSettle();
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^Fri 16 Oct 2026, estimated period, not logged$'),
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    },
+  );
 }
 
 Future<void> pumpInRing(WidgetTester tester, int day, bool bleedingToday) =>

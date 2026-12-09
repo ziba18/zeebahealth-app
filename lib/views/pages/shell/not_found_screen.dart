@@ -20,7 +20,7 @@ class NotFoundScreen extends StatelessWidget {
         message: 'shell.not_found_message'.tr(),
         action: EmptyAction(
           'shell.not_found_home'.tr(),
-          () => context.go(Routes.splash),
+          () => context.pushNamed(RouteNames.splash),
         ),
       ),
     ],

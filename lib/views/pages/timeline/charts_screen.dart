@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../components/kit/kit.dart';
@@ -31,6 +32,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
   PatternsModel? _m;
   ChartsModel? _c;
 
+  /// Her last six logged periods, oldest first (period tracker's own list). Not tied to the range above: a
+  /// 4-week window holds one period at most, and these two cards are about one period beside the next.
+  List<LoggedPeriod> _periods = const [];
+
   void _build(Buckets records) {
     final today = todayKey();
     if (_m != null &&
@@ -44,6 +49,17 @@ class _ChartsScreenState extends State<ChartsScreen> {
     _day = today;
     _m = buildPatterns(SummaryInput.fromBuckets(records), today, _range);
     _c = buildCharts(_m!, records.periodDay.map((r) => r.data));
+    // The periods that fall in the chosen weeks (any day of the period inside them), oldest first. Before
+    // 9 Dec 2026 this was always her last six, so both ranges drew the same two charts. A period's gap still
+    // counts from the start before it, even when that start is outside the range.
+    final m = _m!;
+    _periods = loggedPeriods(records.periodDay, records.symptom)
+        .where(
+          (p) => p.end.compareTo(m.from) >= 0 && p.start.compareTo(m.to) <= 0,
+        )
+        .toList()
+        .reversed
+        .toList();
   }
 
   @override
@@ -52,6 +68,19 @@ class _ChartsScreenState extends State<ChartsScreen> {
     _build(records);
     final m = _m!, c = _c!;
     final empty = m.notes == 0 && c.bleedingDays == 0;
+    // Cycle history (9 Dec 2026): only while the period tracker is on, and only her own counts. Each bar is a
+    // period she logged, named by the day it started. No average, no "regular", no next date.
+    final periods = context.select((PeriodToolBloc b) => b.isOn)
+        ? _periods
+        : const <LoggedPeriod>[];
+    final gaps = [
+      for (final p in periods)
+        if (p.gap != null) p,
+    ];
+    int most(Iterable<int> v) => v.fold(1, (a, b) => a > b ? a : b);
+    String started(LoggedPeriod p) => 'timeline.chart_period_from'.tr(
+      namedArgs: {'day': formatShortDate(p.start, YearMode.never)},
+    );
     final recorded = [
       for (final w in m.weeks)
         (
@@ -89,7 +118,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
             onChanged: (r) => setState(() => _range = r),
           ),
         ),
-        if (empty)
+        if (empty && periods.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: ZSpace.xl),
             // The tour points here on an account with nothing to draw yet.
@@ -101,12 +130,12 @@ class _ChartsScreenState extends State<ChartsScreen> {
               ),
             ),
           )
-        else ...[
+        else if (!empty) ...[
           card(
             0,
             TourTargetBox(
               target: TourTarget.chartsFirst,
-              child: PainLineCard(days: m.days),
+              child: PainLineCard(days: c.painDays),
             ),
           ),
           card(1, PainBarsCard(c: c)),
@@ -151,6 +180,43 @@ class _ChartsScreenState extends State<ChartsScreen> {
               rows: recorded,
             ),
           ),
+        ],
+        if (periods.isNotEmpty) ...[
+          card(
+            7,
+            CountBarsCard(
+              key: const ValueKey('chart-period-days'),
+              title: 'timeline.chart_period_days_title'.tr(),
+              sentence: 'timeline.chart_period_days_sentence'.tr(),
+              color: ZColors.clay,
+              rows: [
+                for (final p in periods)
+                  (
+                    label: started(p),
+                    count: p.days,
+                    of: most(periods.map((p) => p.days)),
+                  ),
+              ],
+            ),
+          ),
+          if (gaps.isNotEmpty)
+            card(
+              8,
+              CountBarsCard(
+                key: const ValueKey('chart-period-gaps'),
+                title: 'timeline.chart_period_gaps_title'.tr(),
+                sentence: 'timeline.chart_period_gaps_sentence'.tr(),
+                color: CyclePhaseColors.of('follicular'),
+                rows: [
+                  for (final p in gaps)
+                    (
+                      label: started(p),
+                      count: p.gap!,
+                      of: most(gaps.map((p) => p.gap!)),
+                    ),
+                ],
+              ),
+            ),
         ],
         Padding(
           padding: const EdgeInsets.only(top: ZSpace.lg),

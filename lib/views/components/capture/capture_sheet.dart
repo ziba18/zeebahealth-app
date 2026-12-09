@@ -294,9 +294,33 @@ class _Progress extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 24),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(
+          // Back: the question before this one, or her words from the first question.
+          PressSpring(
+            scale: false,
+            onPressed: context.read<CaptureSheetBloc>().previousQuestion,
+            semanticsLabel: 'capture.back_label'.tr(),
+            builder: (context, pressed, child) =>
+                Opacity(opacity: pressed ? 0.6 : 1, child: child),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.only(right: ZSpace.sm),
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ZIcon('chevron-left', size: 20, color: ZColors.accent),
+                  const SizedBox(width: 2),
+                  Txt(
+                    'capture.back'.tr(),
+                    variant: TxtVariant.body,
+                    color: ZColors.accent,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
             child: Txt('capture.more_detail'.tr(), variant: TxtVariant.caption),
           ),
           if (n > 1)
@@ -371,6 +395,16 @@ class _OtherError extends StatelessWidget {
   }
 }
 
+/// Topic tag (hidden note tag, set by Today's chips) → the suffix of its `capture.prompt…` and
+/// `capture.type_placeholder…` strings.
+const _topicKeys = {
+  'Tummy, bowel or bladder': '_bowel',
+  'Tired': '_tired',
+  'Mood': '_mood',
+  'Skin or hair': '_skin',
+  'Something new': '_other',
+};
+
 /// Step 1: speak or type her words.
 class _CaptureStep extends StatelessWidget {
   const _CaptureStep();
@@ -386,6 +420,8 @@ class _CaptureStep extends StatelessWidget {
     final supported = context.select((CaptureSheetBloc b) => b.voiceSupported);
     final notice = context.select((CaptureSheetBloc b) => b.voiceNotice);
     final speak = mode == CaptureMode.speak;
+    // The chip she tapped on Today decides what the form asks ('' = the general form).
+    final topic = _topicKeys[bloc.tag] ?? '';
     // Nothing said yet: sit the mic lower so the step does not read as an empty sheet.
     final idleSpeak = speak && words.isEmpty && !recording;
     final micLabel =
@@ -399,7 +435,11 @@ class _CaptureStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Txt('capture.prompt'.tr(), variant: TxtVariant.title, header: true),
+        Txt(
+          'capture.prompt$topic'.tr(),
+          variant: TxtVariant.title,
+          header: true,
+        ),
         if (past) ...[
           const SizedBox(height: ZSpace.xs),
           Txt(
@@ -465,7 +505,7 @@ class _CaptureStep extends StatelessWidget {
             minHeight: 132,
             maxHeight: 220,
             look: CaptureBoxLook.typed,
-            placeholder: 'capture.type_placeholder'.tr(),
+            placeholder: 'capture.type_placeholder$topic'.tr(),
             placeholderColor: ZColors.ink3,
             semanticsLabel: 'capture.your_words'.tr(),
           ),

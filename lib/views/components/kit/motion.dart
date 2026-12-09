@@ -14,7 +14,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zeebahealth/router/routes.dart';
 
 import '../../../styles/tokens.dart';
 import 'kit_haptics.dart';
@@ -724,37 +726,60 @@ class WrenSays extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          padding:
-              bubblePadding ??
-              const EdgeInsets.symmetric(
-                vertical: ZSpace.sm + 2,
-                horizontal: ZSpace.md,
-              ),
-          decoration: BoxDecoration(
-            color: ZColors.surface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: ZColors.hairline, width: 0.5),
-            boxShadow: const [
-              BoxShadow(
-                offset: Offset(0, 1),
-                blurRadius: 2,
-                color: Color(0x0D000000),
-              ),
-              BoxShadow(
-                offset: Offset(0, 8),
-                blurRadius: 24,
-                color: Color(0x14000000),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Txt(text, variant: textVariant, header: header),
-              if (child != null) ...[const SizedBox(height: ZSpace.xs), child!],
-            ],
+        InkWell(
+          onTap: () {
+            /// Tab path → its visible title, so Profile's BackChevron can name the tab it came from.
+            String tabTitleFor(String path) {
+              if (path.startsWith(Routes.timeline)) {
+                return 'kit.tab_evidence'.tr();
+              }
+              if (path.startsWith(Routes.charts)) return 'kit.tab_charts'.tr();
+              if (path.startsWith(Routes.doctor)) return 'kit.tab_doctor'.tr();
+              return 'kit.tab_today'.tr();
+            }
+
+            //move to profile screen
+            final from = tabTitleFor(GoRouterState.of(context).uri.path);
+            context.pushNamed(
+              RouteNames.profile,
+              queryParameters: {'from': from},
+            );
+          },
+          child: Container(
+            padding:
+                bubblePadding ??
+                const EdgeInsets.symmetric(
+                  vertical: ZSpace.sm + 2,
+                  horizontal: ZSpace.md,
+                ),
+            decoration: BoxDecoration(
+              color: ZColors.surface,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: ZColors.hairline, width: 0.5),
+              boxShadow: const [
+                BoxShadow(
+                  offset: Offset(0, 1),
+                  blurRadius: 2,
+                  color: Color(0x0D000000),
+                ),
+                BoxShadow(
+                  offset: Offset(0, 8),
+                  blurRadius: 24,
+                  color: Color(0x14000000),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Txt(text, variant: textVariant, header: header),
+                if (child != null) ...[
+                  const SizedBox(height: ZSpace.xs),
+                  child!,
+                ],
+              ],
+            ),
           ),
         ),
       ],

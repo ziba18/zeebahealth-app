@@ -3,7 +3,6 @@
 // cycle maths. Port of rn_legacy/components/zeeba/timeline/PeriodRun.tsx; state in PeriodRunBloc.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
@@ -96,7 +95,7 @@ class _PeriodRunViewState extends State<PeriodRunView> {
                     note,
                   ].where((p) => p.isNotEmpty).join('. '),
                   onPressed: () =>
-                      context.push(bleedingHref(d.data.date, from: r.title)),
+                      openBleedingDay(context, d.data.date, from: r.title),
                 );
               }(),
           ],

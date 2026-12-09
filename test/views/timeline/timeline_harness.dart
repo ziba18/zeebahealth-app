@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
+import 'package:zeebahealth/router/go_router.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/timeline/patterns_view.dart';
@@ -32,43 +33,52 @@ Future<RecordsBloc> setUpTimeline(
   return rb;
 }
 
-GoRouter timelineRouter(String initial) => GoRouter(
+GoRouter timelineRouter(String initial) => AppRouter(
   initialLocation: initial,
   routes: [
     GoRoute(
       path: Routes.today,
+      name: RouteNames.today,
       builder: (_, _) => const Center(child: Text('TODAY PAGE')),
     ),
     GoRoute(
       path: Routes.doctor,
+      name: RouteNames.doctor,
       builder: (_, _) => const Center(child: Text('DOCTOR PAGE')),
     ),
     GoRoute(
       path: Routes.profile,
+      name: RouteNames.profile,
       builder: (_, _) => const Center(child: Text('PROFILE PAGE')),
     ),
     GoRoute(
       path: Routes.timeline,
+      name: RouteNames.timeline,
       builder: (_, _) => const TimelineScreen(),
       routes: [
         GoRoute(
           path: 'period-tracker',
+          name: RouteNames.periodTracker,
           builder: (_, _) => const PeriodTrackerScreen(),
         ),
         GoRoute(
           path: 'entry/:id',
+          name: RouteNames.entry,
           builder: (_, s) => EntryScreen(id: s.pathParameters['id']!),
         ),
         GoRoute(
           path: 'bleeding/:date',
+          name: RouteNames.bleedingDay,
           builder: (_, s) => BleedingDayScreen(date: s.pathParameters['date']!),
         ),
         GoRoute(
           path: 'period/:start',
+          name: RouteNames.period,
           builder: (_, s) => PeriodScreen(start: s.pathParameters['start']!),
         ),
         GoRoute(
           path: 'record/:kind/:id',
+          name: RouteNames.timelineRecord,
           builder: (_, s) => Center(
             child: Text(
               'RECORD ${s.pathParameters['kind']} ${s.pathParameters['id']}',

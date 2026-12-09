@@ -62,14 +62,15 @@ class _MaterialAppChildState extends State<MaterialAppChild> {
     if (locator<UserBloc>().user != null) locator<RemindersBloc>().refresh();
   }
 
-  void _onReminderTap() => _goWhenReady(Routes.today);
+  void _onReminderTap() => _goWhenReady(RouteNames.today);
 
   // A tap on a medicine or appointment reminder opens her list of reminders.
-  void _onOwnReminderTap() => _goWhenReady(Routes.reminders);
+  void _onOwnReminderTap() => _goWhenReady(RouteNames.reminders);
 
+  /// [route] is a route NAME (RouteNames).
   void _goWhenReady(String route) {
     final user = locator<UserBloc>();
-    void go() => locator<GoRouterProvider>().router.go(route);
+    void go() => locator<GoRouterProvider>().router.pushNamed(route);
     if (user.isInitialized) {
       go();
       return;

@@ -203,7 +203,7 @@ class RecordStrip extends StatelessWidget {
     final first = days.first.date;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return PressScale(
-      onPressed: () => context.go(Routes.timeline),
+      onPressed: () => context.pushNamed(RouteNames.timeline),
       haptic: PressHaptic.selection,
       to: 0.98,
       semanticsLabel:
