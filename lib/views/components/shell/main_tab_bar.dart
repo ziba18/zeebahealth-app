@@ -25,7 +25,7 @@ class _TabSpec {
 const _tabs = [
   _TabSpec('shell.tab_today', 'sun', null),
   _TabSpec('shell.tab_evidence', 'book-open', TourTarget.tabEvidence),
-  _TabSpec('shell.tab_charts', 'bar-chart', null),
+  _TabSpec('shell.tab_charts', 'bar-chart', TourTarget.tabCharts),
   _TabSpec('shell.tab_doctor', 'file-text', TourTarget.tabDoctor),
 ];
 

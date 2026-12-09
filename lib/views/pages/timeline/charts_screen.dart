@@ -78,24 +78,37 @@ class _ChartsScreenState extends State<ChartsScreen> {
       ),
       left: const HeaderAvatar(),
       children: [
-        SegmentedControl<PatternsRange>(
-          semanticsLabel: 'timeline.charts_range'.tr(),
-          options: [
-            for (final r in patternsRanges) SegmentOption(r.value, r.label),
-          ],
-          value: _range,
-          onChanged: (r) => setState(() => _range = r),
+        TourTargetBox(
+          target: TourTarget.chartsRange,
+          child: SegmentedControl<PatternsRange>(
+            semanticsLabel: 'timeline.charts_range'.tr(),
+            options: [
+              for (final r in patternsRanges) SegmentOption(r.value, r.label),
+            ],
+            value: _range,
+            onChanged: (r) => setState(() => _range = r),
+          ),
         ),
         if (empty)
           Padding(
             padding: const EdgeInsets.only(top: ZSpace.xl),
-            child: EmptyState(
-              message: 'timeline.charts_empty'.tr(),
-              icon: 'bar-chart',
+            // The tour points here on an account with nothing to draw yet.
+            child: TourTargetBox(
+              target: TourTarget.chartsFirst,
+              child: EmptyState(
+                message: 'timeline.charts_empty'.tr(),
+                icon: 'bar-chart',
+              ),
             ),
           )
         else ...[
-          card(0, PainLineCard(days: m.days)),
+          card(
+            0,
+            TourTargetBox(
+              target: TourTarget.chartsFirst,
+              child: PainLineCard(days: m.days),
+            ),
+          ),
           card(1, PainBarsCard(c: c)),
           card(2, PainPieCard(c: c)),
           card(3, BleedingLineCard(c: c)),

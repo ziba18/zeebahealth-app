@@ -1,7 +1,7 @@
 // The guided tour's picture, drawn with the flow_showcase package: a softly blurred screen with a spotlight on
 // ONE control and a card that says what it is, with Next, dots for each step, and "Skip tour" always there, so
-// nobody is ever trapped. Since 7 Dec 2026 the tour walks through the whole app (Today → Evidence → For my
-// doctor → Profile): before each step this file opens the screen the step is on and scrolls its target into
+// nobody is ever trapped. Since 7 Dec 2026 the tour walks through the whole app (Today → Evidence → Charts →
+// For my doctor → Profile): before each step this file opens the screen the step is on and scrolls its target into
 // view. Steps and memory live in blocs/tour_bloc.dart (+ shared domain/tour.dart).
 //
 // Mounted once in MainShell's overlay Stack; it draws nothing itself (the card is an entry in the root overlay,
@@ -37,6 +37,7 @@ import '../kit/kit.dart';
 String tourRoute(TourScreen screen) => switch (screen) {
   TourScreen.today => Routes.today,
   TourScreen.evidence => Routes.timeline,
+  TourScreen.charts => Routes.charts,
   TourScreen.doctor => Routes.doctor,
   TourScreen.profile => Routes.profile,
 };

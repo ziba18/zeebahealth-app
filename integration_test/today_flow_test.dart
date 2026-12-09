@@ -259,7 +259,7 @@ void main() {
   });
 
   flow(
-    'first-run tour: walks Today, Evidence, Doctor and Profile, then never again',
+    'first-run tour: walks Today, Evidence, Charts, Doctor and Profile, then never again',
     (tester) async {
       final router = await _launch(
         tester,
@@ -278,7 +278,7 @@ void main() {
         await _tapText(tester, 'Next');
         await settle(tester, frames: 20);
       }
-      expect(opened, {'/today', '/timeline', '/doctor', '/profile'});
+      expect(opened, {'/today', '/timeline', '/charts', '/doctor', '/profile'});
       expect(find.text(tourSteps.last.title), findsOneWidget);
       await _tapText(tester, 'Done');
       await settle(tester, frames: 10);

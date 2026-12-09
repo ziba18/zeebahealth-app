@@ -13,7 +13,7 @@ import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
 
 /// A stand-in for the app: one "screen" at a time, chosen by [route], each holding the targets the real
-/// screen holds, with the two tab targets always there (as the tab bar is). [without] leaves targets out.
+/// screen holds, with the three tab targets always there (as the tab bar is). [without] leaves targets out.
 class _App extends StatefulWidget {
   const _App({this.without = const {}});
   final Set<TourTarget> without;
@@ -44,6 +44,7 @@ class _AppState extends State<_App> {
       for (final s in tourSteps)
         if (tourRoute(s.screen) == route &&
             s.target != TourTarget.tabEvidence &&
+            s.target != TourTarget.tabCharts &&
             s.target != TourTarget.tabDoctor)
           s.target,
     ];
@@ -61,6 +62,7 @@ class _AppState extends State<_App> {
               Row(
                 children: [
                   _box(TourTarget.tabEvidence),
+                  _box(TourTarget.tabCharts),
                   _box(TourTarget.tabDoctor),
                 ],
               ),
@@ -106,9 +108,10 @@ void main() {
   tearDown(disposeTestStorage);
 
   test('every step names a screen the app has', () {
-    expect(tourSteps, hasLength(9));
+    expect(tourSteps, hasLength(12));
     expect(tourSteps.map((s) => s.screen).toSet(), TourScreen.values.toSet());
-    expect(tourSteps.map((s) => s.target).toSet(), hasLength(9));
+    expect(tourSteps.map((s) => s.target).toSet(), hasLength(12));
+    expect(tourRoute(TourScreen.charts), Routes.charts);
     expect(tourRoute(TourScreen.evidence), Routes.timeline);
   });
 
@@ -152,6 +155,7 @@ void main() {
       expect(seenOn.toSet(), {
         Routes.today,
         Routes.timeline,
+        Routes.charts,
         Routes.doctor,
         Routes.profile,
       });
@@ -195,7 +199,7 @@ void main() {
     // A new account has no report yet, so "Your report" has nothing to point at.
     await pumpInApp(tester, const _App(without: {TourTarget.doctorReport}));
     await begin(tester);
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < 8; i++) {
       await tester.tap(find.text('Next'));
       await settleTour(tester);
     }

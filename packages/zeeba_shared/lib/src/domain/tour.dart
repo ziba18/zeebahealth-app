@@ -1,6 +1,6 @@
 // The guided tour. First built on 11 Nov 2026 as four steps on Today (port of rn_legacy/lib/tour.ts); since
-// 7 Dec 2026 it walks through the whole app: Today, Evidence, For my doctor and Profile, changing screen by
-// itself as it goes. This file is the tour's data and state rules; the picture is the app's
+// 7 Dec 2026 it walks through the whole app: Today, Evidence, Charts (added 9 Dec 2026), For my doctor and
+// Profile, changing screen by itself as it goes. This file is the tour's data and state rules; the picture is the app's
 // guide/tour_overlay.dart (drawn with the flow_showcase package), and the state lives in an app-side bloc.
 //
 //   - Seen once per phone (pref `zeeba.tour.v1`), replayable from Settings ("Show me around again").
@@ -22,6 +22,9 @@ enum TourTarget {
   noteMore('note-more'),
   tabEvidence('tab-evidence'),
   evidenceViews('evidence-views'),
+  tabCharts('tab-charts'),
+  chartsRange('charts-range'),
+  chartsFirst('charts-first'),
   tabDoctor('tab-doctor'),
   doctorReport('doctor-report'),
   doctorShare('doctor-share'),
@@ -34,7 +37,7 @@ enum TourTarget {
 }
 
 /// The screen a step's target is on. The app opens it before the step shows.
-enum TourScreen { today, evidence, doctor, profile }
+enum TourScreen { today, evidence, charts, doctor, profile }
 
 /// Window rectangle of a target (logical pixels).
 typedef TourRect = ({double x, double y, double w, double h});
@@ -78,8 +81,27 @@ const tourSteps = <TourStep>[
     'Overview for charts, Notes for every entry, Calendar for the month.',
   ),
   TourStep(
-    TourTarget.tabDoctor,
+    TourTarget.tabCharts,
     TourScreen.evidence,
+    'Next stop: your charts',
+    'What you save is drawn for you, on a page of its own.',
+  ),
+  TourStep(
+    TourTarget.chartsRange,
+    TourScreen.charts,
+    'Four weeks or twelve',
+    'Choose how far back the charts look.',
+  ),
+  // Points at the first chart, or at the empty page's message on a new account: the words fit both.
+  TourStep(
+    TourTarget.chartsFirst,
+    TourScreen.charts,
+    'Your record, drawn',
+    'Pain, bleeding, where it hurt and what it cost you. Only your own entries, counted.',
+  ),
+  TourStep(
+    TourTarget.tabDoctor,
+    TourScreen.charts,
     'Next stop: your doctor',
     'Your record becomes one clear page for your appointment.',
   ),
