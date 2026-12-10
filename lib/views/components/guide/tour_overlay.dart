@@ -26,6 +26,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/records_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
 import '../../../router/go_router.dart';
 import '../../../router/routes.dart';
@@ -265,13 +266,23 @@ class _TourOverlayState extends State<TourOverlay> {
     final reduce = MediaQuery.disableAnimationsOf(context);
     // The smallest phones (320 wide): tighter edges, so the row of step dots and the button fit.
     final narrow = MediaQuery.sizeOf(context).width < 360;
+    final today = todayKey();
+    final loggedToday = locator<RecordsBloc>().records.symptom.any(
+      (r) => r.data.date == today,
+    );
     final tour = AppTour(
       steps: [
         for (final s in tourSteps)
           FlowShowcaseStep(
             key: TourTargets.keyFor(s.target),
-            title: s.title,
-            content: s.text,
+            // Straight after her first note the check-in already reads "Done for today": say that, not
+            // "start with one number" (10 Dec 2026, seen on a phone).
+            title: s.target == TourTarget.checkin && loggedToday
+                ? 'Today is on your record'
+                : s.title,
+            content: s.target == TourTarget.checkin && loggedToday
+                ? 'Each day starts here. One tap on a pain number is a full entry, and you can add more any time.'
+                : s.text,
           ),
       ],
       prepare: _prepare,

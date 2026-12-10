@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FDCCB1</color>
-    <!-- Splash background (app.config.ts expo-splash-screen backgroundColor). -->
-    <color name="splash_background">#F2F2F7</color>
+    <!-- The app's own page colour (lib/styles/tokens.dart, light canvas), so the splash hands over to the first
+         screen without a flash. values-night/colors.xml holds the dark one. -->
+    <color name="splash_background">#FBF6F1</color>
 </resources>

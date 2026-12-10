@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark canvas (lib/styles/tokens.dart). Before 10 Dec 2026 the splash was light in dark mode too: a white
+         flash before a dark app. -->
+    <color name="splash_background">#171013</color>
+</resources>

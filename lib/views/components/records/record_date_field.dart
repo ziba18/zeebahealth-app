@@ -58,6 +58,10 @@ class RecordDateField extends StatefulWidget {
 class _RecordDateFieldState extends State<RecordDateField> {
   _Mode? _mode;
 
+  /// Exact mode: the year row and day grid are showing. They close once she picks a day (the date is written
+  /// above the chips); tapping "Exact day" again opens them to change it.
+  bool _open = false;
+
   /// Year Sam jumped to in exact mode (the day grid then opens on it).
   ({int y, int m0})? _jump;
 
@@ -75,12 +79,16 @@ class _RecordDateFieldState extends State<RecordDateField> {
   }
 
   void _choose(_Mode next) {
-    if (next == _mode) return;
+    if (next == _mode) {
+      if (next == _Mode.exact) setState(() => _open = !_open);
+      return;
+    }
     final w = widget;
     final v = w.value.isNotEmpty ? parseKey(w.value) : null;
     setState(() {
       _jump = null;
       _mode = next;
+      _open = next == _Mode.exact;
     });
     if (next == _Mode.ongoing) {
       w.onChanged('', 'exact');
@@ -268,7 +276,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
             ),
           ),
         ],
-        if (_mode == _Mode.exact) ...[
+        if (_mode == _Mode.exact && (_open || w.value.isEmpty)) ...[
           const SizedBox(height: ZSpace.xs * 2),
           Container(
             padding: const EdgeInsets.all(ZSpace.md),
@@ -296,7 +304,10 @@ class _RecordDateFieldState extends State<RecordDateField> {
                   max: maxKey,
                   min: w.min,
                   onChanged: (k) {
-                    setState(() => _jump = null);
+                    setState(() {
+                      _jump = null;
+                      _open = false;
+                    });
                     w.onChanged(k, 'exact');
                   },
                 ),

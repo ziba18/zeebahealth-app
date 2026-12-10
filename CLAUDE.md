@@ -1,5 +1,67 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-10, afternoon): user test on the Motorola (Android 17), fixes from it (uncommitted on `new-version`)
+Walked first run to Today, a note, a medicine, Records / Charts / Report / Profile on a release build with a
+throwaway account (deleted afterwards through the app). What changed:
+- **Android release builds:** `scripts/build_android.sh` (APK; `aab` for Play). Gradle now refuses a release
+  with no `https` `API_URL` (a bare `flutter build apk` reached the phone twice and every sign-in said "Check
+  your connection"); a release that somehow has none shows a plain "made without its settings" screen
+  (`lib/main.dart`). Release is signed with `android/key.properties` (alias `my-key-alias`).
+- **Android splash:** follows light/dark with the app's page colour; `splash_icon_padded.png` keeps all of Wren
+  inside the Android 12+ circle. `adb` launches show no splash icon unless `am start --splashscreen-show-icon`.
+- **Note follow-ups:** Continue is pinned in the sheet footer with Save now (it was below the fold).
+- **Medicine / appointment / history forms:** Save is pinned (`ScreenLarge.footer`); the day chooser closes once
+  a day is picked ("Exact day" again reopens it).
+- **Every `ScreenLarge` page:** the focused text field is scrolled above the keyboard (`_KeyboardPad`).
+- Wording that named the iPhone on Android now says "your phone"; the dark-mode halo behind onboarding art is
+  the faint warm one again; the tour's first step no longer says "start with one number" once today is recorded.
+- **Second pass the same day (design preview on the phone, then release signed out):** Android Back on a tab's
+  first screen goes to Home (from Profile, to the tab she came from) instead of closing the app
+  (`main_shell.dart`); Today's main Save button is full width; sign-up no longer says "that email already has
+  an account" when the server refused the *password*, and sign-in / sign-up say "too many tries" on a 429.
+  The design preview is debug-only and signed with the debug key: putting it on the phone means uninstalling
+  the release build first. Seeding the live server with test records by script is not allowed.
+- **Third pass (live, signed in, throwaway account made in the app and deleted after):** online save, save in
+  airplane mode ("Saved on this phone"), cold start with no connection (opens from the phone's copy and says
+  so) and sync on return all work on the Motorola. Records → All filters are one sideways-scrolling row; the
+  period tracker headline counts like its ring ("Day 7 since your last period started").
+- **`integration_test/` on a simulator:** `flutter test integration_test/<file> -d <simulator id>`. The harness
+  now loads strings from the app bundle on a device (`preloadTestStrings`); before that every test failed
+  there. On the iPhone 17 Pro simulator `today_flow_test.dart` is 6 pass / 4 fail: three expect the no-voice
+  button "Write a note instead" (the simulator has voice), one does not reach the tour's last step. Not fixed.
+- Video and screenshots of the day's tests: `reports/ux-test-2026-12-10/` (not git-ignored; do not commit).
+- **Left for the owner (wording / design decisions):** the consent screen says data is "kept in the EU" and
+  Profile says the database "runs in the United States"; it is in London (changing consent wording means a new
+  `CONSENT_VERSION`). The body map is a white box in dark mode. The tour is 12 steps straight after onboarding.
+
+## NEWEST (2026-12-10, later): Android release crash fixed; home widget has Pain / Note / Bleeding buttons (uncommitted on `new-version`)
+- **Release builds died at launch on Android** ("Unable to get provider androidx.startup.InitializationProvider …
+  WorkDatabase_Impl.<init>"): R8 removed classes WorkManager reaches by name (it comes in through `flow_widget`).
+  Fixed by `android/app/proguard-rules.pro`, wired in `android/app/build.gradle.kts`. Debug builds never showed
+  it. **Check every release build on a real Android phone before handing it over**; build with
+  `flutter build apk --release --dart-define-from-file=dart_defines.json`.
+- **Android widget** (`ReminderWidgetProvider.kt`, `res/layout/widget_reminders.xml`): next reminders on top,
+  three buttons under them. A tap starts `MainActivity` with the extra `com.zeebahealth.app.WIDGET_ACTION`
+  (`pain` | `note` | `bleeding`); Dart takes it in `lib/utils/platform/quick_actions.dart` and the tabs shell
+  acts on it. Only views RemoteViews allows (no `Space`). The widget still shows nothing from her record.
+  The iOS widget has no buttons yet.
+- `adb shell am force-stop` cancels a widget's buttons until the app next runs: use `am kill` when testing.
+
+## NEWEST (2026-12-10): saving is phone-first (Flutter app, uncommitted on `new-version`; not yet tried on a phone)
+Owner reported that saving is hard. Cause found in code: every save waited on the server (up to 60 s when it
+is asleep or the network blocks it), and only symptom notes survived a dead connection.
+- **Every new record** (note, pain number, bleeding day, medicine, appointment, history, doctor note) is written
+  to the outbox first, shown at once, then sent (`RecordsBloc.create`, `lib/blocs/records_bloc.dart`). Save waits
+  at most `saveWait` (4 s) for the server; after that the toast says "Saved on this phone" and it sends in the
+  background and on every return to the app. Edits and deletes of records the server already has still wait
+  on the server.
+- A waiting entry gets a new id when it is sent: look records up through `RecordsBloc.idNow(id)`.
+- Never notify-and-await a real disk write inside `create` before the request: screen tests run on a fake clock
+  and hang at teardown. The design preview skips the outbox unless `previewOffline` is set.
+- A queued entry is dropped only when the server refuses it for good (400/422-style). 401/403/429 keep it.
+- The note sheet has **"Save now" on the first step** (her words alone are a note) and the same label on the
+  follow-ups (was "That's all for now"). The bleeding sheet says why Save is greyed out.
+
 ## NEWEST (2026-12-09): cycle estimates are allowed (Flutter app, uncommitted on `new-version`)
 The developer (Amirhassan) said in chat on 9 Dec 2026 that the owner "approved all changes", in answer to the
 question whether she had approved predictions and the new health fields. This is her approval as relayed by him:

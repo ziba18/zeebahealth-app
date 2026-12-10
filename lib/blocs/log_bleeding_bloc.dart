@@ -21,6 +21,9 @@ class LogBleedingBloc extends BaseBloc {
   bool saving = false;
   String error = '';
 
+  /// The last save is on this phone and still waiting to be sent (no connection, or a slow one).
+  bool savedPending = false;
+
   bool get isToday => date == todayKey();
   bool get canSave => status != null;
 
@@ -91,6 +94,9 @@ class LogBleedingBloc extends BaseBloc {
     notify();
     try {
       await run(_records.savePeriodDays([day]));
+      savedPending = _records.records.periodDay.any(
+        (r) => r.data.date == day.date && r.pending,
+      );
       return day;
     } catch (_) {
       error = failedMessage;

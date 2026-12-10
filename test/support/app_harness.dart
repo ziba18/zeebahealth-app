@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:easy_localization/src/localization.dart';
 // ignore: implementation_imports
 import 'package:easy_localization/src/translations.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -63,9 +64,22 @@ Future<DataManager> setUpTestApp({
 
 /// assets/locale/en-uk.json, read from disk once: easy_localization's own loader uses real async
 /// asset I/O, which the widget-test clock doesn't wait for.
-final Map<String, dynamic> _strings = jsonDecode(
+Map<String, dynamic>? _stringsCache;
+Map<String, dynamic> get _strings => _stringsCache ??= jsonDecode(
   File('assets/locale/en-uk.json').readAsStringSync(),
 ) as Map<String, dynamic>;
+
+/// On a phone or simulator (integration_test with `-d`) there is no project folder to read from: take the
+/// strings from the app's own bundle. Call inside `tester.runAsync` before [loadTestStrings]. Does nothing on
+/// the computer, where the file is there.
+Future<void> preloadTestStrings() async {
+  if (_stringsCache != null || File('assets/locale/en-uk.json').existsSync()) {
+    return;
+  }
+  _stringsCache = jsonDecode(
+    await rootBundle.loadString('assets/locale/en-uk.json'),
+  ) as Map<String, dynamic>;
+}
 
 /// Loads the app's strings into easy_localization's instance (what `'key'.tr()` reads).
 void loadTestStrings() =>

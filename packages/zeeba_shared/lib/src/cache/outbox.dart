@@ -1,8 +1,9 @@
 // Port of rn_legacy/lib/outbox.ts.
-// Offline outbox for symptom notes: a save that fails for want of a connection is kept on the phone and sent
-// when the app is back online. Each item carries a client id and flushes run one at a time, so the phone
-// sends a note once; there is no server-side idempotency key yet, so a crash between a successful send and
-// removing it from the queue could send it again. Cleared on sign-out. Only symptom notes are queued.
+// Outbox for new entries: every new record is written here first, then sent. A save therefore never waits on
+// the connection, and an entry made with no connection is sent when the app is back online. Each item carries
+// a client id and is sent once at a time; there is no server-side idempotency key yet, so a crash between a
+// successful send and removing it from the queue could send it again. Cleared on sign-out. Any kind of record
+// is queued (10 Dec 2026; before that only symptom notes were, and items from then carry no `kind`).
 import 'dart:convert';
 import 'dart:math';
 
@@ -14,18 +15,21 @@ const pendingPrefix = 'pending-';
 class OutboxItem {
   final String clientId;
   final String userId;
-  final SymptomData data;
+  final RecordKind kind;
+  final RecordData data;
   final String queuedAt;
   const OutboxItem({
     required this.clientId,
     required this.userId,
     required this.data,
     required this.queuedAt,
+    this.kind = RecordKind.symptom,
   });
 
-  OutboxItem withData(SymptomData d) => OutboxItem(
+  OutboxItem withData(RecordData d) => OutboxItem(
     clientId: clientId,
     userId: userId,
+    kind: kind,
     data: d,
     queuedAt: queuedAt,
   );
@@ -33,6 +37,7 @@ class OutboxItem {
   Map<String, dynamic> toJson() => {
     'clientId': clientId,
     'userId': userId,
+    'kind': kind.wire,
     'data': data.toJson(),
     'queuedAt': queuedAt,
   };
@@ -43,10 +48,19 @@ class OutboxItem {
         j['data'] is! Map) {
       return null;
     }
+    // Items queued before 10 Dec 2026 have no kind: they are symptom notes.
+    final kind = j['kind'] is String
+        ? RecordKind.fromWire(j['kind'] as String)
+        : RecordKind.symptom;
+    if (kind == null) return null;
     return OutboxItem(
       clientId: j['clientId'] as String,
       userId: j['userId'] as String,
-      data: SymptomData.fromJson((j['data'] as Map).cast<String, dynamic>()),
+      kind: kind,
+      data: recordDataFromJson(
+        kind,
+        (j['data'] as Map).cast<String, dynamic>(),
+      ),
       queuedAt: j['queuedAt'] as String? ?? '',
     );
   }
@@ -83,8 +97,21 @@ class Outbox {
     }
   }
 
-  /// Replace a queued note's data, keeping its place and client id.
-  Future<bool> replace(String clientId, SymptomData data) async {
+  /// One queued entry, or null once it has been sent or removed.
+  OutboxItem? get(String clientId) {
+    try {
+      final raw = _hive.outbox.get(clientId);
+      if (raw == null) return null;
+      return OutboxItem.fromJson(
+        (jsonDecode(raw) as Map).cast<String, dynamic>(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Replace a queued entry's data, keeping its place and client id.
+  Future<bool> replace(String clientId, RecordData data) async {
     final raw = _hive.outbox.get(clientId);
     if (raw == null) return false;
     final item = OutboxItem.fromJson(

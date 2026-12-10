@@ -80,7 +80,17 @@ class RegisterBloc extends BaseBloc {
     } catch (e) {
       loading = false;
       if (e is ApiError && e.status == 400) {
-        emailError = 'auth.email_taken';
+        // 400 is "already registered" or the server's own password rule (too common, or her email name).
+        // Before 10 Dec 2026 both read "that email already has an account".
+        if (e.message.toLowerCase().contains('password')) {
+          passwordError = 'auth.password_refused';
+        } else {
+          emailError = 'auth.email_taken';
+        }
+      } else if (e is ApiError && e.status == 429) {
+        error = 'auth.too_many_tries';
+      } else if (e is ApiError && e.status == 422) {
+        emailError = 'auth.bad_email';
       } else {
         error = 'auth.register_failed';
       }

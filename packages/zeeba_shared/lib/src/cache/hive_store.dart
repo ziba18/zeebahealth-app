@@ -1,6 +1,6 @@
 // The phone's own storage, in Hive boxes (was AsyncStorage). Opened once at bootstrap.
 //   cache   her account details + records for offline use (offline_cache.dart)
-//   outbox  symptom notes waiting to be sent (outbox.dart)
+//   outbox  new entries waiting to be sent (outbox.dart)
 //   chats   Today chats, kept on this phone only
 //   prefs   small settings (period tool choice, tour seen, install marker, …)
 // The boxes that hold health data are encrypted with a key kept in the secure store (keychain / keystore).

@@ -635,15 +635,20 @@ class _Dial extends StatelessWidget {
         Pulse(
           active: first && value != null && !saving,
           radius: ZRadii.pill,
-          child: Button(
-            label: value == null
-                ? 'today.choose_first'.tr()
-                : 'today.save_n'.tr(namedArgs: {'n': '$value'}),
-            icon: value == null ? null : 'check',
-            onPressed: onLog,
-            loading: saving,
-            disabled: value == null,
-            semanticsHint: 'today.save_hint'.tr(),
+          // Full width, like every other main button: inside Pulse's Stack it shrank to its words and sat at
+          // the left (seen on a phone, 10 Dec 2026).
+          child: SizedBox(
+            width: double.infinity,
+            child: Button(
+              label: value == null
+                  ? 'today.choose_first'.tr()
+                  : 'today.save_n'.tr(namedArgs: {'n': '$value'}),
+              icon: value == null ? null : 'check',
+              onPressed: onLog,
+              loading: saving,
+              disabled: value == null,
+              semanticsHint: 'today.save_hint'.tr(),
+            ),
           ),
         ),
         if (error.isNotEmpty) ...[

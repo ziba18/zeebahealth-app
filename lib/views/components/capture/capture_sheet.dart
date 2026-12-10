@@ -1,7 +1,7 @@
 // The one capture sheet. Port of rn_legacy/components/zeeba/capture/CaptureSheet.tsx. Mounted once in MainShell's
 // overlay Stack and opened from anywhere with `context.read<CaptureBloc>().openCapture(CaptureOptions(...))`.
 //   1. Speak or type  →  2. follow-ups only for gaps  →  3. "Here's what I noted"  →  save.
-// "That's all for now" saves from step 2 on. X / Android back / swipe / scrim always close; with unsaved words
+// "Save now" saves from step 1 on (her words alone are a note). X / Android back / swipe / scrim always close; with unsaved words
 // the sheet first asks "Keep this note?" in-page (never a dialog). State: CaptureSheetBloc, one per opening.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
@@ -142,11 +142,35 @@ class _CaptureFlowState extends State<_CaptureFlow> {
     Widget? footer;
     if (!confirmClose) {
       footer = switch (stage) {
-        CaptureStage.capture => const _ContinueButton(),
-        CaptureStage.questions => _SaveButton(
-          label: 'capture.all_for_now'.tr(),
-          text: true,
-          onSave: _save,
+        // Her words alone are a complete note: saving is one tap from the first step (10 Dec 2026, "saving is
+        // hard"). Continue stays the main button, because the follow-ups make the note more use to a doctor.
+        CaptureStage.capture => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: ZSpace.xxs,
+          children: [
+            const _ContinueButton(),
+            _SaveButton(
+              label: 'capture.save_now'.tr(),
+              text: true,
+              onSave: _save,
+              needsWords: true,
+            ),
+          ],
+        ),
+        // Both ways on are always in view: Continue (the next question) and Save now.
+        CaptureStage.questions => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: ZSpace.xxs,
+          children: [
+            const _QuestionContinue(),
+            _SaveButton(
+              label: 'capture.save_now'.tr(),
+              text: true,
+              onSave: _save,
+            ),
+          ],
         ),
         // Sticky, so saving never sits below seven rows of scrolling.
         CaptureStage.review => Column(
@@ -248,7 +272,7 @@ class _CaptureFlowState extends State<_CaptureFlow> {
             const SizedBox(height: ZSpace.md),
           ],
           // Fixed line only (H4): no label, no score, nothing stored; the note saves as usual. Shown on every
-          // step, because "That's all for now" saves without reaching the noted card.
+          // step, because "Save now" saves without reaching the noted card.
           if (signpost != null && !confirmClose) ...[
             ZCard(
               tone: CardTone.sunken,
@@ -356,24 +380,59 @@ class _ContinueButton extends StatelessWidget {
   }
 }
 
+/// A follow-up's Continue: on to the next question with what she chose, or with her own words when she typed
+/// some ("Use these words": her words win for this question only, never silently).
+class _QuestionContinue extends StatelessWidget {
+  const _QuestionContinue();
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<CaptureSheetBloc>();
+    final q = context.select((CaptureSheetBloc b) => b.question);
+    if (q == null) return const SizedBox.shrink();
+    final typed = context.select(
+      (CaptureSheetBloc b) => b.other.trim().isNotEmpty && !b.recordingOther,
+    );
+    final answered = context.select(
+      (CaptureSheetBloc b) => followUpAnswered(q, b.draft),
+    );
+    final saving = context.select((CaptureSheetBloc b) => b.saving);
+    return Button(
+      label: (typed ? 'capture.use_words' : 'capture.continue').tr(),
+      onPressed: typed ? () => bloc.submitOther(q) : bloc.nextQuestion,
+      disabled: saving || (!typed && !answered),
+    );
+  }
+}
+
 class _SaveButton extends StatelessWidget {
   const _SaveButton({
     required this.label,
     required this.onSave,
     this.text = false,
+    this.needsWords = false,
   });
   final String label;
   final VoidCallback onSave;
   final bool text;
 
+  /// Step 1: nothing to save until she has said or typed something, and not while the mic is on.
+  final bool needsWords;
+
   @override
   Widget build(BuildContext context) {
     final saving = context.select((CaptureSheetBloc b) => b.saving);
+    final blocked =
+        needsWords &&
+        context.select(
+          (CaptureSheetBloc b) => b.draft.words.trim().isEmpty || b.recording,
+        );
     return Button(
       label: label,
       variant: text ? ButtonVariant.text : ButtonVariant.primary,
       onPressed: onSave,
       loading: saving,
+      disabled: blocked,
     );
   }
 }

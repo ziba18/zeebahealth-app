@@ -17,7 +17,9 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * The home-screen widget: her next medicine and appointment reminders.
+ * The home-screen widget: her next medicine and appointment reminders, and three buttons that open the app
+ * straight on a new entry (Pain, Note, Bleeding; 10 Dec 2026). The buttons are the same for everyone and say
+ * nothing about her: they only start an entry.
  *
  * It reads what the app handed over through the flow_widget package (lib/utils/platform/home_widget.dart):
  * SharedPreferences "flutter_flow_widget", keys "flow_widget.data.<name>", each a JSON object {"t": type,
@@ -85,8 +87,7 @@ class ReminderWidgetProvider : AppWidgetProvider() {
         )
         val first = list.firstOrNull()
         if (first == null) {
-            views.setViewVisibility(R.id.widget_time, View.GONE)
-            views.setViewVisibility(R.id.widget_title, View.GONE)
+            views.setViewVisibility(R.id.widget_next, View.GONE)
             views.setViewVisibility(R.id.widget_line2, View.GONE)
             views.setViewVisibility(R.id.widget_line3, View.GONE)
             views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
@@ -96,11 +97,9 @@ class ReminderWidgetProvider : AppWidgetProvider() {
             )
         } else {
             views.setViewVisibility(R.id.widget_empty, View.GONE)
-            views.setViewVisibility(R.id.widget_time, View.VISIBLE)
-            views.setViewVisibility(R.id.widget_title, View.VISIBLE)
-            val day = dayWord(context, first.at, now)
+            views.setViewVisibility(R.id.widget_next, View.VISIBLE)
             views.setTextViewText(R.id.widget_time, clock.format(Date(first.at)))
-            views.setTextViewText(R.id.widget_title, "$day · ${first.title}")
+            views.setTextViewText(R.id.widget_title, "${dayWord(context, first.at, now)} · ${first.title}")
             for ((i, id) in listOf(R.id.widget_line2, R.id.widget_line3).withIndex()) {
                 val e = list.getOrNull(i + 1)
                 views.setViewVisibility(id, if (e == null) View.GONE else View.VISIBLE)
@@ -113,6 +112,22 @@ class ReminderWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        // The three ways in. Words come from the app (its language); the layout holds English until it has run.
+        for ((i, b) in BUTTONS.withIndex()) {
+            read(context, b.word)?.let { views.setTextViewText(b.label, it) }
+            views.setOnClickPendingIntent(
+                b.view,
+                PendingIntent.getActivity(
+                    context, 10 + i,
+                    Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        putExtra(EXTRA_ACTION, b.action)
+                    },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+        }
+
         // The app's own Light / Dark choice wins over the phone's; "system" leaves the layout's colours, which
         // have night variants.
         when (read(context, "theme")) {
@@ -120,7 +135,7 @@ class ReminderWidgetProvider : AppWidgetProvider() {
             "dark" -> paint(views, R.drawable.widget_bg_dark, 0xFFFBF0F3.toInt(), 0xFFCBB0B8.toInt(), 0xFFFF9DB6.toInt())
         }
 
-        // A tap anywhere opens the app.
+        // A tap anywhere else opens the app.
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
             launch.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             views.setOnClickPendingIntent(
@@ -144,6 +159,12 @@ class ReminderWidgetProvider : AppWidgetProvider() {
         views.setTextColor(R.id.widget_empty, ink2)
         views.setTextColor(R.id.widget_line2, ink2)
         views.setTextColor(R.id.widget_line3, ink2)
+        val dark = background == R.drawable.widget_bg_dark
+        for (b in BUTTONS) {
+            views.setInt(b.view, "setBackgroundResource", if (dark) R.drawable.widget_btn_dark else R.drawable.widget_btn_light)
+            views.setTextColor(b.label, accent)
+            views.setInt(b.icon, "setColorFilter", accent)
+        }
     }
 
     /**
@@ -171,8 +192,19 @@ class ReminderWidgetProvider : AppWidgetProvider() {
         scheduleRedraw(context, null)
     }
 
-    private companion object {
+    private data class QuickButton(val view: Int, val label: Int, val icon: Int, val action: String, val word: String)
+
+    companion object {
+        /** Intent extra on a button's tap: which entry to start. MainActivity hands it to the app. */
+        const val EXTRA_ACTION = "com.zeebahealth.app.WIDGET_ACTION"
+
         // flow_widget's default SharedPreferences file (FlowWidgetStorage.DEFAULT_PREFS_NAME).
-        const val PREFS = "flutter_flow_widget"
+        private const val PREFS = "flutter_flow_widget"
+
+        private val BUTTONS = listOf(
+            QuickButton(R.id.widget_btn_pain, R.id.widget_btn_pain_label, R.id.widget_btn_pain_icon, "pain", "w_pain"),
+            QuickButton(R.id.widget_btn_note, R.id.widget_btn_note_label, R.id.widget_btn_note_icon, "note", "w_note"),
+            QuickButton(R.id.widget_btn_bleeding, R.id.widget_btn_bleeding_label, R.id.widget_btn_bleeding_icon, "bleeding", "w_bleeding"),
+        )
     }
 }

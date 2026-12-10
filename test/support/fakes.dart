@@ -19,8 +19,11 @@ class Reply {
 
 /// Answers requests from [handler] and records every request it saw.
 class ScriptedAdapter implements HttpClientAdapter {
-  ScriptedAdapter(this.handler);
+  ScriptedAdapter(this.handler, {this.delay});
   final Reply Function(RequestOptions o) handler;
+
+  /// How long the "server" takes to answer (read on every request).
+  final Duration Function()? delay;
   final requests = <RequestOptions>[];
 
   @override
@@ -30,7 +33,7 @@ class ScriptedAdapter implements HttpClientAdapter {
     Future<void>? cancel,
   ) async {
     requests.add(o);
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(delay?.call() ?? Duration.zero);
     final r = handler(o);
     if (r.offline) {
       throw DioException.connectionError(requestOptions: o, reason: 'offline');

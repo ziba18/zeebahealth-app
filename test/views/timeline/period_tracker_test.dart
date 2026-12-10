@@ -69,10 +69,7 @@ void main() {
       await _setTool(tester, true);
       await pumpTimeline(tester, Routes.periodTracker, width: 320);
       expect(tester.takeException(), isNull);
-      expect(
-        find.text('6 days since your last period started'),
-        findsOneWidget,
-      );
+      expect(find.text('Day 7 since your last period started'), findsOneWidget);
       final wheel = tester.widget<CycleWheelTracker>(
         find.byType(CycleWheelTracker),
       );

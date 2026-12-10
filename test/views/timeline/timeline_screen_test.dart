@@ -67,6 +67,10 @@ void main() {
         locator<TimelineSession>().mode = TimelineMode.list;
         await pumpTimeline(tester, Routes.timeline);
 
+        await tester.ensureVisible(find.text('Appointments'));
+
+        await tester.pumpAndSettle();
+
         await tester.tap(find.text('Appointments'));
         await tester.pumpAndSettle();
         expect(find.text('Specialist clinic'), findsOneWidget);
@@ -80,6 +84,10 @@ void main() {
         // The 14-day strip only shows with symptom notes on the list.
         expect(find.text('LAST 14 DAYS'), findsNothing);
 
+        await tester.ensureVisible(find.text('Bleeding').first);
+
+        await tester.pumpAndSettle();
+
         await tester.tap(find.text('Bleeding').first);
         await tester.pumpAndSettle();
         final kinds = find
@@ -92,6 +100,10 @@ void main() {
           isTrue,
         );
         expect(kinds, isNotEmpty);
+
+        await tester.ensureVisible(find.text('Bowel or bladder'));
+
+        await tester.pumpAndSettle();
 
         await tester.tap(find.text('Bowel or bladder'));
         await tester.pumpAndSettle();
@@ -116,6 +128,9 @@ void main() {
         ('Treatments', 'No treatments yet.'),
         ('Bleeding', 'No bleeding logged yet.'),
       ]) {
+        // The filters are one row that scrolls sideways.
+        await tester.ensureVisible(find.text(chip));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(chip));
         await tester.pumpAndSettle();
         expect(find.text(text), findsOneWidget, reason: chip);

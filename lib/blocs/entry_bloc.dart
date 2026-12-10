@@ -44,8 +44,9 @@ class EntryBloc extends BaseBloc {
   final RecordsBloc _records;
   final String id;
 
-  Rec<SymptomData>? get rec =>
-      _records.records.symptom.where((r) => r.id == id).firstOrNull;
+  Rec<SymptomData>? get rec => _records.records.symptom
+      .where((r) => r.id == _records.idNow(id))
+      .firstOrNull;
 
   bool get _loaded => _records.loadedFor != null && !_records.loading;
 

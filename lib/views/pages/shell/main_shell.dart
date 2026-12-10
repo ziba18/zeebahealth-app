@@ -9,11 +9,13 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/main_shell_bloc.dart';
 import '../../../blocs/save_moment_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
+import '../../../utils/platform/quick_actions.dart';
 import '../../components/add/add_sheet.dart';
 import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/capture/capture_sheet.dart';
@@ -60,6 +62,28 @@ class _MainShellViewState extends State<_MainShellView> {
     if (widget.shell.currentIndex < _visibleTabs) {
       _origin = widget.shell.currentIndex;
     }
+    QuickActions.pending.addListener(_onQuickAction);
+    QuickActions.start();
+    // One may already be waiting (she tapped a widget button, then signed in or the app started cold).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onQuickAction());
+  }
+
+  // A button on the home-screen widget: land on Today, then start that entry. Pain is Today's own slider.
+  void _onQuickAction() {
+    final action = QuickActions.pending.value;
+    if (action == null || !mounted) return;
+    QuickActions.pending.value = null;
+    widget.shell.goBranch(0, initialLocation: true);
+    switch (action) {
+      case QuickAction.pain:
+        QuickActions.painRequested.value = true;
+      case QuickAction.note:
+        context.read<CaptureBloc>().openCapture(
+          const CaptureOptions(mode: CaptureMode.type),
+        );
+      case QuickAction.bleeding:
+        setState(() => _bleeding = true);
+    }
   }
 
   @override
@@ -101,6 +125,7 @@ class _MainShellViewState extends State<_MainShellView> {
 
   @override
   void dispose() {
+    QuickActions.pending.removeListener(_onQuickAction);
     _bloc.removeListener(_onBloc);
     super.dispose();
   }
@@ -111,6 +136,20 @@ class _MainShellViewState extends State<_MainShellView> {
     // While the tour is showing, nothing underneath can be pressed (a tap inside its spotlight would otherwise
     // reach the control it points at). The tour's own card sits in the root overlay, outside this.
     final touring = context.select((TourBloc b) => b.touring);
+    // Android's Back on a tab's first screen: go to Home (from Profile, to the tab she came from) rather than
+    // close the app. Only Back on Home leaves. Screens pushed inside a tab pop first, as before. (On a phone,
+    // 10 Dec 2026: Back on Report closed the app.)
+    return PopScope(
+      canPop: current == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _onTap(current >= _visibleTabs ? _origin : 0);
+      },
+      child: _shellBody(context, current, touring),
+    );
+  }
+
+  Widget _shellBody(BuildContext context, int current, bool touring) {
     return ColoredBox(
       color: ZColors.canvas,
       child: Stack(

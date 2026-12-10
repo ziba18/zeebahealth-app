@@ -7,6 +7,7 @@
 //   - the times of her next medicine / appointment reminders (up to 8, the next 7 days)
 //   - "Medicine" / "Appointment", or her own label when she switched "Show names" on
 //   - the app's light / dark choice
+//   - the words on its three buttons (Pain, Note, Bleeding: the same for everyone; they only open the app)
 // Never a symptom, a pain number, bleeding, a note or anything from her record. Cleared at sign-out.
 import 'dart:convert';
 
@@ -84,8 +85,14 @@ class WidgetWords {
     required this.today,
     required this.tomorrow,
     required this.more,
+    required this.pain,
+    required this.note,
+    required this.bleeding,
   });
   final String heading, empty, medicine, appointment, today, tomorrow, more;
+
+  /// The three buttons that start an entry.
+  final String pain, note, bleeding;
 }
 
 class HomeWidget {
@@ -147,6 +154,9 @@ class HomeWidget {
             'w_today': words.today,
             'w_tomorrow': words.tomorrow,
             'w_more': words.more,
+            'w_pain': words.pain,
+            'w_note': words.note,
+            'w_bleeding': words.bleeding,
           }.entries)
             FlowWidgetDataEntry(
               key: e.key,
@@ -191,5 +201,8 @@ Future<void> pushHomeWidget(RemindersState state) => HomeWidget.push(
     today: 'reminders.today'.tr(),
     tomorrow: 'reminders.tomorrow'.tr(),
     more: 'reminders.widget_more'.tr(),
+    pain: 'reminders.widget_pain'.tr(),
+    note: 'reminders.widget_note'.tr(),
+    bleeding: 'reminders.widget_bleeding'.tr(),
   ),
 );

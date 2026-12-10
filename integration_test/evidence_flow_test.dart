@@ -100,40 +100,41 @@ List<Map<String, dynamic>> _seed({bool periods = true}) => [
 void main() {
   initIntegration();
 
-  flow('Records: Day, Charts, Overview, Notes and Calendar each show her record', (
-    tester,
-  ) async {
-    final router = await _launch(
-      tester,
-      FakeServer.onboarded(records: _seed()),
-    );
-    await _tap(tester, find.bySemanticsLabel('Records'));
-    await expectPath(tester, router, Routes.timeline);
+  flow(
+    'Records: Day, Charts, Overview, Notes and Calendar each show her record',
+    (tester) async {
+      final router = await _launch(
+        tester,
+        FakeServer.onboarded(records: _seed()),
+      );
+      await _tap(tester, find.bySemanticsLabel('Records'));
+      await expectPath(tester, router, Routes.timeline);
 
-    // The day page is the default: one section per kind of entry, then the Charts tab for all charts.
-    expect(find.text('Pain and symptoms'), findsOneWidget);
-    expect(find.text('Appointments'), findsOneWidget);
-    expectNoErrors(tester, 'day');
-    await _tap(tester, find.bySemanticsLabel('Charts'));
-    await expectPath(tester, router, Routes.charts);
-    expectNoErrors(tester, 'charts tab');
-    await _tap(tester, find.bySemanticsLabel('Records'));
+      // The day page is the default: one section per kind of entry, then the Charts tab for all charts.
+      expect(find.text('Pain and symptoms'), findsOneWidget);
+      expect(find.text('Appointments'), findsOneWidget);
+      expectNoErrors(tester, 'day');
+      await _tap(tester, find.bySemanticsLabel('Charts'));
+      await expectPath(tester, router, Routes.charts);
+      expectNoErrors(tester, 'charts tab');
+      await _tap(tester, find.bySemanticsLabel('Records'));
 
-    await _tapText(tester, 'Overview');
-    expect(find.textContaining('of the last 28 days.'), findsOneWidget);
-    await _tapText(tester, 'Last 12 weeks');
-    expect(find.textContaining('of the last 84 days.'), findsOneWidget);
-    expectNoErrors(tester, 'overview');
+      await _tapText(tester, 'Overview');
+      expect(find.textContaining('of the last 28 days.'), findsOneWidget);
+      await _tapText(tester, 'Last 12 weeks');
+      expect(find.textContaining('of the last 84 days.'), findsOneWidget);
+      expectNoErrors(tester, 'overview');
 
-    await _tapText(tester, 'Notes');
-    await _scrollTo(tester, find.textContaining('dragging ache'));
-    expectNoErrors(tester, 'notes');
+      await _tapText(tester, 'Notes');
+      await _scrollTo(tester, find.textContaining('dragging ache'));
+      expectNoErrors(tester, 'notes');
 
-    await _tapText(tester, 'Calendar');
-    expect(find.textContaining('Bleeding on 4 days.'), findsOneWidget);
-    expect(find.text('Period tracker'), findsOneWidget);
-    expectNoErrors(tester, 'calendar');
-  });
+      await _tapText(tester, 'Calendar');
+      expect(find.textContaining('Bleeding on 4 days.'), findsOneWidget);
+      expect(find.text('Period tracker'), findsOneWidget);
+      expectNoErrors(tester, 'calendar');
+    },
+  );
 
   flow('a note opens from Notes; editing a row and deleting reach the server', (
     tester,

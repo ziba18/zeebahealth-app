@@ -308,12 +308,11 @@ class CaptureSheetBloc extends BaseBloc {
     notify();
   }
 
-  void continueFromCapture() {
-    if (draft.words.trim().isEmpty || recording) return;
-    // Pre-fill only empty fields, only from words Sam actually used.
+  /// Her draft with the empty fields filled in from words she actually used ("since Tuesday", "7 out of 10").
+  Draft _prefilled() {
     final p = prefillFrom(draft.words);
     final a = answeredOf(draft);
-    final next = draft.copyWith(
+    return draft.copyWith(
       zones: !a.where && p.zones != null ? p.zones : null,
       when: !a.when && p.when != null ? p.when : null,
       duration: draft.duration.trim().isEmpty && p.duration != null
@@ -323,6 +322,12 @@ class CaptureSheetBloc extends BaseBloc {
       impacts: !a.impact && p.impacts != null ? p.impacts : null,
       worst: !a.strength && p.worst != null ? p.worst : null,
     );
+  }
+
+  void continueFromCapture() {
+    if (draft.words.trim().isEmpty || recording) return;
+    // Pre-fill only empty fields, only from words Sam actually used.
+    final next = _prefilled();
     draft = next;
     final qs = questionsFor(answeredOf(next), tag);
     questions = qs;
@@ -432,8 +437,10 @@ class CaptureSheetBloc extends BaseBloc {
   /// Saves the note. On success the sheet closes and, once it is out of the way, a chip flies to the Doctor tab.
   /// On failure [saveError] holds [failedMessage] and her note stays.
   Future<CaptureSaved?> save({required String failedMessage}) async {
-    if (saving) return null;
+    if (saving || !hasContent(draft)) return null;
     if (recording) unawaited(_dictation.cancel());
+    // "Save now" on the first step: the same reading of her words that Continue would have done.
+    if (stage == CaptureStage.capture) draft = _prefilled();
     saving = true;
     saveError = '';
     notify();

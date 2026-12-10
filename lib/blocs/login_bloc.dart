@@ -56,6 +56,11 @@ class LoginBloc extends BaseBloc {
       loading = false;
       if (e is ApiError && e.status == 401) {
         passwordError = 'auth.login_wrong';
+      } else if (e is ApiError && e.status == 429) {
+        // The server is slowing sign-in attempts down: say so, rather than blaming her connection.
+        error = 'auth.too_many_tries';
+      } else if (e is ApiError && e.status == 422) {
+        emailError = 'auth.bad_email';
       } else {
         error = 'auth.login_failed';
       }

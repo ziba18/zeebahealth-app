@@ -116,7 +116,9 @@ class _SheetState extends State<_Sheet> {
                 : 'bleeding.what_bleeding')
             .tr();
     showToast(
-      wasToday
+      bloc.savedPending
+          ? 'capture.saved_pending'.tr()
+          : wasToday
           ? 'bleeding.saved_today'.tr(namedArgs: {'what': what})
           : 'bleeding.saved_day'.tr(
               namedArgs: {'what': what, 'day': formatRelativeDay(day.date)},
@@ -136,11 +138,25 @@ class _SheetState extends State<_Sheet> {
       title: 'bleeding.title'.tr(),
       titleIcon: ZSheetTitleIcon('droplet', color: ZColors.clay),
       header: DatePill(value: date, onPressed: bloc.toggleChoosingDate),
-      footer: Button(
-        label: 'bleeding.save'.tr(),
-        onPressed: _save,
-        disabled: !canSave,
-        loading: saving,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: ZSpace.xxs,
+        children: [
+          Button(
+            label: 'bleeding.save'.tr(),
+            onPressed: _save,
+            disabled: !canSave,
+            loading: saving,
+          ),
+          // A greyed-out Save with no reason reads as broken: say the one thing it is waiting for.
+          if (!canSave)
+            Txt(
+              'bleeding.choose_first'.tr(),
+              variant: TxtVariant.caption,
+              textAlign: TextAlign.center,
+            ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

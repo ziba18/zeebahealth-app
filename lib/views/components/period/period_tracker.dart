@@ -158,8 +158,10 @@ class _Now extends StatelessWidget {
         ? 'period.in_period'.tr(
             namedArgs: {'n': '${diffDays(latest.start, today) + 1}'},
           )
-        : 'period.since_last'.tr(
-            namedArgs: {'days': _days(diffDays(latest.start, today))},
+        // The same count as the ring under it ("Day 7"): the first day of the period is day 1. It used to say
+        // "6 days since…" right above "Day 7".
+        : 'period.day_since'.tr(
+            namedArgs: {'n': '${diffDays(latest.start, today) + 1}'},
           );
     final line = latest == null
         ? 'period.none_yet_line'.tr()

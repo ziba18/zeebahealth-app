@@ -150,7 +150,7 @@ void main() {
   );
 
   testWidgets(
-    'a note about another day has no createdAt; "That’s all for now" saves from the questions',
+    'a note about another day has no createdAt; "Save now" saves from the questions',
     (tester) async {
       final yesterday = addDays(todayKey(), -1);
       await start(
@@ -166,12 +166,30 @@ void main() {
         find.text('How strong was it, usually and at its worst?'),
         findsOneWidget,
       );
-      await tapAndWait(tester, 'That’s all for now');
+      await tapAndWait(tester, 'Save now');
 
       final data = (posted.single['data'] as Map).cast<String, dynamic>();
       expect(data['date'], yesterday);
       expect(data['words'], 'Cramps all evening');
       expect(data.containsKey('createdAt'), isFalse);
+    },
+  );
+
+  testWidgets(
+    'her words alone are a note: "Save now" saves from the first step, and reads them like Continue does',
+    (tester) async {
+      await start(tester, const CaptureOptions(mode: CaptureMode.type));
+      await tester.enterText(
+        find.byType(EditableText),
+        'Pelvic pain, 7 out of 10',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Continue'), findsOneWidget);
+      await tapAndWait(tester, 'Save now');
+
+      final data = (posted.single['data'] as Map).cast<String, dynamic>();
+      expect(data['words'], 'Pelvic pain, 7 out of 10');
+      expect(data['worst'], 7);
     },
   );
 
@@ -192,8 +210,14 @@ void main() {
 
     final dm = locator<DataManager>();
     expect(dm.outbox.read(), hasLength(1));
-    expect(dm.outbox.read().single.data.words, 'Headache since lunch');
-    expect(dm.outbox.read().single.data.tag, 'Just a quick note');
+    expect(
+      (dm.outbox.read().single.data as SymptomData).words,
+      'Headache since lunch',
+    );
+    expect(
+      (dm.outbox.read().single.data as SymptomData).tag,
+      'Just a quick note',
+    );
     final rec = locator<RecordsBloc>().records.symptom.single;
     expect(rec.pending, isTrue);
     expect(

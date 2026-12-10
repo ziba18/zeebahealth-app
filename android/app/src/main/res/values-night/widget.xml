@@ -6,4 +6,5 @@
     <color name="widget_bg_top">#FF2E1C23</color>
     <color name="widget_bg_bottom">#FF180E12</color>
     <color name="widget_edge">#33FF9DB6</color>
+    <color name="widget_btn">#24FF9DB6</color>
 </resources>

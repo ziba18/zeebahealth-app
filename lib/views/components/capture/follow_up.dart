@@ -1,6 +1,7 @@
 // One gap follow-up in the capture sheet: plain question, "Why I'm asking" right under it, the answer chips,
 // ghost escapes (Not sure / It varies / Skip — saved as values, Skip saves nothing), and a "Type or say something
-// else" field with its own mic. Port of rn_legacy/components/zeeba/capture/FollowUp.tsx (its `applyOther` lives in
+// else" field with its own mic. Continue is in the sheet's pinned footer (capture_sheet.dart), not here: on a
+// phone it used to sit below the fold, with only "Save now" in view. Port of rn_legacy/components/zeeba/capture/FollowUp.tsx (its `applyOther` lives in
 // blocs/capture_sheet_bloc.dart). Reads and changes the session's CaptureSheetBloc.
 import 'dart:async';
 
@@ -25,6 +26,16 @@ String questionTitle(Question q, bool past) => switch (q) {
   Question.where => (past ? 'capture.q_where_past' : 'capture.q_where').tr(),
   Question.when => 'capture.q_when'.tr(),
   Question.impact => (past ? 'capture.q_impact_past' : 'capture.q_impact').tr(),
+};
+
+/// Has she answered [q]? (Continue in the sheet's footer is off until she has, or has typed something else.)
+bool followUpAnswered(Question q, Draft d) => switch (q) {
+  Question.strength =>
+    d.typical != null || d.worst != null || d.strengthText != null,
+  Question.where => d.zones.isNotEmpty || d.whereText.trim().isNotEmpty,
+  // Picking a chip moves on by itself; Continue here is "nothing to add".
+  Question.when => true,
+  Question.impact => d.impacts.isNotEmpty,
 };
 
 /// Escape answer VALUES (saved as they are; Skip saves nothing).
@@ -70,13 +81,8 @@ class _FollowUpState extends State<FollowUp> {
     );
 
     late final Widget body;
-    late final bool canContinue;
     switch (q) {
       case Question.strength:
-        canContinue =
-            draft.typical != null ||
-            draft.worst != null ||
-            draft.strengthText != null;
         body = StrengthEditor(
           typical: draft.typical,
           worst: draft.worst,
@@ -85,8 +91,6 @@ class _FollowUpState extends State<FollowUp> {
           onChanged: (v) => bloc.patch((d) => withStrength(d, v)),
         );
       case Question.where:
-        canContinue =
-            draft.zones.isNotEmpty || draft.whereText.trim().isNotEmpty;
         body = ZoneEditor(
           value: draft.zones,
           onChanged: (zones) => bloc.patch(
@@ -97,7 +101,6 @@ class _FollowUpState extends State<FollowUp> {
           ),
         );
       case Question.when:
-        canContinue = true;
         body = ChipGroup.single(
           semanticsLabel: 'capture.when_happens'.tr(),
           options: ChipOption.list(whenOptions),
@@ -114,7 +117,6 @@ class _FollowUpState extends State<FollowUp> {
           },
         );
       case Question.impact:
-        canContinue = draft.impacts.isNotEmpty;
         final custom = draft.impacts.where(
           (i) => !impactOptions.contains(i) && !isEscape(i),
         );
@@ -131,12 +133,6 @@ class _FollowUpState extends State<FollowUp> {
               bloc.patch((d) => d.copyWith(impacts: impacts)),
         );
     }
-
-    final typed = other.trim().isNotEmpty && !recordingOther;
-    final showContinue =
-        typed ||
-        q != Question.when ||
-        (draft.when.trim().isNotEmpty && !_pickedWhen);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -198,16 +194,6 @@ class _FollowUpState extends State<FollowUp> {
             ],
           ],
         ),
-        // Continue sits after everything it applies to: chips AND typed words (her words win for this question
-        // only when she typed some — never silently).
-        if (showContinue) ...[
-          const SizedBox(height: ZSpace.xl),
-          Button(
-            label: (typed ? 'capture.use_words' : 'capture.continue').tr(),
-            onPressed: typed ? () => bloc.submitOther(q) : bloc.nextQuestion,
-            disabled: !typed && !canContinue,
-          ),
-        ],
       ],
     );
   }

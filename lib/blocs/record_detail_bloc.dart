@@ -148,8 +148,9 @@ class RecordDetailBloc extends BaseBloc {
   bool get loaded => _records.loadedFor != null;
 
   Rec<RecordData>? _existing() {
+    final now = _records.idNow(id);
     for (final r in _records.records.of(kind)) {
-      if (r.id == id) return r;
+      if (r.id == now) return r;
     }
     return null;
   }
@@ -244,6 +245,9 @@ class RecordDetailBloc extends BaseBloc {
     notify();
   }
 
+  /// The last save is on this phone and still waiting to be sent (no connection, or a slow one).
+  bool savedPending = false;
+
   /// True when saved (the view toasts `kindInfo[kind].saved` and leaves).
   Future<bool> save() async {
     if (!canSave) return false;
@@ -253,7 +257,7 @@ class RecordDetailBloc extends BaseBloc {
     try {
       final data = cleanedRecord(kind, draft!);
       if (isNew) {
-        await _records.create(kind, data);
+        savedPending = (await _records.create(kind, data)).pending;
       } else {
         await _records.update(kind, id, data);
       }

@@ -45,10 +45,13 @@ void main() {
 
       await pumpInApp(tester, LogBleedingSheet(visible: true, onClose: () {}));
       expect(find.text('Add bleeding'), findsOneWidget);
+      // A greyed-out Save says what it is waiting for, and stops saying it once she has chosen.
+      expect(find.text('Choose what’s happening to save.'), findsOneWidget);
       expect(find.text('Flow · Optional'), findsOneWidget);
 
       await tester.tap(find.text('Spotting'));
       await tester.pumpAndSettle();
+      expect(find.text('Choose what’s happening to save.'), findsNothing);
       expect(find.text('Flow · Optional'), findsNothing);
 
       await tester.tap(find.text('Started today'));

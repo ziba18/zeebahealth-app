@@ -79,6 +79,7 @@ Future<GoRouter> launchApp(
     );
     await locator<UserBloc>().init();
   });
+  await tester.runAsync(preloadTestStrings);
   loadTestStrings();
   final router = locator<GoRouterProvider>().router;
   await tester.pumpWidget(

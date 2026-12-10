@@ -238,7 +238,10 @@ class _Filters extends StatelessWidget {
         // Filters lead so the chips never move when the strip comes and goes.
         Padding(
           padding: const EdgeInsets.only(top: ZSpace.lg),
+          // One row that scrolls sideways: wrapped, the seven filters took three rows before any record showed.
           child: ChipGroup.single(
+            scroll: true,
+            bleed: true,
             semanticsLabel: 'timeline.show'.tr(),
             options: [
               for (final f in options) ChipOption(f.name, label: f.label),

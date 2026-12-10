@@ -1,5 +1,7 @@
 // Port of rn_legacy/components/zeeba/kit-parts/layout.tsx.
 
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
@@ -321,13 +323,72 @@ class _ScreenLargeState extends State<ScreenLarge> {
 }
 
 /// The scroll's bottom clearance plus the keyboard (only this rebuilds while the keyboard animates).
-class _KeyboardPad extends StatelessWidget {
+///
+/// It also keeps the field she is typing in above the keyboard. The page does not shrink when the keyboard
+/// opens (the keyboard lies over its lower part), so Flutter's own "show the caret" thinks a field under the
+/// keyboard is on screen. Seen on a phone, 10 Dec 2026: the medicine name was typed blind.
+class _KeyboardPad extends StatefulWidget {
   const _KeyboardPad({required this.base});
   final double base;
 
   @override
+  State<_KeyboardPad> createState() => _KeyboardPadState();
+}
+
+class _KeyboardPadState extends State<_KeyboardPad> {
+  double _inset = 0;
+  Timer? _settle;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_reveal);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    if (inset > _inset) _reveal();
+    _inset = inset;
+  }
+
+  // Once the keyboard has stopped moving (it reports its height in steps), bring the focused field to the upper
+  // part of what is left of the screen, if the keyboard covers it.
+  void _reveal() {
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 120), () {
+      if (!mounted) return;
+      final media = MediaQuery.of(context);
+      final keyboard = media.viewInsets.bottom;
+      final field = FocusManager.instance.primaryFocus?.context;
+      if (keyboard <= 0 || field == null) return;
+      // Only a field in the same scroll view as this pad.
+      final mine = Scrollable.maybeOf(context);
+      if (mine == null || Scrollable.maybeOf(field) != mine) return;
+      final box = field.findRenderObject();
+      if (box is! RenderBox || !box.attached) return;
+      final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+      if (bottom + ZSpace.md <= media.size.height - keyboard) return;
+      Scrollable.ensureVisible(
+        field,
+        alignment: 0.2,
+        duration: media.disableAnimations ? Duration.zero : ZMotion.base,
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    FocusManager.instance.removeListener(_reveal);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) =>
-      SizedBox(height: base + MediaQuery.viewInsetsOf(context).bottom);
+      SizedBox(height: widget.base + MediaQuery.viewInsetsOf(context).bottom);
 }
 
 /// The small centred title on a solid canvas bar with a hairline.

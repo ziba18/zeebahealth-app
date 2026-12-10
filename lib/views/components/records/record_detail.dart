@@ -108,7 +108,11 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
     final bloc = context.read<RecordDetailBloc>();
     if (await bloc.save()) {
       Haptics.success();
-      showToast(kindInfo[bloc.kind]!.saved);
+      showToast(
+        bloc.savedPending
+            ? 'capture.saved_pending'.tr()
+            : kindInfo[bloc.kind]!.saved,
+      );
       widget.onDone();
     }
   }
@@ -155,6 +159,8 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
         title: isNew ? info.newTitle : info.title,
         back: ScreenBack(widget.backLabel, onPressed: _requestBack),
         scrollController: _scroll,
+        // Pinned: Save (and what is still needed for it) never sits below a long form (10 Dec 2026).
+        footer: _SaveBlock(onSave: _save),
         children: [
           if (discardAsk != null)
             Padding(
@@ -186,8 +192,6 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
               _ => const _HistoryFields(),
             },
           ),
-          const SizedBox(height: ZSpace.xl),
-          _SaveBlock(onSave: _save),
           if (kind == RecordKind.appointment && !isNew) ...[
             const SizedBox(height: ZSpace.xl),
             // The same link on every saved appointment, whatever she ticked: a fixed reading page, never chosen

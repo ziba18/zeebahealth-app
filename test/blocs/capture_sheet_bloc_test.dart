@@ -141,7 +141,7 @@ void main() {
     final b = bloc()..setWords('Headache');
     final r = await b.save(failedMessage: 'failed');
     expect(r!.pending, isTrue);
-    expect(dm.outbox.read().single.data.words, 'Headache');
+    expect((dm.outbox.read().single.data as SymptomData).words, 'Headache');
     expect(records.records.symptom.single.pending, isTrue);
     b.dispose();
   });

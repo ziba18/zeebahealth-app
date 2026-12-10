@@ -21,11 +21,22 @@ void main() {
       );
       await Future<void>.delayed(const Duration(milliseconds: 2));
     }
-    expect(dm.outbox.read().map((i) => i.data.words), ['a', 'b', 'c']);
+    expect(dm.outbox.read().map((i) => (i.data as SymptomData).words), [
+      'a',
+      'b',
+      'c',
+    ]);
     expect(await dm.outbox.replace(ids[1], note('B')), isTrue);
-    expect(dm.outbox.read().map((i) => i.data.words), ['a', 'B', 'c']);
+    expect(dm.outbox.read().map((i) => (i.data as SymptomData).words), [
+      'a',
+      'B',
+      'c',
+    ]);
     await dm.outbox.dequeue(ids[0]);
-    expect(dm.outbox.read().map((i) => i.data.words), ['B', 'c']);
+    expect(dm.outbox.read().map((i) => (i.data as SymptomData).words), [
+      'B',
+      'c',
+    ]);
     expect(await dm.outbox.replace('missing', note('x')), isFalse);
   });
 

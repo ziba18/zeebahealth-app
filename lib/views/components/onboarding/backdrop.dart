@@ -7,6 +7,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../../../styles/tokens.dart';
+
 class _Glow extends StatelessWidget {
   const _Glow({required this.size, required this.color, required this.opacity});
   final double size;
@@ -47,11 +49,14 @@ class Halo extends StatelessWidget {
           maxWidth: size,
           minHeight: size,
           maxHeight: size,
-          // RN dark: #FFB08A at 0.2.
+          // Light: a white lift behind the art. Dark: a faint warm one (#FFB08A at 0.2, as in RN); white at
+          // 0.95 on the dark page was a hard grey disc (seen on a phone, 10 Dec 2026).
           child: _Glow(
             size: size,
-            color: const Color(0xFFFFFFFF),
-            opacity: 0.95,
+            color: ZTheme.dark
+                ? const Color(0xFFFFB08A)
+                : const Color(0xFFFFFFFF),
+            opacity: ZTheme.dark ? 0.2 : 0.95,
           ),
         ),
       ),

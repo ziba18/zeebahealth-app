@@ -29,6 +29,7 @@ import '../../../styles/tokens.dart';
 import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart';
+import '../../../utils/platform/quick_actions.dart';
 import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/capture/record_strip.dart';
 import '../../components/capture/report_card.dart';
@@ -97,9 +98,30 @@ class _TodayView extends StatefulWidget {
 class _TodayViewState extends State<_TodayView> {
   final _scroll = ScrollController();
   Timer? _tourTimer;
+  late final TodayBloc _today = context.read<TodayBloc>();
+
+  @override
+  void initState() {
+    super.initState();
+    QuickActions.painRequested.addListener(_onPainRequested);
+    _today.addListener(_onPainRequested);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onPainRequested());
+  }
+
+  // The widget's "Pain" button: the slider, at the top, even when today already has an entry. Waits for her
+  // records, because until they load there is no telling whether today has one.
+  void _onPainRequested() {
+    if (!QuickActions.painRequested.value || !mounted) return;
+    if (_today.loadedFor == null) return;
+    QuickActions.painRequested.value = false;
+    if (_today.loggedToday && !_today.adding) _today.startAdding();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   @override
   void dispose() {
+    QuickActions.painRequested.removeListener(_onPainRequested);
+    _today.removeListener(_onPainRequested);
     _tourTimer?.cancel();
     _scroll.dispose();
     super.dispose();
