@@ -123,6 +123,9 @@ void main() {
       expect(find.text('See it on my report'), findsOneWidget);
       expect(locator<MilestonesBloc>().showing, isTrue);
 
+      // The card is 280 wide at most, so it is taller: bring its last button into view before tapping.
+      await tester.ensureVisible(find.text('Carry on'));
+      await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Carry on'));
         await Future<void>.delayed(const Duration(milliseconds: 20));
