@@ -14,6 +14,7 @@ import '../views/pages/doctor/doctor_screen.dart';
 import '../views/pages/doctor/learn_screen.dart';
 import '../views/pages/doctor/questions_screen.dart';
 import '../views/pages/doctor/show_screen.dart';
+import '../views/pages/onboarding/about_screen.dart';
 import '../views/pages/onboarding/basics_screen.dart';
 import '../views/pages/onboarding/last_period_screen.dart';
 import '../views/pages/onboarding/name_screen.dart';
@@ -92,6 +93,11 @@ List<RouteBase> get appRoutes => [
     Routes.onboardingBasics,
     RouteNames.onboardingBasics,
     (_) => const OnboardingBasicsScreen(),
+  ),
+  _r(
+    Routes.onboardingAbout,
+    RouteNames.onboardingAbout,
+    (_) => const OnboardingAboutScreen(),
   ),
   _r(
     Routes.onboardingLastPeriod,

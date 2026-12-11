@@ -9,6 +9,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../blocs/capture_bloc.dart';
 import '../blocs/save_moment_bloc.dart';
 import '../blocs/tour_bloc.dart';
+import '../blocs/about_bloc.dart';
 import '../blocs/focus_bloc.dart';
 import '../blocs/milestones_bloc.dart';
 import '../blocs/chat_bloc.dart';
@@ -58,6 +59,9 @@ class GetItLocator {
       ..registerLazySingleton<SaveMomentBloc>(() => SaveMomentBloc(dataManager))
       ..registerLazySingleton<TourBloc>(() => TourBloc(dataManager))
       ..registerLazySingleton<FocusBloc>(() => FocusBloc(dataManager))
+      ..registerLazySingleton<AboutBloc>(
+        () => AboutBloc(dataManager, locator<UserBloc>()),
+      )
       ..registerLazySingleton<MilestonesBloc>(
         () => MilestonesBloc(
           dataManager,

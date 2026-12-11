@@ -275,10 +275,10 @@ void main() {
 
   test('onboarding flow counts the name step only when asked', () {
     resetOnboardingFlow();
-    expect(questionStep(QuestionKey.focus), (step: 1, total: 3, first: true));
+    expect(questionStep(QuestionKey.focus), (step: 1, total: 4, first: true));
     markNameAsked();
-    expect(questionStep(QuestionKey.focus), (step: 2, total: 4, first: false));
-    expect(questionTotal(), 4);
+    expect(questionStep(QuestionKey.focus), (step: 2, total: 5, first: false));
+    expect(questionTotal(), 5);
     resetOnboardingFlow();
   });
 

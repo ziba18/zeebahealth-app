@@ -63,7 +63,7 @@ void main() {
         'version': consentVersion,
       });
 
-      // 1 of 4: name.
+      // 1 of 5: name.
       await expectPath(tester, router, Routes.onboardingName);
       expect(find.text('Hello, I’m Wren.'), findsOneWidget);
       await tapText(tester, 'Let’s start');
@@ -72,7 +72,7 @@ void main() {
       await tapText(tester, 'Continue');
       expect(server.profile['display_name'], 'Sam');
 
-      // 2 of 4: what to track first.
+      // 2 of 5: what to track first.
       await expectPath(tester, router, Routes.onboardingBasics);
       await tapText(tester, 'Pain or cramps');
       await tapText(tester, 'Mood or anxiety');
@@ -80,7 +80,12 @@ void main() {
       await tapText(tester, 'Continue');
       expect(server.profile['average_cycle_length'], 28);
 
-      // 3 of 4: periods (yes, last one started today).
+      // 3 of 5: a little about her (optional; kept on the phone).
+      await expectPath(tester, router, Routes.onboardingAbout);
+      expect(find.text('A little about you'), findsOneWidget);
+      await tapText(tester, 'Skip');
+
+      // 4 of 5: periods (yes, last one started today).
       await expectPath(tester, router, Routes.onboardingLastPeriod);
       expect(find.text('Do you have periods?'), findsOneWidget);
       await tapText(tester, 'Yes');
@@ -94,7 +99,7 @@ void main() {
       expect(period['kind'], 'period_day');
       expect((period['data'] as Map)['date'], todayKey());
 
-      // 4 of 4: a morning reminder.
+      // 5 of 5: a morning reminder.
       await expectPath(tester, router, Routes.onboardingReminders);
       expect(find.text('Shall I remind you once a day, Sam?'), findsOneWidget);
       await tapText(tester, 'Morning');

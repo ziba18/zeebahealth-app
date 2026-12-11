@@ -18,6 +18,7 @@ import 'package:zeebahealth/blocs/reminders_bloc.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/chat_bloc.dart';
+import 'package:zeebahealth/blocs/about_bloc.dart';
 import 'package:zeebahealth/blocs/focus_bloc.dart';
 import 'package:zeebahealth/blocs/save_moment_bloc.dart';
 import 'package:zeebahealth/blocs/subscription_bloc.dart';
@@ -53,6 +54,7 @@ Future<DataManager> setUpTestApp({
     () => locator<TourBloc>(),
     () => locator<ChatBloc>(),
     () => locator<FocusBloc>(),
+    () => locator<AboutBloc>(),
     () => locator<SaveMomentBloc>(),
     () => locator<CaptureBloc>(),
     () => locator<SubscriptionBloc>(),

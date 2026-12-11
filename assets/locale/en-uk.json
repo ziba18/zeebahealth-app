@@ -1364,5 +1364,33 @@
     "remind_medicine_hint": "An alert every day",
     "remind_appointment": "An appointment",
     "remind_appointment_hint": "An alert before you go"
+  },
+  "about": {
+    "title": "About you",
+    "ask": "A little about you",
+    "hint": "Answer what you like. It stays on this phone.",
+    "skip": "Skip",
+    "none": "Not answered",
+    "save": "Save",
+    "saved": "Saved on this phone.",
+    "life_stage": "Which life stage are you in?",
+    "gender": "Gender",
+    "age_group": "Age group",
+    "puberty": "Puberty",
+    "trying_to_conceive": "Trying to conceive",
+    "pregnancy": "Pregnancy",
+    "perimenopause": "Perimenopause",
+    "menopause": "Menopause",
+    "other": "Other",
+    "woman": "Woman",
+    "man": "Man",
+    "non_binary": "Non-binary",
+    "prefer_not_to_say": "Prefer not to say",
+    "16_17": "16–17",
+    "18_24": "18–24",
+    "25_34": "25–34",
+    "35_44": "35–44",
+    "45_54": "45–54",
+    "55_plus": "55+"
   }
 }

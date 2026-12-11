@@ -20,6 +20,7 @@ abstract final class Routes {
   static const consent = '/consent';
   static const onboardingName = '/onboarding/name';
   static const onboardingBasics = '/onboarding/basics';
+  static const onboardingAbout = '/onboarding/about';
   static const onboardingLastPeriod = '/onboarding/last-period';
   static const onboardingReminders = '/onboarding/reminders';
   static const onboardingReady = '/onboarding/ready';
@@ -66,6 +67,7 @@ abstract final class RouteNames {
   static const consent = 'consent';
   static const onboardingName = 'onboardingName';
   static const onboardingBasics = 'onboardingBasics';
+  static const onboardingAbout = 'onboardingAbout';
   static const onboardingLastPeriod = 'onboardingLastPeriod';
   static const onboardingReminders = 'onboardingReminders';
   static const onboardingReady = 'onboardingReady';
@@ -104,6 +106,7 @@ abstract final class RouteNames {
     Routes.consent: consent,
     Routes.onboardingName: onboardingName,
     Routes.onboardingBasics: onboardingBasics,
+    Routes.onboardingAbout: onboardingAbout,
     Routes.onboardingLastPeriod: onboardingLastPeriod,
     Routes.onboardingReminders: onboardingReminders,
     Routes.onboardingReady: onboardingReady,

@@ -23,6 +23,7 @@ void main() {
     expect(PrefKeys.appLock, 'zeeba_app_lock');
     expect(PrefKeys.periodTool, 'zeeba.periodTool');
     expect(PrefKeys.focus, 'zeeba.focus');
+    expect(PrefKeys.about, 'zeeba.about');
     expect(PrefKeys.milestones, 'zeeba.milestones');
     expect(PrefKeys.tour, 'zeeba.tour.v1');
     expect(PrefKeys.appearance, 'zeeba.appearance');

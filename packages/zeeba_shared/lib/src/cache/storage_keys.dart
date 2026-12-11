@@ -52,6 +52,10 @@ abstract final class PrefKeys {
   static const appLock = 'zeeba_app_lock';
   static const periodTool = 'zeeba.periodTool';
   static const focus = 'zeeba.focus';
+
+  /// "About you" from onboarding: life stage, gender, age group (JSON). Phone only; cleared when the account
+  /// on this phone changes (app: blocs/about_bloc.dart).
+  static const about = 'zeeba.about';
   static const milestones = 'zeeba.milestones';
   static const tour = 'zeeba.tour.v1';
 

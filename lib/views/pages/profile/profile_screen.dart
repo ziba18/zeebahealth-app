@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../onboarding/about_screen.dart' show AboutFields;
+import '../../../blocs/about_bloc.dart';
 import '../../../blocs/focus_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
@@ -438,6 +440,7 @@ class _SettingsGroup extends StatelessWidget {
     return Group(
       children: [
         const _FocusRow(),
+        const _AboutRow(),
         GroupRow(
           icon: 'bell',
           label: 'profile.reminders'.tr(),
@@ -677,6 +680,70 @@ class _FocusRow extends StatelessWidget {
                 ]);
                 close();
                 showToast('profile.focus_saved'.tr());
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Settings → "About you" (11 Dec 2026): her life stage, gender and age group from onboarding, changeable here.
+/// Same store as onboarding (AboutBloc: kept on this phone, sent nowhere).
+class _AboutRow extends StatelessWidget {
+  const _AboutRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final about = context.watch<AboutBloc>();
+    final chosen = [
+      for (final v in [about.lifeStage, about.gender, about.ageGroup])
+        if (v != null) 'about.${aboutKey(v)}'.tr(),
+    ];
+    return GroupRow(
+      icon: 'user',
+      label: 'about.title'.tr(),
+      detail: chosen.isEmpty ? 'about.none'.tr() : chosen.join(', '),
+      onPressed: () => _open(context, about),
+    );
+  }
+
+  void _open(BuildContext context, AboutBloc about) {
+    var lifeStage = about.lifeStage;
+    var gender = about.gender;
+    var ageGroup = about.ageGroup;
+    showZSheet(
+      context,
+      title: 'about.title'.tr(),
+      builder: (sheetContext, close) => StatefulBuilder(
+        builder: (_, setState) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Txt('about.hint'.tr(), variant: TxtVariant.secondary),
+            const SizedBox(height: ZSpace.md),
+            AboutFields(
+              lifeStage: lifeStage,
+              gender: gender,
+              ageGroup: ageGroup,
+              onLifeStage: (v) => setState(() => lifeStage = v),
+              onGender: (v) => setState(() => gender = v),
+              onAgeGroup: (v) => setState(() => ageGroup = v),
+            ),
+            const SizedBox(height: ZSpace.xl),
+            Button(
+              key: const ValueKey('about-save'),
+              label: 'about.save'.tr(),
+              icon: 'check',
+              onPressed: () {
+                about.set(
+                  lifeStage: lifeStage,
+                  gender: gender,
+                  ageGroup: ageGroup,
+                );
+                close();
+                showToast('about.saved'.tr());
               },
             ),
           ],

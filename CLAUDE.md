@@ -1,5 +1,17 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-11): "About you" in onboarding: life stage, gender, age group (uncommitted on `new-version`)
+Asked for by the developer (Amirhassan) on 11 Dec; whether the owner has seen it is not known.
+- **One new onboarding step** after "What would you like to keep a record of?" (`about_screen.dart`,
+  `QuestionKey.about`): onboarding is now five questions (four without the name). Every answer is optional and
+  Skip is always in view. Changeable in Profile → Settings → About you.
+- **Kept on the phone only** (`AboutBloc`, pref `zeeba.about`), like the focus areas: not sent to the server, not
+  in the report, forgotten when the account on the phone changes. A life stage (pregnancy, menopause) is health
+  information: **sending it to the server or printing it needs the consent wording, privacy page, DPIA and
+  `CONSENT_VERSION` in the same change.** The privacy page does not mention these answers yet.
+- Age groups start at 16–17 (the consent screen asks her to confirm 16 or over). Nothing in the app acts on the
+  answers yet: no advice, nothing about conceiving or pregnancy.
+
 ## NEWEST (2026-12-10, afternoon): user test on the Motorola (Android 17), fixes from it (uncommitted on `new-version`)
 Walked first run to Today, a note, a medicine, Records / Charts / Report / Profile on a release build with a
 throwaway account (deleted afterwards through the app). What changed:

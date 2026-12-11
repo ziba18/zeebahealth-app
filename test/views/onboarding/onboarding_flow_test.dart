@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/capture_bloc.dart';
+import 'package:zeebahealth/blocs/about_bloc.dart';
 import 'package:zeebahealth/blocs/focus_bloc.dart';
 import 'package:zeebahealth/blocs/onboarding_reminders_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
@@ -78,13 +79,13 @@ void main() {
       final router = await pumpRouted(tester, Routes.onboardingName);
       expect(find.text('Hello, I’m Wren.'), findsOneWidget);
       expect(
-        find.text('Just four quick questions, then your record is ready.'),
+        find.text('Just five quick questions, then your record is ready.'),
         findsOneWidget,
       );
       await tester.tap(find.text('Let’s start'));
       await tester.pumpAndSettle();
       expect(find.text('What should I call you?'), findsOneWidget);
-      expect(find.text('1 of 4'), findsOneWidget);
+      expect(find.text('1 of 5'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '  Sam ');
       await tester.pump();
@@ -93,7 +94,7 @@ void main() {
         'display_name': 'Sam',
       });
       expect(location(router), Routes.onboardingBasics);
-      expect(find.text('2 of 4'), findsOneWidget);
+      expect(find.text('2 of 5'), findsOneWidget);
       expect(find.text('Back'), findsOneWidget);
     },
   );
@@ -104,7 +105,7 @@ void main() {
       final log = await setUp(tester);
       markGreeted();
       final router = await pumpRouted(tester, Routes.onboardingBasics);
-      expect(find.text('1 of 3'), findsOneWidget);
+      expect(find.text('1 of 4'), findsOneWidget);
       expect(find.text('Tap all that fit.'), findsOneWidget);
       await tester.tap(find.text('Pain or cramps'));
       await tester.ensureVisible(find.text('Mood or anxiety'));
@@ -122,6 +123,42 @@ void main() {
         'pain',
         'mood',
       ]);
+      expect(location(router), Routes.onboardingAbout);
+    },
+  );
+
+  testWidgets(
+    'about you: answers are optional, kept on the phone only, and Skip saves nothing',
+    (tester) async {
+      final log = await setUp(tester);
+      markGreeted();
+      var router = await pumpRouted(tester, Routes.onboardingAbout);
+      expect(find.text('A little about you'), findsOneWidget);
+      expect(find.text('2 of 4'), findsOneWidget);
+      await tester.tap(find.text('Perimenopause'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('45–54'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('45–54'));
+      await tester.pumpAndSettle();
+      await tapAndWait(tester, find.text('Continue'));
+      final about = locator<AboutBloc>();
+      expect(about.lifeStage, 'Perimenopause');
+      expect(about.gender, isNull);
+      expect(about.ageGroup, '45–54');
+      expect(jsonDecode(locator<DataManager>().pref(PrefKeys.about)!), {
+        'lifeStage': 'Perimenopause',
+        'gender': null,
+        'ageGroup': '45–54',
+      });
+      // Nothing about her goes to the server from this step.
+      expect(log.where((r) => r.method != 'GET'), isEmpty);
+      expect(location(router), Routes.onboardingLastPeriod);
+
+      router = await pumpRouted(tester, Routes.onboardingAbout);
+      await tapAndWait(tester, find.text('Skip'));
+      expect(about.isEmpty, isTrue);
+      expect(locator<DataManager>().pref(PrefKeys.about), isNull);
       expect(location(router), Routes.onboardingLastPeriod);
     },
   );
