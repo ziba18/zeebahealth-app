@@ -56,6 +56,9 @@ abstract final class PrefKeys {
   /// "About you" from onboarding: life stage, gender, age group (JSON). Phone only; cleared when the account
   /// on this phone changes (app: blocs/about_bloc.dart).
   static const about = 'zeeba.about';
+
+  /// The pregnancy tool: her due date and whether she entered it or it was worked out (JSON). Phone only.
+  static const pregnancy = 'zeeba.pregnancy';
   static const milestones = 'zeeba.milestones';
   static const tour = 'zeeba.tour.v1';
 

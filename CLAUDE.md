@@ -1,5 +1,27 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-11, later): pregnancy week count, with a path for a loss (uncommitted on `new-version`)
+Asked for by the developer after trying Flo, Clue and MyFitnessPal on the Motorola. Not seen by the owner; not
+seen on a phone (it was locked): only tests.
+- **Optional tool**, like the period tracker: Profile → Tools → Pregnancy (`pregnancy_screen.dart`,
+  `PregnancyBloc`), and one pill on Today while it is on (or "Count your pregnancy weeks" when she said
+  "Pregnancy" in About you). She gives her due date, or the first day of her last period and the app counts
+  40 weeks (`packages/zeeba_shared/lib/src/domain/pregnancy.dart`): then always "estimated" / "around", with
+  "the date from your midwife or scan is the one to use".
+- **Phone only** (pref `zeeba.pregnancy`): not sent, not in the report, forgotten when the account changes.
+  Sending it needs consent wording, privacy page, DPIA and `CONSENT_VERSION` first.
+- **No advice and nothing about the baby** (no size comparisons, no "what to expect"): that would be health
+  content needing verified sources and the owner. **Owner to check:** the App Store purpose text and whether a
+  due-date estimate needs a medical-device view (this is a calendar count, not a reading of her body).
+- **Loss:** "Turn off" offers "My pregnancy ended in a loss": a short sympathy card, the count gone, "Pregnancy"
+  removed as her life stage so Today never offers it again, her records untouched. It names the Miscarriage
+  Association, Tommy's and Sands without phone numbers (not verified here).
+- **Asked for and NOT built:** an anonymous community ("Secret Chats": a user-to-user service, with moderation
+  and Online Safety Act duties, and chat is off by rule); a log of sex (protected / unprotected: sex-life data
+  is special category and reads as contraception tracking; needs consent, privacy page, DPIA, server change and
+  the owner); real subscription products (owner's price, Apple agreements, real RevenueCat key). The Plus screen
+  already shows a free trial when the store product has one.
+
 ## NEWEST (2026-12-11): "About you" in onboarding: life stage, gender, age group (uncommitted on `new-version`)
 Asked for by the developer (Amirhassan) on 11 Dec; whether the owner has seen it is not known.
 - **One new onboarding step** after "What would you like to keep a record of?" (`about_screen.dart`,

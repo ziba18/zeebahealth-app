@@ -41,6 +41,7 @@ export 'src/domain/capture/save_moment.dart';
 export 'src/domain/chat_payload.dart';
 export 'src/domain/doctor/doctor_doc.dart';
 export 'src/domain/focus.dart';
+export 'src/domain/pregnancy.dart';
 export 'src/domain/human_name.dart';
 export 'src/domain/learn/pages.dart';
 export 'src/domain/milestones.dart';

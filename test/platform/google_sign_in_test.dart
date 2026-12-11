@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 // Google sign-in on every platform the app is built for: iOS, Android, desktop and the web preview.
 //
 // The native Google SDK is replaced by [FakeGoogle] (the plugin's own platform interface), the platform by
@@ -408,6 +410,41 @@ void main() {
         expect('${res.error}', contains('requires a dev or release build'));
         expect(sent.where((r) => r.path == '/auth/google'), isEmpty);
       },
+    );
+  });
+
+  test('a token the server refused is described for the developer, without the token or her email', () {
+    String token(Map<String, dynamic> claims) =>
+        'h.${base64Url.encode(utf8.encode(jsonEncode(claims))).replaceAll('=', '')}.s';
+    final same = googleTokenFacts(
+      SocialCredential(
+        idToken: token({
+          'aud': 'web-1.apps.googleusercontent.com',
+          'iss': 'https://accounts.google.com',
+          'email': 'someone@example.com',
+          'email_verified': true,
+        }),
+      ),
+      webClientId: 'web-1.apps.googleusercontent.com',
+    );
+    expect(same, contains('aud matches GOOGLE_WEB_CLIENT_ID of this build'));
+    expect(same, contains('no at_hash'));
+    expect(same, isNot(contains('someone@example.com')));
+
+    final other = googleTokenFacts(
+      SocialCredential(
+        idToken: token({
+          'aud': 'old.apps.googleusercontent.com',
+          'at_hash': 'x',
+        }),
+      ),
+      webClientId: 'web-1.apps.googleusercontent.com',
+    );
+    expect(other, contains('aud is NOT this build'));
+    expect(other, contains('access token NOT sent'));
+    expect(
+      googleTokenFacts(const SocialCredential(idToken: 'garbage')),
+      'the token could not be read',
     );
   });
 }

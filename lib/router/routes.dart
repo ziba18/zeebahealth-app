@@ -48,6 +48,7 @@ abstract final class Routes {
   static const plus = '/profile/plus';
   static const pictures = '/profile/pictures';
   static const reminders = '/profile/reminders';
+  static const pregnancy = '/profile/pregnancy';
   static String records(String kind) => '/profile/records/$kind';
   static String recordDetail(String kind, String id) =>
       '/profile/records/$kind/${Uri.encodeComponent(id)}';
@@ -91,6 +92,7 @@ abstract final class RouteNames {
   static const plus = 'plus';
   static const pictures = 'pictures';
   static const reminders = 'reminders';
+  static const pregnancy = 'pregnancy';
   static const records = 'records';
   static const recordDetail = 'recordDetail';
 
@@ -125,5 +127,6 @@ abstract final class RouteNames {
     Routes.plus: plus,
     Routes.pictures: pictures,
     Routes.reminders: reminders,
+    Routes.pregnancy: pregnancy,
   }[path];
 }

@@ -9,10 +9,14 @@
 // Web: Google needs its own rendered button there (google_sign_in's web build can't start sign-in from our
 // button) and the web build is only the design preview, so it behaves like the RN web stub: an error saying
 // it needs the app. Apple: iOS only, like RN ([appleSignInAvailable] is false elsewhere; hide the button).
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+
+import 'package:zeeba_shared/zeeba_shared.dart' show ApiError;
 
 import '../../blocs/user_bloc.dart';
 import '../config.dart';
@@ -259,8 +263,9 @@ Future<SocialSignInResult> signInWithGoogle(
   UserBloc user, {
   Future<SocialCredential?> Function() credential = googleCredential,
 }) async {
+  SocialCredential? c;
   try {
-    final c = await credential();
+    c = await credential();
     if (c == null) return (signedIn: false, error: null);
     await user.loginWithGoogle(
       c.idToken,
@@ -269,6 +274,45 @@ Future<SocialSignInResult> signInWithGoogle(
     );
     return (signedIn: true, error: null);
   } catch (e) {
+    // Google gave the phone a token and OUR server refused it (401). The server keeps the reason to itself,
+    // so in a debug run say what the token looks like: almost always its audience is not in the server's
+    // GOOGLE_WEB_CLIENT_ID list. Never the token itself, and nothing that identifies her.
+    if (kDebugMode && c != null && e is ApiError && e.status == 401) {
+      debugPrint(
+        'Google sign-in refused by the server: ${googleTokenFacts(c)}',
+      );
+    }
     return (signedIn: false, error: e);
+  }
+}
+
+/// What a developer needs to know about a Google ID token the server refused: who it was issued for, and the
+/// claims the server checks. Client ids are public; the email, name and the token itself are left out.
+@visibleForTesting
+String googleTokenFacts(
+  SocialCredential c, {
+  String webClientId = Config.googleWebClientId,
+}) {
+  try {
+    final part = c.idToken.split('.')[1];
+    final claims = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(part))),
+    ) as Map<String, dynamic>;
+    final aud = '${claims['aud']}';
+    final facts = [
+      'aud=$aud',
+      aud == webClientId
+          ? 'aud matches GOOGLE_WEB_CLIENT_ID of this build: add that id to the SERVER\'s '
+                'GOOGLE_WEB_CLIENT_ID (comma-separated list) if it is not there'
+          : 'aud is NOT this build\'s GOOGLE_WEB_CLIENT_ID ($webClientId)',
+      'iss=${claims['iss']}',
+      'email_verified=${claims['email_verified']}',
+      claims['at_hash'] == null
+          ? 'no at_hash'
+          : 'at_hash present, access token ${c.accessToken == null ? 'NOT sent (server will refuse)' : 'sent'}',
+    ];
+    return facts.join('; ');
+  } catch (_) {
+    return 'the token could not be read';
   }
 }

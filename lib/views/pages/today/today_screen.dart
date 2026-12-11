@@ -16,7 +16,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/about_bloc.dart';
 import '../../../blocs/capture_bloc.dart';
+import '../../../blocs/pregnancy_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
@@ -35,6 +37,7 @@ import '../../components/capture/record_strip.dart';
 import '../../components/capture/report_card.dart';
 import '../../components/capture/today_cards.dart';
 import '../../components/kit/kit.dart';
+import '../profile/pregnancy_screen.dart' show gestationWords;
 import '../../components/period/period_tracker.dart' show cycleEstimateNextText;
 import '../../components/reminders/reminder_words.dart';
 import '../../components/timeline/timeline_nav.dart' show openPeriodTracker;
@@ -328,7 +331,12 @@ class _Shortcuts extends StatelessWidget {
     padding: EdgeInsets.only(top: ZSpace.lg),
     // No Wrap spacing: a pill that is not shown must leave no gap, so each pill carries its own.
     child: Wrap(
-      children: [_DiaryRow(), _NextReminder(), _NextPeriodEstimate()],
+      children: [
+        _DiaryRow(),
+        _NextReminder(),
+        _NextPeriodEstimate(),
+        _PregnancyWeek(),
+      ],
     ),
   );
 }
@@ -463,6 +471,30 @@ class _NextPeriodEstimate extends StatelessWidget {
       color: ZColors.clay,
       label: label,
       onPressed: () => openPeriodTracker(context, from: 'Today'),
+    );
+  }
+}
+
+/// Which week of pregnancy she is in, while the pregnancy tool is on (Profile → Tools). One small pill that opens
+/// the tool. When she said in onboarding that she is pregnant and has not set it up, the pill offers to.
+class _PregnancyWeek extends StatelessWidget {
+  const _PregnancyWeek();
+
+  @override
+  Widget build(BuildContext context) {
+    final g = context.select((PregnancyBloc b) => b.gestation);
+    final on = context.select((PregnancyBloc b) => b.isOn);
+    final saidPregnant = context.select(
+      (AboutBloc b) => b.lifeStage == 'Pregnancy',
+    );
+    if (g == null && (on || !saidPregnant)) return const SizedBox.shrink();
+    return _Pill(
+      icon: 'heart',
+      color: ZColors.clay,
+      label: g != null
+          ? 'pregnancy.today_pill'.tr(namedArgs: {'when': gestationWords(g)})
+          : 'pregnancy.today_set_up'.tr(),
+      onPressed: () => context.pushNamed(RouteNames.pregnancy),
     );
   }
 }
