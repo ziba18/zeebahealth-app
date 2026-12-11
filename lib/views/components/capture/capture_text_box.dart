@@ -34,6 +34,7 @@ class CaptureTextBox extends StatefulWidget {
     this.focusNode,
     this.onSubmitted,
     this.textInputAction = TextInputAction.done,
+    this.rightInset = 0,
   });
 
   final String value;
@@ -55,6 +56,9 @@ class CaptureTextBox extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onSubmitted;
   final TextInputAction textInputAction;
+
+  /// Room kept clear at the right of the text for a button laid over the box (the mic in the note field).
+  final double rightInset;
 
   @override
   State<CaptureTextBox> createState() => _CaptureTextBoxState();
@@ -151,7 +155,12 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
             minHeight: w.minHeight,
             maxHeight: w.maxHeight ?? double.infinity,
           ),
-          contentPadding: const EdgeInsets.all(ZSpace.md),
+          contentPadding: EdgeInsets.fromLTRB(
+            ZSpace.md,
+            ZSpace.md,
+            ZSpace.md + w.rightInset,
+            ZSpace.md,
+          ),
           enabledBorder: idle,
           focusedBorder: focus,
           border: idle,

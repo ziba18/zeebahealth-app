@@ -23,7 +23,7 @@ Future<GoRouter> _today(WidgetTester tester, FakeServer server) async {
 
 Future<void> _openAdd(WidgetTester tester) async {
   await tapOn(tester, find.bySemanticsLabel('Add something'));
-  expect(find.text('How you feel'.toUpperCase()), findsOneWidget);
+  expect(find.text('How you feel'), findsOneWidget);
 }
 
 void main() {
@@ -91,7 +91,7 @@ void main() {
       await tapOn(tester, find.textContaining('at 20:00 · Medicine'));
       await expectPath(tester, router, Routes.reminders);
       expect(find.text('Every day at 20:00'), findsOneWidget);
-      expect(find.text('MEDICINES'), findsOneWidget);
+      expect(find.text('Medicines'), findsOneWidget);
 
       // Pause it: no longer "next".
       await tapOn(tester, find.bySemanticsLabel('Medicine, reminder on'));
@@ -146,7 +146,7 @@ void main() {
     expect(r.kind, ReminderKind.appointment);
     expect(r.lead, ReminderLead.atTime);
     expect(r.date, dayKey(DateTime(now.year, now.month, now.day + 1)));
-    expect(find.text('APPOINTMENTS'), findsOneWidget);
+    expect(find.text('appointments'), findsOneWidget);
     expect(find.textContaining('Tomorrow at'), findsWidgets);
 
     await tester.runAsync(() => locator<UserBloc>().signOut());

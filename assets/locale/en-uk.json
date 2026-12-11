@@ -245,7 +245,11 @@
     "appt_date": "Date",
     "appt_choose_day": "Choose a day",
     "appt_saved": "Saved.",
-    "appt_failed": "That didn’t save. Check your connection and try again."
+    "appt_failed": "That didn’t save. Check your connection and try again.",
+    "speak_instead": "Speak instead",
+    "speak_instead_detail": "Say it and it is written down for you",
+    "type_instead": "Type instead",
+    "type_instead_detail": "Write it in your own words"
   },
   "chat": {
     "prompt": "What’s been going on with your body?",
@@ -794,7 +798,8 @@
     "remove": "Remove",
     "keep": "Keep",
     "remove_friend": "Remove friend",
-    "no_friends": "No friends yet. Invite someone above."
+    "no_friends": "No friends yet. Invite someone above.",
+    "focus_more": "{first} and {n} more"
   },
   "records": {
     "none_yet": "None yet",
@@ -1101,7 +1106,13 @@
     "diary_add": "Add",
     "diary_add_a11y": "Add to {section}",
     "diary_edit_bleeding": "Change",
-    "diary_hint": "One page per day. Tap Add in any section."
+    "diary_hint": "One page per day. Tap Add in any section.",
+    "stat_recorded": "Days recorded",
+    "stat_of_days": "of {total} days",
+    "stat_pain_days": "Pain number",
+    "stat_with_number": "days with one",
+    "stat_bleeding": "Bleeding",
+    "stat_days": "days"
   },
   "today": {
     "next_period": "Next period, estimated: {when}",
@@ -1234,7 +1245,32 @@
     "diary_row": "Today’s records",
     "diary_row_none": "nothing yet",
     "diary_row_one": "1 entry",
-    "diary_row_many": "{n} entries"
+    "diary_row_many": "{n} entries",
+    "record_heading": "Your record",
+    "see_all": "See all",
+    "stat_days": "Days recorded",
+    "stat_notes": "Notes",
+    "stat_strongest": "Strongest pain",
+    "unit_day": "day",
+    "unit_days": "days",
+    "unit_ready": "for your doctor",
+    "unit_of_10": "of 10 · 4 weeks",
+    "unit_no_number": "no number yet",
+    "record_since": "Since {date}. Counts of what you recorded.",
+    "record_notes_label": "{notes} ready for your doctor.",
+    "record_strongest_label": "Strongest pain number in the last four weeks: {n} out of 10.",
+    "doctor_heading": "For your doctor",
+    "row_report": "My report",
+    "row_report_ready": "{notes} ready to share, print or show",
+    "row_report_empty": "Everything you record goes into it",
+    "row_appointment": "Appointment",
+    "row_appointment_none": "None added yet",
+    "row_open": "Open",
+    "row_add": "Add",
+    "checkin_heading": "Today’s check-in",
+    "qa_caption": "Or add something else",
+    "qa_pain": "Pain number",
+    "qa_note": "Note"
   },
   "plus": {
     "title": "Zeeba Health Plus",

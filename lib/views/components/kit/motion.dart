@@ -48,7 +48,7 @@ class _PopState extends State<Pop> with TickerProviderStateMixin {
   );
   late final AnimationController _o = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 160),
+    duration: const Duration(milliseconds: 370),
   );
   late final Animation<double> _oc = CurvedAnimation(
     parent: _o,
@@ -117,7 +117,7 @@ class Rise extends StatefulWidget {
 class _RiseState extends State<Rise> with SingleTickerProviderStateMixin {
   late final AnimationController _t = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 280),
+    duration: const Duration(milliseconds: 420),
   );
   late final Animation<double> _c = CurvedAnimation(
     parent: _t,
@@ -666,6 +666,7 @@ class WrenSays extends StatelessWidget {
     this.onWrenPressed,
     this.bubblePadding,
     this.child,
+    this.hero = false,
   });
 
   final String text;
@@ -673,6 +674,9 @@ class WrenSays extends StatelessWidget {
   final WrenPointAt? pointAt;
   final double size;
   final WrenSaysSide side;
+
+  /// This Wren is the one that flies in from the screen before (see [wrenHero]). Today's greeting only.
+  final bool hero;
   final TxtVariant textVariant;
 
   /// Mark the bubble's text as the screen's heading.
@@ -686,7 +690,7 @@ class WrenSays extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final left = side == WrenSaysSide.left;
-    final wren = Wren(
+    final plainWren = Wren(
       mood: mood,
       pointAt: pointAt,
       size: size,
@@ -694,6 +698,7 @@ class WrenSays extends StatelessWidget {
       interactive: onWrenPressed == null,
       onPressed: onWrenPressed,
     );
+    final wren = hero ? wrenHero(size: size, wren: plainWren) : plainWren;
     final bubble = Stack(
       clipBehavior: Clip.none,
       children: [

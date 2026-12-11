@@ -1,4 +1,6 @@
 // Port of rn_legacy/app/(tabs)/profile/index.tsx (page state in blocs/profile_bloc.dart).
+// ignore_for_file: unused_local_variable
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
@@ -6,25 +8,24 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
-import '../onboarding/about_screen.dart' show AboutFields;
 import '../../../blocs/about_bloc.dart';
-import '../../../blocs/pregnancy_bloc.dart';
-import 'pregnancy_screen.dart' show gestationWords;
 import '../../../blocs/focus_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
-import '../../../blocs/reminders_bloc.dart';
+import '../../../blocs/pregnancy_bloc.dart';
 import '../../../blocs/profile_bloc.dart';
 import '../../../blocs/records_bloc.dart';
+import '../../../blocs/reminders_bloc.dart';
 import '../../../blocs/subscription_bloc.dart';
 import '../../../blocs/user_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
-import '../../../utils/platform/app_appearance.dart';
 import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
+import '../../../utils/platform/app_appearance.dart';
 import '../../components/kit/kit.dart';
 import '../../components/records/grouped_rows.dart';
 import '../../components/records/records_list.dart';
+import '../onboarding/about_screen.dart' show AboutFields;
 import 'data_location.dart';
 
 /// Visible tab title (the `from` param HeaderAvatar passes) → the tab's route NAME and shell branch index.
@@ -143,6 +144,8 @@ class _ProfileViewState extends State<_ProfileView> {
     return ScreenLarge(
       grouped: true,
       title: 'profile.title'.tr(),
+      // Profile staggers its own groups: no second fade on top of them.
+      rise: false,
       back: ScreenBack(_from, onPressed: _goBack),
       children: [
         // Who is signed in: one big, obvious card.
@@ -549,15 +552,16 @@ class _ToolsGroup extends StatelessWidget {
           ),
         ),
         // Optional, like the period tracker: which week of pregnancy she is in (this phone only).
-        GroupRow(
-          icon: 'heart',
-          label: 'pregnancy.title'.tr(),
-          detail: pregnancy != null
-              ? gestationWords(pregnancy)
-              : 'pregnancy.row_detail'.tr(),
-          value: pregnancyOn ? 'profile.on'.tr() : 'profile.off'.tr(),
-          onPressed: () => context.pushNamed(RouteNames.pregnancy),
-        ),
+        //! Rejected by Ziba
+        // GroupRow(
+        //   icon: 'heart',
+        //   label: 'pregnancy.title'.tr(),
+        //   detail: pregnancy != null
+        //       ? gestationWords(pregnancy)
+        //       : 'pregnancy.row_detail'.tr(),
+        //   value: pregnancyOn ? 'profile.on'.tr() : 'profile.off'.tr(),
+        //   onPressed: () => context.pushNamed(RouteNames.pregnancy),
+        // ),
         // Designs her record unlocks as it grows (the count of days and the brand only, never what she recorded).
         GroupRow(
           icon: 'image',
@@ -654,7 +658,17 @@ class _FocusRow extends StatelessWidget {
     return GroupRow(
       icon: 'heart',
       label: 'profile.focus'.tr(),
-      detail: chosen.isEmpty ? 'profile.focus_none'.tr() : chosen.join(', '),
+      // At most three named, then a count: with every area chosen this row ran to five lines.
+      detail: chosen.isEmpty
+          ? 'profile.focus_none'.tr()
+          : chosen.length <= 3
+          ? chosen.join(', ')
+          : 'profile.focus_more'.tr(
+              namedArgs: {
+                'first': chosen.take(3).join(', '),
+                'n': '${chosen.length - 3}',
+              },
+            ),
       onPressed: () => _open(context),
     );
   }

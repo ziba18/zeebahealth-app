@@ -128,7 +128,7 @@ void main() {
       expect(data['source'], 'typed');
       expect(data['worst'], 9);
       expect(capture.open, isFalse);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
       expect(moment.flight?.value, 9);
       moment.flightDone(true);
       expect(moment.doctorBump.value, 1);

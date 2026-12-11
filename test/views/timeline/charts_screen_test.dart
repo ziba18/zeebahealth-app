@@ -41,16 +41,18 @@ void main() {
       final semantics = tester.ensureSemantics();
       await _pump(tester);
 
-      expect(find.text('DAYS IN EACH PERIOD'), findsOneWidget);
-      expect(find.text('FROM ONE START TO THE NEXT'), findsOneWidget);
+      expect(find.text('Days in each period'), findsOneWidget);
+      expect(find.text('From one start to the next'), findsOneWidget);
       // One row per period in the first card; the oldest has no "since", so the second has one fewer.
       final days = find.descendant(
         of: find.byKey(const ValueKey('chart-period-days')),
-        matching: find.textContaining('From '),
+        // "From 18 Sep" rows, not the card's title "From one start to the next" (no longer in capitals).
+        matching: find.textContaining(RegExp(r'From \d')),
       );
       final gaps = find.descendant(
         of: find.byKey(const ValueKey('chart-period-gaps')),
-        matching: find.textContaining('From '),
+        // "From 18 Sep" rows, not the card's title "From one start to the next" (no longer in capitals).
+        matching: find.textContaining(RegExp(r'From \d')),
       );
       // 4 weeks (28 Aug–24 Sep): only the period that started 18 Sep.
       expect(tester.widgetList(days), hasLength(1));
@@ -93,8 +95,8 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await _pump(tester);
-    expect(find.text('DAYS IN EACH PERIOD'), findsNothing);
-    expect(find.text('FROM ONE START TO THE NEXT'), findsNothing);
+    expect(find.text('Days in each period'), findsNothing);
+    expect(find.text('From one start to the next'), findsNothing);
     // The rest of the page is unchanged.
     expect(find.textContaining('Counts of what you recorded'), findsOneWidget);
   });

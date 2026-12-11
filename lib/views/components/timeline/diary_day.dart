@@ -238,13 +238,27 @@ class _Section extends StatelessWidget {
                   child: ZIcon(icon, size: 18, color: tint),
                 ),
                 const SizedBox(width: ZSpace.sm),
+                // An empty section is one short row: its name, "Nothing yet" under it, and Add at the end
+                // (12 Dec 2026; "Nothing yet" used to take a line of its own under the heading).
                 Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Txt(
-                      title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Txt(
+                          title,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      if (items.isEmpty)
+                        Txt(
+                          'timeline.diary_nothing'.tr(),
+                          variant: TxtVariant.secondary,
+                          color: ZColors.ink2,
+                        ),
+                    ],
                   ),
                 ),
                 PressScale(
@@ -255,38 +269,37 @@ class _Section extends StatelessWidget {
                       'timeline.diary_add_a11y'.tr(
                         namedArgs: {'section': title},
                       ),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (addLabel == null) ...[
-                          ZIcon('plus', size: 16, color: ZColors.accent),
-                          const SizedBox(width: 4),
-                        ],
-                        Txt(
+                  // 44 high to tap; the pill drawn inside is 36, like the rows on Today.
+                  child: SizedBox(
+                    height: 44,
+                    child: Center(
+                      widthFactor: 1,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: 36,
+                          minWidth: 64,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: ZSpace.md,
+                        ),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: ZColors.accentTint,
+                          borderRadius: BorderRadius.circular(ZRadii.pill),
+                        ),
+                        child: Txt(
                           addLabel ?? 'timeline.diary_add'.tr(),
+                          variant: TxtVariant.secondary,
                           color: ZColors.accent,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            if (items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(left: 36 + ZSpace.sm),
-                child: Txt(
-                  'timeline.diary_nothing'.tr(),
-                  variant: TxtVariant.secondary,
-                  color: ZColors.ink2,
-                ),
-              )
-            else
+            if (items.isNotEmpty)
               for (final item in items)
                 Padding(
                   padding: const EdgeInsets.only(top: ZSpace.xs),

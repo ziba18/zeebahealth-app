@@ -1,5 +1,57 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-12): Today's "Prove" and "Reach" cards replaced; note form simplified (uncommitted on `new-version`)
+The developer relayed on 12 Dec: the owner **rejected the Prove and Reach cards**, forms should feel like
+MyFitnessPal's, and **the other apps are for improving our UI/UX, not for copying their features**.
+- **Today, lower half** (`lib/views/components/capture/today_summary.dart`; `record_strip.dart` and
+  `report_card.dart` are deleted, the knitted stitch strip with them): "Your record" is one compact card of three
+  numbers (days recorded, notes, strongest pain number of the last 4 weeks) that opens Records; "For your
+  doctor" is two rows with a small pill (My report → Open; next appointment → Open, or Appointment → Add).
+  No eyebrow, no illustration, no full-width button. Still counts of her own entries only: no goals, bars or
+  empty days (no streaks).
+- **Note form, step 1** (`capture_sheet.dart`): no Speak | Type switch; the field comes first with a "Speak
+  instead" / "Type instead" row under it, and "Save now" appears only once there are words.
+- **Later the same day:** the mic is inside the note field, at its end (no "Speak instead" row); Today's
+  check-in card lost its "RECORD" label and icon and sits under a plain "Today's check-in" heading with the date.
+- **Option rows** (`ChipGroup(rows: true)` → `OptionRow` in `kit/controls.dart`): full-width answers with a radio
+  or tick at the end, for a form's main question. Used for the follow-ups "when" and "what it stopped", the
+  bleeding sheet's status, and "Who you saw", "What it was", "Did it help?" in the record forms. Short optional
+  extras (flow, treatment kind) stay as chips. Not yet switched: the saved-note editor, the review card,
+  bleeding detail, reminders, About you.
+- **Today's check-in card:** the three full-width buttons (Add another number, Speak, Type) and the cloud of
+  topic chips are one row of round buttons that swipes sideways (`TodayActions` in `today_cards.dart`, after
+  Flo's Today): Pain number (once today has one), Note, Speak (where voice works), then the topics, Bleeding
+  included. Option rows now also in the review card, the saved-note editor and bleeding detail.
+- **No small capitals anywhere** (`_uppercase` in `kit/txt.dart` returns false; `ZType.groupLabel` is 15
+  semibold ink, `eyebrow` 13 semibold): card and section labels on Charts, Records, For my doctor and Profile
+  read as sentences ("Pain number, day by day"). Tests look for the words as written, not in capitals.
+- **The four tabs (later the same day):** Records' day sections have an "Add" pill and put "Nothing yet" under the
+  section name (`diary_day.dart`); Charts opens with a three-number card (`StatCell`) before the charts; Profile's
+  "What I keep a record of" names at most three areas.
+- **The photograph on For my doctor is off the screen** (owner-approved 23 Nov; taken off at the developer's
+  request on 12 Dec, the owner has not confirmed). The file stays in `assets/photos/`; the block to restore is in
+  git history of `doctor_screen.dart`.
+- **Wren travels between screens** (`wrenHero` / `wrenHeroTag` in `kit/wren.dart`): the Wren of the opening
+  screen and of "You're all set" flies to her place beside Today's greeting (`WrenSays(hero: true)`). One per
+  screen. Proven by `test/views/kit/wren_hero_test.dart` with the app's router shape; not yet seen on a phone
+  (the design preview's opening screen lasts a frame or two).
+- **Motion added 12 Dec (all opacity / transform, off under Reduce Motion):** the tabs fade in when they replace
+  a screen (`app_routes.dart`, was a sideways slide); changing tab fades the new page up 8 points in 180 ms
+  (`main_shell.dart`); option rows ease their colour and the tick pops in; the numbers on Today's record card and
+  Charts' first card count up (`StatCell`). Wren's flight: every Wren up to 192 wide shares one decoded image
+  (`cacheWidth` in `wren.dart`), the travelling Wren is a still picture, and the path is a straight line.
+  **No animation is shorter than 370 ms** (developer's rule, 12 Dec; `ZMotion.min`): `fast` 370, `base` 400,
+  `sheet` 420, and every hard-coded duration was raised. Waits that follow an animation went up with it (the
+  save chip waits 440 ms for the sheet; a follow-up moves on after 430). Wren's flight and the tabs' fade last
+  `ZMotion.flight` (850 ms). **Every scrolling `ScreenLarge` page** now fades its sections up in turn
+  (`rise: false` to opt out; Today, Charts, For my doctor and Profile opt out because they stagger their own
+  sections, and two fades on one section dropped frames). The tabs' page fade ends after the first 45% of the
+  flight (about 380 ms), so only Wren uses the whole 850 ms. **Never stack fades over a whole page.**
+  **Judge smoothness in a profile or release build only**: debug builds drop frames on every animation.
+- **The design preview's "today" is 24 Sep 2026** (`previewToday` in `utils/config.dart`, Sam's sample data). A
+  phone showing that date is running the preview build, not a bug.
+- Seen on the Motorola in the design preview (dark). The owner has not seen it: show before building further.
+
 ## NEWEST (2026-12-11, later): pregnancy week count, with a path for a loss (uncommitted on `new-version`)
 Asked for by the developer after trying Flo, Clue and MyFitnessPal on the Motorola. Not seen by the owner; not
 seen on a phone (it was locked): only tests.

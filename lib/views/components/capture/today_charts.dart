@@ -105,7 +105,7 @@ class _TodayChartsState extends State<TodayCharts> {
           card
         else
           AnimatedSize(
-            duration: const Duration(milliseconds: 220),
+            duration: const Duration(milliseconds: 370),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: card,

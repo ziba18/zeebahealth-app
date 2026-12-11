@@ -87,4 +87,5 @@ export 'skeleton.dart' show SkeletonCards;
 export 'toast.dart' show ToastHost, dismissToast, showToast;
 export 'tour_target.dart' show TourTarget, TourTargetBox, TourTargets;
 export 'txt.dart' show Quote, Txt, TxtVariant, curly, txtStyle;
-export 'wren.dart' show Wren, WrenMood, WrenPointAt, wrenAspect;
+export 'wren.dart'
+    show Wren, WrenMood, WrenPointAt, wrenAspect, wrenHero, wrenHeroTag;

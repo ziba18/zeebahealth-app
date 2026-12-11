@@ -139,7 +139,7 @@ class _Toast extends StatefulWidget {
 class _ToastWidgetState extends State<_Toast> with TickerProviderStateMixin {
   late final AnimationController _opacity = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 160),
+    duration: const Duration(milliseconds: 370),
   );
   late final AnimationController _rise = AnimationController.unbounded(
     vsync: this,

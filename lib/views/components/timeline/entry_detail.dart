@@ -365,6 +365,7 @@ class _Rows extends StatelessWidget {
             editor(
               'timeline.when'.tr(),
               ChipGroup.single(
+                rows: true,
                 semanticsLabel: 'timeline.when'.tr(),
                 options: ChipOption.list([...whenOptions, 'Not sure']),
                 value: draft.when,
@@ -401,6 +402,7 @@ class _Rows extends StatelessWidget {
             editor(
               'timeline.affected'.tr(),
               ChipGroup.multi(
+                rows: true,
                 semanticsLabel: 'timeline.affected'.tr(),
                 // Older notes may hold a value no longer offered ('Work or study'): keep it showing so it can be
                 // unticked.

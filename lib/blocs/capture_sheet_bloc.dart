@@ -453,7 +453,7 @@ class CaptureSheetBloc extends BaseBloc {
       final hard = (value ?? 0) >= hardDayFrom;
       // The save moment: once the sheet is out of the way, a chip flies to the Doctor tab.
       Timer(
-        const Duration(milliseconds: 260),
+        const Duration(milliseconds: 440),
         () => _saveMoment.entryLanded(value: value),
       );
       return (pending: saved.pending, hard: hard, notes: n);

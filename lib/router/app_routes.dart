@@ -2,6 +2,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../styles/tokens.dart';
+import '../utils/config.dart';
 import '../views/pages/auth/consent_screen.dart';
 import '../views/pages/auth/forgot_password_screen.dart';
 import '../views/pages/auth/intro_screen.dart';
@@ -23,25 +25,23 @@ import '../views/pages/onboarding/reminders_screen.dart';
 import '../views/pages/profile/edit_profile_screen.dart';
 import '../views/pages/profile/friends_screen.dart';
 import '../views/pages/profile/pictures_screen.dart';
-import '../views/pages/profile/pregnancy_screen.dart';
-import '../views/pages/profile/reminders_screen.dart';
 import '../views/pages/profile/plus_screen.dart';
+import '../views/pages/profile/pregnancy_screen.dart';
 import '../views/pages/profile/profile_screen.dart';
 import '../views/pages/profile/record_detail_screen.dart';
 import '../views/pages/profile/records_list_screen.dart';
+import '../views/pages/profile/reminders_screen.dart';
 import '../views/pages/profile/settings_screen.dart';
+import '../views/pages/shell/main_shell.dart';
 import '../views/pages/timeline/bleeding_day_screen.dart';
-import '../views/pages/timeline/entry_screen.dart';
 import '../views/pages/timeline/charts_screen.dart';
+import '../views/pages/timeline/entry_screen.dart';
 import '../views/pages/timeline/period_screen.dart';
 import '../views/pages/timeline/period_tracker_screen.dart';
 import '../views/pages/timeline/timeline_record_screen.dart';
 import '../views/pages/timeline/timeline_screen.dart';
 import '../views/pages/today/chat_screen.dart';
 import '../views/pages/today/today_screen.dart';
-import '../views/pages/shell/main_shell.dart';
-
-import '../utils/config.dart';
 import 'routes.dart';
 
 String _p(GoRouterState s, String name) => s.pathParameters[name] ?? '';
@@ -117,7 +117,24 @@ List<RouteBase> get appRoutes => [
     fade: true,
   ),
   StatefulShellRoute.indexedStack(
-    builder: (context, state, shell) => MainShell(shell: shell),
+    // The tabs always REPLACE what was there (the opening screen, sign-in, "You're all set"), so they fade in
+    // where they stand. Sliding in from the side moved Wren's landing place while she was flying to it.
+    pageBuilder: (context, state, shell) => CustomTransitionPage(
+      key: state.pageKey,
+      // Wren's flight lasts as long as this fade.
+      transitionDuration: ZMotion.flight,
+      reverseTransitionDuration: ZMotion.base,
+      child: MainShell(shell: shell),
+      // The page is fully there after the first 45% (about 380 ms): only Wren uses the whole 1500 ms. Fading
+      // the page for all of it felt slow and, on top of the sections' own fades, dropped frames.
+      transitionsBuilder: (_, a, _, child) => FadeTransition(
+        opacity: CurvedAnimation(
+          parent: a,
+          curve: const Interval(0, 0.45, curve: Curves.easeOut),
+        ),
+        child: child,
+      ),
+    ),
     branches: [
       StatefulShellBranch(
         routes: [

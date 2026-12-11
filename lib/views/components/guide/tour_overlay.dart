@@ -304,7 +304,7 @@ class _TourOverlayState extends State<TourOverlay> {
         tooltipMargin: EdgeInsets.symmetric(horizontal: narrow ? 8 : 16),
         fadeDuration: reduce
             ? Duration.zero
-            : const Duration(milliseconds: 260),
+            : const Duration(milliseconds: 370),
         nextButtonLabel: 'guide.next'.tr(),
         skipButtonLabel: 'guide.skip_tour'.tr(),
       ),

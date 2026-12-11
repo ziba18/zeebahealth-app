@@ -54,7 +54,7 @@ class _ShowHostState extends State<_ShowHost>
   final _portal = OverlayPortalController();
   late final AnimationController _t = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 300),
+    duration: const Duration(milliseconds: 370),
   );
 
   @override

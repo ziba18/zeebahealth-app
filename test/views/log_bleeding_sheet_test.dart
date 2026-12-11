@@ -56,6 +56,9 @@ void main() {
 
       await tester.tap(find.text('Started today'));
       await tester.pumpAndSettle();
+      // The status answers are full-width rows now, so Flow sits further down the sheet.
+      await tester.ensureVisible(find.text('Heavy'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Heavy'));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {

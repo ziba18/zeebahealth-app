@@ -511,7 +511,7 @@ class _SheetFrameState extends State<_SheetFrame>
                   valueListenable: _scrolled,
                   builder: (context, s, child) => AnimatedOpacity(
                     opacity: s ? 1 : 0,
-                    duration: const Duration(milliseconds: 160),
+                    duration: const Duration(milliseconds: 370),
                     child: child,
                   ),
                   child: ColoredBox(

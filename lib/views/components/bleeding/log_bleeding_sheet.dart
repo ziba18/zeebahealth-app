@@ -207,6 +207,7 @@ class _StatusChips extends StatelessWidget {
       children: [
         FieldLabel(label: 'bleeding.whats_happening'.tr()),
         ChipGroup.single(
+          rows: true,
           semanticsLabel: 'bleeding.status_label'.tr(),
           options: [
             ChipOption(

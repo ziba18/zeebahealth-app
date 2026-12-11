@@ -678,7 +678,7 @@ class _WeekBarState extends State<_WeekBar>
       _t.value = 1;
     } else {
       _delay = Timer(
-        Duration(milliseconds: 180 + (widget.index.clamp(0, 12)) * 60),
+        Duration(milliseconds: 370 + (widget.index.clamp(0, 12)) * 60),
         () {
           if (mounted) _t.forward();
         },

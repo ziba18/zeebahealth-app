@@ -80,11 +80,15 @@ void main() {
       expect(find.text('Today'), findsWidgets);
       // No date line under the title (removed 9 Dec 2026 to keep the header small).
       expect(find.text(longDate(todayKey())), findsNothing);
-      expect(find.text('Record'.toUpperCase()), findsOneWidget);
-      expect(find.text('Prove'.toUpperCase()), findsOneWidget);
-      expect(find.text('Reach'.toUpperCase()), findsOneWidget);
-      expect(find.text('Your report for the doctor'), findsOneWidget);
-      expect(find.textContaining('days on your record'), findsOneWidget);
+      expect(find.text('Record'), findsNothing);
+      expect(find.text('Today’s check-in'), findsOneWidget);
+      // The "Prove" and "Reach" cards are gone (owner, 12 Dec 2026): a record summary and plain rows.
+      expect(find.text('Prove'), findsNothing);
+      expect(find.text('Reach'), findsNothing);
+      expect(find.text('Your record'), findsOneWidget);
+      expect(find.text('Days recorded'), findsOneWidget);
+      expect(find.text('For your doctor'), findsOneWidget);
+      expect(find.text('My report'), findsOneWidget);
       expect(
         find.text(
           'Zeeba Health can’t diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.',
@@ -131,13 +135,9 @@ void main() {
       expect(find.text('Start here. One tap is a full entry.'), findsOneWidget);
       expect(find.text('Choose a number first'), findsOneWidget);
       expect(find.text('Your record starts with one entry'), findsOneWidget);
-      expect(
-        find.text(
-          'Everything you record goes into one page you can share, print or show.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Add an appointment'), findsOneWidget);
+      expect(find.text('Everything you record goes into it'), findsOneWidget);
+      expect(find.text('None added yet'), findsOneWidget);
+      expect(find.text('Add'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

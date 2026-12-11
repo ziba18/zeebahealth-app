@@ -100,33 +100,16 @@ class _DoctorView extends StatelessWidget {
     return ScreenLarge(
       title: title,
       left: const HeaderAvatar(),
+      // This tab staggers its own sections: no second fade on top of them.
+      rise: false,
       footer: const TourTargetBox(
         target: TourTarget.doctorShare,
         child: _ShareBar(),
       ),
       children: [
-        // Photograph (owner, 23 Nov 2026): made in ChatGPT, no face, no real person. Decorative only.
-        ExcludeSemantics(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: ZSpace.md),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(ZRadii.card),
-              child: LayoutBuilder(
-                builder: (context, c) => Image.asset(
-                  'assets/photos/report-waiting-room.jpg',
-                  height: 168,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  cacheWidth:
-                      (c.maxWidth * MediaQuery.devicePixelRatioOf(context))
-                          .round()
-                          .clamp(1, 4000),
-                  errorBuilder: (_, _, _) => const SizedBox(height: 168),
-                ),
-              ),
-            ),
-          ),
-        ),
+        // The report comes first (12 Dec 2026). A photograph used to fill the top of this tab (owner-approved
+        // 23 Nov, assets/photos/report-waiting-room.jpg, still in the app): it pushed the report below the fold.
+        // Taken off at the developer's request; the owner has not confirmed.
         // Motion only on this tab, and never the mascot: sections arrive one after another, the paper slides up.
         if (upcoming != null)
           Rise(index: 0, child: _AppointmentCard(upcoming: upcoming)),

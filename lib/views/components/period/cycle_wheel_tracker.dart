@@ -221,7 +221,7 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
     }
     _pos.animateTo(
       to,
-      duration: const Duration(milliseconds: 150),
+      duration: const Duration(milliseconds: 370),
       curve: Curves.easeOut,
     );
   }
@@ -390,7 +390,7 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
         ),
         const SizedBox(height: ZSpace.xxs),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 370),
           transitionBuilder: (child, animation) => FadeTransition(
             opacity: animation,
             child: SlideTransition(

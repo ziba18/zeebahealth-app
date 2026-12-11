@@ -99,7 +99,10 @@ class _SplashScreenState extends State<SplashScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Wren(size: 132, decorative: true),
+              wrenHero(
+                size: 132,
+                wren: const Wren(size: 132, decorative: true),
+              ),
               const SizedBox(height: ZSpace.md),
               // The words say what the bar means, so a screen reader hears each change and skips the bar.
               Semantics(

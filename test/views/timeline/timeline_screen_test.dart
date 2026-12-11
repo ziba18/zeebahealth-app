@@ -45,7 +45,7 @@ void main() {
         expect(find.text('Records'), findsWidgets);
         // Today is Thu 24 Sep 2026: the newest group is this week, then the week before.
         expect(find.text('This week'), findsOneWidget);
-        expect(find.text('LAST 14 DAYS'), findsOneWidget);
+        expect(find.text('Last 14 days'), findsOneWidget);
         // Her words, verbatim, in the serif quote.
         expect(
           find.text(
@@ -82,7 +82,7 @@ void main() {
           isTrue,
         );
         // The 14-day strip only shows with symptom notes on the list.
-        expect(find.text('LAST 14 DAYS'), findsNothing);
+        expect(find.text('Last 14 days'), findsNothing);
 
         await tester.ensureVisible(find.text('Bleeding').first);
 
@@ -192,7 +192,7 @@ void main() {
       await pumpTimeline(tester, Routes.timeline, width: 320);
       expect(tester.takeException(), isNull);
       // Narrow: the strip drops to the last 7 days.
-      expect(find.text('LAST 7 DAYS'), findsOneWidget);
+      expect(find.text('Last 7 days'), findsOneWidget);
       await _mode(tester, 'Summary');
       expect(tester.takeException(), isNull);
       await _mode(tester, 'Month');
@@ -254,10 +254,7 @@ void main() {
       await pumpTimeline(tester, Routes.timeline);
       // Overview is the default view.
       expect(find.textContaining('of the last 28 days.'), findsOneWidget);
-      expect(
-        find.text('Days with symptoms, by week'.toUpperCase()),
-        findsOneWidget,
-      );
+      expect(find.text('Days with symptoms, by week'), findsOneWidget);
       await tester.tap(find.text('Last 12 weeks'));
       await tester.pumpAndSettle();
       expect(find.textContaining('of the last 84 days.'), findsOneWidget);
@@ -270,8 +267,8 @@ void main() {
       await setUpTimeline(tester);
       locator<TimelineSession>().mode = TimelineMode.patterns;
       await pumpTimeline(tester, Routes.timeline);
-      await _scrollTo(tester, find.text('Where you felt it'.toUpperCase()));
-      await tester.tap(find.text('Where you felt it'.toUpperCase()));
+      await _scrollTo(tester, find.text('Where you felt it'));
+      await tester.tap(find.text('Where you felt it'));
       await tester.pumpAndSettle();
       expect(locator<TimelineSession>().mode, TimelineMode.list);
       expect(locator<TimelineSession>().filter, TimelineFilter.symptoms);

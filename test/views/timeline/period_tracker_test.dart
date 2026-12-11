@@ -94,9 +94,9 @@ void main() {
       );
       // Estimates (owner-approved 9 Dec 2026): the seed has three 28-day cycles and the last period started on
       // 18 Sep, so the next is estimated around Fri 16 Oct, and ovulation 10 to 16 days before that.
-      expect(find.text('NEXT PERIOD, ESTIMATED'), findsOneWidget);
+      expect(find.text('Next period, estimated'), findsOneWidget);
       expect(find.text('around Fri 16 Oct'), findsOneWidget);
-      expect(find.text('OVULATION WINDOW, ESTIMATED'), findsOneWidget);
+      expect(find.text('Ovulation window, estimated'), findsOneWidget);
       expect(find.text('30 Sep–6 Oct'), findsOneWidget);
       expect(
         find.text(
@@ -263,14 +263,14 @@ void main() {
       );
       await _setTool(tester, true);
       await pumpTimeline(tester, Routes.periodTracker);
-      expect(find.text('ESTIMATES'), findsOneWidget);
+      expect(find.text('Estimates'), findsOneWidget);
       expect(
         find.text(
           'Log 2 more periods and an estimate of your next one appears here. Until then there is nothing to base it on.',
         ),
         findsOneWidget,
       );
-      expect(find.text('NEXT PERIOD, ESTIMATED'), findsNothing);
+      expect(find.text('Next period, estimated'), findsNothing);
       expect(find.bySemanticsLabel(RegExp('estimated')), findsNothing);
     },
   );

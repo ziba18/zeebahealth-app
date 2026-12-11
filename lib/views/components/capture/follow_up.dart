@@ -102,6 +102,7 @@ class _FollowUpState extends State<FollowUp> {
         );
       case Question.when:
         body = ChipGroup.single(
+          rows: true,
           semanticsLabel: 'capture.when_happens'.tr(),
           options: ChipOption.list(whenOptions),
           value: whenOptions.contains(draft.when) ? draft.when : null,
@@ -111,7 +112,7 @@ class _FollowUpState extends State<FollowUp> {
             bloc.patch((d) => d.copyWith(when: v));
             // Let the selection show for a beat, then move on.
             _advance = Timer(
-              const Duration(milliseconds: 280),
+              const Duration(milliseconds: 430),
               bloc.nextQuestion,
             );
           },
@@ -121,6 +122,7 @@ class _FollowUpState extends State<FollowUp> {
           (i) => !impactOptions.contains(i) && !isEscape(i),
         );
         body = ChipGroup.multi(
+          rows: true,
           semanticsLabel: 'capture.what_affected'.tr(),
           options: [
             for (final v in [...impactOptions, ...custom])

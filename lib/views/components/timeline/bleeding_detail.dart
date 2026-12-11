@@ -138,6 +138,7 @@ class _BleedingDetailState extends State<BleedingDetail> {
         children: [
           FieldLabel(label: 'timeline.what_was_happening'.tr()),
           ChipGroup.single(
+            rows: true,
             semanticsLabel: 'timeline.bleeding_status'.tr(),
             options: statusOptions,
             value: status,

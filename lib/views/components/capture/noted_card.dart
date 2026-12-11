@@ -48,7 +48,7 @@ class _NotedCardState extends State<NotedCard> {
           .clamp(position.minScrollExtent, position.maxScrollExtent);
       position.animateTo(
         target,
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 370),
         curve: Curves.easeOut,
       );
     });
@@ -225,6 +225,7 @@ class _NotedCardState extends State<NotedCard> {
                     spacing: ZSpace.sm,
                     children: [
                       ChipGroup.single(
+                        rows: true,
                         semanticsLabel: 'capture.when_happens'.tr(),
                         options: ChipOption.list([
                           ...whenOptions,
@@ -278,6 +279,7 @@ class _NotedCardState extends State<NotedCard> {
                 editor(
                   'capture.impact'.tr(),
                   ChipGroup.multi(
+                    rows: true,
                     semanticsLabel: 'capture.what_affected'.tr(),
                     options: [
                       for (final v in [

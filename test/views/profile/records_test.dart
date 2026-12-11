@@ -207,7 +207,7 @@ void main() {
     expect(find.text('Appointment'), findsWidgets);
     expect(find.text('Appointments'), findsOneWidget); // back label = the list
     // A past appointment asks what happened.
-    expect(find.text('AFTER THE APPOINTMENT'), findsOneWidget);
+    expect(find.text('After the appointment'), findsOneWidget);
     expect(find.text('Why I went · Optional'), findsOneWidget);
     expect(find.text('Referrals and your options'), findsOneWidget);
 

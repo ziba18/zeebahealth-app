@@ -115,7 +115,7 @@ class _CaptureFlowState extends State<_CaptureFlow> {
     if (_scroll.hasClients) {
       _scroll.animateTo(
         0,
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 370),
         curve: Curves.easeOut,
       );
     }
@@ -129,13 +129,16 @@ class _CaptureFlowState extends State<_CaptureFlow> {
     final confirmClose = context.select((CaptureSheetBloc b) => b.confirmClose);
     final saveError = context.select((CaptureSheetBloc b) => b.saveError);
     final signpost = context.select((CaptureSheetBloc b) => b.signpost);
+    final hasWords = context.select(
+      (CaptureSheetBloc b) => b.draft.words.trim().isNotEmpty,
+    );
     _topOnNewStep(stage, qIndex);
 
     // ---- header / footer ----
     Widget? header;
-    if (!confirmClose && stage == CaptureStage.capture) {
-      header = const _ModeSwitch();
-    } else if (!confirmClose && stage == CaptureStage.questions) {
+    // Step 1 has no header: the field comes first, and the other way in (speak / type) is a row under it
+    // (12 Dec 2026, after MyFitnessPal's log screen; the Speak | Type switch used to sit above the question).
+    if (!confirmClose && stage == CaptureStage.questions) {
       header = const _Progress();
     }
 
@@ -150,12 +153,14 @@ class _CaptureFlowState extends State<_CaptureFlow> {
           spacing: ZSpace.xxs,
           children: [
             const _ContinueButton(),
-            _SaveButton(
-              label: 'capture.save_now'.tr(),
-              text: true,
-              onSave: _save,
-              needsWords: true,
-            ),
+            // Nothing to save yet, no button: an empty form shows one action, not two greyed-out ones.
+            if (hasWords)
+              _SaveButton(
+                label: 'capture.save_now'.tr(),
+                text: true,
+                onSave: _save,
+                needsWords: true,
+              ),
           ],
         ),
         // Both ways on are always in view: Continue (the next question) and Save now.
@@ -283,27 +288,6 @@ class _CaptureFlowState extends State<_CaptureFlow> {
           body,
         ],
       ),
-    );
-  }
-}
-
-/// Speak / Type. Only offered where Speak works (on-device voice); otherwise no switch at all.
-class _ModeSwitch extends StatelessWidget {
-  const _ModeSwitch();
-
-  @override
-  Widget build(BuildContext context) {
-    final supported = context.select((CaptureSheetBloc b) => b.voiceSupported);
-    if (!supported) return const SizedBox.shrink();
-    final mode = context.select((CaptureSheetBloc b) => b.mode);
-    return SegmentedControl<CaptureMode>(
-      semanticsLabel: 'capture.speak_or_type'.tr(),
-      options: [
-        SegmentOption(CaptureMode.speak, 'capture.speak'.tr()),
-        SegmentOption(CaptureMode.type, 'capture.type'.tr()),
-      ],
-      value: mode,
-      onChanged: context.read<CaptureSheetBloc>().switchMode,
     );
   }
 }
@@ -554,24 +538,120 @@ class _CaptureStep extends StatelessWidget {
             ],
           ),
           const _WordsError(),
+          if (!recording) ...[
+            const SizedBox(height: ZSpace.xl),
+            _OtherWay(
+              icon: 'pencil',
+              title: 'capture.type_instead'.tr(),
+              detail: 'capture.type_instead_detail'.tr(),
+              onPressed: () => bloc.switchMode(CaptureMode.type),
+            ),
+          ],
         ] else ...[
           const SizedBox(height: ZSpace.lg),
-          CaptureTextBox(
-            value: words,
-            onChanged: bloc.setWords,
-            autofocus: true,
-            multiline: true,
-            minHeight: 132,
-            maxHeight: 220,
-            look: CaptureBoxLook.typed,
-            placeholder: 'capture.type_placeholder$topic'.tr(),
-            placeholderColor: ZColors.ink3,
-            semanticsLabel: 'capture.your_words'.tr(),
+          // The mic sits in the field, at its end, where a phone keyboard's own mic would be looked for
+          // (12 Dec 2026: it was a "Speak instead" row under the field, and before that a Speak | Type switch).
+          Stack(
+            children: [
+              CaptureTextBox(
+                value: words,
+                onChanged: bloc.setWords,
+                autofocus: true,
+                multiline: true,
+                minHeight: 132,
+                maxHeight: 220,
+                look: CaptureBoxLook.typed,
+                placeholder: 'capture.type_placeholder$topic'.tr(),
+                placeholderColor: ZColors.ink3,
+                semanticsLabel: 'capture.your_words'.tr(),
+                rightInset: supported ? 44 : 0,
+              ),
+              if (supported)
+                Positioned(
+                  top: ZSpace.xs,
+                  right: ZSpace.xs,
+                  child: PressScale(
+                    onPressed: () {
+                      bloc.switchMode(CaptureMode.speak);
+                      bloc.toggleMic(DictationTarget.words);
+                    },
+                    haptic: PressHaptic.selection,
+                    semanticsLabel: 'capture.speak_instead'.tr(),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: ZColors.accentTint,
+                        shape: BoxShape.circle,
+                      ),
+                      child: ZIcon('mic', size: 22, color: ZColors.accent),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ],
     );
   }
+}
+
+/// The other way to give her words (speak, or type), as one row under the field.
+class _OtherWay extends StatelessWidget {
+  const _OtherWay({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onPressed,
+  });
+  final String icon, title, detail;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    onPressed: onPressed,
+    haptic: PressHaptic.selection,
+    semanticsLabel: '$title. $detail',
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ZSpace.sm,
+        vertical: ZSpace.xs,
+      ),
+      decoration: BoxDecoration(
+        color: ZColors.surface,
+        borderRadius: BorderRadius.circular(ZRadii.tile),
+        border: Border.all(color: ZColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: ZColors.accentTint,
+              shape: BoxShape.circle,
+            ),
+            child: ZIcon(icon, size: 20, color: ZColors.accent),
+          ),
+          const SizedBox(width: ZSpace.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Txt(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Txt(detail, variant: TxtVariant.secondary),
+              ],
+            ),
+          ),
+          ZIcon('chevron-right', size: 18, color: ZColors.ink3),
+        ],
+      ),
+    ),
+  );
 }
 
 class _LiveWaveform extends StatelessWidget {

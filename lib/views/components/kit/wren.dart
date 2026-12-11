@@ -33,6 +33,32 @@ const _source = 'assets/wren/wren-knitted.png';
 /// Height ÷ width of the picture, for callers that lay Wren out by height.
 const double wrenAspect = 720 / 717;
 
+/// The one Wren that travels between screens (12 Dec 2026): the Wren of the opening screen, the welcome screen
+/// and "You're all set" flies to her place beside the greeting on Today, instead of one Wren vanishing and
+/// another appearing. Use at most once per screen.
+const wrenHeroTag = 'zeeba-wren';
+
+/// [wren] at [size], taking part in that flight. The picture scales with the box while it travels, since the
+/// two ends are different sizes.
+Widget wrenHero({required double size, required Widget wren}) =>
+    SizedBox.square(
+      dimension: size,
+      child: Hero(
+        tag: wrenHeroTag,
+        // A straight, eased line. (The default bends the path into an arc, which read as a wobble next to the
+        // page fading in.)
+        createRectTween: (a, b) => RectTween(begin: a, end: b),
+        // She travels as a still picture: a moving Wren here would start her breathing and hop again from
+        // the beginning mid-flight, and the picture is already decoded, so nothing loads on the way.
+        flightShuttleBuilder: (_, _, _, _, _) => const FittedBox(
+          child: RepaintBoundary(
+            child: Wren(size: 160, decorative: true, animated: false),
+          ),
+        ),
+        child: FittedBox(child: wren),
+      ),
+    );
+
 class Wren extends StatefulWidget {
   const Wren({
     super.key,
@@ -105,7 +131,7 @@ class _WrenState extends State<Wren> with TickerProviderStateMixin {
       await _hop
           .animateTo(
             1,
-            duration: const Duration(milliseconds: 140),
+            duration: const Duration(milliseconds: 370),
             curve: Curves.easeOutQuad,
           )
           .orCancel;
@@ -152,7 +178,10 @@ class _WrenState extends State<Wren> with TickerProviderStateMixin {
       width: size,
       height: h,
       fit: BoxFit.contain,
-      cacheWidth: (size * dpr).round(),
+      // One decoded picture for every Wren up to 192 wide (was one per size): a Wren of a new size no longer
+      // decodes the image again, which showed as a blank frame and a hitch when she landed on Today.
+      cacheWidth: ((size <= 192 ? 192 : size) * dpr).round(),
+      filterQuality: FilterQuality.medium,
       excludeFromSemantics: true,
       gaplessPlayback: true,
     );

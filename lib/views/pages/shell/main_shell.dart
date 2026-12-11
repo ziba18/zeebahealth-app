@@ -46,8 +46,21 @@ class _MainShellView extends StatefulWidget {
   State<_MainShellView> createState() => _MainShellViewState();
 }
 
-class _MainShellViewState extends State<_MainShellView> {
+class _MainShellViewState extends State<_MainShellView>
+    with SingleTickerProviderStateMixin {
   static const _visibleTabs = 4;
+
+  // Changing tab: the page she lands on fades in and rises a few points (180 ms). Opacity and a transform
+  // only, so nothing is laid out again; under Reduce Motion it does not run.
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 370),
+    value: 1,
+  );
+  late final Animation<double> _enterCurve = CurvedAnimation(
+    parent: _enter,
+    curve: Curves.easeOutCubic,
+  );
 
   late final MainShellBloc _bloc = context.read<MainShellBloc>();
   int _seenStaleNotice = 0;
@@ -89,6 +102,10 @@ class _MainShellViewState extends State<_MainShellView> {
   @override
   void didUpdateWidget(_MainShellView old) {
     super.didUpdateWidget(old);
+    if (old.shell.currentIndex != widget.shell.currentIndex &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _enter.forward(from: 0);
+    }
     if (widget.shell.currentIndex < _visibleTabs) {
       _origin = widget.shell.currentIndex;
     }
@@ -125,6 +142,7 @@ class _MainShellViewState extends State<_MainShellView> {
 
   @override
   void dispose() {
+    _enter.dispose();
     QuickActions.pending.removeListener(_onQuickAction);
     _bloc.removeListener(_onBloc);
     super.dispose();
@@ -163,7 +181,17 @@ class _MainShellViewState extends State<_MainShellView> {
                   child: MediaQuery.removePadding(
                     context: context,
                     removeBottom: true,
-                    child: widget.shell,
+                    child: FadeTransition(
+                      opacity: _enterCurve,
+                      child: AnimatedBuilder(
+                        animation: _enterCurve,
+                        builder: (context, child) => Transform.translate(
+                          offset: Offset(0, 8 * (1 - _enterCurve.value)),
+                          child: child,
+                        ),
+                        child: widget.shell,
+                      ),
+                    ),
                   ),
                 ),
                 MainTabBar(

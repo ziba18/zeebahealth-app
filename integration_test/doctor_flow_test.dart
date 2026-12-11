@@ -207,7 +207,7 @@ void main() {
       await tapOn(tester, find.text(page.title));
       await expectPath(tester, router, Routes.learn(id.wire));
       expect(find.text(learnNotice), findsOneWidget);
-      expect(find.text('SOURCES'), findsOneWidget);
+      expect(find.text('Sources'), findsOneWidget);
       expectNoErrors(tester, 'learn ${id.wire}');
     }
   });

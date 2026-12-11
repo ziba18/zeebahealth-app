@@ -422,11 +422,11 @@ class ZType {
   );
 
   /// iOS grouped-list header: small uppercase (uppercase the string yourself; Flutter has no textTransform).
-  static TextStyle get groupLabel => ZFont.regular.copyWith(
-    fontSize: 13,
-    height: _h(13, 18),
-    letterSpacing: -0.08,
-    color: ZColors.ink2,
+  static TextStyle get groupLabel => ZFont.semibold.copyWith(
+    fontSize: 15,
+    height: _h(15, 20),
+    letterSpacing: -0.2,
+    color: ZColors.ink,
   );
 
   /// A section over cards ("This week").
@@ -439,9 +439,9 @@ class ZType {
 
   /// Small caps label above a big number ("WORST THIS WEEK"); uppercase the string yourself.
   static TextStyle get eyebrow => ZFont.semibold.copyWith(
-    fontSize: 12,
-    height: _h(12, 16),
-    letterSpacing: 0.4,
+    fontSize: 13,
+    height: _h(13, 18),
+    letterSpacing: 0,
     color: ZColors.ink2,
   );
 }
@@ -503,9 +503,15 @@ class ZShadows {
 }
 
 class ZMotion {
-  static const fast = Duration(milliseconds: 200);
-  static const base = Duration(milliseconds: 240);
-  static const sheet = Duration(milliseconds: 260);
+  // No animation in the app is shorter than 370 ms (developer, 12 Dec 2026: shorter ones were over before
+  // they could be seen). Keep new durations at or above [min].
+  static const min = Duration(milliseconds: 370);
+  static const fast = Duration(milliseconds: 370);
+  static const base = Duration(milliseconds: 400);
+  static const sheet = Duration(milliseconds: 420);
+
+  /// Wren's flight between screens, and the fade of the page she lands on: long enough to follow.
+  static const flight = Duration(milliseconds: 1500);
   static const toast = Duration(milliseconds: 3000);
 }
 

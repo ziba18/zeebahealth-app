@@ -33,7 +33,7 @@ void main() {
       for (final b in page.blocks.where((b) => b.heading != null)) {
         expect(find.text(b.heading!), findsOneWidget);
       }
-      expect(find.text('SOURCES'), findsOneWidget);
+      expect(find.text('Sources'), findsOneWidget);
       for (final s in page.sources) {
         expect(find.text(s.label), findsWidgets);
       }
@@ -49,7 +49,7 @@ void main() {
       await tester.runAsync(() => setUpDoctor());
       await pumpInApp(tester, const LearnScreen(page: 'not-a-page'));
       expect(find.text(learnNotice), findsNothing);
-      expect(find.text('SOURCES'), findsNothing);
+      expect(find.text('Sources'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

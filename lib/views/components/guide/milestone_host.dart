@@ -163,7 +163,7 @@ class _MilestoneHostState extends State<MilestoneHost>
                     child: Padding(
                       padding: const EdgeInsets.all(ZSpace.lg),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 380),
+                        constraints: const BoxConstraints(maxWidth: 280),
                         child: Pop(
                           from: 0.9,
                           child: _Card(id: showing, onClose: _close),

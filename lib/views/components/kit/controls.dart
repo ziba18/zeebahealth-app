@@ -409,6 +409,105 @@ class ZChip extends StatelessWidget {
   }
 }
 
+/// One full-width answer: the words, and a radio (one answer) or a tick box (several) at the end. 56 tall.
+/// Selected = accent tint, a 2px accent border and the mark filled in, so colour is never the only signal.
+class OptionRow extends StatelessWidget {
+  const OptionRow({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+    this.multi = false,
+  });
+  final String label;
+  final bool selected;
+  final bool multi;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressSpring(
+    onPressed: () {
+      KitHaptics.selection();
+      onPressed();
+    },
+    scale: false,
+    semanticsLabel: label,
+    checked: selected,
+    inMutuallyExclusiveGroup: !multi,
+    builder: (context, pressed, child) => AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 370),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: selected
+            ? ZColors.accentTint
+            : pressed
+            ? ZColors.sunken
+            : ZColors.surface,
+        borderRadius: BorderRadius.circular(ZRadii.tile),
+        border: Border.all(
+          color: selected ? ZColors.accent : ZColors.cardBorder,
+          width: selected ? 2 : 1,
+        ),
+      ),
+      child: child,
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        // Selected border is 2px: trim the padding by 1 so the row never changes size.
+        padding: EdgeInsets.symmetric(
+          horizontal: selected ? ZSpace.md - 1 : ZSpace.md,
+          vertical: selected ? ZSpace.sm - 1 : ZSpace.sm,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Txt(
+                label,
+                maxScale: 1.6,
+                style: _medium15.copyWith(
+                  fontSize: 16,
+                  color: selected ? ZColors.accent : ZColors.ink,
+                ),
+              ),
+            ),
+            const SizedBox(width: ZSpace.sm),
+            Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? ZColors.accent : null,
+                shape: multi ? BoxShape.rectangle : BoxShape.circle,
+                borderRadius: multi ? BorderRadius.circular(7) : null,
+                border: Border.all(
+                  color: selected ? ZColors.accent : ZColors.borderStrong,
+                  width: 1.5,
+                ),
+              ),
+              child: AnimatedScale(
+                scale: selected ? 1 : 0,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 370),
+                curve: Curves.easeOutBack,
+                child: ZIcon(
+                  'check',
+                  size: 15,
+                  color: ZColors.onAccent,
+                  strokeWidth: 3,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 /// RN `ChipOption = string | { value, label?, ghost? }`. Use `ChipOption.list(['a', 'b'])` for plain strings.
 class ChipOption {
   const ChipOption(this.value, {this.label, this.ghost});
@@ -444,6 +543,7 @@ class ChipGroup extends StatefulWidget {
     bool allowDeselect = false,
     this.scroll = false,
     this.bleed = false,
+    this.rows = false,
     this.fadeColor,
     this.ghosts,
     this.semanticsLabel,
@@ -465,6 +565,7 @@ class ChipGroup extends StatefulWidget {
     List<String>? exclusive,
     this.scroll = false,
     this.bleed = false,
+    this.rows = false,
     this.fadeColor,
     this.ghosts,
     this.semanticsLabel,
@@ -480,6 +581,11 @@ class ChipGroup extends StatefulWidget {
   final bool multi;
   final bool scroll;
   final bool bleed;
+
+  /// Full-width option rows, one under another, each with a radio or tick at the end, instead of pills that
+  /// wrap (12 Dec 2026, after MyFitnessPal's forms). For the main question of a form: easier to read and to hit
+  /// than a cloud of chips. Short optional extras stay as chips.
+  final bool rows;
   final Color? fadeColor;
 
   /// Values rendered as ghost chips. Defaults to Not sure / It varies / Skip.
@@ -573,6 +679,27 @@ class _ChipGroupState extends State<ChipGroup> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.rows) {
+      return Semantics(
+        label: widget.semanticsLabel,
+        container: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, o) in widget.options.indexed) ...[
+              if (i > 0) const SizedBox(height: ZSpace.xs),
+              OptionRow(
+                key: ValueKey(o.value),
+                label: o.shown,
+                selected: _isSelected(o.value),
+                multi: widget.multi,
+                onPressed: () => _toggle(o.value),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     final chips = <Widget>[
       for (final o in widget.options)
         KeyedSubtree(

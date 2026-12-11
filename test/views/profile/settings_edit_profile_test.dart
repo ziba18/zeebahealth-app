@@ -42,7 +42,7 @@ void main() {
         await pumpRouted(tester, '/profile/settings');
 
         expect(find.text('Reminders'), findsWidgets);
-        expect(find.text('WHEN SHOULD IT ARRIVE?'), findsOneWidget);
+        expect(find.text('When should it arrive?'), findsOneWidget);
         expect(find.text('Evening'), findsOneWidget);
 
         await tapAndWait(tester, find.text('Daily reminder'));
@@ -51,11 +51,11 @@ void main() {
         });
         expect(platform.syncs.last, (false, '20:00'));
         expect(locator<UserBloc>().profile!.dailyLogReminderEnabled, isFalse);
-        expect(find.text('WHEN SHOULD IT ARRIVE?'), findsNothing);
+        expect(find.text('When should it arrive?'), findsNothing);
 
         await tapAndWait(tester, find.text('Daily reminder'));
         expect(platform.syncs.last, (true, '20:00'));
-        expect(find.text('WHEN SHOULD IT ARRIVE?'), findsOneWidget);
+        expect(find.text('When should it arrive?'), findsOneWidget);
       },
     );
 

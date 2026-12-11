@@ -121,10 +121,13 @@ class _ReadyViewState extends State<_ReadyView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(
-                        child: Wren(
-                          mood: done ? WrenMood.proud : WrenMood.thinking,
+                        child: wrenHero(
                           size: short ? 132 : 176,
-                          decorative: true,
+                          wren: Wren(
+                            mood: done ? WrenMood.proud : WrenMood.thinking,
+                            size: short ? 132 : 176,
+                            decorative: true,
+                          ),
                         ),
                       ),
                       const SizedBox(height: ZSpace.lg),

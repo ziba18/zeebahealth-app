@@ -499,6 +499,7 @@ class _MedicineFields extends StatelessWidget {
           children: [
             FieldLabel(label: 'records.did_help'.tr()),
             ChipGroup.single(
+              rows: true,
               options: _opts(_helpedOptions),
               allowDeselect: true,
               value: helped,
@@ -594,6 +595,7 @@ class _AppointmentFields extends StatelessWidget {
           children: [
             FieldLabel(label: 'records.who_saw'.tr()),
             ChipGroup.single(
+              rows: true,
               options: _opts(seenByOptions),
               ghosts: const [],
               allowDeselect: true,
@@ -736,6 +738,7 @@ class _HistoryFields extends StatelessWidget {
           children: [
             FieldLabel(label: 'records.what_was'.tr()),
             ChipGroup.single(
+              rows: true,
               options: _opts(historyTypes),
               ghosts: const [],
               value: type.isEmpty ? null : type,

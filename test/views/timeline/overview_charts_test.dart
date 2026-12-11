@@ -92,7 +92,7 @@ void main() {
         await tester.runAsync(() => setUpTestApp());
         await pumpInApp(tester, _page(_charts()));
 
-        expect(find.text('BLEEDING LEVEL, DAY BY DAY'), findsOneWidget);
+        expect(find.text('Bleeding level, day by day'), findsOneWidget);
         expect(
           find.text(
             'Heavy on 2 days, Medium on 1 day, Light on 2 days, Spotting on 1 day, no level given on 1 day.',
@@ -106,7 +106,7 @@ void main() {
           findsNothing,
         );
 
-        expect(find.text('STRONGEST PAIN EACH WEEK'), findsOneWidget);
+        expect(find.text('Strongest pain each week'), findsOneWidget);
         expect(
           find.text(
             'Strongest pain number: 9 out of 10. A number on 4 of 4 weeks.',
@@ -114,7 +114,7 @@ void main() {
           findsOneWidget,
         );
 
-        expect(find.text('DAYS BY PAIN NUMBER'), findsOneWidget);
+        expect(find.text('Days by pain number'), findsOneWidget);
         expect(
           find.text('You gave a pain number on 8 of these 28 days.'),
           findsOneWidget,

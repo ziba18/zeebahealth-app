@@ -372,61 +372,7 @@ class _CheckInCardState extends State<CheckInCard> {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<TodayBloc>();
-    final capture = context.read<CaptureBloc>();
     final done = context.select((TodayBloc b) => b.done);
-    final today = todayKey();
-
-    Widget wordBtn(Widget b) => Expanded(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: b,
-      ),
-    );
-    final words = Row(
-      spacing: ZSpace.xs,
-      children: _voice
-          ? [
-              wordBtn(
-                Button(
-                  label: 'today.speak'.tr(),
-                  icon: 'mic',
-                  variant: ButtonVariant.secondary,
-                  semanticsHint: 'today.speak_hint'.tr(),
-                  onPressed: () => capture.openCapture(
-                    const CaptureOptions(
-                      mode: CaptureMode.speak,
-                      startRecording: true,
-                    ),
-                  ),
-                ),
-              ),
-              wordBtn(
-                Button(
-                  label: 'today.type'.tr(),
-                  icon: 'pencil',
-                  variant: ButtonVariant.secondary,
-                  semanticsLabel: 'today.type_label'.tr(),
-                  onPressed: () => capture.openCapture(
-                    const CaptureOptions(mode: CaptureMode.type),
-                  ),
-                ),
-              ),
-            ]
-          : [
-              wordBtn(
-                Button(
-                  label: (done ? 'today.add_note_words' : 'today.write_instead')
-                      .tr(),
-                  icon: 'pencil',
-                  variant: ButtonVariant.secondary,
-                  onPressed: () => capture.openCapture(
-                    const CaptureOptions(mode: CaptureMode.type),
-                  ),
-                ),
-              ),
-            ],
-    );
-
     return ZCard(
       tone: CardTone.hero,
       padding: EdgeInsets.zero,
@@ -452,20 +398,6 @@ class _CheckInCardState extends State<CheckInCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: ZSpace.md,
               children: [
-                Row(
-                  spacing: ZSpace.xs,
-                  children: [
-                    const ClayIcon(ClayIconName.record, size: 30),
-                    Expanded(
-                      child: Txt(
-                        'today.record'.tr(),
-                        variant: TxtVariant.eyebrow,
-                        color: ZColors.accent,
-                      ),
-                    ),
-                    Txt(formatDay(today), variant: TxtVariant.caption),
-                  ],
-                ),
                 if (done)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -499,55 +431,29 @@ class _CheckInCardState extends State<CheckInCard> {
                         ),
                       ),
                       const _Entries(),
-                      _cardHairline,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: ZSpace.xs,
-                        children: [
-                          Txt(
-                            'today.change_caption'.tr(),
-                            variant: TxtVariant.caption,
-                          ),
-                          Row(
-                            children: [
-                              wordBtn(
-                                Button(
-                                  label: 'today.add_number'.tr(),
-                                  icon: 'plus',
-                                  variant: ButtonVariant.secondary,
-                                  onPressed: bloc.startAdding,
-                                ),
-                              ),
-                            ],
-                          ),
-                          words,
-                        ],
-                      ),
                     ],
                   )
-                else ...[
+                else
                   _Dial(first: widget.first, onLog: _log),
-                  _cardHairline,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: ZSpace.xs,
-                    children: [
-                      Txt(
-                        'today.words_caption'.tr(),
-                        variant: TxtVariant.caption,
-                      ),
-                      words,
-                    ],
-                  ),
-                ],
+                _cardHairline,
+                // Everything else she can add, as one row of round buttons she can swipe along (12 Dec 2026,
+                // after Flo's Today). It replaces three full-width buttons and a cloud of topic chips.
                 TourTargetBox(
                   target: TourTarget.noteMore,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: ZSpace.xs,
+                    spacing: ZSpace.sm,
                     children: [
-                      Txt('today.note_else'.tr(), variant: TxtVariant.caption),
-                      QuickRows(onPeriod: bloc.openBleeding, onCard: true),
+                      Txt(
+                        (done ? 'today.change_caption' : 'today.qa_caption')
+                            .tr(),
+                        variant: TxtVariant.caption,
+                      ),
+                      TodayActions(
+                        voice: _voice,
+                        onPain: done ? bloc.startAdding : null,
+                        onPeriod: bloc.openBleeding,
+                      ),
                     ],
                   ),
                 ),
@@ -813,80 +719,154 @@ const _quickRows = [
 
 const _primaryRows = ['Pain', 'Bleeding', 'Tired', 'Something new'];
 
-/// Topic chips (her chosen areas first), wrapped onto as many rows as they need so none hides off the side. Each
-/// opens a note on that topic. Bleeding opens the bleeding sheet (for everyone).
-class QuickRows extends StatelessWidget {
-  const QuickRows({super.key, required this.onPeriod, this.onCard = false});
+/// One row of round buttons, swiped sideways: another pain number (once today has one), a note, speaking it,
+/// then the topics (her chosen areas first). Bleeding opens the bleeding sheet (for everyone); a topic opens a
+/// note on it.
+class TodayActions extends StatelessWidget {
+  const TodayActions({
+    super.key,
+    required this.onPeriod,
+    required this.voice,
+    this.onPain,
+  });
   final VoidCallback onPeriod;
 
-  /// Inside a card: sunken chips.
-  final bool onCard;
+  /// The phone can turn speech into text on the device: offer "Speak".
+  final bool voice;
+
+  /// "Add another number", once today is recorded (null before: the slider is right above).
+  final VoidCallback? onPain;
 
   @override
   Widget build(BuildContext context) {
     final focus = context.select((FocusBloc b) => b.areas);
     final primary = topicsFor(focus, _primaryRows);
-    final rows =
-        [
-          for (final l in primary) ..._quickRows.where((r) => r.label == l),
-          ..._quickRows.where((r) => !primary.contains(r.label)),
-        ].where(
-          (r) => !(onCard && r.label == 'Pain'),
-        ); // the check-in's slider is right above
+    final rows = [
+      for (final l in primary) ..._quickRows.where((r) => r.label == l),
+      ..._quickRows.where((r) => !primary.contains(r.label)),
+    ].where((r) => r.label != 'Pain');
     final capture = context.read<CaptureBloc>();
+    final items = <_Action>[
+      if (onPain != null)
+        _Action(
+          'plus',
+          'today.qa_pain'.tr(),
+          'today.add_number'.tr(),
+          onPain!,
+          strong: true,
+        ),
+      _Action(
+        'pencil',
+        'today.qa_note'.tr(),
+        'today.type_label'.tr(),
+        () => capture.openCapture(const CaptureOptions(mode: CaptureMode.type)),
+        strong: onPain == null,
+      ),
+      if (voice)
+        _Action(
+          'mic',
+          'today.speak'.tr(),
+          'today.speak_hint'.tr(),
+          () => capture.openCapture(
+            const CaptureOptions(mode: CaptureMode.speak, startRecording: true),
+          ),
+        ),
+      for (final r in rows)
+        _Action(
+          r.icon,
+          'today.topic_${r.key}'.tr(),
+          'today.topic_label'.tr(
+            namedArgs: {'what': 'today.topic_what_${r.key}'.tr()},
+          ),
+          r.label == 'Bleeding'
+              ? onPeriod
+              : () => capture.openCapture(
+                  CaptureOptions(mode: CaptureMode.type, tag: r.tag),
+                ),
+          clay: r.label == 'Bleeding',
+        ),
+    ];
     return Semantics(
       label: 'today.note_else'.tr(),
-      child: Wrap(
-        spacing: ZSpace.xs,
-        runSpacing: ZSpace.xs,
-        children: [
-          for (final r in rows)
-            PressScale(
-              key: ValueKey(r.label),
-              onPressed: () => r.label == 'Bleeding'
-                  ? onPeriod()
-                  : capture.openCapture(
-                      CaptureOptions(mode: CaptureMode.type, tag: r.tag),
-                    ),
-              haptic: PressHaptic.selection,
-              semanticsLabel: 'today.topic_label'.tr(
-                namedArgs: {'what': 'today.topic_what_${r.key}'.tr()},
+      container: true,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (i, a) in items.indexed) ...[
+              if (i > 0) const SizedBox(width: ZSpace.xs),
+              _ActionButton(a),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Action {
+  const _Action(
+    this.icon,
+    this.label,
+    this.semantics,
+    this.onPressed, {
+    this.strong = false,
+    this.clay = false,
+  });
+  final String icon, label, semantics;
+  final VoidCallback onPressed;
+
+  /// The first thing to reach for: a filled circle.
+  final bool strong;
+  final bool clay;
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton(this.a);
+  final _Action a;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = a.clay ? ZColors.clay : ZColors.accent;
+    return PressScale(
+      onPressed: a.onPressed,
+      haptic: PressHaptic.selection,
+      semanticsLabel: a.semantics,
+      child: SizedBox(
+        width: 72,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: a.strong ? ZColors.accentTint : ZColors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: a.strong ? ZColors.accent : ZColors.cardBorder,
+                  width: a.strong ? 1.5 : 1,
+                ),
               ),
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: ZSpace.md),
-                decoration: BoxDecoration(
-                  color: onCard ? ZColors.sunken : ZColors.surface,
-                  borderRadius: BorderRadius.circular(ZRadii.pill),
-                  border: Border.all(color: ZColors.cardBorder),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
-                  children: [
-                    ZIcon(
-                      r.icon,
-                      size: 17,
-                      color: r.label == 'Bleeding'
-                          ? ZColors.clay
-                          : ZColors.accent,
-                    ),
-                    // Flexible: on a narrow phone or with large text the label shortens instead of overflowing.
-                    Flexible(
-                      child: Txt(
-                        'today.topic_${r.key}'.tr(),
-                        variant: TxtVariant.secondary,
-                        color: ZColors.ink,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+              child: ZIcon(a.icon, size: 24, color: color),
+            ),
+            const SizedBox(height: 6),
+            ExcludeSemantics(
+              child: Txt(
+                a.label,
+                variant: TxtVariant.caption,
+                color: ZColors.ink,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -17,7 +17,7 @@ class FadeIn extends StatefulWidget {
 class _FadeInState extends State<FadeIn> with SingleTickerProviderStateMixin {
   late final AnimationController _t = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 280),
+    duration: const Duration(milliseconds: 400),
   );
   late final Animation<double> _curve = CurvedAnimation(
     parent: _t,

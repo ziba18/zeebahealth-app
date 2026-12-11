@@ -2,8 +2,8 @@
 // rn_legacy/app/(tabs)/today/index.tsx (its _layout.tsx was only a header-less stack on the canvas).
 //   Wren greets her by name and says, in plain words, where today stands.
 //   RECORD  the check-in card: one number is a full entry; after it, a clear "Done for today".
-//   PROVE   "N days on your record": a total that only goes up, with one knitted stitch per recorded day.
-//   REACH   the way into her report, and her next appointment.
+//   Your record      three numbers of her own entries (12 Dec 2026: the "Prove" card was rejected by the owner).
+//   For your doctor  her report and her next appointment, one row each (was the "Reach" card).
 // The three pillars are still here (design/BRAND.md §1) but no longer as a numbered form.
 // Returns after a gap say what she has ("Your record holds 23 days."), never what she missed. No streaks.
 // Kept minimal (9 Dec 2026, "it's so crowded"): greeting, the check-in, one line of small shortcuts, the record
@@ -33,9 +33,8 @@ import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart';
 import '../../../utils/platform/quick_actions.dart';
 import '../../components/bleeding/log_bleeding_sheet.dart';
-import '../../components/capture/record_strip.dart';
-import '../../components/capture/report_card.dart';
 import '../../components/capture/today_cards.dart';
+import '../../components/capture/today_summary.dart';
 import '../../components/kit/kit.dart';
 import '../profile/pregnancy_screen.dart' show gestationWords;
 import '../../components/period/period_tracker.dart' show cycleEstimateNextText;
@@ -180,6 +179,8 @@ class _TodayViewState extends State<_TodayView> {
     return ScreenLarge(
       title: 'today.title'.tr(),
       subtitle: null,
+      // Today staggers its own sections (Rise below): no second fade on top of them.
+      rise: false,
       left: const HeaderAvatar(tour: true),
       scrollController: _scroll,
       children: [
@@ -198,6 +199,12 @@ class _TodayViewState extends State<_TodayView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // The same plain heading as the sections below (12 Dec 2026: the card's own "RECORD" label
+                // and icon are gone, with the Prove and Reach ones).
+                TodayHeading(
+                  'today.checkin_heading'.tr(),
+                  trailing: formatDay(todayKey()),
+                ),
                 CheckInCard(first: firstRun),
                 if (chatEnabled)
                   Button(
@@ -219,11 +226,11 @@ class _TodayViewState extends State<_TodayView> {
           )
         else if (loadedFor != null) ...[
           const Padding(
-            padding: EdgeInsets.only(top: ZSpace.md),
+            padding: EdgeInsets.only(top: ZSpace.lg),
             child: Rise(index: 2, child: _Strip()),
           ),
           const Padding(
-            padding: EdgeInsets.only(top: ZSpace.md),
+            padding: EdgeInsets.only(top: ZSpace.lg),
             child: Rise(index: 3, child: _Report()),
           ),
         ],
@@ -293,6 +300,8 @@ class _Greeting extends StatelessWidget {
         mood: mood,
         size: short ? 80 : 92,
         side: WrenSaysSide.left,
+        // She arrives from the opening screen, or from "You're all set".
+        hero: true,
         textVariant: TxtVariant.title,
         header: true,
         child: state.isNotEmpty
@@ -307,15 +316,17 @@ class _Strip extends StatelessWidget {
   const _Strip();
 
   @override
-  Widget build(BuildContext context) =>
-      RecordStrip(days: context.select((TodayBloc b) => b.days));
+  Widget build(BuildContext context) => RecordSummary(
+    days: context.select((TodayBloc b) => b.days),
+    notes: context.select((TodayBloc b) => b.notes),
+  );
 }
 
 class _Report extends StatelessWidget {
   const _Report();
 
   @override
-  Widget build(BuildContext context) => ReportCard(
+  Widget build(BuildContext context) => DoctorRows(
     next: context.select((TodayBloc b) => b.nextAppt),
     count: context.select((TodayBloc b) => b.notes),
   );

@@ -101,7 +101,7 @@ void main() {
       );
       await tester.tap(find.text('All the time'));
       await tester.pump(
-        const Duration(milliseconds: 300),
+        const Duration(milliseconds: 500),
       ); // the chip shows for a beat, then moves on
       await tester.pumpAndSettle();
 
@@ -143,7 +143,7 @@ void main() {
 
       // The save moment: once the sheet is out of the way, a chip flies to the Doctor tab.
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
       );
       expect(locator<SaveMomentBloc>().flight?.value, 7);
     },

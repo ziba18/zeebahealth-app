@@ -12,6 +12,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../styles/tokens.dart';
+import '../../components/capture/today_summary.dart' show StatCell;
 import '../../components/kit/kit.dart';
 import '../../components/timeline/overview_charts.dart';
 
@@ -99,6 +100,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
     );
     return ScreenLarge(
       title: 'timeline.charts_title'.tr(),
+      // Each chart card fades in by itself (FadeIn below): no second fade on top.
+      rise: false,
       subtitle: 'timeline.charts_dates'.tr(
         namedArgs: {
           'from': formatShortDate(m.from, YearMode.never),
@@ -131,6 +134,36 @@ class _ChartsScreenState extends State<ChartsScreen> {
             ),
           )
         else if (!empty) ...[
+          // The range in three numbers before any chart (12 Dec 2026, after MyFitnessPal's Progress): counts of
+          // her own days only.
+          Padding(
+            key: ValueKey('${_range.name}-stats'),
+            padding: const EdgeInsets.only(top: ZSpace.md),
+            child: ZCard(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StatCell(
+                    label: 'timeline.stat_recorded'.tr(),
+                    value: '${m.noteDays}',
+                    unit: 'timeline.stat_of_days'.tr(
+                      namedArgs: {'total': '${m.totalDays}'},
+                    ),
+                  ),
+                  StatCell(
+                    label: 'timeline.stat_pain_days'.tr(),
+                    value: '${c.numberDays}',
+                    unit: 'timeline.stat_with_number'.tr(),
+                  ),
+                  StatCell(
+                    label: 'timeline.stat_bleeding'.tr(),
+                    value: '${c.bleedingDays}',
+                    unit: 'timeline.stat_days'.tr(),
+                  ),
+                ],
+              ),
+            ),
+          ),
           card(
             0,
             TourTargetBox(

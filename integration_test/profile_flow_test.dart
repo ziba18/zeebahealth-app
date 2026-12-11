@@ -168,12 +168,12 @@ void main() {
     final router = await openProfile(tester, server, platform: platform);
     await tapText(tester, 'Reminders');
     await expectPath(tester, router, Routes.settings);
-    expect(find.text('WHEN SHOULD IT ARRIVE?'), findsOneWidget);
+    expect(find.text('When should it arrive?'), findsOneWidget);
 
     await tapText(tester, 'Daily reminder');
     expect(server.profile['daily_log_reminder_enabled'], false);
     expect(platform.syncs.last, (false, '20:00'));
-    expect(find.text('WHEN SHOULD IT ARRIVE?'), findsNothing);
+    expect(find.text('When should it arrive?'), findsNothing);
 
     await tapText(tester, 'Daily reminder');
     expect(platform.syncs.last, (true, '20:00'));
@@ -283,7 +283,7 @@ void main() {
     await tapText(tester, 'Appointments');
     await expectPath(tester, router, Routes.records('appointments'));
     await tapText(tester, 'Dr Patel');
-    expect(find.text('AFTER THE APPOINTMENT'), findsOneWidget);
+    expect(find.text('After the appointment'), findsOneWidget);
 
     await tapText(tester, 'Save');
     expect(server.sent('PUT', '/records/a1'), isEmpty);

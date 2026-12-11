@@ -117,7 +117,7 @@ void main() {
       final router = await _launch(tester, server);
       await expectPath(tester, router, Routes.today);
 
-      await _tapText(tester, 'Write a note instead');
+      await _tapText(tester, 'Note');
       expect(locator<CaptureBloc>().open, isTrue);
       const words = 'Sharp stabbing pain, 7 out of 10, since Tuesday';
       await tester.enterText(find.byType(EditableText).last, words);
@@ -197,7 +197,7 @@ void main() {
   ) async {
     final server = FakeServer.onboarded();
     await _launch(tester, server);
-    await _tapText(tester, 'Write a note instead');
+    await _tapText(tester, 'Note');
     await tester.enterText(find.byType(EditableText).last, 'Tired');
     await settle(tester);
     await _tap(tester, find.bySemanticsLabel('Close').last);
@@ -212,7 +212,7 @@ void main() {
   ) async {
     final server = FakeServer.onboarded();
     await _launch(tester, server);
-    await _tapText(tester, 'Write a note instead');
+    await _tapText(tester, 'Note');
     // Today's footer already names 999; the urgent line adds another.
     final before = find.textContaining('999').evaluate().length;
     await tester.enterText(

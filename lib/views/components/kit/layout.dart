@@ -15,6 +15,7 @@ import '../../../styles/tokens.dart';
 import 'controls.dart';
 import 'icon.dart';
 import 'kit_haptics.dart';
+import 'motion.dart' show Rise;
 import 'press_spring.dart';
 import 'tour_target.dart';
 import 'txt.dart';
@@ -55,6 +56,7 @@ class ScreenLarge extends StatefulWidget {
     this.wide = false,
     this.brand = false,
     this.grouped = false,
+    this.rise = true,
   });
 
   final String title;
@@ -92,6 +94,9 @@ class ScreenLarge extends StatefulWidget {
   /// iOS inset-grouped screens (Settings and its pages). Same canvas as every screen since 11 Nov 2026; kept so
   /// callers need not change.
   final bool grouped;
+
+  /// Sections fade up in turn when the page opens (scrolling pages only). False where a page does its own.
+  final bool rise;
 
   @override
   State<ScreenLarge> createState() => _ScreenLargeState();
@@ -232,7 +237,13 @@ class _ScreenLargeState extends State<ScreenLarge> {
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [_head(), ...w.children],
+                  // Every scrolling page arrives the same way: its sections fade up one after another (12 Dec
+                  // 2026). Opacity and a transform only; once, when the page is first built.
+                  children: [
+                    _head(),
+                    for (final (i, child) in w.children.indexed)
+                      w.rise ? Rise(index: i > 7 ? 7 : i, child: child) : child,
+                  ],
                 ),
               ),
             ),

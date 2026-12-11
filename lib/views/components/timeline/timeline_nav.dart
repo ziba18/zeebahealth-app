@@ -132,4 +132,4 @@ void goBack(BuildContext context, String from) {
 }
 
 /// Pause before navigating / opening another sheet after closing a sheet (its fade must finish first).
-const afterSheet = Duration(milliseconds: 320);
+const afterSheet = Duration(milliseconds: 460);

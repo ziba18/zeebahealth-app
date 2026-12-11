@@ -78,9 +78,10 @@ Map<TxtVariant, TextStyle> _buildStyles() => {
 /// The TextStyle of a variant (for spans and custom text).
 TextStyle txtStyle(TxtVariant v) => _styles[v]!;
 
-/// RN `textTransform: 'uppercase'` on these two variants.
-bool _uppercase(TxtVariant v) =>
-    v == TxtVariant.groupLabel || v == TxtVariant.eyebrow;
+/// No variant is set in capitals any more (12 Dec 2026). Card and section labels used to be small capitals
+/// ("PAIN NUMBER, DAY BY DAY"); they are now written as sentences, a little larger and bolder, which reads
+/// faster and matches the plain headings on Today. Kept as a function so one line brings capitals back.
+bool _uppercase(TxtVariant v) => false;
 
 /// All text. `variant` is the type scale (`ZType`). `quote` renders the serif italic: use it ONLY for her own
 /// words (via [Quote]). Never pass a fontWeight for the serif (it has one face).
