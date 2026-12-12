@@ -16,8 +16,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
-import '../../../blocs/timeline_bloc.dart'
-    show DayBleeding, DayEstimate, DayMark;
+import '../../../blocs/timeline_bloc.dart' show DayBleeding, DayMark;
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
 import '../period/cycle_ring.dart' show phaseOn;
@@ -38,11 +37,6 @@ String dayA11yLabel(String key, DayMark? mark, bool isToday) {
   if ((mark?.notes ?? 0) > 0) parts.add(notesLabel(mark!.notes));
   if (mark?.worst != null) {
     parts.add('timeline.cal_worst'.tr(namedArgs: {'n': jsNum(mark!.worst!)}));
-  }
-  if (mark?.estimate == DayEstimate.period) {
-    parts.add('timeline.cal_est_period'.tr());
-  } else if (mark?.estimate == DayEstimate.ovulation) {
-    parts.add('timeline.cal_est_ovulation'.tr());
   }
   // The Cycle layer: her day first (a count), then the textbook phase in the cycle ring's words.
   final cycleDay = mark?.cycleDay;
@@ -260,7 +254,6 @@ class _DayCell extends StatelessWidget {
                 ? null
                 : CyclePhaseColors.of(phaseOn(mark!.cycleDay!)?.id),
             phased: mark?.cycleDay != null && phaseOn(mark!.cycleDay!) != null,
-            estimate: mark?.estimate,
           ),
           child: Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -303,12 +296,7 @@ class _DayPainter extends CustomPainter {
     required this.dot,
     this.phase,
     this.phased = false,
-    this.estimate,
   });
-
-  /// An estimated day: a DASHED clay ring (period) or a HOLLOW bar in the ovulation colour. Never solid, so an
-  /// estimate cannot be mistaken for something she logged.
-  final DayEstimate? estimate;
 
   final double disc;
   final bool solid, spotting, pressed, isToday, joinLeft, joinRight, dot;
@@ -349,40 +337,6 @@ class _DayPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring
           ..color = ZColors.accent,
-      );
-    }
-    if (estimate == DayEstimate.period) {
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _ring
-        ..strokeCap = StrokeCap.round
-        ..color = ZColors.clay;
-      final rect = Rect.fromCircle(center: c, radius: r - _ring / 2);
-      const dashes = 14;
-      for (var i = 0; i < dashes; i++) {
-        canvas.drawArc(
-          rect,
-          i * 2 * math.pi / dashes,
-          math.pi / dashes,
-          false,
-          paint,
-        );
-      }
-    } else if (estimate == DayEstimate.ovulation) {
-      final y = 4 + disc + ZSpace.xxs + 2.5;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(c.dx, y),
-            width: disc * 0.62,
-            height: 5,
-          ),
-          const Radius.circular(2.5),
-        ),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.25
-          ..color = CyclePhaseColors.of('ovulation'),
       );
     }
     if (phased && phase != null) {
@@ -454,6 +408,5 @@ class _DayPainter extends CustomPainter {
       o.joinRight != joinRight ||
       o.dot != dot ||
       o.phase != phase ||
-      o.phased != phased ||
-      o.estimate != estimate;
+      o.phased != phased;
 }

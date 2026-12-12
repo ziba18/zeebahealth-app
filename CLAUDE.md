@@ -1,5 +1,21 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-12, owner herself): predictions and the pregnancy tool are REJECTED and removed
+The owner said in her own session on 12 Dec 2026: "reject the predictions and pregnancy features". This overrides
+the 9 Dec entry "cycle estimates are allowed" (an approval relayed by the developer; she had not seen the screens)
+and the 11 Dec pregnancy entry below. Both are kept only as history.
+- **Removed on branch `owner/remove-predictions-pregnancy`:** the "Estimates" card on the period tracker (next
+  period, ovulation window), the dashed and hollow estimate marks on both calendars, the "Next period, estimated"
+  pill on Today, `cycle_estimate.dart`; the pregnancy screen, `PregnancyBloc`, `pregnancy.dart`, its route, its
+  Today pill and its wording. The tracker's footer is back to "This shows the days you logged. It doesn't predict
+  your next period." Tests now check that nothing is estimated.
+- **The rule again:** no personal predictions (next period, ovulation window or day, fertile window, due date),
+  no pregnancy tool. Do not rebuild either on a relayed approval: only the owner, in the conversation, can change
+  this.
+- **Left in place, owner to decide:** "Pregnancy" as a life-stage answer in "About you" (11 Dec entry), and the
+  old unused `packages/zeeba_shared/lib/src/domain/algorithms/cycle_prediction.dart` / `cycle_phase.dart`
+  (ported from the RN app; nothing in the app calls them).
+
 ## NEWEST (2026-12-12): Today's "Prove" and "Reach" cards replaced; note form simplified (uncommitted on `new-version`)
 The developer relayed on 12 Dec: the owner **rejected the Prove and Reach cards**, forms should feel like
 MyFitnessPal's, and **the other apps are for improving our UI/UX, not for copying their features**.
@@ -52,7 +68,7 @@ MyFitnessPal's, and **the other apps are for improving our UI/UX, not for copyin
   phone showing that date is running the preview build, not a bug.
 - Seen on the Motorola in the design preview (dark). The owner has not seen it: show before building further.
 
-## NEWEST (2026-12-11, later): pregnancy week count, with a path for a loss (uncommitted on `new-version`)
+## REJECTED BY THE OWNER 12 Dec, removed (history only). Was: (2026-12-11, later) pregnancy week count, with a path for a loss
 Asked for by the developer after trying Flo, Clue and MyFitnessPal on the Motorola. Not seen by the owner; not
 seen on a phone (it was locked): only tests.
 - **Optional tool**, like the period tracker: Profile → Tools → Pregnancy (`pregnancy_screen.dart`,
@@ -148,7 +164,7 @@ is asleep or the network blocks it), and only symptom notes survived a dead conn
 - The note sheet has **"Save now" on the first step** (her words alone are a note) and the same label on the
   follow-ups (was "That's all for now"). The bleeding sheet says why Save is greyed out.
 
-## NEWEST (2026-12-09): cycle estimates are allowed (Flutter app, uncommitted on `new-version`)
+## REJECTED BY THE OWNER 12 Dec, removed (history only). Was: (2026-12-09) cycle estimates are allowed
 The developer (Amirhassan) said in chat on 9 Dec 2026 that the owner "approved all changes", in answer to the
 question whether she had approved predictions and the new health fields. This is her approval as relayed by him:
 she has not been shown the screens. It replaces "still no personal predictions" in the 26 Nov entry below.

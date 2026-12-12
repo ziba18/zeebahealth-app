@@ -26,7 +26,6 @@ import '../views/pages/profile/edit_profile_screen.dart';
 import '../views/pages/profile/friends_screen.dart';
 import '../views/pages/profile/pictures_screen.dart';
 import '../views/pages/profile/plus_screen.dart';
-import '../views/pages/profile/pregnancy_screen.dart';
 import '../views/pages/profile/profile_screen.dart';
 import '../views/pages/profile/record_detail_screen.dart';
 import '../views/pages/profile/records_list_screen.dart';
@@ -238,11 +237,6 @@ List<RouteBase> get appRoutes => [
                 'reminders',
                 RouteNames.reminders,
                 (_) => const RemindersScreen(),
-              ),
-              _r(
-                'pregnancy',
-                RouteNames.pregnancy,
-                (_) => const PregnancyScreen(),
               ),
               // The paid plan: no such page in a build that does not sell it.
               if (subscriptionsEnabled)

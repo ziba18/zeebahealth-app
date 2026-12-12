@@ -414,7 +414,7 @@ void main() {
     );
 
     testWidgets(
-      'the Cycle layer counts her days from each logged start; after today there are only estimates',
+      'the Cycle layer counts her days from each logged start; nothing is drawn after today',
       (tester) async {
         // Seed: a period logged 18–23 Sep 2026; today is Thu 24 Sep.
         await setUpTimeline(tester);
@@ -444,18 +444,13 @@ void main() {
           ),
           findsOneWidget,
         );
-        // Tomorrow has no cycle day: her count stops at today. What follows is marked as an estimate.
+        // Tomorrow has no cycle day: her count stops at today, and nothing after it is estimated.
         expect(
           find.bySemanticsLabel(RegExp(r'^Fri 25 Sep 2026.*cycle')),
           findsNothing,
         );
-        expect(
-          find.bySemanticsLabel(
-            RegExp(r'^Wed 30 Sep 2026, estimated ovulation window$'),
-          ),
-          findsOneWidget,
-        );
-        expect(find.text('Estimated period'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('estimated')), findsNothing);
+        expect(find.textContaining('Estimated'), findsNothing);
         expect(find.text('Follicular'), findsOneWidget);
         expect(
           find.textContaining('Don’t use it to plan or avoid pregnancy.'),
