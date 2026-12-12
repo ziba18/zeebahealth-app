@@ -62,7 +62,7 @@ void main() {
   });
 
   testWidgets(
-    'on: her day from her own log, the ring in textbook words, and estimates worded as estimates',
+    'on: her day from her own log, the ring in textbook words, and no estimates',
     (tester) async {
       // Seed: last period 18–23 Sep, today 24 Sep → 6 days since it started; on the ring that is day 7.
       await setUpTimeline(tester);
@@ -92,25 +92,18 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Estimates (owner-approved 9 Dec 2026): the seed has three 28-day cycles and the last period started on
-      // 18 Sep, so the next is estimated around Fri 16 Oct, and ovulation 10 to 16 days before that.
-      expect(find.text('Next period, estimated'), findsOneWidget);
-      expect(find.text('around Fri 16 Oct'), findsOneWidget);
-      expect(find.text('Ovulation window, estimated'), findsOneWidget);
-      expect(find.text('30 Sep–6 Oct'), findsOneWidget);
+      // No predictions (owner, 12 Dec 2026): the seed has three even 28-day cycles, and still nothing is
+      // estimated from them.
+      expect(find.textContaining('estimated'), findsNothing);
+      expect(find.text('Estimates'), findsNothing);
+      expect(find.textContaining('Next period'), findsNothing);
       expect(
-        find.text(
-          'From your last 3 cycles, which each ran 28 days from one start to the next.',
-        ),
+        find.textContaining('Don’t use it to plan or avoid pregnancy.'),
         findsOneWidget,
       );
       expect(
-        find.textContaining('Don’t use it to plan or avoid pregnancy.'),
-        findsNWidgets(2),
-      );
-      expect(
         find.text(
-          'Solid days are days you logged. Dashed and hollow marks are estimates.',
+          'This shows the days you logged. It doesn’t predict your next period.',
         ),
         findsOneWidget,
       );
@@ -250,66 +243,23 @@ void main() {
     );
   });
 
-  testWidgets(
-    'too few periods logged: no dates at all, and it says how many more are needed',
-    (tester) async {
-      final records = sampleBuckets();
-      await setUpTimeline(
-        tester,
-        records: records.withKind(RecordKind.periodDay, [
-          periodDay('a', '2026-09-18', status: 'started'),
-          periodDay('b', '2026-09-19'),
-        ]),
-      );
-      await _setTool(tester, true);
-      await pumpTimeline(tester, Routes.periodTracker);
-      expect(find.text('Estimates'), findsOneWidget);
-      expect(
-        find.text(
-          'Log 2 more periods and an estimate of your next one appears here. Until then there is nothing to base it on.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Next period, estimated'), findsNothing);
-      expect(find.bySemanticsLabel(RegExp('estimated')), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'estimated days are spoken as estimates, sit after today, and never cover a logged day',
-    (tester) async {
-      await setUpTimeline(tester);
-      await _setTool(tester, true);
-      final semantics = tester.ensureSemantics();
-      await pumpTimeline(tester, Routes.periodTracker);
-      // September: the ovulation window starts on Wed 30 Sep; nothing estimated on or before today (24 Sep).
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'^Wed 30 Sep 2026, estimated ovulation window$'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'^(Fri 18|Wed 23|Thu 24) Sep 2026.*estimated'),
-        ),
-        findsNothing,
-      );
-      tester
-          .element(find.byType(CycleEstimateSection))
-          .read<PeriodTrackerBloc>()
-          .shiftMonth(1);
-      await tester.pumpAndSettle();
-      expect(find.text('October 2026'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'^Fri 16 Oct 2026, estimated period, not logged$'),
-        ),
-        findsOneWidget,
-      );
-      semantics.dispose();
-    },
-  );
+  testWidgets('no day after today is marked, in this month or the next', (
+    tester,
+  ) async {
+    await setUpTimeline(tester);
+    await _setTool(tester, true);
+    final semantics = tester.ensureSemantics();
+    await pumpTimeline(tester, Routes.periodTracker);
+    expect(find.bySemanticsLabel(RegExp('estimated')), findsNothing);
+    tester
+        .element(find.byType(PeriodTracker))
+        .read<PeriodTrackerBloc>()
+        .shiftMonth(1);
+    await tester.pumpAndSettle();
+    expect(find.text('October 2026'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('estimated')), findsNothing);
+    semantics.dispose();
+  });
 }
 
 Future<void> pumpInRing(WidgetTester tester, int day, bool bleedingToday) =>

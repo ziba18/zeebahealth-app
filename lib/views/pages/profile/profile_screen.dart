@@ -11,7 +11,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/about_bloc.dart';
 import '../../../blocs/focus_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
-import '../../../blocs/pregnancy_bloc.dart';
 import '../../../blocs/profile_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
@@ -524,8 +523,6 @@ class _ToolsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = context.select((PeriodToolBloc b) => b.isOn);
     final reminders = context.select((RemindersBloc b) => b.state.items.length);
-    final pregnancyOn = context.select((PregnancyBloc b) => b.isOn);
-    final pregnancy = context.select((PregnancyBloc b) => b.gestation);
     return Group(
       children: [
         // Her own alarms for a medicine time or an appointment (this phone only).
@@ -551,17 +548,6 @@ class _ToolsGroup extends StatelessWidget {
             queryParameters: {'from': 'Profile'},
           ),
         ),
-        // Optional, like the period tracker: which week of pregnancy she is in (this phone only).
-        //! Rejected by Ziba
-        // GroupRow(
-        //   icon: 'heart',
-        //   label: 'pregnancy.title'.tr(),
-        //   detail: pregnancy != null
-        //       ? gestationWords(pregnancy)
-        //       : 'pregnancy.row_detail'.tr(),
-        //   value: pregnancyOn ? 'profile.on'.tr() : 'profile.off'.tr(),
-        //   onPressed: () => context.pushNamed(RouteNames.pregnancy),
-        // ),
         // Designs her record unlocks as it grows (the count of days and the brand only, never what she recorded).
         GroupRow(
           icon: 'image',
