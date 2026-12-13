@@ -60,7 +60,7 @@ void main() {
       await tester.runAsync(() => locator<UserBloc>().signOut());
       final router = await pumpRouted(tester, Routes.splash);
       expect(location(router), Routes.welcome);
-      expect(find.text('Your symptoms,\non the record.'), findsOneWidget);
+      expect(find.text('Welcome to'), findsOneWidget);
     });
 
     final cases =
