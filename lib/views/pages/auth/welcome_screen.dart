@@ -45,6 +45,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final _cards = PageController(viewportFraction: 0.88);
   Timer? _auto;
   int _card = 0;
+  bool _warmed = false;
 
   @override
   void initState() {
@@ -55,6 +56,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The pictures are ready before she swipes to them.
+    if (!_warmed) {
+      _warmed = true;
+      for (final picture in const [_chartsPicture, _reportPhoto]) {
+        unawaited(
+          precacheImage(AssetImage(picture), context, onError: (_, _) {}),
+        );
+      }
+    }
     if (MediaQuery.disableAnimationsOf(context)) {
       _stopAuto();
     } else {
