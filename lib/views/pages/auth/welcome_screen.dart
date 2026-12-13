@@ -5,6 +5,7 @@
 // The cards move on by themselves every few seconds until she touches them; with Reduce Motion they stay put.
 // The three cards are the app's three jobs: record, prove, reach. The numbers on them are examples.
 import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
@@ -133,6 +134,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   onPointerDown: (_) => _stopAuto(),
                   child: PageView.builder(
                     controller: _cards,
+                    // Not clipped, so the cards' shadows are whole.
+                    clipBehavior: Clip.none,
+                    // A mouse can drag the cards too (the web preview on a computer).
+                    scrollBehavior: const MaterialScrollBehavior().copyWith(
+                      dragDevices: PointerDeviceKind.values.toSet(),
+                    ),
                     itemCount: _lines.length,
                     onPageChanged: (i) => setState(() => _card = i),
                     itemBuilder: (context, i) => Padding(
