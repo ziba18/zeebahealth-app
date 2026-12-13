@@ -26,6 +26,9 @@ const _lines = [
 const _chartsPicture = 'assets/photos/welcome-charts.jpg';
 const _reportPhoto = 'assets/photos/report-waiting-room.jpg';
 
+/// The page's side padding (FlowScreen), which the cards reach across.
+const _bleed = ZLayout.gutter + ZSpace.xxs;
+
 /// How long a card stays before the next one slides in.
 const _stay = Duration(seconds: 4);
 
@@ -37,7 +40,8 @@ class WelcomeScreen extends StatefulWidget {
 }
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
-  final _cards = PageController();
+  // Each card is a little narrower than the screen, so its neighbours show at the edges.
+  final _cards = PageController(viewportFraction: 0.88);
   Timer? _auto;
   int _card = 0;
 
@@ -120,20 +124,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           ),
           const SizedBox(height: ZSpace.lg),
           Expanded(
-            child: Listener(
-              onPointerDown: (_) => _stopAuto(),
-              child: PageView.builder(
-                controller: _cards,
-                // The next card shows at the edge, so she can see there is more.
-                clipBehavior: Clip.none,
-                itemCount: _lines.length,
-                onPageChanged: (i) => setState(() => _card = i),
-                itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Semantics(
-                    image: true,
-                    label: _lines[i].tr(),
-                    child: ExcludeSemantics(child: _CardFrame(index: i)),
+            child: LayoutBuilder(
+              // The cards run to the screen's edges, past the page's side padding.
+              builder: (context, c) => OverflowBox(
+                minWidth: c.maxWidth + 2 * _bleed,
+                maxWidth: c.maxWidth + 2 * _bleed,
+                child: Listener(
+                  onPointerDown: (_) => _stopAuto(),
+                  child: PageView.builder(
+                    controller: _cards,
+                    itemCount: _lines.length,
+                    onPageChanged: (i) => setState(() => _card = i),
+                    itemBuilder: (context, i) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Semantics(
+                        image: true,
+                        label: _lines[i].tr(),
+                        child: ExcludeSemantics(child: _CardFrame(index: i)),
+                      ),
+                    ),
                   ),
                 ),
               ),
