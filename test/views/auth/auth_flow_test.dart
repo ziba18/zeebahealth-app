@@ -99,19 +99,39 @@ void main() {
   });
 
   testWidgets(
-    'welcome warms the server once, Get started → intro pages → sign-up',
+    'welcome warms the server once, shows three cards, Get started → sign-up',
     (tester) async {
       await setUp(tester, (_) => const Reply(200, {}));
       final router = await pumpRouted(tester, Routes.welcome);
       expect(warmCalls, 1);
+      expect(find.text('Welcome to'), findsOneWidget);
+      expect(
+        find.text('Pain dismissed? Put it on the record in seconds'),
+        findsOneWidget,
+      );
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('See the pattern in your own charts'), findsOneWidget);
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('And hand your doctor dated evidence'), findsOneWidget);
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
-      expect(location(router), Routes.intro);
+      expect(location(router), Routes.register);
       expect(
         warmCalls,
         1,
         reason: 'the auth screens wake the server once, like the RN layout',
       );
+      expect(find.text('Create your account'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'intro pages (no longer linked from welcome): Next, Next, Continue → sign-up',
+    (tester) async {
+      await setUp(tester, (_) => const Reply(200, {}));
+      final router = await pumpRouted(tester, Routes.intro);
       expect(
         find.text('Say or type how you feel. We add the date.'),
         findsOneWidget,

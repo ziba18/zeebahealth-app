@@ -1,0 +1,33 @@
+# Checks the owner's design branch on GitHub's computers (nothing is built on her laptop):
+# the analyser, every test, and the standard code layout. If the layout differs, it is fixed and saved back.
+name: Checks (owner/ui-ux)
+
+on:
+  push:
+    branches: [owner/ui-ux]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Standard code layout
+        run: |
+          dart format lib test
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qam "Apply the standard code layout (dart format)"
+            git push
+          fi
+      - run: flutter analyze
+      - run: flutter test
