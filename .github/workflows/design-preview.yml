@@ -1,0 +1,46 @@
+# Builds the design preview (sample user "Sam", no login, no network) and puts it on GitHub Pages, so the owner
+# can look at the app in a browser or on her phone without building anything on her own computer.
+# The preview is a debug build with DESIGN_PREVIEW=1: it is never a release build and holds no real data.
+name: Design preview (GitHub Pages)
+
+on:
+  push:
+    branches: [owner/ui-ux]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build the preview
+        run: |
+          sed -i 's#<head>#<head><meta name="robots" content="noindex,nofollow">#' web/index.html
+          flutter build web --debug --dart-define=DESIGN_PREVIEW=1 --base-href /zeebahealth-app/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
