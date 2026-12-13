@@ -64,7 +64,7 @@ MyFitnessPal's, and **the other apps are for improving our UI/UX, not for copyin
   phone showing that date is running the preview build, not a bug.
 - Seen on the Motorola in the design preview (dark). The owner has not seen it: show before building further.
 
-## NEWEST (2026-12-11, later): pregnancy week count, with a path for a loss (uncommitted on `new-version`)
+## REJECTED BY THE OWNER 12 Dec, removed (history only). Was: (2026-12-11, later) pregnancy week count, with a path for a loss
 Asked for by the developer after trying Flo, Clue and MyFitnessPal on the Motorola. Not seen by the owner; not
 seen on a phone (it was locked): only tests.
 - **Optional tool**, like the period tracker: Profile → Tools → Pregnancy (`pregnancy_screen.dart`,
@@ -160,7 +160,7 @@ is asleep or the network blocks it), and only symptom notes survived a dead conn
 - The note sheet has **"Save now" on the first step** (her words alone are a note) and the same label on the
   follow-ups (was "That's all for now"). The bleeding sheet says why Save is greyed out.
 
-## NEWEST (2026-12-09): cycle estimates are allowed (Flutter app, uncommitted on `new-version`)
+## REJECTED BY THE OWNER 12 Dec, removed (history only). Was: (2026-12-09) cycle estimates are allowed
 The developer (Amirhassan) said in chat on 9 Dec 2026 that the owner "approved all changes", in answer to the
 question whether she had approved predictions and the new health fields. This is her approval as relayed by him:
 she has not been shown the screens. It replaces "still no personal predictions" in the 26 Nov entry below.

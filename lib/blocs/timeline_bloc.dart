@@ -19,30 +19,6 @@ class TimelineSession {
 
 enum DayBleeding { bleeding, spotting, noneFlow }
 
-/// What an estimated day is (shared domain/period/cycle_estimate.dart). Estimates only ever sit on days from
-/// today on that have nothing logged on them.
-enum DayEstimate { period, ovulation }
-
-/// Lays [e]'s days onto [marks]: from [today] on, and never over a day she logged bleeding on.
-void addEstimateMarks(
-  Map<String, DayMark> marks,
-  CycleEstimate? e,
-  String today,
-) {
-  if (e == null) return;
-  void put(Iterable<String> keys, DayEstimate kind) {
-    for (final k in keys) {
-      if (k.compareTo(today) < 0) continue;
-      final m = marks.putIfAbsent(k, DayMark.new);
-      if (m.bleeding == null) m.estimate = kind;
-    }
-  }
-
-  put(e.ovulationKeys, DayEstimate.ovulation);
-  // The period wins where the two meet (very short cycles).
-  put(e.periodKeys, DayEstimate.period);
-}
-
 /// What the calendar draws (9 Dec 2026): everything, or one layer at a time so a month of bleeding, of pain
 /// numbers or of notes can be read on its own. It only hides drawing: every day still opens in full.
 ///
@@ -59,7 +35,6 @@ class DayMark {
     this.worst,
     this.hasEntries = false,
     this.cycleDay,
-    this.estimate,
   });
   DayBleeding? bleeding;
 
@@ -75,10 +50,6 @@ class DayMark {
   /// Days since the first day of the period she logged before this day, counting that day as 1. Only set on the
   /// calendar's Cycle layer; null before her first logged period and on any day after today.
   int? cycleDay;
-
-  /// An ESTIMATE for a day that has not happened yet (period tracker and the Cycle layer only): drawn dashed or
-  /// hollow, never in the solid colours of what she logged, and spoken as "estimated".
-  DayEstimate? estimate;
 }
 
 /// The month summary sentence parts ("Notes on 3 days this month." …).
@@ -192,7 +163,6 @@ class TimelineBloc extends BaseBloc {
     _feed = null;
     _groups = null;
     _options = null;
-    _estimate = null;
     _marks = null;
     _patterns = null;
   }
@@ -351,17 +321,8 @@ class TimelineBloc extends BaseBloc {
         out.putIfAbsent(addDays(starts[i], d - 1), DayMark.new).cycleDay = d;
       }
     }
-    addEstimateMarks(out, cycleEstimate.estimate, today);
     return out;
   }
-
-  /// Her estimate (or how far she is from one), from the periods she logged.
-  CycleEstimateResult get cycleEstimate {
-    _check();
-    return _estimate ??= estimateCycle(loggedPeriods(_b.periodDay, _b.symptom));
-  }
-
-  CycleEstimateResult? _estimate;
 
   /// The Cycle layer needs the period tracker: switching the tool off puts the calendar back on All.
   List<CalendarShow> get calendarLayers => [

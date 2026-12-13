@@ -16,11 +16,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
-import '../../../blocs/about_bloc.dart';
 import '../../../blocs/capture_bloc.dart';
-import '../../../blocs/pregnancy_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
-import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
 import '../../../blocs/timeline_bloc.dart';
@@ -36,10 +33,7 @@ import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/capture/today_cards.dart';
 import '../../components/capture/today_summary.dart';
 import '../../components/kit/kit.dart';
-import '../profile/pregnancy_screen.dart' show gestationWords;
-import '../../components/period/period_tracker.dart' show cycleEstimateNextText;
 import '../../components/reminders/reminder_words.dart';
-import '../../components/timeline/timeline_nav.dart' show openPeriodTracker;
 
 /// "Wednesday 24 September": the date under the title, so "today" is never in doubt.
 String longDate(String key) {
@@ -332,8 +326,8 @@ class _Report extends StatelessWidget {
   );
 }
 
-/// One line of small shortcuts under the check-in (it wraps when the words need it): today's records, her next
-/// reminder, her next period as an estimate. Each shows only when it has something to say.
+/// One line of small shortcuts under the check-in (it wraps when the words need it): today's records and her
+/// next reminder. Each shows only when it has something to say.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts();
 
@@ -341,14 +335,7 @@ class _Shortcuts extends StatelessWidget {
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.only(top: ZSpace.lg),
     // No Wrap spacing: a pill that is not shown must leave no gap, so each pill carries its own.
-    child: Wrap(
-      children: [
-        _DiaryRow(),
-        _NextReminder(),
-        _NextPeriodEstimate(),
-        _PregnancyWeek(),
-      ],
-    ),
+    child: Wrap(children: [_DiaryRow(), _NextReminder()]),
   );
 }
 
@@ -455,57 +442,6 @@ class _DiaryRow extends StatelessWidget {
         locator<TimelineSession>().mode = TimelineMode.day;
         context.pushNamed(RouteNames.timeline);
       },
-    );
-  }
-}
-
-/// Her next period, as an estimate, when the period tracker is on and she has logged enough cycles for one
-/// (9 Dec 2026, owner-approved). One small pill that opens the tracker, where the basis and the caveat are.
-/// Nothing here otherwise: no setup prompt on Today, and never for someone who does not have periods.
-class _NextPeriodEstimate extends StatelessWidget {
-  const _NextPeriodEstimate();
-
-  @override
-  Widget build(BuildContext context) {
-    if (!context.select((PeriodToolBloc b) => b.isOn)) {
-      return const SizedBox.shrink();
-    }
-    final records = context.select((RecordsBloc b) => b.records);
-    final e = estimateCycle(loggedPeriods(records.periodDay, records.symptom))
-        .estimate;
-    if (e == null) return const SizedBox.shrink();
-    final label = 'today.next_period'.tr(
-      namedArgs: {'when': cycleEstimateNextText(e, todayKey())},
-    );
-    return _Pill(
-      icon: 'droplet',
-      color: ZColors.clay,
-      label: label,
-      onPressed: () => openPeriodTracker(context, from: 'Today'),
-    );
-  }
-}
-
-/// Which week of pregnancy she is in, while the pregnancy tool is on (Profile → Tools). One small pill that opens
-/// the tool. When she said in onboarding that she is pregnant and has not set it up, the pill offers to.
-class _PregnancyWeek extends StatelessWidget {
-  const _PregnancyWeek();
-
-  @override
-  Widget build(BuildContext context) {
-    final g = context.select((PregnancyBloc b) => b.gestation);
-    final on = context.select((PregnancyBloc b) => b.isOn);
-    final saidPregnant = context.select(
-      (AboutBloc b) => b.lifeStage == 'Pregnancy',
-    );
-    if (g == null && (on || !saidPregnant)) return const SizedBox.shrink();
-    return _Pill(
-      icon: 'heart',
-      color: ZColors.clay,
-      label: g != null
-          ? 'pregnancy.today_pill'.tr(namedArgs: {'when': gestationWords(g)})
-          : 'pregnancy.today_set_up'.tr(),
-      onPressed: () => context.pushNamed(RouteNames.pregnancy),
     );
   }
 }

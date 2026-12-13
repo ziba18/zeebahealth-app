@@ -13,7 +13,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/timeline_bloc.dart';
-import '../../components/period/period_tracker.dart' show EstimateSwatch;
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
@@ -606,11 +605,8 @@ class _CycleKey extends StatelessWidget {
     final names = {
       for (final id in CyclePhaseColors.ids) id: 'period.phase_$id'.tr(),
     };
-    final estimated =
-        context.select((TimelineBloc b) => b.cycleEstimate.estimate) != null;
     final caveat = [
       'timeline.cycle_key'.tr(),
-      if (estimated) 'timeline.cycle_key_est'.tr(),
       'period.ring_caveat'.tr(),
     ].join(' ');
     return Semantics(
@@ -629,16 +625,6 @@ class _CycleKey extends StatelessWidget {
                   swatch: _Swatch(color: CyclePhaseColors.of(id), width: 22),
                   label: names[id]!,
                 ),
-              if (estimated) ...[
-                _KeyItem(
-                  swatch: const EstimateSwatch(DayEstimate.period),
-                  label: 'timeline.key_est_period'.tr(),
-                ),
-                _KeyItem(
-                  swatch: const EstimateSwatch(DayEstimate.ovulation),
-                  label: 'timeline.key_est_ovulation'.tr(),
-                ),
-              ],
             ],
           ),
           const SizedBox(height: ZSpace.xs),

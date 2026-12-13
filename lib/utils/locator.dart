@@ -16,7 +16,6 @@ import '../blocs/chat_bloc.dart';
 import '../blocs/log_bleeding_bloc.dart';
 import '../blocs/main_shell_bloc.dart';
 import '../blocs/period_tool_bloc.dart';
-import '../blocs/pregnancy_bloc.dart';
 import '../blocs/records_bloc.dart';
 import '../blocs/reminders_bloc.dart';
 import 'platform/home_widget.dart';
@@ -62,9 +61,6 @@ class GetItLocator {
       ..registerLazySingleton<FocusBloc>(() => FocusBloc(dataManager))
       ..registerLazySingleton<AboutBloc>(
         () => AboutBloc(dataManager, locator<UserBloc>()),
-      )
-      ..registerLazySingleton<PregnancyBloc>(
-        () => PregnancyBloc(dataManager, locator<UserBloc>()),
       )
       ..registerLazySingleton<MilestonesBloc>(
         () => MilestonesBloc(

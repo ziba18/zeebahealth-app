@@ -1,13 +1,12 @@
 // Page bloc for the period tracker tool (rn_legacy/components/zeeba/period/PeriodTracker.tsx). It reads and
 // writes the same bleeding days as "Add bleeding" on Today and the Evidence calendar, so there is one record,
-// not two. Since 9 Dec 2026 (owner-approved) it also shows an ESTIMATE of the next period and of the ovulation
-// window, from her own logged cycles only (shared cycle_estimate.dart). Still no fertile window and no
-// "regular / irregular".
+// not two. Logged facts only: no estimate of the next period or of ovulation, no fertile window and no
+// "regular / irregular" (owner, 12 Dec 2026: predictions rejected).
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import 'period_tool_bloc.dart';
 import 'records_bloc.dart';
-import 'timeline_bloc.dart' show DayBleeding, DayMark, addEstimateMarks;
+import 'timeline_bloc.dart' show DayBleeding, DayMark;
 
 class PeriodTrackerBloc extends BaseBloc {
   PeriodTrackerBloc(super.dataManager, this._records, this._tool) {
@@ -53,18 +52,9 @@ class PeriodTrackerBloc extends BaseBloc {
       _symptoms = symptoms;
       _logged = null;
       _periods = null;
-      _estimate = null;
       _wanted = null;
       _marks = null;
     }
-  }
-
-  CycleEstimateResult? _estimate;
-
-  /// The estimate from what is SAVED (unsaved taps on the calendar do not move it).
-  CycleEstimateResult get estimate {
-    _sync();
-    return _estimate ??= estimateCycle(periods);
   }
 
   void _draftChanged() {
@@ -98,21 +88,17 @@ class PeriodTrackerBloc extends BaseBloc {
 
   Map<String, DayMark> get marks {
     _sync();
-    return _marks ??= () {
-      final out = {
-        for (final d in wanted)
-          d: DayMark(
-            notes: 0,
-            hasEntries: true,
-            bleeding:
-                logged[d] != null && bleedingStatus(logged[d]!) == 'spotting'
-                ? DayBleeding.spotting
-                : DayBleeding.bleeding,
-          ),
-      };
-      addEstimateMarks(out, estimate.estimate, todayKey());
-      return out;
-    }();
+    return _marks ??= {
+      for (final d in wanted)
+        d: DayMark(
+          notes: 0,
+          hasEntries: true,
+          bleeding:
+              logged[d] != null && bleedingStatus(logged[d]!) == 'spotting'
+              ? DayBleeding.spotting
+              : DayBleeding.bleeding,
+        ),
+    };
   }
 
   // ---- actions ---------------------------------------------------------------------------------
