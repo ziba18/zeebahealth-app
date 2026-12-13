@@ -52,6 +52,17 @@
 				<string>$(GOOGLE_IOS_URL_SCHEME)</string>
 			</array>
 		</dict>
+		<!-- The home-screen widget's buttons open zeebahealth://widget/pain | note | bleeding (SceneDelegate.swift). -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.zeebahealth.app.widget</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>zeebahealth</string>
+			</array>
+		</dict>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>

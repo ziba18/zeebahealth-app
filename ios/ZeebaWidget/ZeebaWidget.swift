@@ -21,9 +21,13 @@ struct Upcoming: Hashable {
 
 struct WidgetWords {
     var heading = "Coming up"
-    var empty = "No reminders set. Tap to add one."
+    var empty = "No reminders set."
     var today = "Today"
     var tomorrow = "Tomorrow"
+    // The three buttons that start an entry (medium size).
+    var pain = "Pain"
+    var note = "Note"
+    var bleeding = "Bleeding"
 }
 
 struct Handover {
@@ -45,6 +49,9 @@ struct Handover {
         out.words.empty = value("w_empty") ?? out.words.empty
         out.words.today = value("w_today") ?? out.words.today
         out.words.tomorrow = value("w_tomorrow") ?? out.words.tomorrow
+        out.words.pain = value("w_pain") ?? out.words.pain
+        out.words.note = value("w_note") ?? out.words.note
+        out.words.bleeding = value("w_bleeding") ?? out.words.bleeding
         if let raw = value("entries"), let data = raw.data(using: .utf8),
            let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
             out.upcoming = list.compactMap { item in
@@ -167,8 +174,41 @@ struct ReminderWidgetView: View {
         .modifier(WidgetBackground(palette: nil))
     }
 
+    /// One button of the medium widget: opens the app straight on that entry (zeebahealth://widget/<action>,
+    /// taken by the app's SceneDelegate). The same three for everyone; they say nothing about her.
+    private func action(_ name: String, _ label: String, _ symbol: String, _ p: Palette) -> some View {
+        Link(destination: URL(string: "zeebahealth://widget/\(name)")!) {
+            HStack(spacing: 5) {
+                Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
+                Text(label).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundColor(p.accent)
+            .frame(maxWidth: .infinity, minHeight: 34)
+            .background(p.accent.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .accessibilityLabel(label)
+    }
+
     private var card: some View {
         let p = palette
+        // Medium: the reminders, then the three buttons. Small: iOS gives a small widget one tap target only,
+        // so it stays the reminders and opens the app.
+        return VStack(spacing: 8) {
+            reminders(p)
+            if family == .systemMedium {
+                HStack(spacing: 6) {
+                    action("pain", entry.words.pain, "bolt.fill", p)
+                    action("note", entry.words.note, "pencil", p)
+                    action("bleeding", entry.words.bleeding, "drop.fill", p)
+                }
+            }
+        }
+        .modifier(WidgetBackground(palette: p))
+    }
+
+    private func reminders(_ p: Palette) -> some View {
+        let big: CGFloat = family == .systemMedium ? 24 : 32
         return HStack(alignment: .top, spacing: 14) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 8) {
@@ -193,7 +233,7 @@ struct ReminderWidgetView: View {
                 Spacer(minLength: 6)
                 if let first = entry.upcoming.first {
                     Text(clock(first.at))
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .font(.system(size: big, weight: .bold, design: .rounded))
                         .foregroundColor(p.ink)
                         .minimumScaleFactor(0.7)
                         .lineLimit(1)
@@ -212,7 +252,7 @@ struct ReminderWidgetView: View {
 
             if family == .systemMedium, entry.upcoming.count > 1 {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(entry.upcoming.dropFirst().prefix(3)), id: \.self) { item in
+                    ForEach(Array(entry.upcoming.dropFirst().prefix(2)), id: \.self) { item in
                         VStack(alignment: .leading, spacing: 1) {
                             Text("\(day(item.at)) \(clock(item.at))")
                                 .font(.caption.weight(.semibold))
@@ -228,7 +268,6 @@ struct ReminderWidgetView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .modifier(WidgetBackground(palette: p))
     }
 }
 
@@ -270,7 +309,7 @@ struct ZeebaRemindersWidget: Widget {
             ReminderWidgetView(entry: entry)
         }
         .configurationDisplayName("Zeeba Health")
-        .description("Your next medicine and appointment reminders.")
+        .description("Add pain, a note or bleeding in one tap, and see your next reminders.")
         .supportedFamilies(families)
     }
 }

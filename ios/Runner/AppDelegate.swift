@@ -20,8 +20,13 @@ import UserNotifications
     // Small native answers the Flutter plugins don't give (lib/utils/platform/dictation.dart, notifications.dart).
     let channel = FlutterMethodChannel(
       name: "com.zeebahealth.app/native", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    WidgetActions.channel = channel
     channel.setMethodCallHandler { call, result in
       switch call.method {
+      case "takeWidgetAction":
+        // The widget button she tapped, once (SceneDelegate.swift).
+        result(WidgetActions.pending)
+        WidgetActions.pending = nil
       case "supportsOnDeviceRecognition":
         // Voice notes are offered only where speech is recognised on the phone itself, so no audio ever goes
         // to a server. Asks nothing of her (no permission prompt).

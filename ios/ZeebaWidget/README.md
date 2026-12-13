@@ -4,6 +4,12 @@
 the next medicine and appointment reminders the app hands it through `flow_widget`
 (`lib/utils/platform/home_widget.dart`). It never shows anything from the record.
 
+**Buttons (13 Dec 2026):** the medium size has the same three buttons as the Android widget (Pain, Note,
+Bleeding). Each opens `zeebahealth://widget/<action>`; the app takes it in `ios/Runner/SceneDelegate.swift`
+and the tabs shell acts on it (`lib/utils/platform/quick_actions.dart`). The small size keeps one tap target
+(an iOS limit) and opens the app. The app side is in the build already; the widget itself type-checks but has
+never run, because the target is not in the project.
+
 It is **not in the Xcode project yet**. A widget is a second app inside the app: it needs its own App ID and
 profile, and the app's profile must gain the App Group. Until those exist on the Apple account (team
 `5MZF6USVHW`), adding the target would stop the release build from signing.

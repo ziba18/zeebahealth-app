@@ -1,7 +1,7 @@
 // The home-screen widget's buttons (10 Dec 2026): Pain, Note, Bleeding. A tap opens the app and the native side
 // (android/…/MainActivity.kt) holds which one until the app takes it here. The tabs shell acts on it
 // (views/pages/shell/main_shell.dart), so nothing happens until she is signed in and past the app lock's cover.
-// Android only for now: the iOS widget has no buttons yet.
+// Android: MainActivity.kt. iOS: SceneDelegate.swift (the buttons open zeebahealth://widget/<action>).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -28,7 +28,9 @@ class QuickActions {
   static final painRequested = ValueNotifier<bool>(false);
 
   static bool get _supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   /// Start listening for taps that arrive while the app is open, and take one that opened it.
   static Future<void> start() async {

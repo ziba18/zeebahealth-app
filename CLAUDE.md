@@ -1,5 +1,17 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-13): iOS widget has the three buttons in code; still not in the Xcode project (uncommitted)
+- `ios/ZeebaWidget/ZeebaWidget.swift`: medium size shows Pain / Note / Bleeding, each a link to
+  `zeebahealth://widget/<action>`. App side: URL scheme `zeebahealth` in `Info.plist`,
+  `ios/Runner/SceneDelegate.swift` holds the action, the `takeWidgetAction` channel call returns it, and
+  `QuickActions` now runs on iOS as well as Android.
+- Checked: the widget file type-checks (`swiftc -typecheck -parse-as-library -application-extension`), the app
+  builds for the simulator, and iOS routes the link to the app. **Not checked:** what the app does after the
+  link (the simulator's "Open in Zeeba Health?" prompt could not be pressed), and the widget on a device.
+- **Blocked on the Apple account** (team `5MZF6USVHW`, Paul's): App Group `group.com.zeebahealth.app`, App ID
+  `com.zeebahealth.app.ZeebaWidget`, two new App Store profiles. Steps: `ios/ZeebaWidget/README.md`. Do not run
+  `add_widget_target.rb` before the profiles exist: the release build would stop signing.
+
 ## NEWEST (2026-12-12): Today's "Prove" and "Reach" cards replaced; note form simplified (uncommitted on `new-version`)
 The developer relayed on 12 Dec: the owner **rejected the Prove and Reach cards**, forms should feel like
 MyFitnessPal's, and **the other apps are for improving our UI/UX, not for copying their features**.
