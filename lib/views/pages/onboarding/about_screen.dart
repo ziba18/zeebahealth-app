@@ -103,14 +103,10 @@ class _OnboardingAboutScreenState extends State<OnboardingAboutScreen> {
     hint: 'about.hint'.tr(),
     mood: _answered ? WrenMood.happy : WrenMood.thinking,
     footer: [
+      // One main button: "Skip" until she has answered something, then "Continue".
       FlowButton(
-        label: 'onboarding.continue'.tr(),
-        onPressed: () => _next(skip: false),
-      ),
-      FlowButton(
-        label: 'about.skip'.tr(),
-        variant: ButtonVariant.text,
-        onPressed: () => _next(skip: true),
+        label: (_answered ? 'onboarding.continue' : 'about.skip').tr(),
+        onPressed: () => _next(skip: !_answered),
       ),
     ],
     children: [

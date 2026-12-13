@@ -127,22 +127,25 @@ class _AskDate extends StatelessWidget {
       onBack: bloc.backToQuestion,
       footer: [
         if (error.isNotEmpty) InlineError(message: error.tr()),
+        // One main button. With no day chosen it reads "I'm not sure" (nothing is saved, the step is simply
+        // left); with a day chosen it reads "Continue". Tapping the chosen day again clears it.
         FlowButton(
-          label: (loading ? 'onboarding.saving' : 'onboarding.continue').tr(),
+          label:
+              (loading
+                      ? 'onboarding.saving'
+                      : selected != null
+                      ? 'onboarding.continue'
+                      : 'onboarding.not_sure')
+                  .tr(),
           loading: loading,
-          disabled: selected == null || loading,
-          onPressed: () async {
-            if (await bloc.saveDate() && context.mounted) _goOn(context);
-          },
-        ),
-        // Nothing is saved for "not sure": the step is simply left.
-        FlowButton(
-          label: 'onboarding.not_sure'.tr(),
-          variant: ButtonVariant.text,
           disabled: loading,
-          onPressed: () {
-            bloc.skipDate();
-            _goOn(context);
+          onPressed: () async {
+            if (selected == null) {
+              bloc.skipDate();
+              _goOn(context);
+            } else if (await bloc.saveDate() && context.mounted) {
+              _goOn(context);
+            }
           },
         ),
       ],

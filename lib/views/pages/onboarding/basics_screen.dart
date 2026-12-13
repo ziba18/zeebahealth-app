@@ -18,14 +18,6 @@ import '../../components/kit/kit.dart' hide BigButton;
 import '../../components/onboarding/choice_card.dart';
 import '../../components/onboarding/scaffold.dart';
 
-final _rows = [
-  for (var i = 0; i < focusAreas.length; i += 2)
-    focusAreas.sublist(
-      i,
-      i + 2 > focusAreas.length ? focusAreas.length : i + 2,
-    ),
-];
-
 class OnboardingBasicsScreen extends StatelessWidget {
   const OnboardingBasicsScreen({super.key});
 
@@ -53,9 +45,6 @@ class _BasicsView extends StatelessWidget {
     final loading = context.select((OnboardingBasicsBloc b) => b.loading);
     final error = context.select((OnboardingBasicsBloc b) => b.error);
     final answered = areas.isNotEmpty;
-    // Eight tiles and both buttons fit on one screen of a standard iPhone only with the tighter tile.
-    final compact = usableHeight(context) < 800;
-    final gap = compact ? ZSpace.xs : ZSpace.xs + 2;
     return OnboardingScreen(
       question: QuestionKey.focus,
       ask: 'onboarding.focus_ask'.tr(),
@@ -65,18 +54,19 @@ class _BasicsView extends StatelessWidget {
       mood: answered ? WrenMood.happy : WrenMood.thinking,
       footer: [
         if (error.isNotEmpty) InlineError(message: error.tr()),
+        // One main button. Until she picks something it reads "I'm not sure yet" (an answer too: it saves no
+        // areas and moves on); once she has, it reads "Continue".
         FlowButton(
-          label: (loading ? 'onboarding.saving' : 'onboarding.continue').tr(),
+          label:
+              (loading
+                      ? 'onboarding.saving'
+                      : answered
+                      ? 'onboarding.continue'
+                      : 'onboarding.not_sure_yet')
+                  .tr(),
           loading: loading,
-          disabled: !answered || loading,
-          onPressed: () => _next(context, skip: false),
-        ),
-        // "I'm not sure yet" is an answer too, and always in view: it saves no areas and moves on.
-        FlowButton(
-          label: 'onboarding.not_sure_yet'.tr(),
-          variant: ButtonVariant.text,
           disabled: loading,
-          onPressed: () => _next(context, skip: true),
+          onPressed: () => _next(context, skip: !answered),
         ),
       ],
       children: [
@@ -85,28 +75,17 @@ class _BasicsView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var r = 0; r < _rows.length; r++) ...[
-                if (r > 0) SizedBox(height: gap),
+              for (var i = 0; i < focusAreas.length; i++) ...[
+                if (i > 0) const SizedBox(height: ZSpace.xs),
                 Rise(
-                  index: r + 1,
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < _rows[r].length; i++) ...[
-                          if (i > 0) const SizedBox(width: ZSpace.xs + 2),
-                          Expanded(
-                            child: ChoiceTile(
-                              label: _rows[r][i].label,
-                              icon: _rows[r][i].icon,
-                              selected: areas.contains(_rows[r][i].value),
-                              onPressed: () => bloc.toggle(_rows[r][i].value),
-                              compact: compact,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                  index: i + 1,
+                  child: ChoiceCard(
+                    dense: true,
+                    role: ChoiceRole.checkbox,
+                    label: focusAreas[i].label,
+                    icon: focusAreas[i].icon,
+                    selected: areas.contains(focusAreas[i].value),
+                    onPressed: () => bloc.toggle(focusAreas[i].value),
                   ),
                 ),
               ],

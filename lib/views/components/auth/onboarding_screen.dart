@@ -1,9 +1,12 @@
 // Port of rn_legacy/components/auth/OnboardingScreen.tsx.
 // One question per screen, asked by Wren.
-//   top bar    Back (not on the first question) · segmented progress · "2 of 4"
-//   Wren       at the side with a speech bubble that asks the question; the mood changes as she answers
-//   answers    whatever the screen passes as children (big cards, a field, the calendar)
-//   bottom     the main button, pinned, always in the same place
+//   top bar    "2 of 4" over the segmented progress bar
+//   question   in plain words at the left with a line under it; Wren small at the side, her mood changing as
+//              she answers
+//   answers    whatever the screen passes as children (full-width rows, a field, the calendar)
+//   bottom     Back (round, not on the first question) beside the main button, pinned, always in the same place
+// The layout follows MyFitnessPal's sign-up questions (owner's recording, 13 Dec 2026): one question, full-width
+// answers, one main button at the bottom that reads "Skip" until she has answered an optional question.
 // Before the first question Wren says hello and how many questions there are (once per sign-up).
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
@@ -101,7 +104,7 @@ class OnboardingScreen extends StatefulWidget {
   final VoidCallback? onBack;
   final List<Widget> children;
 
-  /// The pinned bottom bar: the main button, with any error above it.
+  /// The pinned bottom bar: the main button LAST (Back is put beside it), with any error before it.
   final List<Widget> footer;
 
   @override
@@ -137,63 +140,86 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final short = usableHeight(context) < 700;
     final showBack = w.back && !first;
     return FlowScreen(
-      back: showBack,
-      onBack: w.onBack,
       // The first question can't be swiped away (there is nothing behind it to return to).
       canPop: showBack,
-      top: ProgressSteps(total: total, current: step),
-      right: Semantics(
-        label: 'onboarding.question_of'.tr(
-          namedArgs: {'step': '$step', 'total': '$total'},
-        ),
-        excludeSemantics: true,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 44),
-          child: Txt(
-            'onboarding.step_of'.tr(
+      // Top: where she is ("2 of 5") over the progress bar, and nothing else.
+      top: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            label: 'onboarding.question_of'.tr(
               namedArgs: {'step': '$step', 'total': '$total'},
             ),
-            textAlign: TextAlign.right,
-            style: ZFont.semibold.copyWith(
-              fontSize: 15,
-              height: 20 / 15,
-              color: ZColors.ink2,
-              fontFeatures: const [FontFeature.tabularFigures()],
+            excludeSemantics: true,
+            child: Txt(
+              'onboarding.step_of'.tr(
+                namedArgs: {'step': '$step', 'total': '$total'},
+              ),
+              textAlign: TextAlign.center,
+              style: ZFont.semibold.copyWith(
+                fontSize: 15,
+                height: 20 / 15,
+                color: ZColors.ink2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
-        ),
+          const SizedBox(height: ZSpace.xs),
+          ProgressSteps(total: total, current: step),
+        ],
       ),
-      footer: w.footer,
+      // Bottom: Back (round) beside the main button, in the same place on every question. Anything before the
+      // last footer item (an error) sits above that row.
+      footer: [
+        ...w.footer.take(w.footer.length - 1),
+        Row(
+          children: [
+            if (showBack) ...[
+              FlowBackCircle(onPressed: w.onBack),
+              const SizedBox(width: ZSpace.sm),
+            ],
+            Expanded(child: w.footer.last),
+          ],
+        ),
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The question in plain words at the left, a line under it, and Wren small at the side.
           Rise(
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: ZSpace.xxs,
-                bottom: ZSpace.md,
-              ),
-              child: Transform.translate(
-                offset: const Offset(-ZSpace.xs, 0),
-                child: WrenSays(
-                  text: w.ask,
-                  mood: w.mood,
-                  pointAt: w.pointAt,
-                  size: short ? 72 : 92,
-                  textVariant: TxtVariant.hero,
-                  header: true,
-                  bubblePadding: const EdgeInsets.symmetric(
-                    vertical: ZSpace.sm + 2,
-                    horizontal: ZSpace.md,
-                  ),
-                  child: w.hint == null
-                      ? null
-                      : Semantics(
-                          liveRegion: true,
-                          child: Txt(w.hint!, variant: TxtVariant.secondary),
+              padding: const EdgeInsets.only(top: ZSpace.sm, bottom: ZSpace.lg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Txt(w.ask, variant: TxtVariant.hero),
                         ),
-                ),
+                        if (w.hint != null) ...[
+                          const SizedBox(height: ZSpace.xs),
+                          Semantics(
+                            liveRegion: true,
+                            child: Txt(w.hint!, variant: TxtVariant.secondary),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: ZSpace.sm),
+                  Wren(
+                    mood: w.mood,
+                    pointAt: w.pointAt,
+                    size: short ? 52 : 64,
+                    decorative: true,
+                  ),
+                ],
               ),
             ),
           ),

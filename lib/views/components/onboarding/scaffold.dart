@@ -137,6 +137,40 @@ class FlowBackButton extends StatelessWidget {
   }
 }
 
+/// Back as a round button, for the bottom bar of a question screen: it sits to the left of the main button, so
+/// going back and going on are always in the same two places, within reach of a thumb. (The pattern of
+/// MyFitnessPal's sign-up questions.)
+class FlowBackCircle extends StatelessWidget {
+  const FlowBackCircle({super.key, this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    haptic: PressHaptic.none,
+    semanticsLabel: 'auth.go_back'.tr(),
+    onPressed:
+        onPressed ??
+        () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.pushNamed(RouteNames.welcome);
+          }
+        },
+    child: Container(
+      width: flowPlain,
+      height: flowPlain,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: ZColors.surface,
+        shape: BoxShape.circle,
+        border: Border.all(color: ZColors.hairline, width: 0.5),
+      ),
+      child: ZIcon('arrow-left', size: 22, color: ZColors.ink),
+    ),
+  );
+}
+
 /// [top]: what sits in the top bar after Back (the progress bar on question screens).
 /// [right]: the top-right corner ("Skip", or "2 of 4").
 /// [footer]: pinned to the bottom, above the keyboard when it is open.

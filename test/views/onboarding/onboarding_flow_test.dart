@@ -14,6 +14,7 @@ import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/config.dart';
 import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/components/onboarding/scaffold.dart';
 
 import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
@@ -95,7 +96,9 @@ void main() {
       });
       expect(location(router), Routes.onboardingBasics);
       expect(find.text('2 of 5'), findsOneWidget);
-      expect(find.text('Back'), findsOneWidget);
+      // Back is the round button beside the main button, not a word at the top.
+      expect(find.byType(FlowBackCircle), findsOneWidget);
+      expect(find.text('Back'), findsNothing);
     },
   );
 
@@ -155,7 +158,13 @@ void main() {
       expect(log.where((r) => r.method != 'GET'), isEmpty);
       expect(location(router), Routes.onboardingLastPeriod);
 
+      // With nothing answered the one main button reads "Skip".
+      await tester.runAsync(() async {
+        about.set();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
       router = await pumpRouted(tester, Routes.onboardingAbout);
+      expect(find.text('Continue'), findsNothing);
       await tapAndWait(tester, find.text('Skip'));
       expect(about.isEmpty, isTrue);
       expect(locator<DataManager>().pref(PrefKeys.about), isNull);

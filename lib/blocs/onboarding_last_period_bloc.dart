@@ -59,7 +59,8 @@ class OnboardingLastPeriodBloc extends BaseBloc {
   void choose(String key) {
     final future = isFuture(key);
     error = future ? 'onboarding.future_day' : '';
-    selected = future ? null : key;
+    // Tapping the chosen day again clears it (so "I'm not sure" is still one tap away).
+    selected = future || selected == key ? null : key;
     notify();
   }
 

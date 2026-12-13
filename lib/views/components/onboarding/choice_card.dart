@@ -109,6 +109,7 @@ class ChoiceCard extends StatelessWidget {
     this.art,
     this.role = ChoiceRole.radio,
     this.disabled = false,
+    this.dense = false,
   });
 
   final String label;
@@ -120,6 +121,9 @@ class ChoiceCard extends StatelessWidget {
   final ChoiceRole role;
   final bool disabled;
 
+  /// A shorter row (52 pt, small picture) for a list of many answers, so more of them fit without scrolling.
+  final bool dense;
+
   @override
   Widget build(BuildContext context) => Opacity(
     opacity: disabled ? 0.5 : 1,
@@ -130,16 +134,16 @@ class ChoiceCard extends StatelessWidget {
       checked: selected,
       onPressed: onPressed,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 64),
-        padding: const EdgeInsets.symmetric(
-          vertical: ZSpace.sm,
+        constraints: BoxConstraints(minHeight: dense ? 52 : 64),
+        padding: EdgeInsets.symmetric(
+          vertical: dense ? ZSpace.xs : ZSpace.sm,
           horizontal: ZSpace.md - 2,
         ),
-        decoration: _cardDecoration(selected, 20),
+        decoration: _cardDecoration(selected, dense ? 16 : 20),
         child: Row(
           children: [
             if (icon != null || art != null) ...[
-              _Picture(icon: icon, art: art, selected: selected),
+              _Picture(icon: icon, art: art, selected: selected, small: dense),
               const SizedBox(width: ZSpace.sm),
             ],
             Expanded(

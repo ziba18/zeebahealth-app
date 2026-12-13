@@ -67,28 +67,32 @@ class _RemindersView extends StatelessWidget {
       mood: chosen != null ? WrenMood.happy : WrenMood.thinking,
       footer: [
         if (error.isNotEmpty) InlineError(message: error.tr()),
-        FlowButton(
-          label:
-              (finishing == 'on'
-                      ? 'onboarding.finishing'
-                      : 'onboarding.turn_on')
-                  .tr(),
-          icon: 'bell',
-          loading: finishing == 'on',
-          disabled: time == null || finishing != null,
-          semanticsHint: 'onboarding.turn_on_hint'.tr(),
-          onPressed: () => _finish(context, true),
-        ),
-        FlowButton(
-          label:
-              (finishing == 'off'
-                      ? 'onboarding.finishing'
-                      : 'onboarding.not_now')
-                  .tr(),
-          variant: ButtonVariant.text,
-          disabled: finishing != null,
-          onPressed: () => _finish(context, false),
-        ),
+        // One main button: "Not now" until she picks a time, then "Turn on reminder". Tapping the chosen time
+        // again clears it.
+        if (time == null)
+          FlowButton(
+            label:
+                (finishing == 'off'
+                        ? 'onboarding.finishing'
+                        : 'onboarding.not_now')
+                    .tr(),
+            loading: finishing == 'off',
+            disabled: finishing != null,
+            onPressed: () => _finish(context, false),
+          )
+        else
+          FlowButton(
+            label:
+                (finishing == 'on'
+                        ? 'onboarding.finishing'
+                        : 'onboarding.turn_on')
+                    .tr(),
+            icon: 'bell',
+            loading: finishing == 'on',
+            disabled: finishing != null,
+            semanticsHint: 'onboarding.turn_on_hint'.tr(),
+            onPressed: () => _finish(context, true),
+          ),
       ],
       children: [
         Rise(
