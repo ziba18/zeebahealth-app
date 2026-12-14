@@ -42,11 +42,14 @@ class LastTwelveWeeks extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Txt('dashboards.block_title'.tr(), variant: TxtVariant.title, header: true),
         Txt(
-          (before ? 'dashboards.block_dates' : 'dashboards.block_dates_only').tr(
-            namedArgs: dates,
-          ),
+          'dashboards.block_title'.tr(),
+          variant: TxtVariant.title,
+          header: true,
+        ),
+        Txt(
+          (before ? 'dashboards.block_dates' : 'dashboards.block_dates_only')
+              .tr(namedArgs: dates),
           variant: TxtVariant.secondary,
         ),
         const SizedBox(height: ZSpace.sm),
@@ -67,10 +70,7 @@ class LastTwelveWeeks extends StatelessWidget {
         ],
         if (now.painDays > 0) ...[
           gap,
-          PainRingTile(
-            bands: now.bands,
-            when: 'dashboards.block_title'.tr(),
-          ),
+          PainRingTile(bands: now.bands, when: 'dashboards.block_title'.tr()),
         ],
         if (d.zoneRows.isNotEmpty) ...[
           gap,
