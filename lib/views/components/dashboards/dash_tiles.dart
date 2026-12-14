@@ -258,8 +258,7 @@ class WeekLinesTile extends StatelessWidget {
     final before = week.highestBefore;
     final names = 'dashboards.weekdays'.tr().split(' ');
     final days = [
-      for (final d in week.dates)
-        names.length == 7 ? names[_weekday(d)] : '',
+      for (final d in week.dates) names.length == 7 ? names[_weekday(d)] : '',
     ];
     String? change;
     if (before != null) {
@@ -717,7 +716,9 @@ class PainRingTile extends StatelessWidget {
                   style: _style(diameter * 0.19, base: ZFont.bold, height: 1.1),
                 ),
                 Txt(
-                  (total == 1 ? 'dashboards.ring_unit_one' : 'dashboards.ring_unit')
+                  (total == 1
+                          ? 'dashboards.ring_unit_one'
+                          : 'dashboards.ring_unit')
                       .tr(),
                   maxScale: 1,
                   style: _style(diameter * 0.058, color: ZColors.ink2),
@@ -869,10 +870,8 @@ class ZoneMixTile extends StatelessWidget {
         );
     final a11y = [
       for (final b in bars)
-        '${b.name}: ${[
-          for (var i = 0; i < zones.length; i++)
-            if (b.counts[i] > 0) '${zones[i].label} ${entries(b.counts[i])}',
-        ].join(', ')}',
+        '${b.name}: ${[for (var i = 0; i < zones.length; i++)
+          if (b.counts[i] > 0) '${zones[i].label} ${entries(b.counts[i])}'].join(', ')}',
     ].join('. ');
     return DashTile(
       title: 'dashboards.zones_title'.tr(),

@@ -85,17 +85,20 @@ void main() {
     ]);
   });
 
-  test('the two 7-day lines: the highest number of each day, gaps left empty', () {
-    final w = buildDashboards(notes, bleeding, today).week;
-    expect(w.dates.first, '2026-12-07');
-    expect(w.dates.last, today);
-    expect(w.now, [2, null, null, 5, null, null, 8]);
-    expect(w.before, [null, null, null, null, null, null, 7]);
-    expect(w.highest, 8);
-    expect(w.highestBefore, 7);
-    expect(w.hasNow, isTrue);
-    expect(w.hasBefore, isTrue);
-  });
+  test(
+    'the two 7-day lines: the highest number of each day, gaps left empty',
+    () {
+      final w = buildDashboards(notes, bleeding, today).week;
+      expect(w.dates.first, '2026-12-07');
+      expect(w.dates.last, today);
+      expect(w.now, [2, null, null, 5, null, null, 8]);
+      expect(w.before, [null, null, null, null, null, null, 7]);
+      expect(w.highest, 8);
+      expect(w.highestBefore, 7);
+      expect(w.hasNow, isTrue);
+      expect(w.hasBefore, isTrue);
+    },
+  );
 
   test('no records: nothing to draw, and no zeros dressed up as counts', () {
     final d = buildDashboards(const [], const [], today);
@@ -108,12 +111,15 @@ void main() {
     expect(d.last12.highest, isNull);
   });
 
-  test('a record that began inside the last 12 weeks has no "before" to show', () {
-    final d = buildDashboards([_s('2026-12-01', 6)], const [], today);
-    expect(d.coversBefore, isFalse);
-    expect(d.last12.painDays, 1);
-    expect(d.prev12.painDays, 0);
-  });
+  test(
+    'a record that began inside the last 12 weeks has no "before" to show',
+    () {
+      final d = buildDashboards([_s('2026-12-01', 6)], const [], today);
+      expect(d.coversBefore, isFalse);
+      expect(d.last12.painDays, 1);
+      expect(d.prev12.painDays, 0);
+    },
+  );
 
   test('pain numbers fall in three strengths', () {
     expect([1, 3, 4, 6, 7, 10].map(dashBand).toList(), [0, 0, 1, 1, 2, 2]);
@@ -122,53 +128,65 @@ void main() {
   group('the extra entries of the design preview', () {
     tearDown(() => SharedEnv.init(apiUrl: 'http://test'));
 
-    test('fill the last 14 days and the 12 weeks before, the same every time', () {
-      SharedEnv.init(apiUrl: 'http://test', isPreview: true);
-      final seed = sampleBuckets();
-      final a = sampleBucketsWithRecent();
-      final b = sampleBucketsWithRecent();
-      final preview = SharedEnv.previewToday;
-      // Sam's own records are all still there, first and unchanged.
-      expect(
-        a.symptom.take(seed.symptom.length).map((r) => r.id).toList(),
-        seed.symptom.map((r) => r.id).toList(),
-      );
-      expect(a.medicine.length, seed.medicine.length);
-      expect(a.appointment.length, seed.appointment.length);
-      // The same rows on every call.
-      expect(
-        a.symptom.map((r) => '${r.id} ${r.data.date} ${r.data.worst}').toList(),
-        b.symptom.map((r) => '${r.id} ${r.data.date} ${r.data.worst}').toList(),
-      );
-      // The made-up rows say so in their ids, and no id is used twice.
-      final ids = [...a.symptom.map((r) => r.id), ...a.periodDay.map((r) => r.id)];
-      expect(ids.toSet().length, ids.length);
-      expect(
-        a.symptom.skip(seed.symptom.length).every((r) => r.id.startsWith('preview-')),
-        isTrue,
-      );
-      // One pain number a day at most among the made-up rows, never on a day Sam already wrote about.
-      final days = a.symptom.map((r) => r.data.date).toList();
-      expect(days.toSet().length, days.length);
+    test(
+      'fill the last 14 days and the 12 weeks before, the same every time',
+      () {
+        SharedEnv.init(apiUrl: 'http://test', isPreview: true);
+        final seed = sampleBuckets();
+        final a = sampleBucketsWithRecent();
+        final b = sampleBucketsWithRecent();
+        final preview = SharedEnv.previewToday;
+        // Sam's own records are all still there, first and unchanged.
+        expect(
+          a.symptom.take(seed.symptom.length).map((r) => r.id).toList(),
+          seed.symptom.map((r) => r.id).toList(),
+        );
+        expect(a.medicine.length, seed.medicine.length);
+        expect(a.appointment.length, seed.appointment.length);
+        // The same rows on every call.
+        expect(
+          a.symptom
+              .map((r) => '${r.id} ${r.data.date} ${r.data.worst}')
+              .toList(),
+          b.symptom
+              .map((r) => '${r.id} ${r.data.date} ${r.data.worst}')
+              .toList(),
+        );
+        // The made-up rows say so in their ids, and no id is used twice.
+        final ids = [
+          ...a.symptom.map((r) => r.id),
+          ...a.periodDay.map((r) => r.id),
+        ];
+        expect(ids.toSet().length, ids.length);
+        expect(
+          a.symptom
+              .skip(seed.symptom.length)
+              .every((r) => r.id.startsWith('preview-')),
+          isTrue,
+        );
+        // One pain number a day at most among the made-up rows, never on a day Sam already wrote about.
+        final days = a.symptom.map((r) => r.data.date).toList();
+        expect(days.toSet().length, days.length);
 
-      final d = buildDashboards(
-        a.symptom.map((r) => r.data),
-        a.periodDay.map((r) => r.data),
-        preview,
-      );
-      expect(d.week.now.every((v) => v != null), isTrue);
-      expect(d.week.before.every((v) => v != null), isTrue);
-      expect(d.coversBefore, isTrue);
-      // Counted by hand from the fixed rows (design preview, today 24 Sep 2026).
-      expect(d.week.now, [8, 7, 6, 8, 6, 8, 9]);
-      expect(d.week.before, [6, 3, 8, 6, 6, 8, 9]);
-      expect(d.last12.painDays, 24);
-      expect(d.prev12.painDays, 33);
-      expect(d.last12.highDays, 12);
-      expect(d.prev12.highDays, 12);
-      expect(d.last12.bleedDays, 18);
-      expect(d.prev12.bleedDays, 19);
-    });
+        final d = buildDashboards(
+          a.symptom.map((r) => r.data),
+          a.periodDay.map((r) => r.data),
+          preview,
+        );
+        expect(d.week.now.every((v) => v != null), isTrue);
+        expect(d.week.before.every((v) => v != null), isTrue);
+        expect(d.coversBefore, isTrue);
+        // Counted by hand from the fixed rows (design preview, today 24 Sep 2026).
+        expect(d.week.now, [8, 7, 6, 8, 6, 8, 9]);
+        expect(d.week.before, [6, 3, 8, 6, 6, 8, 9]);
+        expect(d.last12.painDays, 24);
+        expect(d.prev12.painDays, 33);
+        expect(d.last12.highDays, 12);
+        expect(d.prev12.highDays, 12);
+        expect(d.last12.bleedDays, 18);
+        expect(d.prev12.bleedDays, 19);
+      },
+    );
 
     test('are not part of the plain seed the tests and goldens use', () {
       SharedEnv.init(apiUrl: 'http://test', isPreview: true);
