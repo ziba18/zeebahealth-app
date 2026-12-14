@@ -32,6 +32,7 @@ import 'package:zeebahealth/views/pages/auth/verify_email_screen.dart';
 import 'package:zeebahealth/views/pages/auth/welcome_screen.dart';
 import 'package:zeebahealth/views/pages/onboarding/about_screen.dart';
 import 'package:zeebahealth/views/pages/onboarding/basics_screen.dart';
+import 'package:zeebahealth/views/pages/onboarding/encourage_screen.dart';
 import 'package:zeebahealth/views/pages/onboarding/last_period_screen.dart';
 import 'package:zeebahealth/views/pages/onboarding/name_screen.dart';
 import 'package:zeebahealth/views/pages/onboarding/ready_screen.dart';
@@ -94,6 +95,7 @@ Future<GoRouter> pumpRouted(
       _page(Routes.consent, const ConsentScreen()),
       _page(Routes.onboardingName, const OnboardingNameScreen()),
       _page(Routes.onboardingBasics, const OnboardingBasicsScreen()),
+      _page(Routes.onboardingEncourage, const OnboardingEncourageScreen()),
       _page(Routes.onboardingAbout, const OnboardingAboutScreen()),
       _page(Routes.onboardingLastPeriod, const OnboardingLastPeriodScreen()),
       _page(Routes.onboardingReminders, const OnboardingRemindersScreen()),
