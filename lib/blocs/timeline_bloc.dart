@@ -15,6 +15,9 @@ class TimelineSession {
   TimelineMode mode = defaultTimelineMode;
   TimelineFilter filter = defaultTimelineFilter;
   FocusWeek? focusWeek;
+
+  /// What she typed in the search box over the All list ('' = no search).
+  String query = '';
 }
 
 enum DayBleeding { bleeding, spotting, noneFlow }
@@ -96,6 +99,16 @@ class TimelineBloc extends BaseBloc {
     notify();
   }
 
+  /// The search over the All list: a date ("24 Sep", "24/09") or words from a record.
+  String get query => _session.query;
+
+  void setQuery(String q) {
+    if (q == _session.query) return;
+    _session.query = q;
+    _groups = null;
+    notify();
+  }
+
   void setFocusWeek(FocusWeek? w) {
     _session.focusWeek = w;
     notify();
@@ -104,6 +117,7 @@ class TimelineBloc extends BaseBloc {
   /// Overview card → the Notes list filtered to what it counts.
   void openFiltered(TimelineFilter f) {
     _session.filter = f;
+    _session.query = '';
     _session.mode = TimelineMode.list;
     _groups = null;
     range = PatternsRange.w4;
@@ -114,6 +128,7 @@ class TimelineBloc extends BaseBloc {
   void openWeek(FocusWeek w) {
     _session.filter = TimelineFilter.symptoms;
     _session.focusWeek = w;
+    _session.query = '';
     _session.mode = TimelineMode.list;
     _groups = null;
     range = PatternsRange.w4;
@@ -196,7 +211,9 @@ class TimelineBloc extends BaseBloc {
   /// The Notes list: the filtered feed, runs of bleeding days merged, grouped by week (or month / year).
   List<FeedGroup> get groups {
     _check();
-    return _groups ??= groupFeed(mergeBleedingRuns(filterFeed(feed, filter)));
+    return _groups ??= groupFeed(
+      mergeBleedingRuns(searchFeed(filterFeed(feed, filter), query)),
+    );
   }
 
   // ---- calendar ----------------------------------------------------------------------------------

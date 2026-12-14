@@ -253,3 +253,116 @@ List<FeedGroup> groupFeed(List<ListItem> feed) {
 /// Items that belong on one calendar day (DaySheet). Approximate-date records never do.
 List<FeedItem> itemsOnDay(List<FeedItem> feed, String day) =>
     feed.where((i) => i.precision == 'exact' && i.date == day).toList();
+
+// ---- Search (14 Dec 2026) --------------------------------------------------------------------------
+
+/// Fields that are not her words and never matched by a search (internal tags, timestamps, precisions).
+const _unsearched = {
+  'source',
+  'tag',
+  'createdAt',
+  'datePrecision',
+  'startedPrecision',
+  'stoppedPrecision',
+  'isStart',
+  'isEnd',
+  'status',
+};
+
+const _weekdayNames = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
+
+void _collect(Object? v, StringBuffer out) {
+  if (v is String) {
+    out
+      ..write(' ')
+      ..write(v);
+  } else if (v is num) {
+    out
+      ..write(' ')
+      ..write(jsNum(v));
+  } else if (v is Iterable) {
+    for (final e in v) {
+      _collect(e, out);
+    }
+  } else if (v is Map) {
+    v.forEach((k, e) {
+      if (!_unsearched.contains(k)) _collect(e, out);
+    });
+  }
+}
+
+/// A date as she might type it: "24 september 2026", "thursday", "24/09/2026", "24/9", "2026-09-24".
+/// An approximate date ("Around April 2019") has no day, so only its month and year (or year) are in.
+String _dateWords(String key, DatePrecision precision) {
+  if (key.isEmpty) return '';
+  final p = parseKey(key);
+  final month = monthNames[p.m0].toLowerCase();
+  if (precision == 'year') return '${p.y}';
+  if (precision == 'month') return '$month ${p.y} ${p.m0 + 1}/${p.y}';
+  final weekday = _weekdayNames[DateTime.utc(p.y, p.m0 + 1, p.d).weekday % 7];
+  final dd = '${p.d}'.padLeft(2, '0'), mm = '${p.m0 + 1}'.padLeft(2, '0');
+  return '${p.d} $month ${p.y} $weekday $key '
+      '$dd/$mm/${p.y} ${p.d}/${p.m0 + 1}/${p.y} $dd/$mm ${p.d}/${p.m0 + 1}';
+}
+
+/// Everything about one record a search looks through, lower case: its date in the ways she might type it,
+/// what kind of record it is, and every word saved on it.
+String searchText(FeedItem item) {
+  final out = StringBuffer(_dateWords(item.date, item.precision));
+  if (item is MedicineItem) {
+    out
+      ..write(' ')
+      ..write(
+        _dateWords(item.rec.data.stopped, item.rec.data.stoppedPrecision),
+      );
+  }
+  out.write(switch (item) {
+    SymptomItem() => ' note symptom',
+    BleedingItem() => ' bleeding period',
+    AppointmentItem() => ' appointment',
+    MedicineItem() => ' medicine treatment',
+  });
+  _collect(item.rec.data.toJson(), out);
+  return out.toString().toLowerCase();
+}
+
+final _wordBreak = RegExp(r'[^a-z0-9À-￿]+');
+
+/// Does [text] (from [searchText]) hold every part of [query]? A part with "/" or "-" in it ("24/09",
+/// "2026-09") is looked for as typed; any other part must start a word ("sep" finds September, "24" finds the
+/// 24th but not 2024).
+bool matchesSearch(String text, String query) {
+  final parts = query.toLowerCase().trim().split(RegExp(r'\s+'));
+  if (parts.length == 1 && parts.first.isEmpty) return true;
+  List<String>? words;
+  for (final part in parts) {
+    if (part.contains('/') || part.contains('-')) {
+      if (!text.contains(part)) return false;
+      continue;
+    }
+    final bits = part.split(_wordBreak).where((b) => b.isNotEmpty);
+    words ??= text.split(_wordBreak);
+    for (final bit in bits) {
+      if (!words.any((w) => w.startsWith(bit))) return false;
+    }
+  }
+  return true;
+}
+
+/// The feed narrowed to the records that match [query] (a date, or words from the record). An empty query
+/// returns the feed as it is.
+List<FeedItem> searchFeed(List<FeedItem> feed, String query) {
+  if (query.trim().isEmpty) return feed;
+  return [
+    for (final i in feed)
+      if (matchesSearch(searchText(i), query)) i,
+  ];
+}

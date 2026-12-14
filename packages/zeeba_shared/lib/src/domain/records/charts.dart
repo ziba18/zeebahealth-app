@@ -9,7 +9,7 @@ import '../../models/records.dart';
 import 'dates.dart';
 import 'format.dart';
 import 'patterns.dart';
-import 'summary.dart' show HeatDay;
+import 'summary.dart' show HeatDay, severityStep;
 
 /// The bleeding scale as numbers.
 abstract final class BleedLevel {
@@ -178,6 +178,56 @@ ChartsModel buildCharts(PatternsModel m, Iterable<PeriodDayData> periodDays) {
     numberDays: counts[0] + counts[1] + counts[2],
     painDays: painDays,
   );
+}
+
+/// The five steps of the pain scale, as the colour ramp splits them (`severityStep`).
+const painMixRanges = [(0, 2), (3, 4), (5, 6), (7, 8), (9, 10)];
+
+/// One bar of the pain mix: a calendar month and how many of its days fell in each step of the pain scale.
+class PainMixRow {
+  /// First day of the month, as a date key.
+  final String month;
+
+  /// "September", or "September 2025" when the rows span two years.
+  final String label;
+
+  /// Days at each step (index = `severityStep`, always five).
+  final List<int> counts;
+  const PainMixRow({
+    required this.month,
+    required this.label,
+    required this.counts,
+  });
+
+  /// Days with a pain number that month.
+  int get total => counts.fold(0, (a, b) => a + b);
+}
+
+/// Her days with a pain number, month by month, split by how strong the highest number of the day was
+/// (14 Dec 2026). Newest month first. A month with no pain number has no row: the chart never draws a zero.
+/// Counts of what she entered only.
+List<PainMixRow> buildPainMix(List<HeatDay> days) {
+  final byMonth = <String, List<int>>{};
+  for (final d in days) {
+    final v = d.value;
+    if (v == null) continue;
+    final p = parseKey(d.date);
+    byMonth.putIfAbsent(
+      toKey(p.y, p.m0, 1),
+      () => List.filled(5, 0),
+    )[severityStep(v)]++;
+  }
+  final months = byMonth.keys.toList()..sort((a, b) => b.compareTo(a));
+  final years = {for (final k in months) parseKey(k).y};
+  return [
+    for (final k in months)
+      PainMixRow(
+        month: k,
+        label:
+            '${monthNames[parseKey(k).m0]}${years.length > 1 ? ' ${parseKey(k).y}' : ''}',
+        counts: byMonth[k]!,
+      ),
+  ];
 }
 
 /// What the bleeding chart shows, in words (the chart's text equivalent).

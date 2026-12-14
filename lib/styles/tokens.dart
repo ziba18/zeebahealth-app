@@ -91,23 +91,29 @@ class ZPalette {
   final Color gold;
   final Color goldTint;
 
+  // Light = "Clay" (14 Dec 2026): taken from the clay icons the owner approved (the "Record ready / Charts ready /
+  // Report ready" card). The burgundy and raspberry are the icons' own materials (clay_icon.dart `burg`, `rasp`),
+  // so the main button runs burgundy → raspberry like the microphone; the page is the blush the card sat on; the
+  // ink is the card's deep maroon. Before it: the cream-and-burgundy of 8 Dec, in git history. Data colours
+  // (pain ramp, bleeding, saved, errors) are unchanged. NOT yet seen by the owner on a phone.
+  // Contrast: ink on canvas 15:1, ink2 on canvas 7.3:1, white on accent 10:1, white on accent2 5.6:1.
   static const light = ZPalette(
-    canvas: Color(0xFFFBF6F1),
+    canvas: Color(0xFFFDF2EF),
     surface: Color(0xFFFFFFFF),
     raised: Color(0xFFFFFFFF),
-    sunken: Color(0xFFF3E8DF),
-    hairline: Color(0xFFEADDD2),
-    cardBorder: Color(0x147A1B38),
-    borderStrong: Color(0xFF8C7A70),
-    ink: Color(0xFF2E1218),
-    ink2: Color(0xFF6A544D),
-    ink3: Color(0xFF6A544D),
-    accent: Color(0xFF7A1B38),
-    accent2: Color(0xFFA8284C),
-    accentPressed: Color(0xFF5F1229),
-    accentTint: Color(0xFFF7E3E2),
+    sunken: Color(0xFFF8E4E1),
+    hairline: Color(0xFFF0DAD8),
+    cardBorder: Color(0x147A1F3A),
+    borderStrong: Color(0xFF8E7379),
+    ink: Color(0xFF3A0F1E),
+    ink2: Color(0xFF6B4650),
+    ink3: Color(0xFF6B4650),
+    accent: Color(0xFF7A1F3A),
+    accent2: Color(0xFFC4245A),
+    accentPressed: Color(0xFF5C1129),
+    accentTint: Color(0xFFFBE3E8),
     onAccent: Color(0xFFFFFFFF),
-    glow: Color(0x1FA8284C),
+    glow: Color(0x1FC4245A),
     clay: Color(0xFFC4572E),
     clayTint: Color(0xFFFAE5DA),
     onClay: Color(0xFFFFFFFF),
@@ -115,12 +121,12 @@ class ZPalette {
     savedTint: Color(0xFFDFF0EA),
     error: Color(0xFFC4161C),
     errorTint: Color(0xFFFCE3E3),
-    chartTrack: Color(0xFFF1E6DD),
+    chartTrack: Color(0xFFF6E4E2),
     white: Color(0xFFFFFFFF),
-    scrim: Color(0x592E1218),
+    scrim: Color(0x593A0F1E),
     tabBar: Color(0xF5FFFFFF),
     tabBarTranslucent: Color(0xE6FFFFFF),
-    glassEdge: Color(0x147A1B38),
+    glassEdge: Color(0x147A1F3A),
     teal: Color(0xFF3F7C8C),
     tealTint: Color(0xFFE0EEF1),
     gold: Color(0xFFA8732A),

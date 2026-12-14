@@ -171,11 +171,13 @@ class _ChartsScreenState extends State<ChartsScreen> {
               child: PainLineCard(days: c.painDays),
             ),
           ),
-          card(1, PainBarsCard(c: c)),
-          card(2, PainPieCard(c: c)),
-          card(3, BleedingLineCard(c: c)),
+          // Asked for by the owner (Miro, 14 Dec 2026): her pain days as one stacked bar a month.
+          card(1, PainMixCard(rows: buildPainMix(c.painDays))),
+          card(2, PainBarsCard(c: c)),
+          card(3, PainPieCard(c: c)),
+          card(4, BleedingLineCard(c: c)),
           card(
-            4,
+            5,
             CountBarsCard(
               color: ZColors.teal,
               title: 'timeline.where_title'.tr(),
@@ -189,7 +191,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
             ),
           ),
           card(
-            5,
+            6,
             CountBarsCard(
               title: 'timeline.affected_title'.tr(),
               sentence: m.impacts.isEmpty
@@ -203,7 +205,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
             ),
           ),
           card(
-            6,
+            7,
             CountBarsCard(
               title: 'timeline.chart_recorded_title'.tr(),
               sentence: 'timeline.chart_recorded_sentence'.tr(
@@ -216,7 +218,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
         ],
         if (periods.isNotEmpty) ...[
           card(
-            7,
+            8,
             CountBarsCard(
               key: const ValueKey('chart-period-days'),
               title: 'timeline.chart_period_days_title'.tr(),
@@ -234,7 +236,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
           ),
           if (gaps.isNotEmpty)
             card(
-              8,
+              9,
               CountBarsCard(
                 key: const ValueKey('chart-period-gaps'),
                 title: 'timeline.chart_period_gaps_title'.tr(),

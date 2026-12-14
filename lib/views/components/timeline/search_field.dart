@@ -1,0 +1,143 @@
+// The search box over Records → All (14 Dec 2026, owner's Miro note: "search by date or text").
+// A soft pill with a magnifier, her words, and a clear button once there is something to clear. Controlled
+// like the onboarding Field (`value` + `onChanged`): it keeps its own controller in step with `value`.
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../styles/tokens.dart';
+import '../kit/kit.dart' hide BigButton;
+
+class SearchField extends StatefulWidget {
+  const SearchField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.label,
+    required this.placeholder,
+  });
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  /// What a screen reader calls the box.
+  final String label;
+  final String placeholder;
+
+  @override
+  State<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<SearchField> {
+  late final TextEditingController _c = TextEditingController(
+    text: widget.value,
+  );
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_repaint);
+  }
+
+  void _repaint() => setState(() {});
+
+  @override
+  void didUpdateWidget(SearchField old) {
+    super.didUpdateWidget(old);
+    if (widget.value != _c.text) {
+      _c.value = TextEditingValue(
+        text: widget.value,
+        selection: TextSelection.collapsed(offset: widget.value.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus
+      ..removeListener(_repaint)
+      ..dispose();
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _c.clear();
+    widget.onChanged('');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ZFont.regular.copyWith(fontSize: 17, color: ZColors.ink);
+    return AnimatedContainer(
+      duration: ZMotion.fast,
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.only(left: ZSpace.md),
+      decoration: BoxDecoration(
+        color: ZColors.surface,
+        borderRadius: BorderRadius.circular(ZRadii.pill),
+        border: Border.all(
+          width: 1.5,
+          color: _focus.hasFocus ? ZColors.accent : ZColors.hairline,
+        ),
+      ),
+      child: Row(
+        children: [
+          ZIcon('search', size: 20, color: ZColors.ink2),
+          Expanded(
+            child: Semantics(
+              label: widget.label,
+              textField: true,
+              child: TextField(
+                controller: _c,
+                focusNode: _focus,
+                onChanged: widget.onChanged,
+                maxLines: 1,
+                maxLength: 60,
+                textInputAction: TextInputAction.search,
+                autocorrect: false,
+                cursorColor: ZColors.accent,
+                style: style,
+                decoration: InputDecoration(
+                  hintText: widget.placeholder,
+                  hintStyle: style.copyWith(color: ZColors.ink2),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  counterText: '',
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: ZSpace.sm,
+                    vertical: ZSpace.sm,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (widget.value.isNotEmpty)
+            PressScale(
+              onPressed: _clear,
+              haptic: PressHaptic.selection,
+              semanticsLabel: 'timeline.search_clear'.tr(),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: ZColors.sunken,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: ZIcon('x', size: 14, color: ZColors.ink2),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -84,9 +84,12 @@ void main() {
       // The "Prove" and "Reach" cards are gone (owner, 12 Dec 2026): a record summary and plain rows.
       expect(find.text('Prove'), findsNothing);
       expect(find.text('Reach'), findsNothing);
+      // One "At a glance" card (14 Dec 2026) in place of the pills, the three numbers and the doctor rows.
+      expect(find.text('At a glance'), findsOneWidget);
       expect(find.text('Your record'), findsOneWidget);
-      expect(find.text('Days recorded'), findsOneWidget);
-      expect(find.text('For your doctor'), findsOneWidget);
+      expect(find.textContaining('days recorded'), findsOneWidget);
+      expect(find.text('Days recorded'), findsNothing);
+      expect(find.text('For your doctor'), findsNothing);
       expect(find.text('My report'), findsOneWidget);
       expect(
         find.text(
@@ -98,7 +101,7 @@ void main() {
       expect(find.text('Bleeding'), findsOneWidget);
       // Today is kept minimal: her charts are on the Charts tab, not here.
       expect(find.text('Your last 4 weeks'), findsNothing);
-      expect(find.text('Today’s records · 1 entry'), findsOneWidget);
+      expect(find.textContaining('Today’s records'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

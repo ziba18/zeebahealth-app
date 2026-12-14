@@ -501,6 +501,148 @@ class _PainBarsPainter extends CustomPainter {
 
 // ---- 3. days by pain number ---------------------------------------------------------------------------
 
+// ---- pain mix: one stacked bar a month ---------------------------------------------------------------
+
+/// "Pain level, month by month" (14 Dec 2026, from the owner's Miro board: the stacked "mix" bar chart).
+/// One bar for each month in the chosen dates, newest first. The bar's length is the number of days she gave a
+/// pain number that month (written large at its end), and it is split by how strong the day's highest number
+/// was, in the five colours of the pain scale. Counts of her own days: no average, no comparison in words.
+class PainMixCard extends StatelessWidget {
+  const PainMixCard({super.key, required this.rows, this.animate = true});
+  final List<PainMixRow> rows;
+  final bool animate;
+
+  static String _range(int step) =>
+      '${painMixRanges[step].$1}–${painMixRanges[step].$2}';
+
+  @override
+  Widget build(BuildContext context) {
+    final title = 'timeline.chart_mix_title'.tr();
+    if (rows.isEmpty) {
+      final none = 'timeline.chart_pain_none'.tr();
+      return _ChartCard(title: title, sentence: none, a11y: none);
+    }
+    final sentence = 'timeline.chart_mix_sentence'.tr();
+    final most = rows.map((r) => r.total).reduce(math.max);
+    final spoken = [
+      for (final r in rows)
+        '${r.label}: ${_daysWord(r.total)}. ${[
+          for (var s = 4; s >= 0; s--)
+            if (r.counts[s] > 0) 'timeline.chart_pie_a11y'.tr(namedArgs: {'range': '${painMixRanges[s].$1} to ${painMixRanges[s].$2}', 'days': _daysWord(r.counts[s])}),
+        ].join(', ')}',
+    ].join('. ');
+    return _ChartCard(
+      title: title,
+      sentence: sentence,
+      a11y: '$sentence $spoken.',
+      chart: _DrawIn(
+        animate: animate,
+        duration: const Duration(milliseconds: 1300),
+        curve: Curves.linear,
+        builder: (t) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const SizedBox(height: ZSpace.md),
+              _MixRow(
+                row: rows[i],
+                share: rows[i].total / most,
+                // Each bar starts a little after the one above it.
+                grown: Curves.easeOutCubic.transform(
+                  ((t * (rows.length + 3) - i) / 3).clamp(0.0, 1.0),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      legend: Wrap(
+        spacing: ZSpace.md,
+        runSpacing: 6,
+        children: [
+          for (var s = 0; s < 5; s++)
+            _Key(
+              mark: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: severityRamp[s],
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              label: 'timeline.chart_pie_band'.tr(
+                namedArgs: {'range': _range(s)},
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MixRow extends StatelessWidget {
+  const _MixRow({required this.row, required this.share, required this.grown});
+  final PainMixRow row;
+
+  /// This month's days against the fullest month (0–1), and how far the bar has grown in (0–1).
+  final double share, grown;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = Txt(
+      _daysWord(row.total),
+      maxLines: 1,
+      style: ZFont.roundedBold.copyWith(
+        fontSize: 20,
+        height: 24 / 20,
+        color: ZColors.ink,
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Txt(row.label, variant: TxtVariant.secondary, color: ZColors.ink),
+        const SizedBox(height: 6),
+        LayoutBuilder(
+          builder: (context, c) {
+            // The bar leaves room for its total at the end, so the longest bar and its number fit one line.
+            const room = 92.0;
+            final full = math.max(0.0, c.maxWidth - room);
+            // A counted month always shows a sliver.
+            final width = math.max(10.0, full * share) * grown;
+            return Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: width,
+                    height: 34,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var s = 0; s < 5; s++)
+                          if (row.counts[s] > 0)
+                            Expanded(
+                              flex: row.counts[s],
+                              child: ColoredBox(color: severityRamp[s]),
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: ZSpace.sm),
+                Flexible(
+                  child: Opacity(opacity: grown.clamp(0.0, 1.0), child: total),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
 /// The colour of a band: the pain ramp at the middle of the band.
 Color _bandColor(PainBand b) => severityColor((b.lo + b.hi) / 2).bg;
 

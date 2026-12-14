@@ -3,5 +3,5 @@
     <color name="ic_launcher_background">#FDCCB1</color>
     <!-- The app's own page colour (lib/styles/tokens.dart, light canvas), so the splash hands over to the first
          screen without a flash. values-night/colors.xml holds the dark one. -->
-    <color name="splash_background">#FBF6F1</color>
+    <color name="splash_background">#FDF2EF</color>
 </resources>

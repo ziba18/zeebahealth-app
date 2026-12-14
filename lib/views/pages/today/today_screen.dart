@@ -2,8 +2,9 @@
 // rn_legacy/app/(tabs)/today/index.tsx (its _layout.tsx was only a header-less stack on the canvas).
 //   Wren greets her by name and says, in plain words, where today stands.
 //   RECORD  the check-in card: one number is a full entry; after it, a clear "Done for today".
-//   Your record      three numbers of her own entries (12 Dec 2026: the "Prove" card was rejected by the owner).
-//   For your doctor  her report and her next appointment, one row each (was the "Reach" card).
+//   At a glance      ONE card (14 Dec 2026, owner: "summarise the Today page"): her record, her report, her next
+//                    appointment and her next reminder, a line each. It replaced the shortcut pills, the
+//                    three-number "Your record" card and the two "For your doctor" rows.
 // The three pillars are still here (design/BRAND.md §1) but no longer as a numbered form.
 // Returns after a gap say what she has ("Your record holds 23 days."), never what she missed. No streaks.
 // Kept minimal (9 Dec 2026, "it's so crowded"): greeting, the check-in, one line of small shortcuts, the record
@@ -18,9 +19,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
-import '../../../blocs/records_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
-import '../../../blocs/timeline_bloc.dart';
 import '../../../blocs/today_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
 import '../../../router/routes.dart';
@@ -212,7 +211,6 @@ class _TodayViewState extends State<_TodayView> {
             ),
           ),
         ),
-        const _Shortcuts(),
         if (loading && loadedFor == null)
           Padding(
             padding: const EdgeInsets.only(top: ZSpace.xl),
@@ -221,11 +219,7 @@ class _TodayViewState extends State<_TodayView> {
         else if (loadedFor != null) ...[
           const Padding(
             padding: EdgeInsets.only(top: ZSpace.lg),
-            child: Rise(index: 2, child: _Strip()),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: ZSpace.lg),
-            child: Rise(index: 3, child: _Report()),
+            child: Rise(index: 2, child: _Glance()),
           ),
         ],
         Padding(
@@ -306,142 +300,20 @@ class _Greeting extends StatelessWidget {
   }
 }
 
-class _Strip extends StatelessWidget {
-  const _Strip();
-
-  @override
-  Widget build(BuildContext context) => RecordSummary(
-    days: context.select((TodayBloc b) => b.days),
-    notes: context.select((TodayBloc b) => b.notes),
-  );
-}
-
-class _Report extends StatelessWidget {
-  const _Report();
-
-  @override
-  Widget build(BuildContext context) => DoctorRows(
-    next: context.select((TodayBloc b) => b.nextAppt),
-    count: context.select((TodayBloc b) => b.notes),
-  );
-}
-
-/// One line of small shortcuts under the check-in (it wraps when the words need it): today's records and her
-/// next reminder. Each shows only when it has something to say.
-class _Shortcuts extends StatelessWidget {
-  const _Shortcuts();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: ZSpace.lg),
-    // No Wrap spacing: a pill that is not shown must leave no gap, so each pill carries its own.
-    child: Wrap(children: [_DiaryRow(), _NextReminder()]),
-  );
-}
-
-/// A pill as wide as its words: a shortcut, not a section. 44 high so it is easy to tap.
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.onPressed,
-    this.semanticsLabel,
-  });
-  final String icon;
-  final Color color;
-  final String label;
-  final VoidCallback onPressed;
-  final String? semanticsLabel;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: ZSpace.xs, bottom: ZSpace.xs),
-    child: PressScale(
-      onPressed: onPressed,
-      haptic: PressHaptic.selection,
-      semanticsLabel: semanticsLabel ?? label,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.only(left: ZSpace.sm, right: ZSpace.xs),
-        decoration: BoxDecoration(
-          color: ZColors.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: ZColors.hairline),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ZIcon(icon, size: 18, color: color),
-            const SizedBox(width: ZSpace.xs),
-            Flexible(
-              child: Txt(
-                label,
-                variant: TxtVariant.secondary,
-                color: ZColors.ink,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: ZSpace.xxs),
-            ZIcon('chevron-right', size: 16, color: ZColors.ink3),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// Her next medicine or appointment reminder, when she has set one (Profile → Tools). Tap to see them all.
-/// Nothing here when there is none: Today stays about today.
-class _NextReminder extends StatelessWidget {
-  const _NextReminder();
+/// The one card under the check-in: her record, her report, her next appointment and her next reminder.
+class _Glance extends StatelessWidget {
+  const _Glance();
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.watch<RemindersBloc>();
-    final r = bloc.next;
-    if (r == null) return const SizedBox.shrink();
-    final when = reminderNextLabel(r, bloc.now);
-    final title = reminderTitle(r);
-    return _Pill(
-      icon: 'bell',
-      color: ZColors.teal,
-      label: '$when · $title',
-      semanticsLabel: '${'reminders.today_card'.tr()}. $when. $title',
-      onPressed: () => context.pushNamed(RouteNames.reminders),
-    );
-  }
-}
-
-/// Flow D: what today's Diary page holds so far, one tap from the page itself. A count of her own entries.
-class _DiaryRow extends StatelessWidget {
-  const _DiaryRow();
-
-  @override
-  Widget build(BuildContext context) {
-    final records = context.select((RecordsBloc b) => b.records);
-    if (context.select((RecordsBloc b) => b.loadedFor) == null) {
-      return const SizedBox.shrink();
-    }
-    final today = todayKey();
-    final n =
-        records.symptom.where((r) => r.data.date == today).length +
-        records.periodDay.where((r) => r.data.date == today).length;
-    final count = n == 0
-        ? 'today.diary_row_none'.tr()
-        : n == 1
-        ? 'today.diary_row_one'.tr()
-        : 'today.diary_row_many'.tr(namedArgs: {'n': '$n'});
-    final label = '${'today.diary_row'.tr()} · $count';
-    return _Pill(
-      icon: 'book-open',
-      color: ZColors.gold,
-      label: label,
-      onPressed: () {
-        locator<TimelineSession>().mode = TimelineMode.day;
-        context.pushNamed(RouteNames.timeline);
-      },
+    final reminders = context.watch<RemindersBloc>();
+    final r = reminders.next;
+    return TodayGlance(
+      days: context.select((TodayBloc b) => b.days),
+      notes: context.select((TodayBloc b) => b.notes),
+      next: context.select((TodayBloc b) => b.nextAppt),
+      reminderTitle: r == null ? null : reminderTitle(r),
+      reminderWhen: r == null ? null : reminderNextLabel(r, reminders.now),
     );
   }
 }

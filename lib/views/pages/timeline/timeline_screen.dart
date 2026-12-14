@@ -25,6 +25,7 @@ import '../../components/timeline/entry_card.dart';
 import '../../components/timeline/month_calendar.dart';
 import '../../components/timeline/patterns_view.dart';
 import '../../components/timeline/recent_strip.dart';
+import '../../components/timeline/search_field.dart';
 import '../../components/timeline/timeline_nav.dart';
 
 class TimelineScreen extends StatelessWidget {
@@ -231,12 +232,25 @@ class _Filters extends StatelessWidget {
     final filter = context.select((TimelineBloc b) => b.filter);
     final groupsEmpty = context.select((TimelineBloc b) => b.groups.isEmpty);
     final symptoms = context.select((TimelineBloc b) => b.symptoms);
+    final query = context.select((TimelineBloc b) => b.query);
+    final searching = query.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Filters lead so the chips never move when the strip comes and goes.
+        // Search first (14 Dec 2026): a date or any words from a record. It narrows the list under the
+        // filter chosen below, and stays put while the list changes.
         Padding(
           padding: const EdgeInsets.only(top: ZSpace.lg),
+          child: SearchField(
+            value: query,
+            onChanged: bloc.setQuery,
+            label: 'timeline.search_label'.tr(),
+            placeholder: 'timeline.search_placeholder'.tr(),
+          ),
+        ),
+        // Filters lead so the chips never move when the strip comes and goes.
+        Padding(
+          padding: const EdgeInsets.only(top: ZSpace.sm),
           // One row that scrolls sideways: wrapped, the seven filters took three rows before any record showed.
           child: ChipGroup.single(
             scroll: true,
@@ -252,9 +266,34 @@ class _Filters extends StatelessWidget {
           ),
         ),
         // The strip counts symptom notes, so it only shows where those are on the list.
-        if (filter == TimelineFilter.all || filter == TimelineFilter.symptoms)
+        if (!searching &&
+            (filter == TimelineFilter.all || filter == TimelineFilter.symptoms))
           RecentStrip(symptoms: symptoms),
-        if (groupsEmpty && filter != TimelineFilter.all)
+        if (groupsEmpty && searching)
+          Padding(
+            padding: const EdgeInsets.only(top: ZSpace.xxxl),
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                children: [
+                  Txt(
+                    'timeline.search_none'.tr(
+                      namedArgs: {'query': query.trim()},
+                    ),
+                    variant: TxtVariant.headline,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: ZSpace.xxs),
+                  Txt(
+                    'timeline.search_none_hint'.tr(),
+                    variant: TxtVariant.secondary,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (groupsEmpty && filter != TimelineFilter.all)
           Padding(
             padding: const EdgeInsets.only(top: ZSpace.xxxl),
             child: Txt(

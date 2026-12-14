@@ -1,5 +1,24 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-14): five notes from the owner's Miro board (uncommitted on `new-version`; tests only, not seen on a phone)
+Relayed by the developer. The board could not be opened live (login-gated); its PDF export is one low-resolution
+page, enough to see the layout, not the wording.
+- **Onboarding is the owner's own** (branch `owner/ui-ux`, 14 commits, fast-forwarded into the local
+  `new-version` on 14 Dec; not pushed): three photo welcome cards, "Sign up for free / Log In", the questions laid
+  out the MyFitnessPal way, an encouragement page after the first question (`encourage_screen.dart`). It is what
+  the Miro board shows in "Zeeba Health (ours)". Do not redesign these screens: a first attempt that day (About
+  you split into three screens, a recap on "You're all set") was taken out because the board showed otherwise.
+- **Today** is greeting, check-in and ONE "At a glance" card (`TodayGlance` in `today_summary.dart`): record,
+  report, appointment, reminder, each a clay icon and a line. The shortcut pills, the three-number card and the
+  "For your doctor" rows are gone (the three numbers open Charts).
+- **Records → All has a search box** (`search_field.dart`; logic `searchFeed` in shared `timeline/feed.dart`): a
+  date as she types it ("24 Sep", "24/09", "Thursday") or words from a record. Internal tags are not searched.
+- **Charts: "Pain level, month by month"** (`PainMixCard`, `buildPainMix`): one stacked bar a month, split by the
+  five steps of the pain scale, the month's day count at its end. No row for a month with no number.
+- **Light palette "Clay"** (`tokens.dart`): from the approved clay icons (burgundy `7A1F3A`, raspberry `C4245A`,
+  blush page `FDF2EF`, maroon ink). Android splash colour follows. Dark palette, the Android widget's colours and
+  the iOS splash are unchanged. **Owner approved the icons, not this palette: show it first.**
+
 ## NEWEST (2026-12-13): iOS widget has the three buttons in code; still not in the Xcode project (uncommitted)
 - `ios/ZeebaWidget/ZeebaWidget.swift`: medium size shows Pain / Note / Bleeding, each a link to
   `zeebahealth://widget/<action>`. App side: URL scheme `zeebahealth` in `Info.plist`,
