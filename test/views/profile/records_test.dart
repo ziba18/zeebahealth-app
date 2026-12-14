@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/components/dashboards/treatment_row.dart';
 
 import '../../support/fakes.dart';
 import 'profile_support.dart';
@@ -82,8 +83,13 @@ void main() {
       expect(find.text('Treatments tried'), findsWidgets);
       expect(find.text('3 saved'), findsOneWidget);
       expect(find.text('Dr Patel'), findsNothing);
-      expect(find.text('Started around April 2025 · 250 mg'), findsOneWidget);
-      expect(find.text('Started around 2019'), findsOneWidget);
+      // Rows of the "Treatments" dashboard: the month she started on the right (the year alone when that is
+      // all she gave), the dose under the name.
+      expect(find.byType(TreatmentRow), findsNWidgets(3));
+      expect(find.text('Apr 2025'), findsOneWidget);
+      expect(find.text('250 mg'), findsOneWidget);
+      expect(find.text('2019'), findsOneWidget);
+      expect(find.text('Jun 2022'), findsOneWidget);
       expect(_y(tester, 'Naproxen'), lessThan(_y(tester, 'Physio')));
       expect(_y(tester, 'Physio'), lessThan(_y(tester, 'Old pill')));
     },
@@ -150,9 +156,84 @@ void main() {
       expect(find.text('Treatment saved.'), findsOneWidget);
       // Back on the list, with the new row.
       expect(find.text('Naproxen'), findsOneWidget);
-      expect(find.text('Started around April 2025'), findsOneWidget);
+      expect(find.text('Apr 2025'), findsOneWidget);
+      // Her own answer to "did it help?", as a plain pill on the row.
+      expect(
+        find.descendant(
+          of: find.byType(TreatmentRow),
+          matching: find.text('Helped'),
+        ),
+        findsOneWidget,
+      );
     },
   );
+
+  testWidgets(
+    'treatments: each row has the name, kind, month started and her own "did it help?" answer',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer(
+        rows: [
+          row(
+            'm1',
+            RecordKind.medicine,
+            MedicineData(
+              name: 'Birth control pills',
+              category: 'The pill',
+              started: '2015-06-01',
+              startedPrecision: 'month',
+              helped: 'No',
+            ),
+          ),
+          row(
+            'm2',
+            RecordKind.medicine,
+            MedicineData(
+              name: 'Pain relievers',
+              category: 'Painkiller',
+              started: '2016-02-01',
+              startedPrecision: 'month',
+              helped: 'A little',
+            ),
+          ),
+          // No kind and no answer: the row shows only what she entered, with no empty pill.
+          row(
+            'm3',
+            RecordKind.medicine,
+            MedicineData(name: 'Heat pad', started: '2020-03-14'),
+          ),
+        ],
+      );
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/medicines');
+
+      expect(find.byType(TreatmentRow), findsNWidgets(3));
+      expect(find.text('Birth control pills'), findsOneWidget);
+      expect(find.text('The pill'), findsOneWidget);
+      expect(find.text('Jun 2015'), findsOneWidget);
+      expect(find.text('Helped: no'), findsOneWidget);
+      expect(find.text('Helped: a little'), findsOneWidget);
+      expect(find.text('Mar 2020'), findsOneWidget);
+      expect(find.textContaining('Helped'), findsNWidgets(2));
+      expect(
+        find.text(
+          'Your own words, as you entered them. The date is when you started each one.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('treatments: with none saved, no rows and no footnote', (
+    tester,
+  ) async {
+    await setUpProfileApp(tester, FakeServer(), FakePlatform());
+    await pumpRouted(tester, '/profile/records/medicines');
+    expect(find.byType(TreatmentRow), findsNothing);
+    expect(find.textContaining('Your own words'), findsNothing);
+    expect(find.text('Add a treatment'), findsWidgets);
+  });
 
   testWidgets('a stop date before the start date blocks Save', (tester) async {
     setWindow(tester, 400);

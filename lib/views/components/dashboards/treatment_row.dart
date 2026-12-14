@@ -48,7 +48,8 @@ class TreatmentRow extends StatelessWidget {
     final name = m.name.trim().isEmpty
         ? 'dashboards.treat_unnamed'.tr()
         : m.name.trim();
-    final kind = (m.category ?? '').trim();
+    // The kind of treatment, and the dose when she gave one (the list showed it before this row did).
+    final kind = joinFacts([(m.category ?? '').trim(), (m.dose ?? '').trim()]);
     final started = treatmentStarted(m);
     final helped = treatmentHelped(m);
     final badge = [ZColors.accent, ZColors.accent2, ZColors.ink][index % 3];

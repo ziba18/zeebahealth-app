@@ -7,6 +7,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/records_list_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
+import '../dashboards/treatment_row.dart';
 import '../kit/kit.dart';
 import 'grouped_rows.dart';
 
@@ -64,7 +65,33 @@ class _RecordsListView extends StatelessWidget {
       back: ScreenBack('profile.title'.tr(), onPressed: onBack),
       right: n > 0 ? AddButton(label: info.addLabel, onPressed: onAdd) : null,
       slivers: [
-        if (n > 0)
+        if (n > 0 && kind == RecordKind.medicine) ...[
+          // Treatments (owner, 14 Dec 2026): each one a row of the "Treatments" dashboard: name, kind, the month
+          // she started it, and her own answer to "did it help?" as a plain pill. The same record, no new fields.
+          SliverList.separated(
+            itemCount: n,
+            separatorBuilder: (_, _) => const SizedBox(height: 9),
+            itemBuilder: (context, i) => TreatmentRow(
+              medicine: sorted[i].data as MedicineData,
+              index: i,
+              onPressed: () => onOpen(sorted[i].id),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: ZSpace.md,
+                left: ZSpace.md,
+                right: ZSpace.md,
+              ),
+              child: Txt(
+                'dashboards.treat_note'.tr(),
+                variant: TxtVariant.caption,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ] else if (n > 0)
           // One card, built lazily: the card is drawn behind the rows and each row is clipped to its share of
           // the rounded corners.
           DecoratedSliver(
