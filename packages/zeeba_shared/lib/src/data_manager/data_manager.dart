@@ -225,7 +225,9 @@ class DataManager {
   /// Every record, oldest first. The server sends pages; keep asking until there is no next page.
   /// Preview: Sam's seed records.
   Future<Buckets> listRecords() async {
-    if (SharedEnv.isPreview) return sampleBuckets();
+    if (SharedEnv.isPreview) {
+      return SharedEnv.previewRecent ? sampleBucketsWithRecent() : sampleBuckets();
+    }
     final lists = {for (final k in RecordKind.values) k: <Rec<RecordData>>[]};
     String? after;
     do {

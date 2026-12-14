@@ -38,6 +38,8 @@ Future<void> main() async {
     isPreview: isPreview,
     previewToday: previewToday,
     previewUserId: previewUserId,
+    // The owner's preview: Sam also has recent made-up entries, so the dashboards are filled in.
+    previewRecent: isPreview,
   );
   WidgetsFlutterBinding.ensureInitialized();
   // Essential: nothing renders until these are done.

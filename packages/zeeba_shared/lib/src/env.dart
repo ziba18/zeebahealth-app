@@ -13,14 +13,21 @@ class SharedEnv {
   static String previewToday = '2026-09-24';
   static String previewUserId = 'preview-sam';
 
+  /// Design preview only: Sam's record also holds made-up recent entries (an entry on each of the last 14
+  /// days, and the 12 weeks before her first note), so every dashboard has something to draw. Set by the app's
+  /// main(); tests leave it off and see the plain seed.
+  static bool previewRecent = false;
+
   static void init({
     required String apiUrl,
     bool isPreview = false,
     String? previewToday,
     String? previewUserId,
+    bool previewRecent = false,
   }) {
     SharedEnv.apiUrl = apiUrl;
     SharedEnv.isPreview = isPreview;
+    SharedEnv.previewRecent = isPreview && previewRecent;
     if (previewToday != null) SharedEnv.previewToday = previewToday;
     if (previewUserId != null) SharedEnv.previewUserId = previewUserId;
   }

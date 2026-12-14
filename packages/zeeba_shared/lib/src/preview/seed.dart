@@ -2,6 +2,7 @@
 // The "Sam" persona used in design-preview mode — ported from the Lovable prototype
 // (design/lovable-reference/ZeebaApp.tsx, initial* arrays) and mapped onto our record types.
 // Preview "today" is 2026-09-24 (SharedEnv.previewToday).
+import '../domain/records/dates.dart';
 import '../env.dart';
 import '../models/profile.dart';
 import '../models/records.dart';
@@ -433,6 +434,121 @@ Buckets sampleBuckets() {
     appointment: _recs('appointment', _appointments(), (d) => d.date),
     medicine: _recs('medicine', _medicines(), (d) => d.started),
     history: _recs('history', _history(), (d) => d.date),
+  );
+}
+
+/// Design preview only, never a real user: Sam's seed plus made-up entries dated back from the preview's
+/// "today", so the dashboards (last 7 days, last 12 weeks, each beside the same time before) are filled in.
+/// Same pattern as the synthetic rows in design/dashboards/make_dataset.py: a pain number on every one of the
+/// last 14 days, and before her first seed note a scatter of entries that gather around two more periods.
+/// Fixed arithmetic, no clock and no randomness from outside: the same rows every time. Ids start "preview-".
+Buckets sampleBucketsWithRecent() {
+  final seed = sampleBuckets();
+  if (seed.symptom.isEmpty) return seed;
+  final today = SharedEnv.previewToday;
+  // A small fixed generator (the same numbers on a phone and in a browser).
+  var state = 18;
+  double next() {
+    state = (state * 48271) % 2147483647;
+    return state / 2147483647;
+  }
+
+  int between(int lo, int hi) => lo + (next() * (hi - lo + 1)).floor();
+
+  final noteDates = {for (final r in seed.symptom) r.data.date};
+  final firstNote = noteDates.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+  final firstPeriod = seed.periodDay
+      .map((r) => r.data.date)
+      .fold<String>(firstNote, (a, b) => b.compareTo(a) < 0 ? b : a);
+
+  // Two more periods, 28 and 56 days before her first seed one.
+  final extraPeriods = <PeriodDayData>[
+    for (final back in const [56, 28])
+      ..._period([
+        for (final (i, flow) in const [
+          'Medium',
+          'Heavy',
+          'Heavy',
+          'Medium',
+          'Medium',
+          'Light',
+        ].indexed)
+          (addDays(firstPeriod, i - back), flow, null),
+      ]),
+  ];
+  final bleedDates = {
+    for (final r in seed.periodDay) r.data.date,
+    for (final d in extraPeriods) d.date,
+  };
+
+  const impacts = [
+    'Left work or study early',
+    'Cancelled plans',
+    'Day off work or study',
+    'Broken sleep',
+  ];
+  final extraNotes = <SymptomData>[];
+  final start = addDays(today, -167);
+  final lastFortnight = addDays(today, -13);
+  for (var d = start; d.compareTo(today) <= 0; d = addDays(d, 1)) {
+    if (noteDates.contains(d)) continue;
+    final nearBleed = [
+      0,
+      1,
+      2,
+    ].any((k) => bleedDates.contains(addDays(d, k)));
+    final daily = d.compareTo(lastFortnight) >= 0;
+    final early = d.compareTo(firstNote) < 0;
+    final roll = next();
+    if (!daily && !(early && roll < (nearBleed ? 0.75 : 0.2))) continue;
+    final score = nearBleed ? between(6, 9) : between(2, 6);
+    final zones = <String>[
+      if (next() < 0.85) 'Lower tummy centre',
+      if (next() < 0.35) 'Lower back',
+      if (score >= 7 && next() < 0.3) 'Legs',
+      if (next() < 0.2) 'Left hip',
+      if (nearBleed && next() < 0.15) 'Deep inside',
+    ];
+    if (zones.isEmpty) zones.add('Lower back');
+    final stopped = score >= 7 || (score >= 5 && next() < 0.3);
+    extraNotes.add(
+      SymptomData(
+        date: d,
+        worst: score,
+        score: score,
+        source: 'quick',
+        zones: zones,
+        stopped: stopped,
+        impacts: stopped && next() < 0.7
+            ? [impacts[between(0, impacts.length - 1)]]
+            : null,
+      ),
+    );
+  }
+
+  List<Rec<T>> extra<T extends RecordData>(
+    String kind,
+    List<T> items,
+    String Function(T t) dateOf,
+  ) => [
+    for (final (i, item) in items.indexed)
+      Rec<T>(
+        id: 'preview-$kind-${i + 1}',
+        data: item,
+        createdAt:
+            '${dateOf(item)}T${_times[(i + 3) % _times.length]}:00.000Z',
+      ),
+  ];
+
+  return Buckets(
+    symptom: [...seed.symptom, ...extra('symptom', extraNotes, (d) => d.date)],
+    periodDay: [
+      ...seed.periodDay,
+      ...extra('period', extraPeriods, (d) => d.date),
+    ],
+    appointment: seed.appointment,
+    medicine: seed.medicine,
+    history: seed.history,
   );
 }
 

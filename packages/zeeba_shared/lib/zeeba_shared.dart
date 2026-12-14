@@ -25,6 +25,7 @@ export 'src/domain/js.dart';
 export 'src/domain/records/body_map_data.dart';
 export 'src/domain/records/charts.dart';
 export 'src/domain/records/counts.dart';
+export 'src/domain/records/dashboards.dart';
 export 'src/domain/records/dates.dart';
 export 'src/domain/records/fields.dart';
 export 'src/domain/records/format.dart';

@@ -6,6 +6,7 @@ import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/config.dart';
 import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/components/dashboards/dash_tiles.dart';
 
 import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
@@ -109,12 +110,19 @@ void main() {
         find.text('Pain dismissed? Put it on the record in seconds'),
         findsOneWidget,
       );
+      // Each card carries one dashboard tile with example numbers (never an empty chart).
+      expect(find.byType(WeekLinesTile), findsOneWidget);
+      expect(find.text('▲ 3 higher than the 7 days before'), findsOneWidget);
       await tester.drag(find.byType(PageView), const Offset(-300, 0));
       await tester.pumpAndSettle();
       expect(find.text('See the pattern in your own charts'), findsOneWidget);
+      expect(find.byType(PairColumnsTile), findsNWidgets(2));
+      expect(find.text('↑ 27 days'), findsOneWidget);
       await tester.drag(find.byType(PageView), const Offset(-300, 0));
       await tester.pumpAndSettle();
       expect(find.text('And hand your doctor dated evidence'), findsOneWidget);
+      expect(find.byType(PainRingTile), findsOneWidget);
+      expect(find.text('57'), findsOneWidget);
       await tester.tap(find.text('Sign up for free'));
       await tester.pumpAndSettle();
       expect(location(router), Routes.register);

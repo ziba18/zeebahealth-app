@@ -3,7 +3,8 @@
 // top, a card that shows the app at work with the next card peeking in at the edge, a bold line that carries
 // one sentence across the three cards, dots, then the main button and the sign-in link.
 // The cards move on by themselves every few seconds until she touches them; with Reduce Motion they stay put.
-// The three cards are the app's three jobs: record, prove, reach. The numbers on them are examples.
+// The three cards are the app's three jobs: record, prove, reach. On each sits one tile of the dashboards the
+// owner approved on 14 Dec 2026, with example numbers (components/dashboards/sample_dashboards.dart).
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
@@ -14,6 +15,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/platform/analytics.dart';
+import '../../components/dashboards/dash_tiles.dart';
+import '../../components/dashboards/sample_dashboards.dart';
 import '../../components/kit/kit.dart' hide BigButton;
 import '../../components/onboarding/backdrop.dart';
 import '../../components/onboarding/scaffold.dart';
@@ -262,161 +265,112 @@ class _CardFrame extends StatelessWidget {
   );
 }
 
-/// The small panel that sits on top of a card's picture.
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
+/// A dashboard tile on top of a card's picture: the see-through white tile of the "Treatments" dashboard, with
+/// example numbers (components/dashboards/sample_dashboards.dart). [fill] is how far down the card it may
+/// reach; a short phone gets a smaller drawing, never a clipped one.
+class _OnPhoto extends StatelessWidget {
+  const _OnPhoto({
+    required this.photo,
+    required this.top,
+    required this.builder,
+  });
 
-  final Widget child;
+  final String photo;
+
+  /// The tile sits at the top of the card (else at the bottom).
+  final bool top;
+
+  /// Builds the tile for a card this tall.
+  final Widget Function(double cardHeight) builder;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: ZColors.surface.withValues(alpha: 0.94),
-      borderRadius: BorderRadius.circular(ZRadii.row),
-      boxShadow: ZShadows.paper,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(photo, fit: BoxFit.cover),
+        Positioned(
+          left: ZSpace.sm,
+          right: ZSpace.sm,
+          top: top ? ZSpace.sm : null,
+          bottom: top ? null : ZSpace.sm,
+          child: builder(c.maxHeight),
+        ),
+      ],
     ),
-    child: Padding(padding: const EdgeInsets.all(ZSpace.sm), child: child),
   );
 }
 
-TextStyle get _panelTitle =>
-    ZFont.bold.copyWith(fontSize: 15, height: 20 / 15, color: ZColors.ink);
-
-TextStyle get _panelSmall =>
-    ZFont.medium.copyWith(fontSize: 11, height: 14 / 11, color: ZColors.ink2);
-
-/// Card 1, record: a photo of her at home with her phone, and a week of pain numbers as bars in the
-/// bottom-left corner (where MyFitnessPal's first card has its small chart).
+/// Card 1, record: a photo of her at home with her phone, and the "Home" dashboard's line tile: the highest
+/// pain number each day, the last 7 days against the 7 before.
 class _RecordCard extends StatelessWidget {
   const _RecordCard();
 
-  // An example week, Monday to Sunday.
-  static const _week = [4, 6, 3, 7, 8, 5, 6];
-
   @override
-  Widget build(BuildContext context) {
-    final days = 'auth.welcome_week_letters'.tr().split(' ');
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(_recordPhoto, fit: BoxFit.cover),
-        Positioned(
-          left: ZSpace.md,
-          bottom: ZSpace.md,
-          child: _Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Txt(
-                      'auth.welcome_pain'.tr(),
-                      maxScale: 1.2,
-                      style: _panelTitle,
-                    ),
-                    const SizedBox(width: ZSpace.xs),
-                    Txt(
-                      'auth.welcome_last_7_days'.tr(),
-                      maxScale: 1.2,
-                      style: _panelSmall,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: ZSpace.xs),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (var i = 0; i < _week.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 6),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 16,
-                            height: 6.0 + _week[i] * 5,
-                            decoration: BoxDecoration(
-                              color: painColor(_week[i]),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Txt(
-                            i < days.length ? days[i] : '',
-                            maxScale: 1.2,
-                            style: _panelSmall,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => _OnPhoto(
+    photo: _recordPhoto,
+    top: false,
+    builder: (h) => WeekLinesTile(
+      week: sampleWeek,
+      frosted: true,
+      chartHeight: (h * 0.22).clamp(56.0, 104.0),
+    ),
+  );
 }
 
-/// Card 2, prove: a phone in her hand showing a Charts page with three months filled in (example numbers).
+/// Card 2, prove: a phone in her hand showing a Charts page, and two of the "Highlights" tiles over the lower
+/// half of its screen: a count for the 12 weeks before beside the last 12 weeks.
 class _ProveCard extends StatelessWidget {
   const _ProveCard();
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    _chartsPicture,
-    fit: BoxFit.cover,
-    width: double.infinity,
-    height: double.infinity,
+  Widget build(BuildContext context) => _OnPhoto(
+    photo: _chartsPicture,
+    top: false,
+    builder: (h) {
+      final height = (h * 0.3).clamp(86.0, 132.0);
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: PairColumnsTile(
+              title: 'dashboards.pain_days'.tr(),
+              before: samplePainDays.before,
+              now: samplePainDays.now,
+              frosted: true,
+              height: height,
+            ),
+          ),
+          const SizedBox(width: ZSpace.xs),
+          Expanded(
+            child: PairColumnsTile(
+              title: 'dashboards.high_days'.tr(),
+              before: sampleHighDays.before,
+              now: sampleHighDays.now,
+              frosted: true,
+              height: height,
+            ),
+          ),
+        ],
+      );
+    },
   );
 }
 
-/// Card 3, reach: the report in her hands, with what it counts.
+/// Card 3, reach: the report in her hands, and the "My record" ring: days with pain by the pain number
+/// entered, with the total in the middle.
 class _ReachCard extends StatelessWidget {
   const _ReachCard();
 
-  static const _counts = [
-    ('10', 'auth.welcome_count_pain'),
-    ('3', 'auth.welcome_count_work'),
-    ('2', 'auth.welcome_count_appointments'),
-  ];
-
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      Image.asset(_reportPhoto, fit: BoxFit.cover),
-      Positioned(
-        left: ZSpace.md,
-        top: ZSpace.md,
-        child: _Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < _counts.length; i++) ...[
-                if (i > 0) const SizedBox(height: ZSpace.xs),
-                Txt(
-                  _counts[i].$1,
-                  maxScale: 1.2,
-                  style: ZFont.roundedBold.copyWith(
-                    fontSize: 24,
-                    height: 26 / 24,
-                    color: ZColors.accent,
-                  ),
-                ),
-                Txt(_counts[i].$2.tr(), maxScale: 1.2, style: _panelSmall),
-              ],
-            ],
-          ),
-        ),
-      ),
-    ],
+  Widget build(BuildContext context) => _OnPhoto(
+    photo: _reportPhoto,
+    top: true,
+    builder: (h) => PainRingTile(
+      bands: sampleBands,
+      frosted: true,
+      sideLegend: true,
+      diameter: (h * 0.3).clamp(96.0, 136.0),
+    ),
   );
 }
