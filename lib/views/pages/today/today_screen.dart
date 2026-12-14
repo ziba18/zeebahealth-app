@@ -19,6 +19,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
+import '../../../blocs/records_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
 import '../../../blocs/today_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
@@ -31,6 +32,7 @@ import '../../../utils/platform/quick_actions.dart';
 import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/capture/today_cards.dart';
 import '../../components/capture/today_summary.dart';
+import '../../components/dashboards/dash_tiles.dart';
 import '../../components/kit/kit.dart';
 import '../../components/reminders/reminder_words.dart';
 
@@ -221,6 +223,9 @@ class _TodayViewState extends State<_TodayView> {
             padding: EdgeInsets.only(top: ZSpace.lg),
             child: Rise(index: 2, child: _Glance()),
           ),
+          // The "Home" dashboard's line tile (owner, 14 Dec 2026): her highest pain number each day, the last 7
+          // days against the 7 before. Only when the last 7 days hold a pain number; otherwise nothing is drawn.
+          const Rise(index: 3, child: _WeekPain()),
         ],
         Padding(
           padding: const EdgeInsets.only(
@@ -314,6 +319,29 @@ class _Glance extends StatelessWidget {
       next: context.select((TodayBloc b) => b.nextAppt),
       reminderTitle: r == null ? null : reminderTitle(r),
       reminderWhen: r == null ? null : reminderNextLabel(r, reminders.now),
+    );
+  }
+}
+
+/// "Pain over time": the last 7 days against the 7 before, counted from her own records. Opens her charts.
+class _WeekPain extends StatelessWidget {
+  const _WeekPain();
+
+  @override
+  Widget build(BuildContext context) {
+    final records = context.select((RecordsBloc b) => b.records);
+    final week = buildDashboards(
+      records.symptom.map((r) => r.data),
+      records.periodDay.map((r) => r.data),
+      todayKey(),
+    ).week;
+    if (!week.hasNow) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: ZSpace.md),
+      child: WeekLinesTile(
+        week: week,
+        onTap: () => context.pushNamed(RouteNames.charts),
+      ),
     );
   }
 }

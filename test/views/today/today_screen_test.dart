@@ -9,6 +9,7 @@ import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/save_moment_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/components/dashboards/dash_tiles.dart';
 import 'package:zeebahealth/views/pages/today/today_screen.dart';
 
 import '../../support/app_harness.dart';
@@ -99,7 +100,12 @@ void main() {
       );
       // Bleeding stays on Today for everyone (the topic chip).
       expect(find.text('Bleeding'), findsOneWidget);
-      // Today is kept minimal: her charts are on the Charts tab, not here.
+      // Under "At a glance": the 7-day pain lines, from her own records (seed: 9 at most in both weeks).
+      expect(find.byType(WeekLinesTile), findsOneWidget);
+      expect(find.text('Pain over time'), findsOneWidget);
+      expect(find.textContaining('/10 highest'), findsOneWidget);
+      expect(find.text('The same as the 7 days before'), findsOneWidget);
+      // Today is kept minimal: her other charts are on the Charts tab, not here.
       expect(find.text('Your last 4 weeks'), findsNothing);
       expect(find.textContaining('Today’s records'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -135,6 +141,9 @@ void main() {
       );
       expect(find.text('How’s your pain right now?'), findsOneWidget);
       expect(find.text('Start here. One tap is a full entry.'), findsOneWidget);
+      // No pain number in the last 7 days: the 7-day tile is not drawn at all (never an empty chart).
+      expect(find.byType(DashTile), findsNothing);
+      expect(find.text('Pain over time'), findsNothing);
       expect(find.text('Choose a number first'), findsOneWidget);
       // Three circles side by side, each with a short caption (the full sentence is the spoken label).
       expect(find.text('Your record'), findsOneWidget);
