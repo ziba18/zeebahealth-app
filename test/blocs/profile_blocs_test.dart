@@ -96,15 +96,16 @@ void main() {
     test('FocusBloc keeps her areas on the phone', () async {
       final bloc = FocusBloc(dm);
       expect(bloc.areas, isEmpty);
-      bloc.set(['mood', 'pain']);
+      bloc.set(['serious', 'bleeding']);
       await Future<void>.delayed(Duration.zero);
-      expect(jsonDecode(dm.pref(focusPrefKey)!), ['mood', 'pain']);
-      expect(FocusBloc(dm).areas, ['mood', 'pain']);
+      expect(jsonDecode(dm.pref(focusPrefKey)!), ['serious', 'bleeding']);
+      expect(FocusBloc(dm).areas, ['serious', 'bleeding']);
+      // A goal about one topic puts it first on Today; the other goal adds nothing.
       expect(bloc.topics(['Pain', 'Bleeding', 'Tired', 'Mood']), [
-        'Mood',
-        'Pain',
         'Bleeding',
+        'Pain',
         'Tired',
+        'Mood',
       ]);
     });
 
