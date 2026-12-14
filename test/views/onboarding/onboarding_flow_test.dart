@@ -167,9 +167,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Pain belongs on the record'), findsOneWidget);
-      expect(find.text('First on Today'), findsOneWidget);
-      expect(find.text('Pain'), findsOneWidget);
-      expect(find.text('Bleeding'), findsOneWidget);
+      // One line only: no list of topics under it.
+      expect(find.text('First on Today'), findsNothing);
+      expect(find.text('Pain'), findsNothing);
       // Still the first question's place in the count: this page is not a question.
       expect(find.text('1 of 4'), findsOneWidget);
       await tapAndWait(tester, find.text('Continue'));

@@ -1,5 +1,6 @@
 // The short encouragement page after the goals question ("Now for your goals").
-// It says back what she chose and what that changes, then goes on to the next question. It asks nothing and
+// It says back what she chose in one line, then goes on to the next question (the "First on Today" list of
+// topics was taken off at the owner's request, 14 Dec 2026). It asks nothing and
 // saves nothing. The pattern is MyFitnessPal's page after its goals question ("Great! You've just taken a big
 // step on your journey", one line about the goal she picked, "We're here to help", Next): owner's recording,
 // 13 Dec 2026. The words are ours: no numbers and no claims, only what her record does.
@@ -32,7 +33,6 @@ class OnboardingEncourageScreen extends StatelessWidget {
     final known = areas.where((a) => focusAreas.any((f) => f.value == a));
     final line = 'onboarding.encourage_${known.isEmpty ? 'none' : known.first}'
         .tr();
-    final topics = topicsFor(areas, const []);
     final (:step, :total, first: _) = questionStep(QuestionKey.focus);
     final short = usableHeight(context) < 700;
     final title = first.isNotEmpty
@@ -90,58 +90,9 @@ class OnboardingEncourageScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if (topics.isNotEmpty) ...[
-              const SizedBox(height: ZSpace.xl),
-              Rise(
-                index: 3,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Txt(
-                      'onboarding.encourage_first'.tr(),
-                      variant: TxtVariant.secondary,
-                    ),
-                    const SizedBox(height: ZSpace.xs),
-                    Wrap(
-                      spacing: ZSpace.xs,
-                      runSpacing: ZSpace.xs,
-                      children: [for (final t in topics) _Pill(t)],
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ],
         ),
       ),
     );
   }
-}
-
-/// One of her topics, as it is named on Today.
-class _Pill extends StatelessWidget {
-  const _Pill(this.label);
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: ZSpace.md,
-      vertical: ZSpace.xs,
-    ),
-    decoration: BoxDecoration(
-      color: ZColors.surface,
-      borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: ZColors.hairline, width: 0.5),
-    ),
-    child: Txt(
-      label,
-      style: ZFont.semibold.copyWith(
-        fontSize: 16,
-        height: 21 / 16,
-        color: ZColors.ink,
-      ),
-    ),
-  );
 }
