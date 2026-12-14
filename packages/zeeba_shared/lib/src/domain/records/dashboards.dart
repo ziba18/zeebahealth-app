@@ -103,8 +103,9 @@ class Dashboards {
   final DashSpan prev12;
   final DashWeek week;
 
-  /// Her record reaches back before the last 12 weeks, so "the 12 weeks before" is a real count. When it does
-  /// not, that side is left out: an empty stretch she never recorded is not shown as 0.
+  /// Her record began on or before the first day of "the 12 weeks before", so that stretch is a real count.
+  /// When it began later, that side is left out: weeks she was not yet recording are not shown as 0, and no
+  /// change is worked out from them.
   final bool coversBefore;
 
   /// Body areas by pain entries, most named first (both stretches together), six at most.
@@ -220,8 +221,9 @@ Dashboards buildDashboards(
 
   final from12 = addDays(today, -83);
   final last12 = _span(from12, today, painByDay, painNotes, bleedDates);
+  final fromBefore = addDays(from12, -84);
   final prev12 = _span(
-    addDays(from12, -84),
+    fromBefore,
     addDays(from12, -1),
     painByDay,
     painNotes,
@@ -236,7 +238,7 @@ Dashboards buildDashboards(
       now: [for (final d in dates) painByDay[d]],
       before: [for (final d in dates) painByDay[addDays(d, -7)]],
     ),
-    coversBefore: first.isNotEmpty && first.compareTo(from12) < 0,
+    coversBefore: first.isNotEmpty && first.compareTo(fromBefore) <= 0,
     zoneRows: _rows(last12.zones, prev12.zones, 6, byNow: false),
     impactRows: _rows(last12.impacts, prev12.impacts, 4, byNow: true),
   );

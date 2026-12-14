@@ -121,6 +121,21 @@ void main() {
     },
   );
 
+  test('a record that began part-way through the 12 weeks before has no "before" either', () {
+    final d = buildDashboards(
+      [_s('2026-08-01', 6), _s('2026-12-01', 4)],
+      const [],
+      today,
+    );
+    expect(d.prev12.painDays, 1);
+    expect(d.coversBefore, isFalse);
+    // From the first day of that stretch on, it is a full count.
+    expect(
+      buildDashboards([_s('2026-06-29', 6)], const [], today).coversBefore,
+      isTrue,
+    );
+  });
+
   test('pain numbers fall in three strengths', () {
     expect([1, 3, 4, 6, 7, 10].map(dashBand).toList(), [0, 0, 1, 1, 2, 2]);
   });

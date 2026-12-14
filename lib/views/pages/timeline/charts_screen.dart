@@ -4,6 +4,8 @@
 //
 // Everything here is a count or a number she entered herself, over the last 4 or 12 weeks. No trend, no
 // comparison between things, no verdict, no "normal", no prediction.
+// At the top (14 Dec 2026): the "Last 12 weeks" dashboard block the owner approved, each count beside the same
+// count for the 12 weeks before, as plain numbers of days and entries.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +17,7 @@ import '../../../blocs/records_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../components/capture/today_summary.dart' show StatCell;
+import '../../components/dashboards/last_twelve_weeks.dart';
 import '../../components/kit/kit.dart';
 import '../../components/timeline/overview_charts.dart';
 
@@ -39,6 +42,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
   PatternsModel? _m;
   ChartsModel? _c;
 
+  /// The last 12 weeks beside the 12 before (the dashboard block at the top). Always 12 weeks: it does not
+  /// follow the 4 / 12 weeks choice below it.
+  Dashboards? _d;
+
   /// Her last six logged periods, oldest first (period tracker's own list). Not tied to the range above: a
   /// 4-week window holds one period at most, and these two cards are about one period beside the next.
   List<LoggedPeriod> _periods = const [];
@@ -50,6 +57,13 @@ class _ChartsScreenState extends State<ChartsScreen> {
         _forRange == _range &&
         _day == today) {
       return;
+    }
+    if (!identical(_for, records) || _day != today) {
+      _d = buildDashboards(
+        records.symptom.map((r) => r.data),
+        records.periodDay.map((r) => r.data),
+        today,
+      );
     }
     _for = records;
     _day = today;
@@ -140,6 +154,12 @@ class _ChartsScreenState extends State<ChartsScreen> {
       ),
       left: const HeaderAvatar(),
       children: [
+        // Owner, 14 Dec 2026: the "Highlights" dashboard first. Counts of her own entries, 12 weeks beside 12.
+        if (!_d!.empty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZSpace.lg),
+            child: LastTwelveWeeks(d: _d!),
+          ),
         TourTargetBox(
           target: TourTarget.chartsRange,
           child: SegmentedControl<PatternsRange>(

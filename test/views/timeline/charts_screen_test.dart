@@ -2,8 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
+import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/components/dashboards/dash_tiles.dart';
 import 'package:zeebahealth/views/pages/timeline/charts_screen.dart';
 
 import '../../support/app_harness.dart';
@@ -99,5 +102,62 @@ void main() {
     expect(find.text('From one start to the next'), findsNothing);
     // The rest of the page is unchanged.
     expect(find.textContaining('Counts of what you recorded'), findsOneWidget);
+  });
+  testWidgets(
+    'Last 12 weeks block: four counts, the ring, body areas and what pain stopped, from her own records',
+    (tester) async {
+      // Seed: 18 days with pain from 8 Jul, first bleeding 26 Jun. Her record does not cover the whole 12 weeks
+      // before (10 Apr to 2 Jul), so that side is left out: no grey column, no change pill, no zero.
+      await setUpTimeline(tester);
+      await _pump(tester);
+      expect(find.text('Last 12 weeks'), findsWidgets);
+      expect(find.text('3 Jul to 24 Sep'), findsOneWidget);
+      expect(find.byType(PairColumnsTile), findsNWidgets(4));
+      expect(find.text('Days with pain of 7 or more'), findsOneWidget);
+      expect(find.text('Days of bleeding'), findsOneWidget);
+      expect(find.text('Days pain stopped me'), findsOneWidget);
+      expect(find.text('Last 12 wks'), findsNWidgets(4));
+      expect(find.text('12 wks before'), findsNothing);
+      expect(find.textContaining('↑'), findsNothing);
+      expect(find.byType(PainRingTile), findsOneWidget);
+      expect(find.text('days with pain'), findsOneWidget);
+      expect(find.text('Where the pain was'), findsOneWidget);
+      expect(find.text('What pain stopped, by entries'), findsOneWidget);
+      // The chart that was already here stays.
+      expect(find.text('Pain level, month by month'), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Last 12 weeks block: with a record that covers the 12 weeks before, each count sits beside it',
+    (tester) async {
+      await setUpTimeline(tester);
+      final rb = locator<RecordsBloc>();
+      rb.records = sampleBucketsWithRecent();
+      rb.notify();
+      await _pump(tester);
+      expect(
+        find.text('3 Jul to 24 Sep, beside the 12 weeks before'),
+        findsOneWidget,
+      );
+      expect(find.text('12 wks before'), findsNWidgets(4));
+      // Days with pain: 33 in the 12 weeks before, 24 in the last 12. A count of days, never a percentage.
+      expect(find.text('↓ 9 days'), findsOneWidget);
+      expect(find.text('no change'), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Last 12 weeks block: nothing in the last 12 weeks, no block', (
+    tester,
+  ) async {
+    await setUpTimeline(tester, records: const Buckets());
+    await _pump(tester);
+    expect(find.byType(DashTile), findsNothing);
+    expect(find.text('Last 12 weeks'), findsNothing);
+    expect(find.text('Where the pain was'), findsNothing);
   });
 }
