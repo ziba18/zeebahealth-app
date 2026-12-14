@@ -4,7 +4,8 @@
 //   question   in plain words at the left with a line under it; Wren small at the side, her mood changing as
 //              she answers
 //   answers    whatever the screen passes as children (full-width rows, a field, the calendar)
-//   bottom     Back (round, not on the first question) beside the main button, pinned, always in the same place
+//   bottom     Back (round) beside the main button, pinned, always in the same place; on the first question
+//              it goes back to Wren's hello (owner, 14 Dec 2026: MyFitnessPal's name page has Back too)
 // The layout follows MyFitnessPal's sign-up questions (owner's recording, 13 Dec 2026): one question, full-width
 // answers, one main button at the bottom that reads "Skip" until she has answered an optional question.
 // Before the first question Wren says hello and how many questions there are (once per sign-up).
@@ -132,7 +133,7 @@ class OnboardingScreen extends StatefulWidget {
   final WrenMood mood;
   final WrenPointAt? pointAt;
 
-  /// Show Back. Ignored on the first question (there is nothing to go back to).
+  /// Show Back. On the first question it returns to whatever opened the page, or else to Wren's hello.
   final bool back;
 
   /// Back goes somewhere other than the previous screen (a question asked in two parts).
@@ -173,10 +174,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _question(BuildContext context, int step, int total, bool first) {
     final w = widget;
     final short = usableHeight(context) < 700;
-    final showBack = w.back && !first;
+    final showBack = w.back;
     return FlowScreen(
-      // The first question can't be swiped away (there is nothing behind it to return to).
-      canPop: showBack,
+      // The first question can't be swiped away (there is no page behind it; its Back button shows the hello).
+      canPop: showBack && !first,
       // Top: where she is ("2 of 5") over the progress bar, and nothing else.
       top: QuestionProgress(step: step, total: total),
       // Bottom: Back (round) beside the main button, in the same place on every question. Anything before the
@@ -186,7 +187,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Row(
           children: [
             if (showBack) ...[
-              FlowBackCircle(onPressed: w.onBack),
+              FlowBackCircle(
+                onPressed: !first
+                    ? w.onBack
+                    : () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          setState(() => _greeted = false);
+                        }
+                      },
+              ),
               const SizedBox(width: ZSpace.sm),
             ],
             Expanded(child: w.footer.last),

@@ -87,6 +87,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('First, what can we call you?'), findsOneWidget);
       expect(find.text('1 of 5'), findsOneWidget);
+      // The first question has Back too: it returns to Wren's hello.
+      await tester.tap(find.byType(FlowBackCircle));
+      await tester.pumpAndSettle();
+      expect(find.text('Hello, I’m Wren.'), findsOneWidget);
+      await tester.tap(find.text('Let’s start'));
+      await tester.pumpAndSettle();
+      expect(find.text('First, what can we call you?'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '  Sam ');
       await tester.pump();
