@@ -228,6 +228,8 @@ void main() {
   testWidgets('treatments: with none saved, no rows and no footnote', (
     tester,
   ) async {
+    // setWindow also stills the sleeping Wren of the empty page, so the test clock can settle.
+    setWindow(tester, 400);
     await setUpProfileApp(tester, FakeServer(), FakePlatform());
     await pumpRouted(tester, '/profile/records/medicines');
     expect(find.byType(TreatmentRow), findsNothing);
