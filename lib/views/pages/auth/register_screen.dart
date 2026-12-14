@@ -1,6 +1,6 @@
 // Port of rn_legacy/app/(auth)/register.tsx.
-// Create account, the way mainstream apps do it: one line of reason, then Continue with Apple / Google /
-// email, equal size, Apple first. Choosing email opens a short form on the same route (email + password;
+// Create account, laid out like MyFitnessPal's Sign Up page: one line of welcome, Continue (email), "OR",
+// then Google and Apple, equal size. Continue opens a short form on the same route (email + password;
 // Wren asks her name afterwards, so there is less to type here). `?with=email` opens the form directly.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
@@ -55,113 +55,75 @@ class _RegisterView extends StatelessWidget {
   }
 }
 
+/// The first sign-up page, laid out the way MyFitnessPal's is (owner's recording, 13 Dec 2026): a round Back
+/// arrow and "Sign Up" in the top bar, one bold line of welcome in the middle, Continue (email), "OR", then
+/// Google and Apple as two plain white buttons, and the small print at the bottom.
 class _Choose extends StatelessWidget {
   const _Choose();
 
   @override
   Widget build(BuildContext context) {
-    final height = usableHeight(context);
-    final wren = height < 700
-        ? 112.0
-        : height < 800
-        ? 140.0
-        : 164.0;
     return FlowScreen(
-      glow: GlowStrength.full,
+      glow: GlowStrength.soft,
       scroll: false,
-      back: true,
-      footer: [
-        Rise(
-          delay: const Duration(milliseconds: 160),
+      top: Row(
+        children: [
+          const FlowBackCircle(),
+          Expanded(
+            child: Txt(
+              'auth.signup_bar'.tr(),
+              header: true,
+              textAlign: TextAlign.center,
+              style: ZFont.semibold.copyWith(
+                fontSize: 17,
+                height: 22 / 17,
+                color: ZColors.ink,
+              ),
+            ),
+          ),
+          // Balances the Back arrow, so the title sits in the middle.
+          const SizedBox(width: flowPlain),
+        ],
+      ),
+      footer: const [LegalLinks()],
+      child: Center(
+        child: SingleChildScrollView(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SocialAuthButtons(
-                mode: SocialAuthMode.signup,
-                onEmail: context.read<RegisterBloc>().showEmailForm,
-              ),
-              const SizedBox(height: ZSpace.xxs),
-              FlowButton(
-                label: 'auth.have_account'.tr(),
-                variant: ButtonVariant.text,
-                onPressed: () => context.pushNamed(RouteNames.login),
-              ),
-              const SizedBox(height: ZSpace.xxs),
-              const LegalLinks(),
-            ],
-          ),
-        ),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: ZSpace.xs),
-        child: FillOrScroll(
-          // Very short windows: the picture gives way first, so the words always fit.
-          builder: (context, height) {
-            final fit = (height - 130) / wrenAspect;
-            final size = fit < wren ? (fit < 0 ? 0.0 : fit) : wren;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (size >= 48) ...[
-                  Pop(
-                    child: SizedBox(
-                      height: size * wrenAspect,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.none,
-                        children: [
-                          Halo(size: size * 1.8),
-                          Wren(
-                            mood: WrenMood.happy,
-                            size: size,
-                            interactive: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: ZSpace.lg),
-                ],
-                Rise(
-                  delay: const Duration(milliseconds: 80),
-                  child: Column(
-                    children: [
-                      Txt(
-                        'auth.register_title'.tr(),
-                        header: true,
-                        textAlign: TextAlign.center,
-                        style: ZFont.bold.copyWith(
-                          fontSize: 32,
-                          height: 38 / 32,
-                          letterSpacing: -0.6,
-                          color: ZColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: ZSpace.sm),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const ClayIcon(ClayIconName.lock, size: 30),
-                          const SizedBox(width: ZSpace.xs),
-                          Flexible(
-                            child: Txt(
-                              'auth.register_reason'.tr(),
-                              style: ZFont.regular.copyWith(
-                                fontSize: 17,
-                                height: 22 / 17,
-                                letterSpacing: -0.3,
-                                color: ZColors.ink2,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: ZSpace.md),
+                child: Txt(
+                  'auth.register_welcome'.tr(),
+                  textAlign: TextAlign.center,
+                  style: ZFont.bold.copyWith(
+                    fontSize: 21,
+                    height: 27 / 21,
+                    letterSpacing: -0.3,
+                    color: ZColors.ink,
                   ),
                 ),
-              ],
-            );
-          },
+              ),
+              const SizedBox(height: ZSpace.xl),
+              FlowButton(
+                label: 'auth.continue'.tr(),
+                onPressed: context.read<RegisterBloc>().showEmailForm,
+              ),
+              const SizedBox(height: ZSpace.sm),
+              Txt(
+                'auth.or'.tr(),
+                textAlign: TextAlign.center,
+                style: ZFont.semibold.copyWith(
+                  fontSize: 13,
+                  height: 18 / 13,
+                  color: ZColors.ink2,
+                ),
+              ),
+              const SizedBox(height: ZSpace.sm),
+              const SocialAuthButtons(mode: SocialAuthMode.signup, plain: true),
+            ],
+          ),
         ),
       ),
     );

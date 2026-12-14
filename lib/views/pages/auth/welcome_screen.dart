@@ -24,6 +24,7 @@ const _lines = [
   'auth.welcome_card_reach',
 ];
 
+const _recordPhoto = 'assets/photos/welcome-record.jpg';
 const _chartsPicture = 'assets/photos/welcome-charts.jpg';
 const _reportPhoto = 'assets/photos/report-waiting-room.jpg';
 
@@ -59,7 +60,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     // The pictures are ready before she swipes to them.
     if (!_warmed) {
       _warmed = true;
-      for (final picture in const [_chartsPicture, _reportPhoto]) {
+      for (final picture in const [
+        _recordPhoto,
+        _chartsPicture,
+        _reportPhoto,
+      ]) {
         unawaited(
           precacheImage(AssetImage(picture), context, onError: (_, _) {}),
         );
@@ -101,12 +106,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       scroll: false,
       footer: [
         FlowButton(
-          label: 'auth.get_started'.tr(),
+          label: 'auth.sign_up_free'.tr(),
           onPressed: () => context.pushNamed(RouteNames.register),
         ),
         const SizedBox(height: ZSpace.xxs),
         FlowButton(
-          label: 'auth.have_account'.tr(),
+          label: 'auth.log_in'.tr(),
           variant: ButtonVariant.text,
           onPressed: () => context.pushNamed(RouteNames.login),
         ),
@@ -247,7 +252,7 @@ class _CardFrame extends StatelessWidget {
           width: c.maxWidth,
           height: c.maxHeight,
           child: switch (index) {
-            0 => _RecordCard(height: c.maxHeight),
+            0 => const _RecordCard(),
             1 => const _ProveCard(),
             _ => const _ReachCard(),
           },
@@ -280,136 +285,95 @@ TextStyle get _panelTitle =>
 TextStyle get _panelSmall =>
     ZFont.medium.copyWith(fontSize: 11, height: 14 / 11, color: ZColors.ink2);
 
-/// Card 1, record: Wren, with a week of pain numbers as bars.
+/// Card 1, record: a photo of her at home with her phone, and a week of pain numbers as bars in the
+/// bottom-left corner (where MyFitnessPal's first card has its small chart).
 class _RecordCard extends StatelessWidget {
-  const _RecordCard({required this.height});
-
-  final double height;
+  const _RecordCard();
 
   // An example week, Monday to Sunday.
   static const _week = [4, 6, 3, 7, 8, 5, 6];
 
   @override
   Widget build(BuildContext context) {
-    final wren = (height * 0.46).clamp(72.0, 220.0);
     final days = 'auth.welcome_week_letters'.tr().split(' ');
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [ZColors.accentTint, ZColors.clayTint],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(_recordPhoto, fit: BoxFit.cover),
+        Positioned(
+          left: ZSpace.md,
+          bottom: ZSpace.md,
+          child: _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Txt(
+                      'auth.welcome_pain'.tr(),
+                      maxScale: 1.2,
+                      style: _panelTitle,
+                    ),
+                    const SizedBox(width: ZSpace.xs),
+                    Txt(
+                      'auth.welcome_last_7_days'.tr(),
+                      maxScale: 1.2,
+                      style: _panelSmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ZSpace.xs),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < _week.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 16,
+                            height: 6.0 + _week[i] * 5,
+                            decoration: BoxDecoration(
+                              color: painColor(_week[i]),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Txt(
+                            i < days.length ? days[i] : '',
+                            maxScale: 1.2,
+                            style: _panelSmall,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: height * 0.06,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Wren(mood: WrenMood.wave, size: wren, decorative: true),
-            ),
-          ),
-          Positioned(
-            left: ZSpace.md,
-            bottom: ZSpace.md,
-            child: _Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Txt(
-                        'auth.welcome_pain'.tr(),
-                        maxScale: 1.2,
-                        style: _panelTitle,
-                      ),
-                      const SizedBox(width: ZSpace.xs),
-                      Txt(
-                        'auth.welcome_last_7_days'.tr(),
-                        maxScale: 1.2,
-                        style: _panelSmall,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: ZSpace.xs),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var i = 0; i < _week.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 6),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 16,
-                              height: 6.0 + _week[i] * 5,
-                              decoration: BoxDecoration(
-                                color: painColor(_week[i]),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Txt(
-                              i < days.length ? days[i] : '',
-                              maxScale: 1.2,
-                              style: _panelSmall,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }
 
-/// Card 2, prove: the app's own Charts page inside a phone.
+/// Card 2, prove: a phone in her hand showing a Charts page with three months filled in (example numbers).
 class _ProveCard extends StatelessWidget {
   const _ProveCard();
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(gradient: ZGradients.accent),
-    child: Padding(
-      padding: const EdgeInsets.only(
-        left: ZSpace.xl,
-        right: ZSpace.xl,
-        top: ZSpace.xl,
-      ),
-      // The phone runs off the bottom of the card, so only its top shows.
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xFF16090D),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 7, right: 7, top: 7),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(27)),
-            child: Image.asset(
-              _chartsPicture,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => Image.asset(
+    _chartsPicture,
+    fit: BoxFit.cover,
+    width: double.infinity,
+    height: double.infinity,
   );
 }
 

@@ -99,7 +99,7 @@ void main() {
   });
 
   testWidgets(
-    'welcome warms the server once, shows three cards, Get started → sign-up',
+    'welcome warms the server once, shows three cards, Sign up for free → sign-up',
     (tester) async {
       await setUp(tester, (_) => const Reply(200, {}));
       final router = await pumpRouted(tester, Routes.welcome);
@@ -115,7 +115,7 @@ void main() {
       await tester.drag(find.byType(PageView), const Offset(-300, 0));
       await tester.pumpAndSettle();
       expect(find.text('And hand your doctor dated evidence'), findsOneWidget);
-      await tester.tap(find.text('Get started'));
+      await tester.tap(find.text('Sign up for free'));
       await tester.pumpAndSettle();
       expect(location(router), Routes.register);
       expect(
@@ -123,7 +123,7 @@ void main() {
         1,
         reason: 'the auth screens wake the server once, like the RN layout',
       );
-      expect(find.text('Create your account'), findsOneWidget);
+      expect(find.text('Sign Up'), findsOneWidget);
     },
   );
 
@@ -148,7 +148,7 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(location(router), Routes.register);
-      expect(find.text('Create your account'), findsOneWidget);
+      expect(find.text('Sign Up'), findsOneWidget);
     },
   );
 
@@ -229,7 +229,7 @@ void main() {
     testWidgets('validation copy on the email form', (tester) async {
       await setUp(tester, (_) => const Reply(200, {}));
       await pumpRouted(tester, Routes.register);
-      await tester.tap(find.text('Continue with email'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('Sign up'), findsOneWidget);
 
@@ -255,7 +255,7 @@ void main() {
             : const Reply(200, {}),
       );
       await pumpRouted(tester, Routes.register);
-      await tester.tap(find.text('Continue with email'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).at(0), 'sam@example.com');
       await tester.enterText(find.byType(TextField).at(1), 'password1');
@@ -277,7 +277,7 @@ void main() {
         return _server(_me, const {'id': 'u1'})(o);
       });
       final router = await pumpRouted(tester, Routes.register);
-      await tester.tap(find.text('Continue with email'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).at(0), 'sam@example.com');
       await tester.enterText(find.byType(TextField).at(1), 'password1');

@@ -72,6 +72,7 @@ class SocialAuthButtons extends StatelessWidget {
     this.mode = SocialAuthMode.signin,
     this.onEmail,
     this.emailLabel,
+    this.plain = false,
   });
 
   /// One title everywhere, as Apple asks ("pick one and use it consistently"); `mode` no longer changes it.
@@ -81,17 +82,26 @@ class SocialAuthButtons extends StatelessWidget {
   final VoidCallback? onEmail;
   final String? emailLabel;
 
+  /// The sign-up page's look (MyFitnessPal's): Google first, then Apple, both white with a hairline edge.
+  /// Apple allows its white-with-outline button on light backgrounds; the two stay the same size.
+  final bool plain;
+
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (_) => locator<SocialAuthBloc>(),
-    child: _SocialAuthView(onEmail: onEmail, emailLabel: emailLabel),
+    child: _SocialAuthView(
+      onEmail: onEmail,
+      emailLabel: emailLabel,
+      plain: plain,
+    ),
   );
 }
 
 class _SocialAuthView extends StatelessWidget {
-  const _SocialAuthView({this.onEmail, this.emailLabel});
+  const _SocialAuthView({this.onEmail, this.emailLabel, this.plain = false});
   final VoidCallback? onEmail;
   final String? emailLabel;
+  final bool plain;
 
   String _name(SocialProvider p) =>
       (p == SocialProvider.apple ? 'auth.apple' : 'auth.google').tr();
@@ -167,43 +177,47 @@ class _SocialAuthView extends StatelessWidget {
     final apple = 'auth.continue_apple'.tr();
     final google = 'auth.continue_google'.tr();
     final email = emailLabel ?? 'auth.continue_email'.tr();
-    final children = <Widget>[
-      if (showApple)
-        busy == SocialProvider.apple
-            ? _loading
-            : _button(
-                label: apple,
-                bg: const Color(0xFF000000),
-                fg: const Color(0xFFFFFFFF),
-                disabled: busy != null,
-                icon: SizedBox.square(
-                  dimension: 22,
-                  child: CustomPaint(
-                    painter: _PathPainter([
-                      _appleLogo,
-                    ], const Color(0xFFFFFFFF)),
-                  ),
-                ),
-                onPressed: () => _run(context, SocialProvider.apple),
+    const black = Color(0xFF000000);
+    const white = Color(0xFFFFFFFF);
+    const edge = Color(0xFFDADCE0);
+    final appleButton = busy == SocialProvider.apple
+        ? _loading
+        : _button(
+            label: apple,
+            bg: plain ? white : black,
+            fg: plain ? black : white,
+            border: plain ? edge : null,
+            disabled: busy != null,
+            icon: SizedBox.square(
+              dimension: 22,
+              child: CustomPaint(
+                painter: _PathPainter([_appleLogo], plain ? black : white),
               ),
-      busy == SocialProvider.google
-          ? _loading
-          // Google's button stays white in both appearances (its branding rules), with a hairline edge.
-          : _button(
-              label: google,
-              bg: const Color(0xFFFFFFFF),
-              fg: const Color(0xFF1F1F1F),
-              border: const Color(0xFFDADCE0),
-              disabled: busy != null,
-              icon: const GoogleGLogo(size: 22),
-              onPressed: () => _run(context, SocialProvider.google),
             ),
+            onPressed: () => _run(context, SocialProvider.apple),
+          );
+    final googleButton = busy == SocialProvider.google
+        ? _loading
+        // Google's button stays white in both appearances (its branding rules), with a hairline edge.
+        : _button(
+            label: google,
+            bg: white,
+            fg: const Color(0xFF1F1F1F),
+            border: edge,
+            disabled: busy != null,
+            icon: const GoogleGLogo(size: 22),
+            onPressed: () => _run(context, SocialProvider.google),
+          );
+    final children = <Widget>[
+      if (plain) googleButton,
+      if (showApple) appleButton,
+      if (!plain) googleButton,
       if (onEmail != null)
         _button(
           label: email,
           bg: ZColors.surface,
           fg: ZColors.ink,
-          border: const Color(0xFFDADCE0),
+          border: edge,
           icon: SizedBox.square(
             dimension: 22,
             child: CustomPaint(
