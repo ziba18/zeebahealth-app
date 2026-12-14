@@ -25,17 +25,17 @@ class FocusArea {
   const FocusArea(this.value, this.label, [this.topic = '']);
 }
 
-/// The goals, in the order shown. Each is something the app really does: nothing here promises a diagnosis,
+/// The goals, in the order shown. Each is a tangible outcome (owner, 14 Dec 2026: not "see charts" or "stop
+/// relying on memory") and something the app really does: nothing here promises a diagnosis,
 /// a prediction or an outcome at the doctor's.
 const focusAreas = <FocusArea>[
   FocusArea('serious', 'Be taken seriously by my doctor'),
   FocusArea('appointment', 'Get ready for an appointment'),
   FocusArea('pain', 'Keep a dated record of my pain', 'Pain'),
   FocusArea('bleeding', 'Track my periods and bleeding', 'Bleeding'),
-  FocusArea('charts', 'See my symptoms in charts'),
   FocusArea('treatments', 'Keep track of treatments I’ve tried'),
-  FocusArea('impact', 'Show how it affects my work and life'),
-  FocusArea('memory', 'Stop relying on my memory'),
+  FocusArea('impact', 'Show how my symptoms affect my work and life'),
+  FocusArea('visits', 'Keep a record of every appointment'),
 ];
 
 /// Today's four topic tiles: her chosen areas first, then the defaults, no repeats.

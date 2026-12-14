@@ -123,10 +123,10 @@ void main() {
       );
       // Tapped out of order: they are saved in the order of the list. A fourth is not taken.
       for (final goal in [
-        'Stop relying on my memory',
+        'Keep a record of every appointment',
         'Keep a dated record of my pain',
         'Be taken seriously by my doctor',
-        'See my symptoms in charts',
+        'Get ready for an appointment',
       ]) {
         await tester.ensureVisible(find.text(goal));
         await tester.pumpAndSettle();
@@ -142,11 +142,11 @@ void main() {
         'average_cycle_length': 28,
         'average_period_length': 5,
       });
-      expect(locator<FocusBloc>().areas, ['serious', 'pain', 'memory']);
+      expect(locator<FocusBloc>().areas, ['serious', 'pain', 'visits']);
       expect(jsonDecode(locator<DataManager>().pref(focusPrefKey)!), [
         'serious',
         'pain',
-        'memory',
+        'visits',
       ]);
       expect(location(router), Routes.onboardingEncourage);
     },
@@ -158,7 +158,7 @@ void main() {
       await setUp(tester);
       markGreeted();
       await tester.runAsync(() async {
-        locator<FocusBloc>().set(['pain', 'bleeding', 'memory']);
+        locator<FocusBloc>().set(['pain', 'bleeding', 'visits']);
         await Future<void>.delayed(const Duration(milliseconds: 20));
       });
       final router = await pumpRouted(tester, Routes.onboardingEncourage);

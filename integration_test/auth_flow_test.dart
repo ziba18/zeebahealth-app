@@ -75,7 +75,7 @@ void main() {
       // 2 of 5: what to track first.
       await expectPath(tester, router, Routes.onboardingBasics);
       await tapText(tester, 'Keep a dated record of my pain');
-      await tapText(tester, 'Stop relying on my memory');
+      await tapText(tester, 'Keep a record of every appointment');
       expect(
         find.text('Got it. You can change these later in Settings.'),
         findsOneWidget,

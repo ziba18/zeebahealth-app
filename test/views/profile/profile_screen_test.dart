@@ -309,7 +309,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Get ready for an appointment'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('See my symptoms in charts'));
+      await tester.tap(find.text('Keep track of treatments I’ve tried'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('focus-save')));
       // Saving writes to the phone's store: on the real clock (else tearDown hangs), then let the toast go.
@@ -318,7 +318,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle(const Duration(seconds: 5));
-      expect(locator<FocusBloc>().areas, ['appointment', 'charts']);
+      expect(locator<FocusBloc>().areas, ['appointment', 'treatments']);
       expect(
         find.text('Get ready for an appointment and 1 more'),
         findsOneWidget,
