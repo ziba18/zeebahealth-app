@@ -991,16 +991,8 @@ class PairedBarsTile extends StatelessWidget {
         if (r.now > 0 || (showBefore && r.before > 0)) r,
     ];
     if (shown.isEmpty) return const SizedBox.shrink();
-    String mark(DashRow r) {
-      final d = r.now - r.before;
-      return d == 0
-          ? 'dashboards.no_change'.tr()
-          : (d > 0 ? 'dashboards.up' : 'dashboards.down').tr(
-              namedArgs: {'n': '${d.abs()}'},
-            );
-    }
-
-    final marks = [for (final r in shown) showBefore ? mark(r) : ''];
+    // The words the painter writes when a row's two counts are the same.
+    final same = 'dashboards.no_change'.tr();
     final a11y = [
       for (final r in shown)
         showBefore
@@ -1027,7 +1019,7 @@ class PairedBarsTile extends StatelessWidget {
               height: shown.length * 46.0 + 22,
               width: double.infinity,
               child: CustomPaint(
-                painter: _PairedBarsPainter(shown, marks, showBefore),
+                painter: _PairedBarsPainter(shown, same, showBefore),
               ),
             ),
           ),
@@ -1054,9 +1046,11 @@ class PairedBarsTile extends StatelessWidget {
 }
 
 class _PairedBarsPainter extends CustomPainter {
-  _PairedBarsPainter(this.rows, this.marks, this.showBefore);
+  _PairedBarsPainter(this.rows, this.same, this.showBefore);
   final List<DashRow> rows;
-  final List<String> marks;
+
+  /// The words for "no change".
+  final String same;
   final bool showBefore;
 
   @override
@@ -1124,11 +1118,27 @@ class _PairedBarsPainter extends CustomPainter {
           base: ZFont.bold,
         );
         value.paint(canvas, Offset(x(r.now) + 6, upper - value.height / 2));
-        if (marks[i].isNotEmpty) {
-          final m = _paintText(marks[i], size: 10);
+        if (showBefore) {
+          // The change as a count, in ink: a small drawn triangle (up = more entries) and the number.
+          final diff = r.now - r.before;
+          final m = _paintText(diff == 0 ? same : '${diff.abs()}', size: 10);
+          final arrow = diff == 0 ? 0.0 : 9.0;
           final dx = x(r.now) + 6 + value.width + 6;
-          if (dx + m.width <= size.width) {
-            m.paint(canvas, Offset(dx, upper - m.height / 2));
+          if (dx + arrow + m.width <= size.width) {
+            if (diff != 0) {
+              final up = diff > 0;
+              final tip = upper + (up ? -3.2 : 3.2);
+              final base = upper + (up ? 2.8 : -2.8);
+              canvas.drawPath(
+                Path()
+                  ..moveTo(dx + 3, tip)
+                  ..lineTo(dx + 6.2, base)
+                  ..lineTo(dx - 0.2, base)
+                  ..close(),
+                Paint()..color = ZColors.ink2,
+              );
+            }
+            m.paint(canvas, Offset(dx + arrow, upper - m.height / 2));
           }
         }
       }

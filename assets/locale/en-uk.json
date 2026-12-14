@@ -1497,8 +1497,6 @@
     "last_12": "Last 12 weeks",
     "before_12": "12 weeks before",
     "impacts_title": "What pain stopped, by entries",
-    "up": "▲ {n}",
-    "down": "▼ {n}",
     "bars_a11y": "{label}: {now} in the last 12 weeks, {before} in the 12 weeks before",
     "bars_a11y_now": "{label}: {now} in the last 12 weeks",
     "treat_helped": "Helped: {answer}",
