@@ -299,17 +299,17 @@ void main() {
   });
 
   testWidgets(
-    'Settings → "What I keep a record of" changes her onboarding answer and saves it on the phone',
+    'Settings → "My goals" changes her onboarding answer and saves it on the phone',
     (tester) async {
       final server = FakeServer();
       await setUpProfileApp(tester, server, FakePlatform());
       await pumpRouted(tester, '/profile');
       expect(find.text('Not chosen yet'), findsOneWidget);
-      await tester.tap(find.text('What I keep a record of'));
+      await tester.tap(find.text('My goals'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mood or anxiety'));
+      await tester.tap(find.text('Get ready for an appointment'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Skin or hair'));
+      await tester.tap(find.text('See my symptoms in charts'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('focus-save')));
       // Saving writes to the phone's store: on the real clock (else tearDown hangs), then let the toast go.
@@ -318,8 +318,11 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle(const Duration(seconds: 5));
-      expect(locator<FocusBloc>().areas, ['mood', 'skin']);
-      expect(find.text('Mood or anxiety, Skin or hair'), findsOneWidget);
+      expect(locator<FocusBloc>().areas, ['appointment', 'charts']);
+      expect(
+        find.text('Get ready for an appointment and 1 more'),
+        findsOneWidget,
+      );
     },
   );
 }

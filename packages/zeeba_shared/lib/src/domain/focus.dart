@@ -1,35 +1,41 @@
-// Port of the pure part of rn_legacy/lib/focus.ts.
-// "What brings you here?" — the areas she chose in onboarding. Kept on the device (not health data
-// sent anywhere); used to put her topics first on Today. Changeable any time by re-running the step.
+// Her goals: the answer to onboarding's goals question ("Now for your goals", up to three). The page follows
+// MyFitnessPal's Goals page (owner, 14 Dec 2026): plain rows of things she can achieve with the app, no
+// pictures, "Select up to 3 that are important to you". Before that the page listed symptom areas
+// ("What would you like to keep a record of?"); the store, and the two values `pain` and `bleeding`, are the
+// same. Kept on the device (not health data sent anywhere). A goal that is about one thing she records puts
+// that topic first on Today; the others change only what the encouragement page says.
 //
 // Storage (app side): the chosen `value`s are a JSON string list under the pref key [focusPrefKey]
 // (DataManager.pref/setPref). Read once at start-up; write on every change; a read/parse failure means [].
+// A value this list no longer has (an older choice) is ignored wherever the list is read.
 import '../cache/storage_keys.dart';
 
 const focusPrefKey = PrefKeys.focus;
+
+/// MyFitnessPal's limit: "Select up to 3 that are important to you."
+const maxGoals = 3;
 
 class FocusArea {
   final String value;
   final String label;
 
-  /// The Today topic it opens (labels match QUICK_ROWS in TodayCards).
+  /// The Today topic it puts first (labels match the topic buttons in TodayCards), or '' for a goal that is not
+  /// about one topic.
   final String topic;
-
-  /// Line icon name shown on its onboarding card (the same ones Today uses for those topics).
-  final String icon;
-  const FocusArea(this.value, this.label, this.topic, this.icon);
+  const FocusArea(this.value, this.label, [this.topic = '']);
 }
 
-/// Each area maps to the Today topic it opens. `icon` is the line icon shown on its onboarding card.
+/// The goals, in the order shown. Each is something the app really does: nothing here promises a diagnosis,
+/// a prediction or an outcome at the doctor's.
 const focusAreas = <FocusArea>[
-  FocusArea('pain', 'Pain or cramps', 'Pain', 'zap'),
-  FocusArea('bleeding', 'Heavy or irregular periods', 'Bleeding', 'droplet'),
-  FocusArea('tired', 'Exhaustion or fatigue', 'Tired', 'moon'),
-  FocusArea('bowel', 'Bowel or bladder', 'Tummy, bowel or bladder', 'activity'),
-  FocusArea('mood', 'Mood or anxiety', 'Mood', 'heart'),
-  FocusArea('meno', 'Perimenopause or menopause', 'Something new', 'flower'),
-  FocusArea('skin', 'Skin or hair', 'Skin or hair', 'sparkles'),
-  FocusArea('other', 'Something else', 'Something new', 'plus'),
+  FocusArea('serious', 'Be taken seriously by my doctor'),
+  FocusArea('appointment', 'Get ready for an appointment'),
+  FocusArea('pain', 'Keep a dated record of my pain', 'Pain'),
+  FocusArea('bleeding', 'Track my periods and bleeding', 'Bleeding'),
+  FocusArea('charts', 'See my symptoms in charts'),
+  FocusArea('treatments', 'Keep track of treatments I’ve tried'),
+  FocusArea('impact', 'Show how it affects my work and life'),
+  FocusArea('memory', 'Stop relying on my memory'),
 ];
 
 /// Today's four topic tiles: her chosen areas first, then the defaults, no repeats.
@@ -38,7 +44,7 @@ List<String> topicsFor(List<String> areas, List<String> defaults) {
   for (final a in areas) {
     for (final f in focusAreas) {
       if (f.value == a) {
-        chosen.add(f.topic);
+        if (f.topic.isNotEmpty) chosen.add(f.topic);
         break;
       }
     }

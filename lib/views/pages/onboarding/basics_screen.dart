@@ -1,8 +1,9 @@
 // Port of rn_legacy/app/(auth)/onboarding/basics.tsx.
-// Question: "What would you like to keep a record of?" — the areas she wants on her record.
-// Replaces the old cycle/period-length questions (Zeeba Health is not a cycle predictor). Her answer
-// visibly changes the app: these topics come first on Today. The server's required profile fields
-// still get their usual defaults in the same PATCH, so nothing downstream changes.
+// Question: "Now for your goals." — what she wants to achieve with the app, up to three.
+// The page is MyFitnessPal's Goals page (owner, 14 Dec 2026): plain rows with a tick, no pictures, "Select up
+// to 3 that are important to you". With three chosen the other rows are dimmed until she takes one off.
+// The goals are in shared domain/focus.dart. The server's required profile fields still get their usual
+// defaults in the same PATCH, so nothing downstream changes.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,7 @@ class _BasicsView extends StatelessWidget {
     final loading = context.select((OnboardingBasicsBloc b) => b.loading);
     final error = context.select((OnboardingBasicsBloc b) => b.error);
     final answered = areas.isNotEmpty;
+    final full = areas.length >= maxGoals;
     return OnboardingScreen(
       question: QuestionKey.focus,
       ask: 'onboarding.focus_ask'.tr(),
@@ -83,8 +85,8 @@ class _BasicsView extends StatelessWidget {
                     dense: true,
                     role: ChoiceRole.checkbox,
                     label: focusAreas[i].label,
-                    icon: focusAreas[i].icon,
                     selected: areas.contains(focusAreas[i].value),
+                    disabled: full && !areas.contains(focusAreas[i].value),
                     onPressed: () => bloc.toggle(focusAreas[i].value),
                   ),
                 ),

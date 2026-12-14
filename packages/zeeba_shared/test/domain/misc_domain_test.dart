@@ -187,10 +187,11 @@ void main() {
   test('focus topics, chat payload, reminder times', () {
     expect(
       topicsFor(
-        ['mood', 'meno', 'other'],
+        // A goal about one topic puts it first; the others, and a value the list no longer has, add nothing.
+        ['serious', 'bleeding', 'mood'],
         ['Pain', 'Bleeding', 'Tired', 'Mood'],
       ),
-      ['Mood', 'Something new', 'Pain', 'Bleeding'],
+      ['Bleeding', 'Pain', 'Tired', 'Mood'],
     );
     expect(
       contentOf('  hi ', attachments: ['image', 'file']),

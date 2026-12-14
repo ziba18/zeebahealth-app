@@ -1,4 +1,4 @@
-// The short encouragement page after the first question ("What would you like to keep a record of?").
+// The short encouragement page after the goals question ("Now for your goals").
 // It says back what she chose and what that changes, then goes on to the next question. It asks nothing and
 // saves nothing. The pattern is MyFitnessPal's page after its goals question ("Great! You've just taken a big
 // step on your journey", one line about the goal she picked, "We're here to help", Next): owner's recording,
@@ -28,7 +28,7 @@ class OnboardingEncourageScreen extends StatelessWidget {
     final first = isHumanName(raw)
         ? raw!.trim().split(RegExp(r'\s+')).first
         : '';
-    // The line follows the first area she chose; with none chosen ("I'm not sure yet") it is the kind word.
+    // The line follows the first goal she chose; with none chosen ("I'm not sure yet") it is the kind word.
     final known = areas.where((a) => focusAreas.any((f) => f.value == a));
     final line = 'onboarding.encourage_${known.isEmpty ? 'none' : known.first}'
         .tr();

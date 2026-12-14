@@ -109,22 +109,37 @@ void main() {
       markGreeted();
       final router = await pumpRouted(tester, Routes.onboardingBasics);
       expect(find.text('1 of 4'), findsOneWidget);
-      expect(find.text('Tap all that fit.'), findsOneWidget);
-      await tester.tap(find.text('Pain or cramps'));
-      await tester.ensureVisible(find.text('Mood or anxiety'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Mood or anxiety'));
-      await tester.pumpAndSettle();
-      expect(find.text('Got it. These go first on Today.'), findsOneWidget);
+      expect(find.text('Now for your goals.'), findsOneWidget);
+      expect(
+        find.text('Select up to 3 that are important to you.'),
+        findsOneWidget,
+      );
+      // Tapped out of order: they are saved in the order of the list. A fourth is not taken.
+      for (final goal in [
+        'Stop relying on my memory',
+        'Keep a dated record of my pain',
+        'Be taken seriously by my doctor',
+        'See my symptoms in charts',
+      ]) {
+        await tester.ensureVisible(find.text(goal));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(goal));
+        await tester.pumpAndSettle();
+      }
+      expect(
+        find.text('Got it. You can change these later in Settings.'),
+        findsOneWidget,
+      );
       await tapAndWait(tester, find.text('Continue'));
       expect(log.where((r) => r.method == 'PATCH').single.body, {
         'average_cycle_length': 28,
         'average_period_length': 5,
       });
-      expect(locator<FocusBloc>().areas, ['pain', 'mood']);
+      expect(locator<FocusBloc>().areas, ['serious', 'pain', 'memory']);
       expect(jsonDecode(locator<DataManager>().pref(focusPrefKey)!), [
+        'serious',
         'pain',
-        'mood',
+        'memory',
       ]);
       expect(location(router), Routes.onboardingEncourage);
     },
@@ -136,7 +151,7 @@ void main() {
       await setUp(tester);
       markGreeted();
       await tester.runAsync(() async {
-        locator<FocusBloc>().set(['pain', 'mood']);
+        locator<FocusBloc>().set(['pain', 'bleeding', 'memory']);
         await Future<void>.delayed(const Duration(milliseconds: 20));
       });
       final router = await pumpRouted(tester, Routes.onboardingEncourage);
@@ -147,11 +162,29 @@ void main() {
       expect(find.textContaining('Pain belongs on the record'), findsOneWidget);
       expect(find.text('First on Today'), findsOneWidget);
       expect(find.text('Pain'), findsOneWidget);
-      expect(find.text('Mood'), findsOneWidget);
+      expect(find.text('Bleeding'), findsOneWidget);
       // Still the first question's place in the count: this page is not a question.
       expect(find.text('1 of 4'), findsOneWidget);
       await tapAndWait(tester, find.text('Continue'));
       expect(location(router), Routes.onboardingAbout);
+    },
+  );
+
+  testWidgets(
+    'encouragement for a goal that is not about one topic: its line, no "First on Today"',
+    (tester) async {
+      await setUp(tester);
+      markGreeted();
+      await tester.runAsync(() async {
+        locator<FocusBloc>().set(['appointment']);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await pumpRouted(tester, Routes.onboardingEncourage);
+      expect(
+        find.textContaining('a report you can hand over at your appointment'),
+        findsOneWidget,
+      );
+      expect(find.text('First on Today'), findsNothing);
     },
   );
 

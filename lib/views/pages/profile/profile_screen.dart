@@ -627,9 +627,9 @@ class _DeleteCard extends StatelessWidget {
   }
 }
 
-/// Settings → "What I keep a record of" (9 Dec 2026): the answer she gave in onboarding ("What would you like
-/// to keep a record of?"), changeable here without running onboarding again. Same store as onboarding
-/// (FocusBloc: kept on this phone, puts her topics first on Today). Her name and date of birth are under her
+/// Settings → "My goals" (9 Dec 2026; goals since 14 Dec): the answer she gave to onboarding's goals question,
+/// up to three, changeable here without running onboarding again. Same store as onboarding (FocusBloc: kept on
+/// this phone). Her name and date of birth are under her
 /// card at the top; "Do you have periods?" is Tools → Period tracker; the daily reminder is the next row.
 class _FocusRow extends StatelessWidget {
   const _FocusRow();
@@ -644,16 +644,13 @@ class _FocusRow extends StatelessWidget {
     return GroupRow(
       icon: 'heart',
       label: 'profile.focus'.tr(),
-      // At most three named, then a count: with every area chosen this row ran to five lines.
+      // A goal is a whole phrase: the first one, then a count of the others.
       detail: chosen.isEmpty
           ? 'profile.focus_none'.tr()
-          : chosen.length <= 3
-          ? chosen.join(', ')
+          : chosen.length == 1
+          ? chosen.first
           : 'profile.focus_more'.tr(
-              namedArgs: {
-                'first': chosen.take(3).join(', '),
-                'n': '${chosen.length - 3}',
-              },
+              namedArgs: {'first': chosen.first, 'n': '${chosen.length - 1}'},
             ),
       onPressed: () => _open(context),
     );
@@ -661,7 +658,11 @@ class _FocusRow extends StatelessWidget {
 
   void _open(BuildContext context) {
     final focus = context.read<FocusBloc>();
-    var picked = List<String>.of(focus.areas);
+    // Only goals the list still has (an older choice may hold values it no longer does).
+    var picked = [
+      for (final a in focusAreas)
+        if (focus.areas.contains(a.value)) a.value,
+    ];
     showZSheet(
       context,
       title: 'profile.focus'.tr(),
@@ -679,7 +680,10 @@ class _FocusRow extends StatelessWidget {
               ],
               values: picked,
               exclusive: const [],
-              onChanged: (v) => setState(() => picked = v),
+              // Up to three: a fourth tap changes nothing until one is taken off.
+              onChanged: (v) => setState(() {
+                if (v.length <= maxGoals) picked = v;
+              }),
             ),
             const SizedBox(height: ZSpace.xl),
             Button(

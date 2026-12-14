@@ -74,9 +74,12 @@ void main() {
 
       // 2 of 5: what to track first.
       await expectPath(tester, router, Routes.onboardingBasics);
-      await tapText(tester, 'Pain or cramps');
-      await tapText(tester, 'Mood or anxiety');
-      expect(find.text('Got it. These go first on Today.'), findsOneWidget);
+      await tapText(tester, 'Keep a dated record of my pain');
+      await tapText(tester, 'Stop relying on my memory');
+      expect(
+        find.text('Got it. You can change these later in Settings.'),
+        findsOneWidget,
+      );
       await tapText(tester, 'Continue');
       expect(server.profile['average_cycle_length'], 28);
 
@@ -123,7 +126,7 @@ void main() {
     final router = await launchApp(tester, server);
     await expectPath(tester, router, Routes.onboardingBasics);
     await tapText(tester, 'Let’s start');
-    await tapText(tester, 'Pain or cramps');
+    await tapText(tester, 'Keep a dated record of my pain');
     await tapText(tester, 'Continue');
     await expectPath(tester, router, Routes.onboardingLastPeriod);
     await tapText(tester, 'No');

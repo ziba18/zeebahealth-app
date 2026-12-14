@@ -1,7 +1,7 @@
-// Page bloc for "What would you like to keep a record of?" (rn_legacy/app/(auth)/onboarding/basics.tsx).
-// Replaces the old cycle/period-length questions (Zeeba Health is not a cycle predictor). Her answer visibly
-// changes the app: these topics come first on Today. The server's required profile fields still get their usual
-// defaults in the same PATCH, so nothing downstream changes.
+// Page bloc for the goals question ("Now for your goals", up to three; shared domain/focus.dart).
+// It took the place of the old cycle/period-length questions (Zeeba Health is not a cycle predictor). The
+// server's required profile fields still get their usual defaults in the same PATCH, so nothing downstream
+// changes.
 
 import 'package:zeeba_shared/zeeba_shared.dart';
 
@@ -16,8 +16,11 @@ class OnboardingBasicsBloc extends BaseBloc {
     : areas = List.of(_focus.areas);
   final FocusBloc _focus;
 
-  /// FocusArea values chosen on this screen.
+  /// Goal values chosen on this screen (at most [maxGoals]).
   List<String> areas;
+
+  /// Three are chosen: another can only be picked after one is taken off.
+  bool get full => areas.length >= maxGoals;
 
   /// Locale key, or ''.
   String error = '';
@@ -25,6 +28,7 @@ class OnboardingBasicsBloc extends BaseBloc {
   bool get answered => areas.isNotEmpty;
 
   void toggle(String value) {
+    if (!areas.contains(value) && full) return;
     areas = areas.contains(value)
         ? areas.where((v) => v != value).toList()
         : [...areas, value];
@@ -43,7 +47,13 @@ class OnboardingBasicsBloc extends BaseBloc {
           'average_period_length': _defaultPeriod,
         }),
       );
-      final chosen = skip ? <String>[] : List<String>.of(areas);
+      // Saved in the order of the list, not the order she tapped.
+      final chosen = skip
+          ? <String>[]
+          : [
+              for (final f in focusAreas)
+                if (areas.contains(f.value)) f.value,
+            ];
       // The choice is kept on this phone (rn_legacy/lib/focus.ts), through the app-wide FocusBloc.
       _focus.set(chosen);
       track(AnalyticsEvent.onboardingStepCompleted, {
