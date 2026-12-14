@@ -276,7 +276,17 @@ class DataManager {
       api.get(path, timeout: timeout);
   Future<dynamic> post(String path, [Object? body]) => api.post(path, body);
   Future<dynamic> put(String path, Object body) => api.put(path, body);
-  Future<dynamic> patch(String path, Object body) => api.patch(path, body);
+  Future<dynamic> patch(String path, Object body) async {
+    // Design preview: there is no server, so a change to her own profile simply succeeds and the set-up
+    // questions can be walked through. Nothing is kept.
+    if (SharedEnv.isPreview && path == '/me') {
+      return <String, dynamic>{
+        ...previewProfile.json,
+        if (body is Map) ...body.cast<String, dynamic>(),
+      };
+    }
+    return api.patch(path, body);
+  }
   Future<dynamic> delete(String path) => api.delete(path);
 
   static bool isOffline(Object e) => isOfflineError(e);
