@@ -25,7 +25,9 @@ class OnboardingEncourageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final areas = context.select((FocusBloc b) => b.areas);
     final raw = context.select((UserBloc b) => b.profile?.displayName);
-    final first = isHumanName(raw) ? raw!.trim().split(RegExp(r'\s+')).first : '';
+    final first = isHumanName(raw)
+        ? raw!.trim().split(RegExp(r'\s+')).first
+        : '';
     // The line follows the first area she chose; with none chosen ("I'm not sure yet") it is the kind word.
     final known = areas.where((a) => focusAreas.any((f) => f.value == a));
     final line = 'onboarding.encourage_${known.isEmpty ? 'none' : known.first}'

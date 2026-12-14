@@ -144,10 +144,7 @@ void main() {
         find.text('Great, Sam! That’s the first step done.'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('Pain belongs on the record'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Pain belongs on the record'), findsOneWidget);
       expect(find.text('First on Today'), findsOneWidget);
       expect(find.text('Pain'), findsOneWidget);
       expect(find.text('Mood'), findsOneWidget);
