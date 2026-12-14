@@ -89,6 +89,8 @@ class _TimelineViewState extends State<_TimelineView> {
     final feedEmpty = context.select((TimelineBloc b) => b.feed.isEmpty);
     // A quiet glyph, not a filled disc (V16). Hidden while the empty List shows its own "Go to Today" button, so
     // there is only one primary for one action.
+    final query = context.select((TimelineBloc b) => b.query);
+    final searching = query.trim().isNotEmpty && !feedEmpty;
     final emptyList =
         (mode == TimelineMode.list || mode == TimelineMode.patterns) &&
         feedEmpty &&
@@ -104,21 +106,39 @@ class _TimelineViewState extends State<_TimelineView> {
             onRetry: canRetry ? bloc.retry : null,
           ),
         ),
-      TourTargetBox(
-        target: TourTarget.evidenceViews,
-        child: SegmentedControl<TimelineMode>(
-          semanticsLabel: 'timeline.view_label'.tr(),
-          options: [
-            // One family of names, smallest span first (9 Dec 2026): Day · Month · All · Summary.
-            SegmentOption(TimelineMode.day, 'timeline.mode_day'.tr()),
-            SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
-            SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
-            SegmentOption(TimelineMode.patterns, 'timeline.mode_overview'.tr()),
-          ],
-          value: mode,
-          onChanged: bloc.setMode,
+      // Search sits at the top of Records in every view (15 Dec 2026: under "All" only, nobody found it, because
+      // Records opens on Day). A date or any words from a record; while there are words in it the results
+      // replace the view below, and clearing it brings the view back.
+      if (!waiting && !failed && !feedEmpty)
+        Padding(
+          key: const ValueKey('records-search'),
+          padding: const EdgeInsets.only(bottom: ZSpace.sm),
+          child: SearchField(
+            value: query,
+            onChanged: bloc.setQuery,
+            label: 'timeline.search_label'.tr(),
+            placeholder: 'timeline.search_placeholder'.tr(),
+          ),
         ),
-      ),
+      if (!searching)
+        TourTargetBox(
+          target: TourTarget.evidenceViews,
+          child: SegmentedControl<TimelineMode>(
+            semanticsLabel: 'timeline.view_label'.tr(),
+            options: [
+              // One family of names, smallest span first (9 Dec 2026): Day · Month · All · Summary.
+              SegmentOption(TimelineMode.day, 'timeline.mode_day'.tr()),
+              SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
+              SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
+              SegmentOption(
+                TimelineMode.patterns,
+                'timeline.mode_overview'.tr(),
+              ),
+            ],
+            value: mode,
+            onChanged: bloc.setMode,
+          ),
+        ),
     ];
     final slivers = <Widget>[];
     if (waiting) {
@@ -134,6 +154,8 @@ class _TimelineViewState extends State<_TimelineView> {
       slivers.add(
         const SliverFillRemaining(hasScrollBody: false, child: NothingYet()),
       );
+    } else if (searching) {
+      slivers.addAll(_listSlivers(context));
     } else if (mode == TimelineMode.day) {
       children.add(
         DiaryDay(onOpenItem: (item) => openTimelineItem(context, item)),
@@ -237,20 +259,9 @@ class _Filters extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Search first (14 Dec 2026): a date or any words from a record. It narrows the list under the
-        // filter chosen below, and stays put while the list changes.
-        Padding(
-          padding: const EdgeInsets.only(top: ZSpace.lg),
-          child: SearchField(
-            value: query,
-            onChanged: bloc.setQuery,
-            label: 'timeline.search_label'.tr(),
-            placeholder: 'timeline.search_placeholder'.tr(),
-          ),
-        ),
         // Filters lead so the chips never move when the strip comes and goes.
         Padding(
-          padding: const EdgeInsets.only(top: ZSpace.sm),
+          padding: const EdgeInsets.only(top: ZSpace.md),
           // One row that scrolls sideways: wrapped, the seven filters took three rows before any record showed.
           child: ChipGroup.single(
             scroll: true,

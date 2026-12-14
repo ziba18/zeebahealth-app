@@ -6,11 +6,13 @@
 // comparison between things, no verdict, no "normal", no prediction.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
+import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../components/capture/today_summary.dart' show StatCell;
 import '../../components/kit/kit.dart';
@@ -25,6 +27,10 @@ class ChartsScreen extends StatefulWidget {
 
 class _ChartsScreenState extends State<ChartsScreen> {
   PatternsRange _range = PatternsRange.w4;
+
+  /// She picked a range herself: the page no longer picks one for her.
+  bool _chosen = false;
+  String _last = '';
 
   // Built once per set of records, range and day.
   Object? _for;
@@ -46,10 +52,34 @@ class _ChartsScreenState extends State<ChartsScreen> {
       return;
     }
     _for = records;
-    _forRange = _range;
     _day = today;
     _m = buildPatterns(SummaryInput.fromBuckets(records), today, _range);
     _c = buildCharts(_m!, records.periodDay.map((r) => r.data));
+    // Charts opens on 4 weeks. When those hold nothing but the 12 weeks do, it opens on 12 weeks instead
+    // (15 Dec 2026: the page was blank for anyone whose last entry was over four weeks old). Only until she
+    // picks a range herself.
+    if (!_chosen &&
+        _range == PatternsRange.w4 &&
+        _m!.notes == 0 &&
+        _c!.bleedingDays == 0) {
+      final m12 = buildPatterns(
+        SummaryInput.fromBuckets(records),
+        today,
+        PatternsRange.w12,
+      );
+      final c12 = buildCharts(m12, records.periodDay.map((r) => r.data));
+      if (m12.notes > 0 || c12.bleedingDays > 0) {
+        _range = PatternsRange.w12;
+        _m = m12;
+        _c = c12;
+      }
+    }
+    _forRange = _range;
+    // The newest day with a note or bleeding on it, for the empty page ("Your last entry was …").
+    _last = [
+      ...records.symptom.map((r) => r.data.date),
+      ...records.periodDay.map((r) => r.data.date),
+    ].fold<String>('', (a, b) => b.compareTo(a) > 0 ? b : a);
     // The periods that fall in the chosen weeks (any day of the period inside them), oldest first. Before
     // 9 Dec 2026 this was always her last six, so both ranges drew the same two charts. A period's gap still
     // counts from the start before it, even when that start is outside the range.
@@ -118,7 +148,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
               for (final r in patternsRanges) SegmentOption(r.value, r.label),
             ],
             value: _range,
-            onChanged: (r) => setState(() => _range = r),
+            onChanged: (r) => setState(() {
+              _chosen = true;
+              _range = r;
+            }),
           ),
         ),
         if (empty && periods.isEmpty)
@@ -127,9 +160,18 @@ class _ChartsScreenState extends State<ChartsScreen> {
             // The tour points here on an account with nothing to draw yet.
             child: TourTargetBox(
               target: TourTarget.chartsFirst,
+              // Never a bare page: what is missing, and one button that fixes it.
               child: EmptyState(
-                message: 'timeline.charts_empty'.tr(),
-                icon: 'bar-chart',
+                illustration: const ClayIcon(ClayIconName.prove, size: 72),
+                message: _last.isEmpty
+                    ? 'timeline.charts_empty'.tr()
+                    : 'timeline.charts_empty_old'.tr(
+                        namedArgs: {'date': formatDay(_last)},
+                      ),
+                action: EmptyAction(
+                  'timeline.charts_empty_add'.tr(),
+                  () => context.pushNamed(RouteNames.today),
+                ),
               ),
             ),
           )

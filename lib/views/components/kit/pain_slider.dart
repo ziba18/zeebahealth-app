@@ -5,8 +5,11 @@
 //  - Snaps to whole numbers and always shows the number (phone sliders are valid but suffer finger slip and
 //    imprecision; a visible integer fixes both). Each step gives a selection haptic.
 //  - Nothing pre-selected: no thumb until she touches it, so a default position can't anchor her answer.
-//  - The track is the pain ramp, filled up to her number; the thumb carries the digit, so colour is never the
-//    only signal. Tap anywhere on the track, or drag.
+//  - Redesigned 15 Dec 2026 (developer): the track is eleven separate segments, one per whole number, each in
+//    its step of the pain ramp and filled up to her number, with the digits printed under them in both sizes, so
+//    it reads as eleven answers to tap and not as a line to aim at. The thumb carries the digit, so colour is
+//    never the only signal. Tap a segment or a digit, or drag.
+//  - With `readout`, her number sits in a disc of its ramp colour between the minus and plus buttons.
 //  - VoiceOver / TalkBack: an adjustable control (swipe up/down); web: arrow keys, Home/End, Delete.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
@@ -20,8 +23,8 @@ import 'kit_haptics.dart';
 import 'press_spring.dart';
 import 'txt.dart';
 
-// Two sizes. `large` is Today's check-in: a thumb you can't miss, the digits printed under the track so it is
-// plain where to tap, and (with `readout`) the number very big between a minus and a plus button, so the same
+// Two sizes. `large` is Today's check-in: a thumb you can't miss and (with `readout`) the number very big
+// between a minus and a plus button, so the same
 // answer can be given by dragging, by tapping the track, or by tapping a button (WCAG 2.5.7: never drag-only).
 enum PainSliderSize { regular, large }
 
@@ -31,9 +34,15 @@ class _Dims {
 }
 
 const _dims = {
-  PainSliderSize.regular: _Dims(34, 10, 52, 14, 0),
+  PainSliderSize.regular: _Dims(34, 12, 48, 14, 20),
   PainSliderSize.large: _Dims(46, 18, 58, 19, 20),
 };
+
+/// The gap between two segments of the track.
+const _gap = 3.0;
+
+/// The disc that holds her number in the readout.
+const _disc = 84.0;
 
 /// A 56 pt round minus / plus button beside the big number.
 class _StepButton extends StatelessWidget {
@@ -218,7 +227,7 @@ class _PainSliderState extends State<PainSlider>
               Expanded(
                 child: ExcludeSemantics(
                   child: SizedBox(
-                    height: 70,
+                    height: _disc,
                     child: Center(
                       child: v == null
                           ? FittedBox(
@@ -247,24 +256,40 @@ class _PainSliderState extends State<PainSlider>
                             )
                           : ScaleTransition(
                               scale: _pop,
-                              child: Txt.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(text: '$v'),
-                                    TextSpan(
-                                      text: '/10',
-                                      style: ZFont.rounded.copyWith(
-                                        fontSize: 22,
-                                        height: 28 / 22,
-                                        color: ZColors.ink2,
-                                      ),
-                                    ),
-                                  ],
+                              // Her number in a disc of its own ramp colour (the same colour as the thumb); the
+                              // colour eases from one step of the ramp to the next.
+                              child: AnimatedContainer(
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : ZMotion.fast,
+                                width: _disc,
+                                height: _disc,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: severityRamp[severityStep(v)],
                                 ),
-                                style: ZFont.roundedBold.copyWith(
-                                  fontSize: 64,
-                                  height: 70 / 64,
-                                  color: ZColors.ink,
+                                child: Txt.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(text: '$v'),
+                                      TextSpan(
+                                        text: '/10',
+                                        style: ZFont.rounded.copyWith(
+                                          fontSize: 15,
+                                          height: 20 / 15,
+                                          color: severityFg[severityStep(v)],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  maxScale: 1.2,
+                                  style: ZFont.roundedBold.copyWith(
+                                    fontSize: 40,
+                                    height: 46 / 40,
+                                    color: severityFg[severityStep(v)],
+                                  ),
                                 ),
                               ),
                             ),
@@ -334,16 +359,11 @@ class _PainSliderState extends State<PainSlider>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Flexible(
-                  child: Txt(
-                    d.digits > 0 ? minLabel : '0 · $minLabel',
-                    variant: TxtVariant.caption,
-                  ),
-                ),
+                Flexible(child: Txt(minLabel, variant: TxtVariant.caption)),
                 const SizedBox(width: ZSpace.xs),
                 Flexible(
                   child: Txt(
-                    d.digits > 0 ? maxLabel : '$maxLabel · 10',
+                    maxLabel,
                     variant: TxtVariant.caption,
                     textAlign: TextAlign.end,
                   ),
@@ -395,8 +415,7 @@ class _PainSliderState extends State<PainSlider>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Track (the ramp, faint in full; vivid up to her number) and the step ticks, so it reads as 11 whole
-        // numbers rather than a continuous line.
+        // Eleven segments, faint in their ramp colour; vivid up to her number.
         Positioned.fill(
           child: RepaintBoundary(
             child: CustomPaint(
@@ -404,25 +423,24 @@ class _PainSliderState extends State<PainSlider>
             ),
           ),
         ),
-        // Large: the digits under the track, the chosen one in ink. Tapping a digit works: it is part of the
+        // The digits under the segments, the chosen one in ink. Tapping a digit works: it is part of the
         // track's hit area.
-        if (d.digits > 0)
-          for (var n = 0; n <= 10; n++)
-            Positioned(
-              top: d.hit - 6,
-              left: xOf(n) - 14,
-              width: 28,
-              child: Center(
-                child: Txt(
-                  '$n',
-                  style: (v == n ? ZFont.roundedBold : ZFont.rounded).copyWith(
-                    fontSize: 13,
-                    height: 16 / 13,
-                    color: v == n ? ZColors.ink : ZColors.ink2,
-                  ),
+        for (var n = 0; n <= 10; n++)
+          Positioned(
+            top: d.hit - 6,
+            left: xOf(n) - 14,
+            width: 28,
+            child: Center(
+              child: Txt(
+                '$n',
+                style: (v == n ? ZFont.roundedBold : ZFont.rounded).copyWith(
+                  fontSize: 13,
+                  height: 16 / 13,
+                  color: v == n ? ZColors.ink : ZColors.ink2,
                 ),
               ),
             ),
+          ),
         if (v != null)
           Positioned(
             top: (d.hit - d.thumb) / 2,
@@ -482,36 +500,22 @@ class _TrackPainter extends CustomPainter {
     final d = dims;
     final usable = (width - d.thumb) < 1 ? 1.0 : width - d.thumb;
     double xOf(int n) => d.thumb / 2 + (n / 10) * usable;
-    final left = d.thumb / 2 - d.track / 2;
+    final pitch = usable / 10;
+    final w = (pitch - _gap).clamp(2.0, double.infinity);
     final top = (d.hit - d.track) / 2;
-    final trackRect = Rect.fromLTWH(left, top, width - 2 * left, d.track);
     final r = Radius.circular(d.track / 2);
-    final rr = RRect.fromRectAndRadius(trackRect, r);
-    canvas.drawRRect(rr, Paint()..color = ZColors.chartTrack);
-    final shader = const LinearGradient(colors: severityRamp)
-        .createShader(trackRect);
-    canvas.drawRRect(
-      rr,
-      Paint()
-        ..shader = shader
-        ..color = const Color(0x47000000),
-    ); // 0.28 opacity
     final v = value;
-    if (v != null) {
-      final w = xOf(v) - d.thumb / 2 + d.track / 2;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(left, top, w, d.track), r),
-        Paint()..shader = shader,
-      );
-    }
     for (var n = 0; n <= 10; n++) {
+      final rr = RRect.fromRectAndRadius(
+        Rect.fromLTWH(xOf(n) - w / 2, top, w, d.track),
+        r,
+      );
+      final colour = severityRamp[severityStep(n)];
       final on = v != null && n <= v;
+      canvas.drawRRect(rr, Paint()..color = ZColors.chartTrack);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(xOf(n) - 1, (d.hit - 4) / 2, 2, 4),
-          const Radius.circular(1),
-        ),
-        Paint()..color = on ? const Color(0x8CFFFFFF) : ZColors.borderStrong,
+        rr,
+        Paint()..color = on ? colour : colour.withValues(alpha: 0.28),
       );
     }
   }

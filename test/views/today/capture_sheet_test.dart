@@ -92,13 +92,17 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('1 of up to 2'), findsOneWidget);
-      expect(
-        find.text(
-          'Why I’m asking: doctors usually ask this, so it helps to have it ready.',
-        ),
-        findsOneWidget,
-      );
+      // A simple step: the question, its answers, Skip and "Something else" (which holds the rest).
+      expect(find.bySemanticsLabel('Step 1 of 2'), findsOneWidget);
+      expect(find.textContaining('Why I’m asking'), findsNothing);
+      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Not sure'), findsNothing);
+      await tester.tap(find.text('Something else'));
+      await tester.pumpAndSettle();
+      expect(find.text('Not sure'), findsOneWidget);
+      expect(find.text('It varies'), findsOneWidget);
+      await tester.tap(find.text('Something else'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('All the time'));
       await tester.pump(
         const Duration(milliseconds: 500),

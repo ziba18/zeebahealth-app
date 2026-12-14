@@ -213,8 +213,8 @@ class _TodayViewState extends State<_TodayView> {
         ),
         if (loading && loadedFor == null)
           Padding(
-            padding: const EdgeInsets.only(top: ZSpace.xl),
-            child: SkeletonCards(count: 2, label: 'today.loading_notes'.tr()),
+            padding: const EdgeInsets.only(top: ZSpace.lg),
+            child: SkeletonCards.circles(label: 'today.loading_notes'.tr()),
           )
         else if (loadedFor != null) ...[
           const Padding(

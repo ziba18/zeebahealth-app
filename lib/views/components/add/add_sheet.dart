@@ -45,7 +45,6 @@ Future<void> showAddSheet(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Section('add.feel'.tr()),
           _Tiles([
             _Tile(
               'zap',
@@ -71,9 +70,7 @@ Future<void> showAddSheet(
               () => then(onBleeding),
               clay: true,
             ),
-          ]),
-          _Section('add.care'.tr()),
-          _Tiles([
+
             _Tile(
               'pill',
               'add.medicine',
@@ -89,9 +86,7 @@ Future<void> showAddSheet(
               'add.history',
               () => then(() => record(RecordKind.history)),
             ),
-          ]),
-          _Section('add.remind'.tr()),
-          _Tiles([
+
             _Tile(
               'bell',
               'add.remind_medicine',
@@ -112,89 +107,84 @@ Future<void> showAddSheet(
   ).then((_) => chosen?.call());
 }
 
-class _Section extends StatelessWidget {
-  const _Section(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: ZSpace.md, bottom: ZSpace.xs),
-    child: Txt(text, variant: TxtVariant.groupLabel),
-  );
-}
-
 class _Tile {
   const _Tile(this.icon, this.key, this.onPressed, {this.clay = false});
   final String icon;
 
-  /// add.json key: the title; `<key>_hint` is the line under it.
+  /// add.json key: `<key>_short` is the caption under the circle; the key itself and `<key>_hint` are what a
+  /// screen reader says.
   final String key;
   final VoidCallback onPressed;
   final bool clay;
 }
 
-/// Full-width rows: an icon tile, what it is, one line on what happens. Rows (not a grid) so the words never
-/// truncate on a narrow phone or with large text.
+/// Everything she can add, three to a row: a circle with an icon and a short caption under it (15 Dec 2026,
+/// developer: "forms should be simplified"). It was eight full-width rows under three headings, each with a
+/// second line, and did not fit one screen. The longer wording is still what a screen reader reads.
 class _Tiles extends StatelessWidget {
   const _Tiles(this.tiles);
   final List<_Tile> tiles;
 
   @override
-  Widget build(BuildContext context) => Column(
-    spacing: ZSpace.xs,
-    children: [
-      for (final t in tiles)
-        PressScale(
-          key: ValueKey(t.key),
-          onPressed: t.onPressed,
-          haptic: PressHaptic.selection,
-          semanticsLabel: '${t.key.tr()}. ${'${t.key}_hint'.tr()}',
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 64),
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZSpace.sm,
-              vertical: ZSpace.xs,
-            ),
-            decoration: BoxDecoration(
-              color: ZColors.surface,
-              borderRadius: BorderRadius.circular(ZRadii.tile),
-              border: Border.all(color: ZColors.cardBorder),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: t.clay ? ZColors.clayTint : ZColors.accentTint,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  alignment: Alignment.center,
-                  child: ZIcon(
-                    t.icon,
-                    size: 22,
-                    color: t.clay ? ZColors.clay : ZColors.accent,
-                  ),
-                ),
-                const SizedBox(width: ZSpace.sm),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: ZSpace.sm),
+    child: Column(
+      spacing: ZSpace.md,
+      children: [
+        for (var r = 0; r < tiles.length; r += 3)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = r; i < r + 3; i++)
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Txt(
-                        t.key.tr(),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      Txt('${t.key}_hint'.tr(), variant: TxtVariant.secondary),
-                    ],
-                  ),
+                  child: i < tiles.length
+                      ? _circle(tiles[i])
+                      : const SizedBox.shrink(),
                 ),
-                ZIcon('chevron-right', size: 18, color: ZColors.ink3),
-              ],
+            ],
+          ),
+      ],
+    ),
+  );
+
+  Widget _circle(_Tile t) => PressScale(
+    key: ValueKey(t.key),
+    onPressed: t.onPressed,
+    haptic: PressHaptic.selection,
+    semanticsLabel: '${t.key.tr()}. ${'${t.key}_hint'.tr()}',
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ZSpace.xxs),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: t.clay ? ZColors.clayTint : ZColors.accentTint,
+              shape: BoxShape.circle,
+            ),
+            child: ZIcon(
+              t.icon,
+              size: 28,
+              color: t.clay ? ZColors.clay : ZColors.accent,
             ),
           ),
-        ),
-    ],
+          const SizedBox(height: ZSpace.xs),
+          Txt(
+            '${t.key}_short'.tr(),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            maxScale: 1.4,
+            style: ZFont.semibold.copyWith(
+              fontSize: 14,
+              height: 18 / 14,
+              color: ZColors.ink,
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }

@@ -23,7 +23,7 @@ Future<GoRouter> _today(WidgetTester tester, FakeServer server) async {
 
 Future<void> _openAdd(WidgetTester tester) async {
   await tapOn(tester, find.bySemanticsLabel('Add something'));
-  expect(find.text('How you feel'), findsOneWidget);
+  expect(find.text('Speak'), findsOneWidget);
 }
 
 void main() {
@@ -35,15 +35,15 @@ void main() {
     await _today(tester, FakeServer.onboarded());
     await _openAdd(tester);
     for (final t in [
-      'Pain or a symptom',
-      'Say it out loud',
-      'A medicine or treatment',
-      'Health history',
-      'A medicine time',
+      'Note',
+      'Speak',
+      'Medicine',
+      'History',
+      'Medicine reminder',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
-    await tapText(tester, 'Pain or a symptom');
+    await tapText(tester, 'Note');
     await settle(tester);
     expect(locator<CaptureBloc>().open, isTrue);
     expectNoErrors(tester);
@@ -52,8 +52,8 @@ void main() {
   flow('Add → a medicine opens the new-treatment form', (tester) async {
     final router = await _today(tester, FakeServer.onboarded());
     await _openAdd(tester);
-    await tester.ensureVisible(find.text('A medicine or treatment'));
-    await tapText(tester, 'A medicine or treatment');
+    await tester.ensureVisible(find.text('Medicine'));
+    await tapText(tester, 'Medicine');
     await expectPath(
       tester,
       router,
@@ -71,8 +71,8 @@ void main() {
       final before = server.log.length;
 
       await _openAdd(tester);
-      await tester.ensureVisible(find.text('A medicine time'));
-      await tapText(tester, 'A medicine time');
+      await tester.ensureVisible(find.text('Medicine reminder'));
+      await tapText(tester, 'Medicine reminder');
       await settle(tester);
       expect(find.text('Add a medicine reminder'), findsOneWidget);
       await tapText(tester, 'Evening · 20:00');
@@ -87,8 +87,9 @@ void main() {
         contains('"20:00"'),
       );
       // Today now carries the next one; tapping it opens the list.
-      expect(find.textContaining('at 20:00 · Medicine'), findsOneWidget);
-      await tapOn(tester, find.textContaining('at 20:00 · Medicine'));
+      // (In the "At a glance" card: the reminder's name in a circle's caption, its time under it.)
+      expect(find.textContaining('at 20:00'), findsOneWidget);
+      await tapOn(tester, find.textContaining('at 20:00'));
       await expectPath(tester, router, Routes.reminders);
       expect(find.text('Every day at 20:00'), findsOneWidget);
       expect(find.text('Medicines'), findsOneWidget);

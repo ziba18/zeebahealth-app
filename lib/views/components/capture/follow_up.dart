@@ -1,6 +1,8 @@
-// One gap follow-up in the capture sheet: plain question, "Why I'm asking" right under it, the answer chips,
-// ghost escapes (Not sure / It varies / Skip — saved as values, Skip saves nothing), and a "Type or say something
-// else" field with its own mic. Continue is in the sheet's pinned footer (capture_sheet.dart), not here: on a
+// One gap follow-up in the capture sheet. Simplified 15 Dec 2026 (developer: "forms should be simplified"): the
+// step is the question, its answers, and two quiet chips: "Skip" and "Something else". The rest is behind
+// "Something else": Not sure / It varies (saved as values; Skip saves nothing) and a field with its own mic for
+// her own words. Before that every question also carried a "Why I'm asking" line, three ghost chips and an
+// always-open extra field. Continue is in the sheet's pinned footer (capture_sheet.dart), not here: on a
 // phone it used to sit below the fold, with only "Save now" in view. Port of rn_legacy/components/zeeba/capture/FollowUp.tsx (its `applyOther` lives in
 // blocs/capture_sheet_bloc.dart). Reads and changes the session's CaptureSheetBloc.
 import 'dart:async';
@@ -17,8 +19,6 @@ import 'capture_text_box.dart';
 import 'mic_button.dart';
 import 'strength_editor.dart';
 import 'zone_editor.dart';
-
-String get whyAsking => 'capture.why_asking'.tr();
 
 String questionTitle(Question q, bool past) => switch (q) {
   Question.strength =>
@@ -53,6 +53,9 @@ class _FollowUpState extends State<FollowUp> {
   Timer? _advance;
   bool _pickedWhen = false;
 
+  /// "Something else" is open: Not sure, It varies and the field for her own words.
+  bool _more = false;
+
   @override
   void dispose() {
     _advance?.cancel();
@@ -79,6 +82,13 @@ class _FollowUpState extends State<FollowUp> {
     final recordingOther = context.select(
       (CaptureSheetBloc b) => b.recordingOther,
     );
+
+    // Open by itself once it holds an answer (an escape she chose, or words she typed or is saying).
+    final more =
+        _more ||
+        other.trim().isNotEmpty ||
+        recordingOther ||
+        _escapes.any((a) => a != 'Skip' && _escapeSelected(draft, a));
 
     late final Widget body;
     switch (q) {
@@ -140,8 +150,6 @@ class _FollowUpState extends State<FollowUp> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Txt(questionTitle(q, past), variant: TxtVariant.title, header: true),
-        const SizedBox(height: ZSpace.xs),
-        Txt(whyAsking, variant: TxtVariant.caption),
         const SizedBox(height: ZSpace.lg),
         body,
         const SizedBox(height: ZSpace.md),
@@ -149,53 +157,63 @@ class _FollowUpState extends State<FollowUp> {
           spacing: ZSpace.xs,
           runSpacing: ZSpace.xs,
           children: [
-            for (final a in _escapes)
-              ZChip(
-                label: a,
-                ghost: true,
-                selected: a != 'Skip' && _escapeSelected(draft, a),
-                onPressed: () => bloc.chooseEscape(q, a),
-              ),
-          ],
-        ),
-        const SizedBox(height: ZSpace.xl),
-        ExcludeSemantics(
-          child: FieldLabel(
-            label: 'capture.other_label'.tr(),
-            margin: EdgeInsets.zero,
-          ),
-        ),
-        const SizedBox(height: ZSpace.sm),
-        Row(
-          children: [
-            Expanded(
-              child: CaptureTextBox(
-                value: other,
-                onChanged: bloc.setOther,
-                enabled: !recordingOther,
-                minHeight: 52,
-                maxHeight: 52,
-                semanticsLabel: 'capture.other_label'.tr(),
-                onSubmitted: () {
-                  if (bloc.other.trim().isNotEmpty) bloc.submitOther(q);
-                },
-              ),
+            ZChip(
+              label: 'Skip',
+              ghost: true,
+              onPressed: () => bloc.chooseEscape(q, 'Skip'),
             ),
-            if (voiceSupported) ...[
-              const SizedBox(width: ZSpace.xs),
-              MicButton(
-                size: 52,
-                recording: recordingOther,
-                onPressed: () => bloc.toggleMic(DictationTarget.other),
-                semanticsLabel:
-                    (recordingOther
-                            ? 'capture.stop_recording'
-                            : 'capture.say_else')
-                        .tr(),
-              ),
-            ],
+            ZChip(
+              label: 'capture.something_else'.tr(),
+              ghost: true,
+              selected: more,
+              onPressed: () => setState(() => _more = !more),
+            ),
+            if (more)
+              for (final a in _escapes)
+                if (a != 'Skip')
+                  ZChip(
+                    label: a,
+                    ghost: true,
+                    selected: _escapeSelected(draft, a),
+                    onPressed: () => bloc.chooseEscape(q, a),
+                  ),
           ],
         ),
+        if (more) ...[
+          const SizedBox(height: ZSpace.md),
+          Row(
+            children: [
+              Expanded(
+                child: CaptureTextBox(
+                  value: other,
+                  onChanged: bloc.setOther,
+                  enabled: !recordingOther,
+                  minHeight: 52,
+                  maxHeight: 52,
+                  placeholder: 'capture.other_label'.tr(),
+                  placeholderColor: ZColors.ink3,
+                  semanticsLabel: 'capture.other_label'.tr(),
+                  onSubmitted: () {
+                    if (bloc.other.trim().isNotEmpty) bloc.submitOther(q);
+                  },
+                ),
+              ),
+              if (voiceSupported) ...[
+                const SizedBox(width: ZSpace.xs),
+                MicButton(
+                  size: 52,
+                  recording: recordingOther,
+                  onPressed: () => bloc.toggleMic(DictationTarget.other),
+                  semanticsLabel:
+                      (recordingOther
+                              ? 'capture.stop_recording'
+                              : 'capture.say_else')
+                          .tr(),
+                ),
+              ],
+            ],
+          ),
+        ],
       ],
     );
   }

@@ -136,9 +136,15 @@ void main() {
       expect(find.text('How’s your pain right now?'), findsOneWidget);
       expect(find.text('Start here. One tap is a full entry.'), findsOneWidget);
       expect(find.text('Choose a number first'), findsOneWidget);
-      expect(find.text('Your record starts with one entry'), findsOneWidget);
-      expect(find.text('Everything you record goes into it'), findsOneWidget);
-      expect(find.text('None added yet'), findsOneWidget);
+      // Three circles side by side, each with a short caption (the full sentence is the spoken label).
+      expect(find.text('Your record'), findsOneWidget);
+      expect(find.text('My report'), findsOneWidget);
+      expect(find.text('Appointment'), findsOneWidget);
+      expect(find.text('Nothing yet'), findsNWidgets(2));
+      expect(
+        find.bySemanticsLabel(RegExp('Your record starts with one entry')),
+        findsOneWidget,
+      );
       expect(find.text('Add'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

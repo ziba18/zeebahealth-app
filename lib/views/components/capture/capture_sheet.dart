@@ -328,18 +328,16 @@ class _Progress extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(
-            child: Txt('capture.more_detail'.tr(), variant: TxtVariant.caption),
-          ),
+          // How far along, as a bar (15 Dec 2026: it was "A little more detail" and "1 of up to 2" in words).
           if (n > 1)
-            Semantics(
-              label: 'capture.q_of_label'.tr(namedArgs: {'i': '$i', 'n': '$n'}),
-              excludeSemantics: true,
-              child: Txt(
-                'capture.q_of'.tr(namedArgs: {'i': '$i', 'n': '$n'}),
-                variant: TxtVariant.caption,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: ZSpace.xs),
+                child: ProgressSteps(total: n, current: i),
               ),
-            ),
+            )
+          else
+            const Spacer(),
         ],
       ),
     );

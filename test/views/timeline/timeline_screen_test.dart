@@ -243,6 +243,28 @@ void main() {
         await tester.tap(find.text('Back to today'));
         await tester.pumpAndSettle();
         expect(find.text('Today'), findsOneWidget);
+
+        // The row of days: tapping a day opens it.
+        final yesterday = formatDay(addDays(todayKey(), -1));
+        await tester.tap(find.bySemanticsLabel(RegExp('^$yesterday')));
+        await tester.pumpAndSettle();
+        expect(find.text('Yesterday'), findsOneWidget);
+        expect(find.textContaining('A dull ache.'), findsOneWidget);
+
+        // Search is at the top of Records in every view: words in it show the matching records, whatever the
+        // view; clearing it brings the view back.
+        await tester.enterText(find.byType(EditableText), 'sharp');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Sharp pain on the left.'), findsOneWidget);
+        expect(find.textContaining('A dull ache.'), findsNothing);
+        expect(find.text('Pain and symptoms'), findsNothing);
+        await tester.enterText(find.byType(EditableText), 'zzzz');
+        await tester.pumpAndSettle();
+        expect(find.text('Nothing matches “zzzz”.'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Clear search'));
+        await tester.pumpAndSettle();
+        expect(find.text('Pain and symptoms'), findsOneWidget);
+        locator<TimelineSession>().query = '';
       },
     );
   });

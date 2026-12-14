@@ -126,12 +126,7 @@ void main() {
 
       // Only what's missing is asked: where (body map), when, and what it stopped.
       expect(find.text('Where do you feel it?'), findsOneWidget);
-      expect(
-        find.text(
-          'Why I’m asking: doctors usually ask this, so it helps to have it ready.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Something else'), findsOneWidget);
       await _tapBodyPart(tester, 'Lower tummy', 'front');
       await _tapBodyPart(tester, 'Lower back', 'back');
       expect(find.textContaining('Lower tummy'), findsWidgets);

@@ -61,6 +61,14 @@ class DiaryDay extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // The days in a row that slides sideways (15 Dec 2026): tap a day to open it. The arrows under it
+          // still step a day at a time.
+          DayStrip(
+            day: day,
+            marks: context.select((TimelineBloc b) => b.marks),
+            onPick: bloc.setDiaryDay,
+          ),
+          const SizedBox(height: ZSpace.sm),
           Row(
             children: [
               _Arrow(
@@ -310,6 +318,149 @@ class _Section extends StatelessWidget {
                   ),
                 ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The days as a row that slides sideways, newest at the right-hand end (today), going back sixty days or as
+/// far as the day on show. The chosen day is filled; a day with anything on her record has a dot under it.
+/// Nothing after today, and no mark for a day without entries: it shows what is there, not what is missing.
+class DayStrip extends StatefulWidget {
+  const DayStrip({
+    super.key,
+    required this.day,
+    required this.marks,
+    required this.onPick,
+  });
+  final String day;
+  final Map<String, DayMark> marks;
+  final ValueChanged<String> onPick;
+
+  @override
+  State<DayStrip> createState() => _DayStripState();
+}
+
+class _DayStripState extends State<DayStrip> {
+  static const _w = 52.0;
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _show(jump: true));
+  }
+
+  @override
+  void didUpdateWidget(DayStrip old) {
+    super.didUpdateWidget(old);
+    if (old.day != widget.day) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _show());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  // Bring the chosen day into the middle of the row (the list is reversed: offset 0 is today).
+  void _show({bool jump = false}) {
+    if (!mounted || !_scroll.hasClients) return;
+    final i = diffDays(widget.day, todayKey());
+    final p = _scroll.position;
+    // Not laid out yet (Records is under another screen, so it is kept but not drawn): nothing to scroll.
+    if (!p.hasViewportDimension || !p.hasContentDimensions) return;
+    final to = (i * _w - (p.viewportDimension - _w) / 2).clamp(
+      0.0,
+      p.maxScrollExtent,
+    );
+    if (jump || MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(to);
+    } else {
+      _scroll.animateTo(to, duration: ZMotion.base, curve: Curves.easeOutCubic);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final today = todayKey();
+    final back = diffDays(widget.day, today);
+    final count = back + 8 > 60 ? back + 8 : 60;
+    return Semantics(
+      container: true,
+      label: 'timeline.day_strip'.tr(),
+      child: SizedBox(
+        height: 76,
+        child: ListView.builder(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          reverse: true,
+          itemExtent: _w,
+          itemCount: count,
+          itemBuilder: (context, i) {
+            final key = addDays(today, -i);
+            final selected = key == widget.day;
+            final has = widget.marks[key]?.hasEntries ?? false;
+            final label = formatDay(key);
+            return PressScale(
+              onPressed: () => widget.onPick(key),
+              haptic: PressHaptic.selection,
+              semanticsLabel:
+                  '${key == today ? '${'timeline.diary_today'.tr()}, ' : ''}$label'
+                  '${has ? ', ${'timeline.day_strip_has'.tr()}' : ''}',
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Txt(
+                    label.split(' ').first,
+                    variant: TxtVariant.caption,
+                    color: selected ? ZColors.accent : ZColors.ink2,
+                    maxScale: 1.2,
+                  ),
+                  const SizedBox(height: 4),
+                  AnimatedContainer(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : ZMotion.fast,
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected ? ZColors.accent : ZColors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: selected
+                            ? ZColors.accent
+                            : key == today
+                            ? ZColors.borderStrong
+                            : ZColors.hairline,
+                      ),
+                    ),
+                    child: Txt(
+                      '${parseKey(key).d}',
+                      maxScale: 1.2,
+                      style: ZFont.rounded.copyWith(
+                        fontSize: 16,
+                        color: selected ? ZColors.onAccent : ZColors.ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: has ? ZColors.accent : null,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

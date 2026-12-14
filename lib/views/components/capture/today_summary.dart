@@ -1,7 +1,8 @@
 // The lower half of Today. 14 Dec 2026 (owner's Miro note: "summarise the Today page"): ONE card, "At a
 // glance", in place of the row of shortcut pills, the three-number "Your record" card and the two "For your
-// doctor" rows. Each line is one of the clay icons the owner approved, what it is, one line about it, and a
-// chevron (or a small "Add" pill when there is nothing to open yet):
+// doctor" rows. 15 Dec 2026 (developer): the lines stand side by side as circles with a caption under each,
+// one of the clay icons the owner approved in every circle. The full sentence is still read out by a screen
+// reader; the caption is the short form of it:
 //   Your record     how many days it holds and the strongest pain number of the last four weeks → Records
 //   My report       how many notes are ready → For my doctor
 //   Appointment     her next one, or the way to add one
@@ -147,24 +148,34 @@ class TodayGlance extends StatefulWidget {
 class _TodayGlanceState extends State<TodayGlance> {
   bool _adding = false;
 
-  String _recordLine() {
-    final days = widget.days;
-    if (days.isEmpty) return 'today.strip_empty_title'.tr();
+  /// The strongest pain number of the last four weeks, or null.
+  num? _strongest() {
     final from = addDays(todayKey(), -27);
     num? strongest;
-    for (final d in days) {
+    for (final d in widget.days) {
       final w = d.worst;
       if (w != null && d.date.compareTo(from) >= 0) {
         if (strongest == null || w > strongest) strongest = w;
       }
     }
-    final n = days.length;
-    final held = (n == 1 ? 'today.glance_days_one' : 'today.glance_days_other')
-        .tr(namedArgs: {'n': '$n'});
+    return strongest;
+  }
+
+  String _held() {
+    final n = widget.days.length;
+    return (n == 1 ? 'today.glance_days_one' : 'today.glance_days_other').tr(
+      namedArgs: {'n': '$n'},
+    );
+  }
+
+  /// The whole sentence about her record, for a screen reader.
+  String _recordLine() {
+    if (widget.days.isEmpty) return 'today.strip_empty_title'.tr();
+    final strongest = _strongest();
     return strongest == null
-        ? held
+        ? _held()
         : 'today.glance_record'.tr(
-            namedArgs: {'days': held, 'n': jsNum(strongest)},
+            namedArgs: {'days': _held(), 'n': jsNum(strongest)},
           );
   }
 
@@ -185,17 +196,20 @@ class _TodayGlanceState extends State<TodayGlance> {
         : (next.data.who.trim().isNotEmpty
               ? next.data.who.trim()
               : (next.data.seenBy ?? 'today.appt_fallback'.tr()));
-    final rows = <Widget>[
-      _GlanceRow(
+    final nothing = 'today.glance_nothing'.tr();
+    final items = <Widget>[
+      _GlanceItem(
         icon: ClayIconName.record,
         title: 'today.record_heading'.tr(),
-        detail: _recordLine(),
+        caption: widget.days.isEmpty ? nothing : _held(),
+        spoken: _recordLine(),
         onPressed: () => context.pushNamed(RouteNames.timeline),
       ),
-      _GlanceRow(
+      _GlanceItem(
         icon: ClayIconName.reach,
         title: 'today.row_report'.tr(),
-        detail: count > 0
+        caption: count > 0 ? notesLabel(count) : nothing,
+        spoken: count > 0
             ? 'today.row_report_ready'.tr(
                 namedArgs: {'notes': notesLabel(count)},
               )
@@ -203,29 +217,31 @@ class _TodayGlanceState extends State<TodayGlance> {
         onPressed: () => context.pushNamed(RouteNames.doctor),
       ),
       if (next != null)
-        _GlanceRow(
+        _GlanceItem(
           icon: ClayIconName.calendar,
-          title: '$who · $when',
-          detail:
+          title: who,
+          caption: when,
+          spoken:
               (next.data.date == today ? 'today.appt_today' : 'today.appt_next')
                   .tr(),
           onPressed: () =>
               openRecord(context, 'appointments', next.id, from: 'Today'),
         )
       else
-        _GlanceRow(
+        _GlanceItem(
           icon: ClayIconName.calendar,
           title: 'today.row_appointment'.tr(),
-          detail: 'today.row_appointment_none'.tr(),
-          action: 'today.row_add'.tr(),
+          caption: 'today.row_add'.tr(),
+          spoken: 'today.row_appointment_none'.tr(),
+          action: true,
           onPressed: () => setState(() => _adding = true),
         ),
       if (widget.reminderTitle != null)
-        _GlanceRow(
+        _GlanceItem(
           icon: ClayIconName.bell,
           title: widget.reminderTitle!,
-          detail:
-              '${'reminders.today_card'.tr()} · ${widget.reminderWhen ?? ''}',
+          caption: widget.reminderWhen ?? '',
+          spoken: 'reminders.today_card'.tr(),
           onPressed: () => context.pushNamed(RouteNames.reminders),
         ),
     ];
@@ -234,23 +250,14 @@ class _TodayGlanceState extends State<TodayGlance> {
       children: [
         TodayHeading('today.glance_heading'.tr()),
         ZCard(
-          padding: const EdgeInsets.symmetric(horizontal: ZSpace.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0)
-                  Padding(
-                    // The rule starts under the words, not under the icon.
-                    padding: const EdgeInsets.only(left: 40 + ZSpace.sm),
-                    child: SizedBox(
-                      height: 1,
-                      child: ColoredBox(color: ZColors.hairline),
-                    ),
-                  ),
-                rows[i],
-              ],
-            ],
+          padding: const EdgeInsets.symmetric(
+            horizontal: ZSpace.xs,
+            vertical: ZSpace.md,
+          ),
+          // Side by side, each a circle with its caption under it; three, or four once she has a reminder.
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final item in items) Expanded(child: item)],
           ),
         ),
         AddAppointmentSheet(
@@ -262,72 +269,72 @@ class _TodayGlanceState extends State<TodayGlance> {
   }
 }
 
-/// One line of the glance card: a clay icon, what it is, one line about it, and a chevron (or a small pill
-/// naming what a tap does, when there is nothing to open yet).
-class _GlanceRow extends StatelessWidget {
-  const _GlanceRow({
+/// One circle of the glance card: a clay icon in a soft disc, what it is, and a short caption under it (in the
+/// accent colour when the caption names an action, "Add").
+class _GlanceItem extends StatelessWidget {
+  const _GlanceItem({
     required this.icon,
     required this.title,
-    required this.detail,
+    required this.caption,
+    required this.spoken,
     required this.onPressed,
-    this.action,
+    this.action = false,
   });
   final ClayIconName icon;
-  final String title, detail;
-  final String? action;
+  final String title, caption;
+
+  /// The full sentence, for a screen reader.
+  final String spoken;
+  final bool action;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => PressSpring(
-    scale: false,
+    to: 0.94,
     onPressed: onPressed,
-    semanticsLabel: '$title. $detail${action == null ? '' : '. $action'}',
+    semanticsLabel: '$title. $spoken${action ? '. $caption' : ''}',
     builder: (context, pressed, child) =>
-        Opacity(opacity: pressed ? 0.55 : 1, child: child),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 64),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: ZSpace.sm),
-        child: Row(
-          children: [
-            ClayIcon(icon, size: 40),
-            const SizedBox(width: ZSpace.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Txt(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  Txt(detail, variant: TxtVariant.secondary, maxLines: 2),
-                ],
-              ),
+        Opacity(opacity: pressed ? 0.6 : 1, child: child),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ZSpace.xxs),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: ZColors.accentTint,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(width: ZSpace.sm),
-            if (action != null)
-              Container(
-                constraints: const BoxConstraints(minHeight: 32, minWidth: 56),
-                padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ZColors.accentTint,
-                  borderRadius: BorderRadius.circular(ZRadii.pill),
-                ),
-                child: Txt(
-                  action!,
-                  variant: TxtVariant.secondary,
-                  color: ZColors.accent,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              )
-            else
-              ZIcon('chevron-right', size: 20, color: ZColors.ink3),
-          ],
-        ),
+            child: ClayIcon(icon, size: 40),
+          ),
+          const SizedBox(height: ZSpace.xs),
+          Txt(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            maxScale: 1.4,
+            style: ZFont.semibold.copyWith(
+              fontSize: 14,
+              height: 18 / 14,
+              color: ZColors.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Txt(
+            caption,
+            variant: TxtVariant.caption,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            maxScale: 1.4,
+            color: action ? ZColors.accent : ZColors.ink2,
+            style: action ? const TextStyle(fontWeight: FontWeight.w600) : null,
+          ),
+        ],
       ),
     ),
   );
