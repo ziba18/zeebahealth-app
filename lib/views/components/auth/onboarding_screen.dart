@@ -72,6 +72,41 @@ class _WrenHello extends StatelessWidget {
   }
 }
 
+/// Where she is: "2 of 5" over the segmented progress bar. The top of every question, and of the short
+/// encouragement page that follows one.
+class QuestionProgress extends StatelessWidget {
+  const QuestionProgress({super.key, required this.step, required this.total});
+  final int step;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Semantics(
+        label: 'onboarding.question_of'.tr(
+          namedArgs: {'step': '$step', 'total': '$total'},
+        ),
+        excludeSemantics: true,
+        child: Txt(
+          'onboarding.step_of'.tr(
+            namedArgs: {'step': '$step', 'total': '$total'},
+          ),
+          textAlign: TextAlign.center,
+          style: ZFont.semibold.copyWith(
+            fontSize: 15,
+            height: 20 / 15,
+            color: ZColors.ink2,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+      const SizedBox(height: ZSpace.xs),
+      ProgressSteps(total: total, current: step),
+    ],
+  );
+}
+
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
     super.key,
@@ -143,31 +178,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       // The first question can't be swiped away (there is nothing behind it to return to).
       canPop: showBack,
       // Top: where she is ("2 of 5") over the progress bar, and nothing else.
-      top: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            label: 'onboarding.question_of'.tr(
-              namedArgs: {'step': '$step', 'total': '$total'},
-            ),
-            excludeSemantics: true,
-            child: Txt(
-              'onboarding.step_of'.tr(
-                namedArgs: {'step': '$step', 'total': '$total'},
-              ),
-              textAlign: TextAlign.center,
-              style: ZFont.semibold.copyWith(
-                fontSize: 15,
-                height: 20 / 15,
-                color: ZColors.ink2,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          const SizedBox(height: ZSpace.xs),
-          ProgressSteps(total: total, current: step),
-        ],
-      ),
+      top: QuestionProgress(step: step, total: total),
       // Bottom: Back (round) beside the main button, in the same place on every question. Anything before the
       // last footer item (an error) sits above that row.
       footer: [

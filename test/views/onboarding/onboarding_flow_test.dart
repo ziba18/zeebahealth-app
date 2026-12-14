@@ -126,9 +126,51 @@ void main() {
         'pain',
         'mood',
       ]);
+      expect(location(router), Routes.onboardingEncourage);
+    },
+  );
+
+  testWidgets(
+    'encouragement: says back what she chose, then goes on to "about you"',
+    (tester) async {
+      await setUp(tester);
+      markGreeted();
+      await tester.runAsync(() async {
+        locator<FocusBloc>().set(['pain', 'mood']);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      final router = await pumpRouted(tester, Routes.onboardingEncourage);
+      expect(
+        find.text('Great, Sam! That’s the first step done.'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Pain belongs on the record'),
+        findsOneWidget,
+      );
+      expect(find.text('First on Today'), findsOneWidget);
+      expect(find.text('Pain'), findsOneWidget);
+      expect(find.text('Mood'), findsOneWidget);
+      // Still the first question's place in the count: this page is not a question.
+      expect(find.text('1 of 4'), findsOneWidget);
+      await tapAndWait(tester, find.text('Continue'));
       expect(location(router), Routes.onboardingAbout);
     },
   );
+
+  testWidgets('encouragement after "I’m not sure yet": no list, a kind word', (
+    tester,
+  ) async {
+    await setUp(tester);
+    markGreeted();
+    await tester.runAsync(() async {
+      locator<FocusBloc>().set([]);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    });
+    await pumpRouted(tester, Routes.onboardingEncourage);
+    expect(find.textContaining('You don’t need to know yet.'), findsOneWidget);
+    expect(find.text('First on Today'), findsNothing);
+  });
 
   testWidgets(
     'about you: answers are optional, kept on the phone only, and Skip saves nothing',
@@ -354,6 +396,7 @@ void main() {
     final pages = {
       'name': Routes.onboardingName,
       'basics': Routes.onboardingBasics,
+      'encourage': Routes.onboardingEncourage,
       'last period': Routes.onboardingLastPeriod,
       'reminders': Routes.onboardingReminders,
       'ready': Routes.onboardingReady,
