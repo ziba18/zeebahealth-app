@@ -1,0 +1,106 @@
+record_id,date,kind,pain_score,zones,stopped,impacts,flow,title,detail,helped,source
+seed-appointment-1,2015-06-01,appointment,,,,,,GP,Scan; New prescription,,app_seed
+seed-medicine-1,2015-06-01,treatment,,,,,,Birth control pills,The pill,No,app_seed
+seed-medicine-2,2015-06-01,treatment,,,,,,Pain relievers,Painkiller,A little,app_seed
+seed-appointment-2,2018-05-01,appointment,,,,,,Different clinic,Scan; Come back if it gets worse,,app_seed
+seed-medicine-3,2019-04-01,treatment,,,,,,Cortisone injections at the emergency department,Something else,A little,app_seed
+seed-appointment-3,2020-03-01,appointment,,,,,,Hospital clinic,Something else,,app_seed
+seed-period-19,2026-06-26,bleeding,,,,,Medium,,,,app_seed
+seed-period-20,2026-06-27,bleeding,,,,,Heavy,,,,app_seed
+seed-period-21,2026-06-28,bleeding,,,,,Heavy,,,,app_seed
+seed-period-22,2026-06-29,bleeding,,,,,Heavy,,,,app_seed
+seed-period-23,2026-06-30,bleeding,,,,,Medium,,,,app_seed
+seed-period-24,2026-07-01,bleeding,,,,,Medium,,,,app_seed
+seed-period-25,2026-07-02,bleeding,,,,,Medium,,,,app_seed
+seed-symptom-1,2026-07-08,pain,4,Lower tummy centre,False,,,,,,app_seed
+seed-symptom-2,2026-07-19,pain,6,Lower tummy centre; Lower back,True,Cancelled plans,,,,,app_seed
+seed-period-13,2026-07-24,bleeding,,,,,Medium,,,,app_seed
+seed-period-14,2026-07-25,bleeding,,,,,Heavy,,,,app_seed
+seed-symptom-3,2026-07-25,pain,5,Lower tummy centre,True,,,,,,app_seed
+seed-period-15,2026-07-26,bleeding,,,,,Heavy,,,,app_seed
+seed-period-16,2026-07-27,bleeding,,,,,Medium,,,,app_seed
+seed-period-17,2026-07-28,bleeding,,,,,Medium,,,,app_seed
+seed-period-18,2026-07-29,bleeding,,,,,Medium,,,,app_seed
+seed-symptom-4,2026-07-31,pain,5,Lower tummy centre,False,,,,,,app_seed
+seed-symptom-5,2026-08-09,pain,7,Lower tummy centre,True,Left work or study early,,,,,app_seed
+seed-symptom-6,2026-08-16,pain,7,Lower tummy centre; Legs,True,,,,,,app_seed
+seed-period-7,2026-08-21,bleeding,,,,,Medium,,,,app_seed
+seed-period-8,2026-08-22,bleeding,,,,,Heavy,,,,app_seed
+seed-symptom-7,2026-08-22,pain,7,Lower tummy centre; Deep inside; Bottom,True,,,,,,app_seed
+seed-period-9,2026-08-23,bleeding,,,,,Heavy,,,,app_seed
+seed-period-10,2026-08-24,bleeding,,,,,Medium,,,,app_seed
+seed-symptom-8,2026-08-24,pain,5,Lower tummy centre,False,,,,,,app_seed
+seed-period-11,2026-08-25,bleeding,,,,,Medium,,,,app_seed
+seed-period-12,2026-08-26,bleeding,,,,,Medium,,,,app_seed
+seed-symptom-9,2026-09-02,pain,8,Lower tummy centre,True,,,,,,app_seed
+seed-symptom-10,2026-09-07,pain,6,Lower tummy centre,False,,,,,,app_seed
+seed-symptom-11,2026-09-11,pain,6,Lower tummy centre,False,,,,,,app_seed
+seed-symptom-12,2026-09-13,pain,8,Lower tummy centre; Legs,True,,,,,,app_seed
+seed-symptom-13,2026-09-15,pain,6,Lower tummy centre,False,,,,,,app_seed
+seed-symptom-14,2026-09-17,pain,9,Lower tummy centre; Legs,True,,,,,,app_seed
+seed-period-1,2026-09-18,bleeding,,,,,Medium,,,,app_seed
+seed-period-2,2026-09-19,bleeding,,,,,Heavy,,,,app_seed
+seed-symptom-15,2026-09-19,pain,7,Lower tummy centre,True,,,,,,app_seed
+seed-period-3,2026-09-20,bleeding,,,,,Heavy,,,,app_seed
+seed-period-4,2026-09-21,bleeding,,,,,Medium,,,,app_seed
+seed-symptom-16,2026-09-21,pain,8,Lower tummy centre,True,,,,,,app_seed
+seed-period-5,2026-09-22,bleeding,,,,,Medium,,,,app_seed
+seed-period-6,2026-09-23,bleeding,,,,,Medium,,,,app_seed
+seed-symptom-17,2026-09-23,pain,8,Lower tummy centre; Legs,True,Left work or study early,,,,,app_seed
+seed-appointment-4,2026-09-24,appointment,,,,,,Specialist clinic,,,app_seed
+seed-symptom-18,2026-09-24,pain,9,Lower tummy centre; Legs,True,,,,,,app_seed
+synthetic-symptom-1,2026-09-27,pain,3,Lower back,False,,,,,,synthetic
+synthetic-symptom-2,2026-09-30,pain,2,Lower tummy centre,False,,,,,,synthetic
+synthetic-symptom-3,2026-10-03,pain,5,Lower tummy centre,True,Day off work or study,,,,,synthetic
+synthetic-symptom-4,2026-10-05,pain,2,Lower tummy centre,False,,,,,,synthetic
+synthetic-symptom-5,2026-10-15,pain,9,Lower tummy centre; Legs; Left hip,True,Cancelled plans,,,,,synthetic
+synthetic-period-1,2026-10-16,bleeding,,,,,Medium,,,,synthetic
+synthetic-symptom-6,2026-10-16,pain,8,Lower tummy centre; Lower back; Legs; Left hip; Deep inside,True,,,,,,synthetic
+synthetic-period-2,2026-10-17,bleeding,,,,,Heavy,,,,synthetic
+synthetic-symptom-7,2026-10-17,pain,7,Lower tummy centre; Lower back,True,,,,,,synthetic
+synthetic-period-3,2026-10-18,bleeding,,,,,Heavy,,,,synthetic
+synthetic-symptom-8,2026-10-18,pain,7,Lower tummy centre,True,,,,,,synthetic
+synthetic-period-4,2026-10-19,bleeding,,,,,Medium,,,,synthetic
+synthetic-symptom-9,2026-10-19,pain,7,Lower tummy centre; Left hip,True,Cancelled plans,,,,,synthetic
+synthetic-period-5,2026-10-20,bleeding,,,,,Medium,,,,synthetic
+synthetic-symptom-10,2026-10-20,pain,9,Lower tummy centre; Legs,True,Day off work or study,,,,,synthetic
+synthetic-period-6,2026-10-21,bleeding,,,,,Light,,,,synthetic
+synthetic-symptom-11,2026-10-21,pain,8,Lower tummy centre; Lower back; Legs; Deep inside,True,Left work or study early,,,,,synthetic
+synthetic-symptom-12,2026-10-27,pain,2,Lower tummy centre,False,,,,,,synthetic
+synthetic-symptom-13,2026-10-30,pain,3,Lower tummy centre,False,,,,,,synthetic
+synthetic-symptom-14,2026-11-04,pain,6,Lower tummy centre,True,,,,,,synthetic
+synthetic-symptom-15,2026-11-05,pain,4,Lower back,False,,,,,,synthetic
+synthetic-symptom-16,2026-11-09,pain,3,Lower tummy centre; Lower back; Left hip,False,,,,,,synthetic
+synthetic-symptom-17,2026-11-12,pain,6,Lower tummy centre; Deep inside,False,,,,,,synthetic
+synthetic-period-7,2026-11-13,bleeding,,,,,Medium,,,,synthetic
+synthetic-symptom-18,2026-11-13,pain,9,Lower tummy centre; Lower back,True,Left work or study early,,,,,synthetic
+synthetic-period-8,2026-11-14,bleeding,,,,,Heavy,,,,synthetic
+synthetic-symptom-19,2026-11-14,pain,9,Lower tummy centre; Lower back; Left hip,True,Left work or study early,,,,,synthetic
+synthetic-period-9,2026-11-15,bleeding,,,,,Heavy,,,,synthetic
+synthetic-symptom-20,2026-11-15,pain,7,Lower tummy centre; Legs,True,,,,,,synthetic
+synthetic-period-10,2026-11-16,bleeding,,,,,Medium,,,,synthetic
+synthetic-period-11,2026-11-17,bleeding,,,,,Medium,,,,synthetic
+synthetic-symptom-21,2026-11-17,pain,8,Lower tummy centre; Lower back,True,,,,,,synthetic
+synthetic-period-12,2026-11-18,bleeding,,,,,Light,,,,synthetic
+synthetic-symptom-22,2026-11-18,pain,9,Lower tummy centre; Legs,True,Broken sleep,,,,,synthetic
+synthetic-symptom-23,2026-11-20,pain,2,Lower tummy centre; Left hip,False,,,,,,synthetic
+synthetic-symptom-24,2026-11-22,pain,6,Lower tummy centre,True,Left work or study early,,,,,synthetic
+synthetic-symptom-25,2026-11-26,pain,6,Lower back,False,,,,,,synthetic
+synthetic-symptom-26,2026-11-30,pain,2,Lower tummy centre; Lower back,False,,,,,,synthetic
+synthetic-symptom-27,2026-12-01,pain,6,Lower tummy centre; Left hip,True,Left work or study early,,,,,synthetic
+synthetic-symptom-28,2026-12-02,pain,6,Lower tummy centre,False,,,,,,synthetic
+synthetic-symptom-29,2026-12-03,pain,4,Lower tummy centre,False,,,,,,synthetic
+synthetic-symptom-30,2026-12-04,pain,5,Lower tummy centre; Left hip,True,,,,,,synthetic
+synthetic-symptom-31,2026-12-05,pain,4,Lower back,False,,,,,,synthetic
+synthetic-symptom-32,2026-12-06,pain,2,Lower tummy centre; Lower back,False,,,,,,synthetic
+synthetic-symptom-33,2026-12-07,pain,4,Lower tummy centre; Left hip,False,,,,,,synthetic
+synthetic-symptom-34,2026-12-08,pain,7,Lower tummy centre; Legs,True,,,,,,synthetic
+synthetic-symptom-35,2026-12-09,pain,6,Lower tummy centre,True,Broken sleep,,,,,synthetic
+synthetic-period-13,2026-12-10,bleeding,,,,,Medium,,,,synthetic
+synthetic-symptom-36,2026-12-10,pain,6,Lower tummy centre,False,,,,,,synthetic
+synthetic-period-14,2026-12-11,bleeding,,,,,Heavy,,,,synthetic
+synthetic-symptom-37,2026-12-11,pain,9,Lower tummy centre,True,Left work or study early,,,,,synthetic
+synthetic-period-15,2026-12-12,bleeding,,,,,Heavy,,,,synthetic
+synthetic-symptom-38,2026-12-12,pain,8,Lower tummy centre; Deep inside,True,Cancelled plans,,,,,synthetic
+synthetic-period-16,2026-12-13,bleeding,,,,,Medium,,,,synthetic
+synthetic-symptom-39,2026-12-13,pain,8,Lower tummy centre; Legs; Left hip; Deep inside,True,Cancelled plans,,,,,synthetic
