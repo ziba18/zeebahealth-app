@@ -1502,6 +1502,23 @@
     "treat_helped": "Helped: {answer}",
     "treat_started": "Started {date}",
     "treat_unnamed": "Treatment",
-    "treat_note": "Your own words, as you entered them. The date is when you started each one."
+    "treat_note": "Your own words, as you entered them. The date is when you started each one.",
+    "record_title": "My record",
+    "record_since": "First entry {date}",
+    "on_record": "On record for",
+    "on_record_a11y": "On record for {days}",
+    "highest_title": "Highest pain entered",
+    "highest_on": "on {days}",
+    "highest_a11y": "{n} out of 10, on {days}",
+    "months_title": "Days with pain, month by month",
+    "month_open": "Month not finished",
+    "months_a11y": "{month}: {days}.",
+    "split_title": "Pain that stopped me",
+    "split_range": "Last 6 months",
+    "split_stopped": "Stopped me",
+    "split_not": "Did not",
+    "split_a11y": "{total} with pain: {stopped} stopped me, {not} did not",
+    "appts_title": "Appointments",
+    "appt_no_outcome": "No outcome entered"
   }
 }

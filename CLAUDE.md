@@ -1,5 +1,22 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-15): the owner's dashboards are in `new-version` (fast-forward to `owner/ui-ux` `107be644`; not pushed)
+Miro frame 7, "Dashboards: Revolut layout" (owner approved 14 Dec). Built by the owner's side on `owner/ui-ux`,
+on top of `8914b16b`; `new-version` was fast-forwarded to it on 15 Dec. Do not redesign these: they are hers.
+- **Tiles:** `lib/views/components/dashboards/` (`dash_tiles.dart`, `last_twelve_weeks.dart`, `treatment_row.dart`,
+  `sample_dashboards.dart`); counts in shared `domain/records/dashboards.dart`. Source drawings and sample data:
+  `design/dashboards/` (Python).
+- **Where:** the three welcome photo cards each carry a dashboard tile; Today has a 7-day pain tile under At a
+  glance; Charts opens with a "Last 12 weeks" block; treatments are rows with her own did-it-help answer as a pill.
+- **Onboarding:** the goals page asks MyFitnessPal's way (eight goals, up to three, no pictures); the
+  encouragement page lost its "First on Today" list.
+- **Added by the developer's side, 15 Dec (uncommitted):** the "My record" dashboard on Charts, under the
+  "Last 12 weeks" block (`dashboards/my_record.dart`, counts in shared `buildDashRecord`): length of her record
+  and highest pain entered, days with pain one column a month in three strengths (this month paler, never a
+  projection), pain days that stopped her beside those that did not, her four newest appointments with the
+  outcome she ticked. The older chart cards under the 4 / 12 weeks switch are still there.
+- Checked by tests only; not seen on a phone. TestFlight build 1.0.0 (17) does NOT have any of it.
+
 ## NEWEST (2026-12-14): five notes from the owner's Miro board (uncommitted on `new-version`; tests only, not seen on a phone)
 Relayed by the developer. The board could not be opened live (login-gated); its PDF export is one low-resolution
 page, enough to see the layout, not the wording.
