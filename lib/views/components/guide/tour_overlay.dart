@@ -203,6 +203,30 @@ class AppTour extends FlowShowcaseController {
   }
 }
 
+/// The look of every guide's card and spotlight (this tour, and the period tracker's own guide).
+FlowShowcaseStyle tourStyle(BuildContext context, {required String skipLabel}) {
+  // The smallest phones (320 wide): tighter edges, so the row of step dots and the button fit.
+  final narrow = MediaQuery.sizeOf(context).width < 360;
+  return FlowShowcaseStyle(
+    overlayColor: const Color(0x73101014),
+    blurSigma: 5,
+    // Small corners: the spotlight is cut exactly at the target's edge, and round corners would clip
+    // text that reaches into them (the ends of the pain scale).
+    spotlightBorderRadius: 10,
+    tooltipBorderRadius: 24,
+    tooltipPadding: EdgeInsets.symmetric(
+      horizontal: narrow ? 14 : 20,
+      vertical: 18,
+    ),
+    tooltipMargin: EdgeInsets.symmetric(horizontal: narrow ? 8 : 16),
+    fadeDuration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 370),
+    nextButtonLabel: 'guide.next'.tr(),
+    skipButtonLabel: skipLabel,
+  );
+}
+
 /// How the tour changes screen. The app's router by default; a test gives its own.
 class TourNav {
   const TourNav({required this.path, required this.go});
@@ -263,9 +287,6 @@ class _TourOverlayState extends State<TourOverlay> {
   }
 
   void _begin() {
-    final reduce = MediaQuery.disableAnimationsOf(context);
-    // The smallest phones (320 wide): tighter edges, so the row of step dots and the button fit.
-    final narrow = MediaQuery.sizeOf(context).width < 360;
     final today = todayKey();
     final loggedToday = locator<RecordsBloc>().records.symptom.any(
       (r) => r.data.date == today,
@@ -290,24 +311,7 @@ class _TourOverlayState extends State<TourOverlay> {
       // steps on the For my doctor screen included. She is on the tour's card only, never in the report.
       wren: (_) => true,
       onComplete: _finished,
-      style: FlowShowcaseStyle(
-        overlayColor: const Color(0x73101014),
-        blurSigma: 5,
-        // Small corners: the spotlight is cut exactly at the target's edge, and round corners would clip
-        // text that reaches into them (the ends of the pain scale).
-        spotlightBorderRadius: 10,
-        tooltipBorderRadius: 24,
-        tooltipPadding: EdgeInsets.symmetric(
-          horizontal: narrow ? 14 : 20,
-          vertical: 18,
-        ),
-        tooltipMargin: EdgeInsets.symmetric(horizontal: narrow ? 8 : 16),
-        fadeDuration: reduce
-            ? Duration.zero
-            : const Duration(milliseconds: 370),
-        nextButtonLabel: 'guide.next'.tr(),
-        skipButtonLabel: 'guide.skip_tour'.tr(),
-      ),
+      style: tourStyle(context, skipLabel: 'guide.skip_tour'.tr()),
     );
     _tour = tour;
     // The card goes in the app's top overlay, above the tab bar (useRootOverlay finds it from here).

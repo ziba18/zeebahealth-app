@@ -1,5 +1,20 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-15, evening): period tracker redesign + "How to use"; dark dashboard colours; Google login refused by the server (uncommitted on `new-version`)
+- **Period tracker** (patterns from Clue, logged days only, still no predictions): the first card is the wheel, the
+  last period and one button; then the calendar, three fact tiles and **"Cycle by cycle"** (`cycle_strips.dart`): one
+  strip of days per cycle, bleeding as cells, her pain numbers as bars. Counts: shared `loggedCycles`.
+- **"How to use"** (`period_guide.dart`, `flow_showcase`, the tour's look via `tourStyle`): up to four steps, only for
+  parts on screen; plays once by itself (pref `zeeba.periodGuide.v1`, never in the design preview), again from the "?"
+  beside the title; Back closes it.
+- **Dark colours for the dashboard tiles** (`DashColors` in `dash_tiles.dart`): dark glass on the welcome photos, and
+  more pain is LIGHTER in dark. Light values are the owner's, unchanged. Contrast: `dash_colors_test.dart`.
+- Seen on the Motorola in the design preview, light and dark; the owner has not seen it.
+- **Google login fails on the live server (401)**: tested on the Motorola with a real account. The token is good (right
+  issuer, verified email, audience = the app's `GOOGLE_WEB_CLIENT_ID`, `1018190665932-shhil…`), so the server's own
+  `GOOGLE_WEB_CLIENT_ID` list very likely lacks that id. Cloud Run setting, not app code; the server's value was not
+  read. iPhone builds send the same audience. **Apple login: not tested end to end** (needs a real iPhone).
+
 ## NEWEST (2026-12-15): the owner's dashboards are in `new-version` (fast-forward to `owner/ui-ux` `107be644`; not pushed)
 Miro frame 7, "Dashboards: Revolut layout" (owner approved 14 Dec). Built by the owner's side on `owner/ui-ux`,
 on top of `8914b16b`; `new-version` was fast-forwarded to it on 15 Dec. Do not redesign these: they are hers.

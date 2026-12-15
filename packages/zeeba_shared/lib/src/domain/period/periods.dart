@@ -159,3 +159,89 @@ PeriodEdit planPeriodEdit(
   }
   return PeriodEdit(save: save, remove: remove);
 }
+
+/// One cycle as she logged it: from the first day of a period to the day before the next one started, or to
+/// today for the one she is in. Day 1 is the day the period started. Only days that have happened, and only
+/// what she entered on them: nothing is filled in, averaged or expected.
+class LoggedCycle {
+  final LoggedPeriod period;
+
+  /// Days in this cycle so far (the last one ends today; it is not a finished length).
+  final int length;
+
+  /// The cycle she is in now: no later period has been logged.
+  final bool current;
+
+  /// Day of the cycle → spotting only (true) or bleeding (false). Days without an entry are absent.
+  final Map<int, bool> bleeding;
+
+  /// Day of the cycle → the highest pain number she gave that day (0 is her saying "no pain").
+  final Map<int, num> pain;
+
+  const LoggedCycle({
+    required this.period,
+    required this.length,
+    required this.current,
+    required this.bleeding,
+    required this.pain,
+  });
+
+  String get start => period.start;
+
+  /// The last day of the cycle (today for the current one).
+  String get end => addDays(period.start, length - 1);
+}
+
+/// Her cycles, newest first, one for each of [periods] (newest first, from [loggedPeriods]) that began by
+/// [today].
+List<LoggedCycle> loggedCycles(
+  List<LoggedPeriod> periods,
+  List<Rec<PeriodDayData>> days,
+  List<Rec<SymptomData>> symptoms,
+  String today,
+) {
+  final past = periods.where((p) => p.start.compareTo(today) <= 0).toList();
+  final painOn = <String, num>{};
+  for (final s in symptoms) {
+    final v = peakOf(s.data);
+    if (v == null || s.data.date.isEmpty) continue;
+    final had = painOn[s.data.date];
+    if (had == null || v > had) painOn[s.data.date] = v;
+  }
+  return [
+    for (var i = 0; i < past.length; i++)
+      () {
+        final start = past[i].start;
+        final length = i == 0
+            ? diffDays(start, today) + 1
+            : diffDays(start, past[i - 1].start);
+        int? dayOf(String date) {
+          final d = diffDays(start, date) + 1;
+          return d >= 1 && d <= length ? d : null;
+        }
+
+        final bleeding = <int, bool>{};
+        for (final r in days) {
+          if (r.data.date.isEmpty) continue;
+          final spotting = bleedingStatus(r.data) == 'spotting';
+          if (!spotting && r.data.flow == 'None') {
+            continue; // "no bleeding today"
+          }
+          final d = dayOf(r.data.date);
+          if (d != null) bleeding[d] = spotting;
+        }
+        final pain = <int, num>{};
+        painOn.forEach((date, v) {
+          final d = dayOf(date);
+          if (d != null) pain[d] = v;
+        });
+        return LoggedCycle(
+          period: past[i],
+          length: length,
+          current: i == 0,
+          bleeding: bleeding,
+          pain: pain,
+        );
+      }(),
+  ];
+}

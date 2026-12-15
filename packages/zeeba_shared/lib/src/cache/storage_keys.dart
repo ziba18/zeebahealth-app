@@ -60,6 +60,9 @@ abstract final class PrefKeys {
   static const milestones = 'zeeba.milestones';
   static const tour = 'zeeba.tour.v1';
 
+  /// The period tracker's own guide has been shown (blocs/period_tracker_bloc.dart).
+  static const periodGuide = 'zeeba.periodGuide.v1';
+
   /// 'light' | 'dark'; absent = follow the phone (app: utils/platform/app_appearance.dart).
   static const appearance = 'zeeba.appearance';
 

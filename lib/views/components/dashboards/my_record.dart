@@ -100,7 +100,7 @@ class _Hero extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [DashColors.zones[0], DashColors.raspberry],
+            colors: DashColors.hero,
           ),
         ),
         child: Column(
@@ -481,7 +481,7 @@ class _ApptRow extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: outcome == null ? ZColors.ink : ZColors.white,
+                  color: outcome == null ? ZColors.ink : DashColors.pill,
                   borderRadius: BorderRadius.circular(ZRadii.pill),
                 ),
                 child: Txt(
@@ -492,7 +492,7 @@ class _ApptRow extends StatelessWidget {
                   style: _s(
                     11.5,
                     base: ZFont.medium,
-                    color: outcome == null ? ZColors.white : ZColors.ink,
+                    color: outcome == null ? ZColors.surface : ZColors.ink,
                   ),
                 ),
               ),

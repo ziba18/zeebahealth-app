@@ -71,7 +71,15 @@ const _gap = 2.5; // degrees left open at each end of a phase arc
 const _perDay = 360 / textbookDays;
 
 class CycleRing extends StatelessWidget {
-  const CycleRing({super.key, required this.day, required this.bleedingToday});
+  const CycleRing({
+    super.key,
+    required this.day,
+    required this.bleedingToday,
+    this.bare = false,
+  });
+
+  /// Without its own card, for a ring that already sits in one.
+  final bool bare;
 
   /// Days since the first day of her last logged period, counting that day as 1.
   final int day;
@@ -86,59 +94,59 @@ class CycleRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = cycleRingLine(day, bleedingToday: bleedingToday);
     final phase = hasMarker ? phaseOn(day) : null;
-    return ZCard(
-      padding: const EdgeInsets.all(ZSpace.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            image: true,
-            label: 'period.ring_a11y'.tr(
-              namedArgs: {'day': '$day', 'line': line},
-            ),
-            excludeSemantics: true,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxHeight: 300,
-                  maxWidth: 300 * _w / _h,
-                ),
-                child: AspectRatio(
-                  aspectRatio: _w / _h,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _RingPainter(
-                        day: day,
-                        marker: hasMarker,
-                        phaseId: phase?.id,
-                        phaseNames: {for (final p in phases) p.id: p.name},
-                        dayWord: 'period.ring_day'.tr(),
-                        textScaler: MediaQuery.textScalerOf(context)
-                            .clamp(maxScaleFactor: 1.4),
-                      ),
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          image: true,
+          label: 'period.ring_a11y'.tr(
+            namedArgs: {'day': '$day', 'line': line},
+          ),
+          excludeSemantics: true,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxHeight: 300,
+                maxWidth: 300 * _w / _h,
+              ),
+              child: AspectRatio(
+                aspectRatio: _w / _h,
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _RingPainter(
+                      day: day,
+                      marker: hasMarker,
+                      phaseId: phase?.id,
+                      phaseNames: {for (final p in phases) p.id: p.name},
+                      dayWord: 'period.ring_day'.tr(),
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: 1.4),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: ZSpace.xs),
-          Txt(
-            line,
-            variant: TxtVariant.secondary,
-            color: ZColors.ink,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: ZSpace.xs),
-          Txt(
-            'period.ring_caveat'.tr(),
-            variant: TxtVariant.caption,
-            color: ZColors.ink2,
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: ZSpace.xs),
+        Txt(
+          line,
+          variant: TxtVariant.secondary,
+          color: ZColors.ink,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: ZSpace.xs),
+        Txt(
+          'period.ring_caveat'.tr(),
+          variant: TxtVariant.caption,
+          color: ZColors.ink2,
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
+    return bare
+        ? body
+        : ZCard(padding: const EdgeInsets.all(ZSpace.md), child: body);
   }
 }
 

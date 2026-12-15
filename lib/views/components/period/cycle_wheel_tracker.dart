@@ -85,6 +85,7 @@ class CycleWheelTracker extends StatefulWidget {
     required this.data,
     this.onLog,
     this.onDayChanged,
+    this.dialKey,
   });
 
   final CycleWheelData data;
@@ -92,6 +93,9 @@ class CycleWheelTracker extends StatefulWidget {
   /// The button in the middle. Gets the date key of the day she has chosen (never a day after today).
   final ValueChanged<String>? onLog;
   final ValueChanged<int>? onDayChanged;
+
+  /// Put on the wheel alone, without the words under it (the page's guide points at it).
+  final Key? dialKey;
 
   /// The widest the wheel is drawn; it shrinks to the room it has.
   static const maxSize = 320.0;
@@ -242,7 +246,9 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
         LayoutBuilder(
           builder: (context, box) {
             _size = math.min(box.maxWidth, CycleWheelTracker.maxSize);
-            return Center(child: _wheel(line));
+            return Center(
+              child: KeyedSubtree(key: widget.dialKey, child: _wheel(line)),
+            );
           },
         ),
         const SizedBox(height: ZSpace.xs),
