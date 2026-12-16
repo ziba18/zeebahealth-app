@@ -1,6 +1,6 @@
 // The period tracker: one optional tool, not a tab. It reads and writes the same bleeding days as "Add bleeding"
 // on Today and the Evidence calendar, so there is one record, not two.
-//   top       her day on a ring she can scrub, with "Add bleeding" for the day she stops on, her last period in
+//   top       her day on a ring she can scrub, with everything she recorded on it (cycle_wheel_tracker.dart), with "Add bleeding" for the day she stops on, her last period in
 //             words, and one tap for today (before her first period: the words and the tap only)
 //   calendar  tap days to mark or unmark them, then Save (the "edit period dates" pattern from Flo and Clue)
 //   record    three facts from her own periods, then each cycle as a strip of days with her pain numbers on it
@@ -329,6 +329,7 @@ class _Ring extends StatelessWidget {
     final today = todayKey();
     // The same map until her records change, so this only rebuilds when they do.
     final logged = context.select((PeriodTrackerBloc b) => b.logged);
+    final logs = context.select((PeriodTrackerBloc b) => b.logs);
     final day = diffDays(start, today) + 1;
     if (!CycleWheelData.fits(day)) {
       // Too long since her last period for the wheel: the still ring says it has no place for today.
@@ -350,6 +351,7 @@ class _Ring extends StatelessWidget {
           for (var d = 1; d <= math.max(textbookDays, day); d++)
             if (logged.containsKey(addDays(start, d - 1))) d,
         },
+        logs: {for (var d = 1; d <= day; d++) d: ?logs[addDays(start, d - 1)]},
       ),
       onLog: context.read<PeriodTrackerBloc>().openSheet,
     );

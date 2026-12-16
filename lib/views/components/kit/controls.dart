@@ -336,8 +336,11 @@ class ZChip extends StatelessWidget {
     this.ghost = false,
     this.disabled = false,
     this.role = ChipRole.button,
+    this.dot,
   });
 
+  /// A small disc before the words, when the chip is also the key to a colour in a drawing.
+  final Color? dot;
   final String label;
   final bool selected;
   final VoidCallback onPressed;
@@ -395,10 +398,28 @@ class ZChip extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 // Selected keeps weight 500 so neighbours never reflow (V25); tint + 2px ring mark it.
-                child: Txt(
-                  label,
-                  maxScale: 1.6,
-                  style: _medium15.copyWith(color: textColor),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (dot != null) ...[
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: dot,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Txt(
+                        label,
+                        maxScale: 1.6,
+                        style: _medium15.copyWith(color: textColor),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

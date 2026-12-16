@@ -47,8 +47,15 @@ class PeriodTrackerBloc extends BaseBloc {
   String? _cyclesDay;
   Set<String>? _wanted;
   Map<String, DayMark>? _marks;
+  Buckets? _source;
+  Map<String, DayLog>? _logs;
 
   void _sync() {
+    if (!identical(_records.records, _source)) {
+      _source = _records.records;
+      _logs = null;
+      _marks = null;
+    }
     final days = _records.records.periodDay;
     final symptoms = _records.records.symptom;
     if (!identical(days, _days) || !identical(symptoms, _symptoms)) {
@@ -70,6 +77,12 @@ class PeriodTrackerBloc extends BaseBloc {
   Map<String, PeriodDayData> get logged {
     _sync();
     return _logged ??= {for (final r in _days!) r.data.date: r.data};
+  }
+
+  /// Everything she entered, by date: the dots inside the wheel and the ticks on the calendar.
+  Map<String, DayLog> get logs {
+    _sync();
+    return _logs ??= dayLogs(_source!);
   }
 
   /// Her periods, newest first.
@@ -102,15 +115,25 @@ class PeriodTrackerBloc extends BaseBloc {
 
   Map<String, DayMark> get marks {
     _sync();
+    final today = todayKey();
+    final logs = this.logs;
     return _marks ??= {
-      for (final d in wanted)
+      for (final d in {
+        ...wanted,
+        for (final e in logs.entries)
+          if (e.key.compareTo(today) <= 0 && e.value.params.isNotEmpty) e.key,
+      })
         d: DayMark(
-          notes: 0,
           hasEntries: true,
-          bleeding:
-              logged[d] != null && bleedingStatus(logged[d]!) == 'spotting'
+          bleeding: !wanted.contains(d)
+              ? null
+              : logged[d] != null && bleedingStatus(logged[d]!) == 'spotting'
               ? DayBleeding.spotting
               : DayBleeding.bleeding,
+          flow: wanted.contains(d) ? logs[d]?.flow : null,
+          params: d.compareTo(today) <= 0
+              ? logs[d]?.params ?? const []
+              : const [],
         ),
     };
   }

@@ -129,7 +129,7 @@ void main() {
     expect(t.adding, 1);
     expect(t.removing, 1);
     expect(t.marks.containsKey('2026-09-10'), isTrue);
-    expect(t.marks.containsKey('2026-09-20'), isFalse);
+    expect(t.marks['2026-09-20']?.bleeding, isNull);
     t.toggle('2026-09-10');
     expect(t.adding, 0);
     t.undo();

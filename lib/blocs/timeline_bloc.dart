@@ -38,8 +38,16 @@ class DayMark {
     this.worst,
     this.hasEntries = false,
     this.cycleDay,
+    this.flow,
+    this.params = const [],
   });
   DayBleeding? bleeding;
+
+  /// How heavy she said it was: shades the clay. Only the period tracker sets it.
+  String? flow;
+
+  /// What else is on the day, drawn as small ticks under it. Only the period tracker sets it.
+  List<CycleParam> params;
 
   /// Symptom notes that day (from noteCount).
   int notes;

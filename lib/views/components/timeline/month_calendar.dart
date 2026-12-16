@@ -6,6 +6,7 @@
 //   spotting  = 36 clay hatched outline (1.5), clay numeral on a clear disc (hatch never crosses it)
 //   future    = ink3 numeral, no press state (unless something is logged there)
 //   any note  = 5 dot under the day
+//   ticks     = period tracker only: one colour for each thing recorded that day (CycleParamColors)
 //   today     = 1.5 ring
 // Empty days are plain. No streaks, no "missed" states, no animation.
 // Port of rn_legacy/components/zeeba/timeline/MonthCalendar.tsx. Each day's disc, band, ring, hatch and dot are
@@ -13,6 +14,7 @@
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
@@ -37,6 +39,9 @@ String dayA11yLabel(String key, DayMark? mark, bool isToday) {
   if ((mark?.notes ?? 0) > 0) parts.add(notesLabel(mark!.notes));
   if (mark?.worst != null) {
     parts.add('timeline.cal_worst'.tr(namedArgs: {'n': jsNum(mark!.worst!)}));
+  }
+  for (final p in mark?.params ?? const <CycleParam>[]) {
+    parts.add('period.param_${p.name}'.tr().toLowerCase());
   }
   // The Cycle layer: her day first (a count), then the textbook phase in the cycle ring's words.
   final cycleDay = mark?.cycleDay;
@@ -222,7 +227,7 @@ class _DayCell extends StatelessWidget {
         ? severityColor(mark!.worst!)
         : null;
     final numColor = solid
-        ? ZColors.onClay
+        ? FlowColors.on(mark?.flow)
         : tint != null
         ? tint.fg
         : spotting
@@ -242,6 +247,11 @@ class _DayCell extends StatelessWidget {
           painter: _DayPainter(
             disc: disc,
             solid: solid,
+            clay: FlowColors.of(mark?.flow),
+            ticks: [
+              for (final p in mark?.params ?? const <CycleParam>[])
+                CycleParamColors.of(p),
+            ],
             spotting: spotting,
             tint: tint?.bg,
             pressed: pressed && !solid && !disabled,
@@ -287,6 +297,8 @@ class _DayPainter extends CustomPainter {
   _DayPainter({
     required this.disc,
     required this.solid,
+    required this.clay,
+    required this.ticks,
     required this.spotting,
     required this.tint,
     required this.pressed,
@@ -301,6 +313,10 @@ class _DayPainter extends CustomPainter {
   final double disc;
   final bool solid, spotting, pressed, isToday, joinLeft, joinRight, dot;
   final Color? tint;
+
+  /// The fill of a bleeding day, by flow.
+  final Color clay;
+  final List<Color> ticks;
 
   /// Cycle layer: the textbook phase's colour, drawn as a short bar under the day when [phased].
   final Color? phase;
@@ -317,11 +333,11 @@ class _DayPainter extends CustomPainter {
       final right = joinRight ? size.width + 1 : c.dx;
       canvas.drawRect(
         Rect.fromLTRB(left, 4, right, 4 + disc),
-        Paint()..color = ZColors.clay,
+        Paint()..color = clay,
       );
     }
     final fill = solid
-        ? ZColors.clay
+        ? clay
         : pressed
         ? ZColors.sunken
         : tint;
@@ -351,6 +367,20 @@ class _DayPainter extends CustomPainter {
           const Radius.circular(2.5),
         ),
         Paint()..color = phase!,
+      );
+    }
+    for (final (i, color) in ticks.indexed) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            c.dx - (ticks.length * 6 - 2) / 2 + i * 6,
+            4 + disc + 5,
+            4,
+            7,
+          ),
+          const Radius.circular(1.5),
+        ),
+        Paint()..color = color,
       );
     }
     if (dot) {
@@ -400,6 +430,8 @@ class _DayPainter extends CustomPainter {
   bool shouldRepaint(_DayPainter o) =>
       o.disc != disc ||
       o.solid != solid ||
+      o.clay != clay ||
+      !listEquals(o.ticks, ticks) ||
       o.spotting != spotting ||
       o.tint != tint ||
       o.pressed != pressed ||
