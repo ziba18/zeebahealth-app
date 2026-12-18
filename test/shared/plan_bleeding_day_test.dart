@@ -46,15 +46,18 @@ void main() {
     expect(plan.remove, isEmpty);
   });
 
-  test('the day after a start is "still going"; the start is not written again', () {
-    final plan = planBleedingDay(
-      [_day(d1, 'started')],
-      d2,
-      DayBleed.bleeding,
-    );
-    expect(_saved(plan), [(d2, 'ongoing', null)]);
-    expect(plan.remove, isEmpty);
-  });
+  test(
+    'the day after a start is "still going"; the start is not written again',
+    () {
+      final plan = planBleedingDay(
+        [_day(d1, 'started')],
+        d2,
+        DayBleed.bleeding,
+      );
+      expect(_saved(plan), [(d2, 'ongoing', null)]);
+      expect(plan.remove, isEmpty);
+    },
+  );
 
   test('a day added before the start becomes the start, and the old start "still going"', () {
     final plan = planBleedingDay(
@@ -87,16 +90,19 @@ void main() {
     expect(plan.save.single.isStart, isFalse);
   });
 
-  test('a first day changed to spotting hands "started" to the day after it', () {
-    final plan = planBleedingDay(
-      [_day(d1, 'started', flow: 'Light', note: 'kept'), _day(d2, 'ongoing')],
-      d1,
-      DayBleed.spotting,
-    );
-    expect(_saved(plan), [(d1, 'spotting', null), (d2, 'started', null)]);
-    expect(plan.save.first.note, 'kept');
-    expect(plan.remove, isEmpty);
-  });
+  test(
+    'a first day changed to spotting hands "started" to the day after it',
+    () {
+      final plan = planBleedingDay(
+        [_day(d1, 'started', flow: 'Light', note: 'kept'), _day(d2, 'ongoing')],
+        d1,
+        DayBleed.spotting,
+      );
+      expect(_saved(plan), [(d1, 'spotting', null), (d2, 'started', null)]);
+      expect(plan.save.first.note, 'kept');
+      expect(plan.remove, isEmpty);
+    },
+  );
 
   test('the same choice again writes nothing', () {
     final days = [_day(d1, 'started', flow: 'Heavy'), _day(d2, 'spotting')];

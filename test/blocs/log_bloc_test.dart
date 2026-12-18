@@ -109,36 +109,42 @@ void main() {
     b.dispose();
   });
 
-  test('a number with where, what it stopped and her words is one note', () async {
-    await start();
-    final b = bloc()
-      ..setPain(7)
-      ..setZones(['Lower back'])
-      ..setImpacts(['Cancelled plans'])
-      ..setWords('Could not stand up straight');
-    final r = await b.save(failedMessage: 'x');
-    expect(r!.pain, 7);
-    expect(posted, hasLength(1));
-    final data = dataOf(posted.single);
-    expect(data['source'], 'typed');
-    expect(data['worst'], 7);
-    expect(data['zones'], ['Lower back']);
-    expect(data['impacts'], ['Cancelled plans']);
-    expect(data['words'], 'Could not stand up straight');
-    b.dispose();
-  });
+  test(
+    'a number with where, what it stopped and her words is one note',
+    () async {
+      await start();
+      final b = bloc()
+        ..setPain(7)
+        ..setZones(['Lower back'])
+        ..setImpacts(['Cancelled plans'])
+        ..setWords('Could not stand up straight');
+      final r = await b.save(failedMessage: 'x');
+      expect(r!.pain, 7);
+      expect(posted, hasLength(1));
+      final data = dataOf(posted.single);
+      expect(data['source'], 'typed');
+      expect(data['worst'], 7);
+      expect(data['zones'], ['Lower back']);
+      expect(data['impacts'], ['Cancelled plans']);
+      expect(data['words'], 'Could not stand up straight');
+      b.dispose();
+    },
+  );
 
-  test('her words alone are a note, and a number she wrote in them is read', () async {
-    await start();
-    final b = bloc()..setWords('Pelvic pain, 7 out of 10');
-    expect(b.pain, isNull);
-    final r = await b.save(failedMessage: 'x');
-    final data = dataOf(posted.single);
-    expect(data['words'], 'Pelvic pain, 7 out of 10');
-    expect(data['worst'], 7);
-    expect(r!.pain, 7);
-    b.dispose();
-  });
+  test(
+    'her words alone are a note, and a number she wrote in them is read',
+    () async {
+      await start();
+      final b = bloc()..setWords('Pelvic pain, 7 out of 10');
+      expect(b.pain, isNull);
+      final r = await b.save(failedMessage: 'x');
+      final data = dataOf(posted.single);
+      expect(data['words'], 'Pelvic pain, 7 out of 10');
+      expect(data['worst'], 7);
+      expect(r!.pain, 7);
+      b.dispose();
+    },
+  );
 
   test('the number she chose wins over a number in her words', () async {
     await start();
@@ -197,41 +203,47 @@ void main() {
     b.dispose();
   });
 
-  test('tapping the same bleeding answer twice leaves nothing to save', () async {
-    await start();
-    final b = bloc()..setBleed(logBleedSpotting);
-    expect(b.dirty, isTrue);
-    b.setBleed(null);
-    expect(b.bleed, DayBleed.none);
-    expect(b.dirty, isFalse);
-    b.dispose();
-  });
+  test(
+    'tapping the same bleeding answer twice leaves nothing to save',
+    () async {
+      await start();
+      final b = bloc()..setBleed(logBleedSpotting);
+      expect(b.dirty, isTrue);
+      b.setBleed(null);
+      expect(b.bleed, DayBleed.none);
+      expect(b.dirty, isFalse);
+      b.dispose();
+    },
+  );
 
-  test('the page opens with what her record already holds for the day', () async {
-    onServer = [
-      {
-        'id': 'p1',
-        'kind': 'period_day',
-        'data': {'date': todayKey(), 'status': 'started', 'flow': 'Medium'},
-        'created_at': 'now',
-      },
-    ];
-    await start();
-    final b = bloc();
-    expect(b.bleed, DayBleed.bleeding);
-    expect(b.flow, 'Medium');
-    expect(b.hadBleeding, isTrue);
-    // Already on her record: opening the page is not a change.
-    expect(b.bleedingChanged, isFalse);
-    expect(b.dirty, isFalse);
-    b.setFlow('Heavy');
-    expect(b.bleedingChanged, isTrue);
-    b.setFlow('Medium');
-    expect(b.bleedingChanged, isFalse);
-    b.setBleed(null);
-    expect(b.bleedingChanged, isTrue);
-    b.dispose();
-  });
+  test(
+    'the page opens with what her record already holds for the day',
+    () async {
+      onServer = [
+        {
+          'id': 'p1',
+          'kind': 'period_day',
+          'data': {'date': todayKey(), 'status': 'started', 'flow': 'Medium'},
+          'created_at': 'now',
+        },
+      ];
+      await start();
+      final b = bloc();
+      expect(b.bleed, DayBleed.bleeding);
+      expect(b.flow, 'Medium');
+      expect(b.hadBleeding, isTrue);
+      // Already on her record: opening the page is not a change.
+      expect(b.bleedingChanged, isFalse);
+      expect(b.dirty, isFalse);
+      b.setFlow('Heavy');
+      expect(b.bleedingChanged, isTrue);
+      b.setFlow('Medium');
+      expect(b.bleedingChanged, isFalse);
+      b.setBleed(null);
+      expect(b.bleedingChanged, isTrue);
+      b.dispose();
+    },
+  );
 
   test('another day: the entry is for that day and carries no time', () async {
     await start();
@@ -263,34 +275,40 @@ void main() {
     b.dispose();
   });
 
-  test('with something entered, closing asks first; discarding closes', () async {
-    await start();
-    final b = bloc()..setPain(4);
-    b.requestClose();
-    expect(b.confirmClose, isTrue);
-    expect(capture.open, isTrue);
-    // The X on that card means "keep editing".
-    b.requestClose();
-    expect(b.confirmClose, isFalse);
-    expect(capture.open, isTrue);
-    b.requestClose();
-    b.close();
-    expect(capture.open, isFalse);
-    expect(posted, isEmpty);
-    b.dispose();
-  });
+  test(
+    'with something entered, closing asks first; discarding closes',
+    () async {
+      await start();
+      final b = bloc()..setPain(4);
+      b.requestClose();
+      expect(b.confirmClose, isTrue);
+      expect(capture.open, isTrue);
+      // The X on that card means "keep editing".
+      b.requestClose();
+      expect(b.confirmClose, isFalse);
+      expect(capture.open, isTrue);
+      b.requestClose();
+      b.close();
+      expect(capture.open, isFalse);
+      expect(posted, isEmpty);
+      b.dispose();
+    },
+  );
 
-  test('offline: it is saved on this phone, and the page still closes', () async {
-    await start();
-    online = false;
-    final b = bloc()..setPain(6);
-    final r = await b.save(failedMessage: 'x');
-    expect(r, isNotNull);
-    expect(r!.pending, isTrue);
-    expect(capture.open, isFalse);
-    expect(records.records.symptom, hasLength(1));
-    b.dispose();
-  });
+  test(
+    'offline: it is saved on this phone, and the page still closes',
+    () async {
+      await start();
+      online = false;
+      final b = bloc()..setPain(6);
+      final r = await b.save(failedMessage: 'x');
+      expect(r, isNotNull);
+      expect(r!.pending, isTrue);
+      expect(capture.open, isFalse);
+      expect(records.records.symptom, hasLength(1));
+      b.dispose();
+    },
+  );
 
   test('the starter words and tag she came in with are kept', () async {
     await start();
