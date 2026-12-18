@@ -106,18 +106,24 @@ void main() {
       expect(find.text('Still going'), findsNothing);
       expect(find.text('Ended'), findsNothing);
       // The follow-ups wait for an answer.
-      expect(find.text('Where is it? · Optional'), findsNothing);
+      expect(find.text('Where is it?'), findsNothing);
+      expect(find.text('What it stopped'), findsNothing);
       expect(find.text('How heavy? · Optional'), findsNothing);
 
-      await tester.ensureVisible(find.text('6').last);
+      await tapPainNumber(tester, 6);
+      expect(find.text('6/10'), findsOneWidget);
+      // Two rows under the number, each closed until she taps it.
+      expect(find.text('Where is it?'), findsOneWidget);
+      expect(find.text('What it stopped'), findsOneWidget);
+      expect(find.text('Add'), findsNWidgets(2));
+      expect(find.text('Did it stop you doing anything?'), findsNothing);
+      await tester.tap(find.text('What it stopped'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('6').last);
+      expect(find.text('Did it stop you doing anything?'), findsOneWidget);
+      await tester.tap(find.text('Broken sleep'));
       await tester.pumpAndSettle();
-      expect(find.text('Where is it? · Optional'), findsOneWidget);
-      expect(
-        find.text('Did it stop you doing anything? · Optional'),
-        findsOneWidget,
-      );
+      // Her answer shows on the row, so it reads when the row is closed again.
+      expect(find.text('Broken sleep'), findsNWidgets(2));
       expect(
         find.text('Choose a pain number, bleeding, or write a note.'),
         findsNothing,
@@ -145,8 +151,8 @@ void main() {
       expect(day['status'], 'started');
       expect(day['flow'], 'Heavy');
       final entry = dataOf(posted.last);
-      expect(entry['source'], 'quick');
       expect(entry['worst'], 6);
+      expect(entry['impacts'], ['Broken sleep']);
       expect(locator<CaptureBloc>().open, isFalse);
     },
   );
@@ -168,10 +174,7 @@ void main() {
     '"Something else" saves what she entered first, then hands over to the longer form',
     (tester) async {
       await start(tester);
-      await tester.ensureVisible(find.text('4').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('4').last);
-      await tester.pumpAndSettle();
+      await tapPainNumber(tester, 4);
       await tapAndWait(tester, 'An appointment');
 
       expect(posted.single['kind'], 'symptom');
@@ -206,15 +209,10 @@ void main() {
     '0 is "no pain": it does not ask where it is or what it stopped',
     (tester) async {
       await start(tester);
-      await tester.ensureVisible(find.text('0').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('0').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Where is it? · Optional'), findsNothing);
-      expect(
-        find.text('Did it stop you doing anything? · Optional'),
-        findsNothing,
-      );
+      await tapPainNumber(tester, 0);
+      expect(find.text('0/10'), findsOneWidget);
+      expect(find.text('Where is it?'), findsNothing);
+      expect(find.text('What it stopped'), findsNothing);
       await tapAndWait(tester, 'Save');
       expect(dataOf(posted.single)['worst'], 0);
     },
@@ -262,10 +260,7 @@ void main() {
     final yesterday = addDays(todayKey(), -1);
     await start(tester, CaptureOptions(date: yesterday));
     expect(find.text('Yesterday'), findsOneWidget);
-    await tester.ensureVisible(find.text('3').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('3').last);
-    await tester.pumpAndSettle();
+    await tapPainNumber(tester, 3);
     await tapAndWait(tester, 'Save');
     expect(dataOf(posted.single)['date'], yesterday);
   });

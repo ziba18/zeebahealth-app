@@ -2,12 +2,30 @@
 // reconstruct the whole thing"). Every way in opens it: the + in the bar, Today's button, a day in Records, the
 // period tracker, the home-screen widget. Mounted once in the tabs shell; it opens whenever CaptureBloc says so.
 //
-// One page for one day, top to bottom, one Save (after Clue's tracking screen and Flo's symptom screen: sections
-// down the page, bleeding first-class, no "started / ended" question):
+// One page for one day, top to bottom, one Save:
 //   Pain      one number; with it, where it is and what it stopped (both optional)
 //   Bleeding  Bleeding or Spotting; with Bleeding, how heavy (optional)
-//   Note      her own words, typed, or spoken with the mic at the end of the field
+//   Note      her own words, typed, or spoken with the mic button on the note's card
 //   Something else: the longer forms (a medicine, an appointment, a test or result)
+//
+// HOW IT LOOKS IS COPIED FROM REAL APPS, part by part (owner, 18 Dec 2026: "I don't want to see any AI slop UI
+// design. Everything should be copied from a real app reference"). Do not restyle a part from imagination: open
+// the reference, then change it.
+//   - Each part in its own grey rounded card, a white icon tile and the part's name at its top: Juno's cards on
+//     "How bad is it?", "When did it happen?" and "Anything else?" (the owner's own screen recording of Juno
+//     3.15.1, 14 Dec 2026: Miro board, section 6, pages 12 to 15).
+//   - The pain number: Juno's slider on those pages and on "How's your energy?" (a dotted rounded track, a white
+//     thumb, the number large above it as "6/10", a word at each end). PainSliderLook.dots.
+//   - "Where is it?" and "What it stopped": rows in a white panel inside the card, the answer or "Add ›" at the
+//     end, as Juno's "Log date / Log time / Duration · Add ›".
+//   - Bleeding: round icons in a row with the name under each and a tick badge on the chosen one: Flo's symptom
+//     screen ("Log and track symptoms", Flo's App Store page, read 18 Dec 2026). Bleeding and Spotting are two
+//     answers, and nobody is asked where a period starts or ends, as in Clue (Clue Support, read 18 Dec 2026).
+//   - The note: Juno's "Anything else?" card: a white text box in the card, round buttons at the end of the
+//     card's title row (theirs: body, camera, picture; ours: the mic).
+//   - "Something else": one grey row per form with its tile and a chevron: Juno's "Log a symptom" list and
+//     Clue's "What do you want to track?" list (Clue's App Store page, read 18 Dec 2026).
+//   - One black Save pinned at the bottom: Juno's "Save" on "Anything else?".
 //
 // Logic: blocs/log_bloc.dart. It replaces Today's slider and row of buttons, the five-step note sheet, the
 // bleeding sheet and the Add sheet of eight tiles.
@@ -200,9 +218,9 @@ class _LogPageState extends State<_LogPage> {
         children: [
           const _DayChooser(),
           const _Pain(),
-          const SizedBox(height: ZSpace.xl),
+          const SizedBox(height: ZSpace.sm),
           const _Bleeding(),
-          const SizedBox(height: ZSpace.xl),
+          const SizedBox(height: ZSpace.sm),
           const _Note(),
           const SizedBox(height: ZSpace.xl),
           _More(onMore: _more),
@@ -243,14 +261,167 @@ class _LogPageState extends State<_LogPage> {
   }
 }
 
-/// A section's name ("Pain", "Bleeding", "Note").
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
+/// One part of the page in its own grey rounded card: a white icon tile and the part's name at the top, the
+/// answer under them (Juno's cards: see the note at the top of this file).
+class _PartCard extends StatelessWidget {
+  const _PartCard({
+    required this.icon,
+    required this.title,
+    required this.children,
+    this.tint,
+    this.trailing,
+  });
+  final IconName icon;
+  final String title;
+  final List<Widget> children;
+
+  /// The icon's colour: a data colour on the pain and bleeding cards, ink otherwise.
+  final Color? tint;
+
+  /// A round button at the end of the title row (the mic on the note's card).
+  final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) =>
-      Txt(text, variant: TxtVariant.title, header: true);
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(ZSpace.sm),
+    decoration: BoxDecoration(
+      color: ZColors.sunken,
+      borderRadius: BorderRadius.circular(ZRadii.card),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            _Tile(icon: icon, tint: tint),
+            const SizedBox(width: ZSpace.sm),
+            Expanded(
+              child: Txt(title, variant: TxtVariant.headline, header: true),
+            ),
+            trailing ?? const SizedBox.shrink(),
+          ],
+        ),
+        const SizedBox(height: ZSpace.sm),
+        ...children,
+      ],
+    ),
+  );
+}
+
+/// The white rounded tile that holds a part's icon. Juno's tiles hold a small picture; ours hold the line icon
+/// the same part has in Records.
+class _Tile extends StatelessWidget {
+  const _Tile({required this.icon, this.tint});
+  final IconName icon;
+  final Color? tint;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: ZColors.surface,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: ZIcon(icon, size: 20, color: tint ?? ZColors.ink),
+  );
+}
+
+/// The white panel inside a card that holds its follow-up rows, a hairline between them (Juno's "When did it
+/// happen?" card: Log date, Log time, Duration).
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: ZColors.surface,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0)
+            Container(
+              height: 1,
+              margin: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
+              color: ZColors.hairline,
+            ),
+          children[i],
+        ],
+      ],
+    ),
+  );
+}
+
+/// One follow-up as a row: a line icon, what it asks, and at the end her answer, or "Add", with a chevron
+/// (Juno's "Duration · Add ›"). A tap opens the answer under the row; another tap closes it.
+class _AskRow extends StatelessWidget {
+  const _AskRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.open,
+    required this.onPressed,
+  });
+  final IconName icon;
+  final String label;
+
+  /// Her answer in a few words ('' = none yet).
+  final String value;
+  final bool open;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    onPressed: onPressed,
+    to: 0.99,
+    haptic: PressHaptic.selection,
+    semanticsLabel: value.isEmpty ? label : '$label: $value',
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: ZSpace.sm,
+          vertical: ZSpace.xs,
+        ),
+        child: Row(
+          children: [
+            ZIcon(icon, size: 20, color: ZColors.ink),
+            const SizedBox(width: ZSpace.sm),
+            Expanded(
+              child: Txt(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
+            const SizedBox(width: ZSpace.xs),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: Txt(
+                value.isEmpty ? 'log.add'.tr() : value,
+                variant: TxtVariant.secondary,
+                color: value.isEmpty ? ZColors.ink2 : ZColors.ink,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+              ),
+            ),
+            const SizedBox(width: ZSpace.xxs),
+            ZIcon(
+              open ? 'chevron-up' : 'chevron-right',
+              size: 18,
+              color: ZColors.ink3,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _DayChooser extends StatelessWidget {
@@ -281,12 +452,13 @@ class _Pain extends StatelessWidget {
     final zones = context.select((LogBloc b) => b.zones);
     final impacts = context.select((LogBloc b) => b.impacts);
     final whereOpen = context.select((LogBloc b) => b.whereOpen);
+    final stoppedOpen = context.select((LogBloc b) => b.stoppedOpen);
     final past = context.select((LogBloc b) => !b.isToday);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return _PartCard(
+      icon: 'zap',
+      tint: ZColors.data,
+      title: 'log.pain'.tr(),
       children: [
-        _SectionTitle('log.pain'.tr()),
-        const SizedBox(height: ZSpace.sm),
         PainSlider(
           value: pain,
           onChanged: bloc.setPain,
@@ -294,60 +466,211 @@ class _Pain extends StatelessWidget {
           showLabel: false,
           readout: true,
           clearable: true,
-          size: PainSliderSize.large,
+          look: PainSliderLook.dots,
           minLabel: 'today.min_label'.tr(),
           maxLabel: 'today.max_label'.tr(),
         ),
         // Asked only once there is a number above 0: the two things a doctor asks next, both optional.
         // 0 is her saying "no pain": there is nowhere it is and nothing it stopped.
         if (pain != null && pain > 0) ...[
-          const SizedBox(height: ZSpace.lg),
-          FieldLabel(label: 'log.where'.tr(), optional: true),
-          if (whereOpen) ...[
-            ZoneEditor(value: zones, onChanged: bloc.setZones),
-            const SizedBox(height: ZSpace.xs),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Button(
-                label: 'log.where_hide'.tr(),
-                variant: ButtonVariant.secondary,
-                small: true,
-                onPressed: bloc.toggleWhere,
+          const SizedBox(height: ZSpace.sm),
+          _Panel(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _AskRow(
+                    icon: 'user',
+                    label: 'log.where'.tr(),
+                    value: zones.join(', '),
+                    open: whereOpen,
+                    onPressed: bloc.toggleWhere,
+                  ),
+                  if (whereOpen)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ZSpace.sm,
+                        0,
+                        ZSpace.sm,
+                        ZSpace.sm,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ZoneEditor(value: zones, onChanged: bloc.setZones),
+                          const SizedBox(height: ZSpace.xs),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Button(
+                              label: 'log.where_hide'.tr(),
+                              variant: ButtonVariant.secondary,
+                              small: true,
+                              onPressed: bloc.toggleWhere,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-            ),
-          ] else ...[
-            if (zones.isNotEmpty) ...[
-              Txt(zones.join(', ')),
-              const SizedBox(height: ZSpace.xs),
-            ],
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Button(
-                label: (zones.isEmpty ? 'log.where_show' : 'log.where_change')
-                    .tr(),
-                variant: ButtonVariant.secondary,
-                small: true,
-                onPressed: bloc.toggleWhere,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _AskRow(
+                    icon: 'activity',
+                    label: 'log.stopped_label'.tr(),
+                    value: [
+                      for (final v in impacts) impactLabel(v, past),
+                    ].join(', '),
+                    open: stoppedOpen,
+                    onPressed: bloc.toggleStopped,
+                  ),
+                  if (stoppedOpen)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ZSpace.sm,
+                        0,
+                        ZSpace.sm,
+                        ZSpace.sm,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Txt(
+                            'log.stopped'.tr(),
+                            variant: TxtVariant.secondary,
+                          ),
+                          const SizedBox(height: ZSpace.xs),
+                          ChipGroup.multi(
+                            semanticsLabel: 'log.stopped_label'.tr(),
+                            options: [
+                              for (final v in impactOptions)
+                                ChipOption(v, label: impactLabel(v, past)),
+                            ],
+                            ghosts: const [],
+                            exclusive: const ['Nothing today'],
+                            values: impacts,
+                            onChanged: bloc.setImpacts,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-            ),
-          ],
-          const SizedBox(height: ZSpace.lg),
-          FieldLabel(label: 'log.stopped'.tr(), optional: true),
-          ChipGroup.multi(
-            semanticsLabel: 'log.stopped_label'.tr(),
-            options: [
-              for (final v in impactOptions)
-                ChipOption(v, label: impactLabel(v, past)),
             ],
-            ghosts: const [],
-            exclusive: const ['Nothing today'],
-            values: impacts,
-            onChanged: bloc.setImpacts,
           ),
         ],
       ],
     );
   }
+}
+
+/// One answer as a round icon with its name under it, and a ring and a tick badge on the chosen one: Flo's
+/// symptom screen ("Log and track symptoms" on Flo's App Store page, read 18 Dec 2026). The colour is the
+/// bleeding colour the calendars and charts already use.
+class _RoundChoice extends StatelessWidget {
+  const _RoundChoice({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+    required this.drops,
+    this.dropSize = 18,
+  });
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  /// How many drops sit in the circle, and how big each is.
+  final int drops;
+  final double dropSize;
+
+  @override
+  Widget build(BuildContext context) => PressScale(
+    onPressed: onPressed,
+    to: 0.94,
+    haptic: PressHaptic.selection,
+    semanticsLabel: label,
+    checked: selected,
+    child: SizedBox(
+      width: 72,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 60,
+            height: 60,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Chosen: a ring, a gap, then the disc (Flo). Not chosen: the disc alone, full size.
+                Positioned.fill(
+                  child: Container(
+                    padding: EdgeInsets.all(selected ? 3 : 0),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: selected ? ZColors.clay : ZColors.sunken,
+                        width: 2,
+                      ),
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ZColors.clayTint,
+                      ),
+                      child: Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < drops; i++)
+                              ZIcon(
+                                'droplet',
+                                size: dropSize,
+                                color: ZColors.clay,
+                                strokeWidth: 2,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Positioned(
+                    right: -3,
+                    bottom: -3,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ZColors.clay,
+                        border: Border.all(color: ZColors.sunken, width: 2),
+                      ),
+                      child: ZIcon(
+                        'check',
+                        size: 12,
+                        color: ZColors.onClay,
+                        strokeWidth: 2.5,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: ZSpace.xxs),
+          Txt(
+            label,
+            variant: TxtVariant.caption,
+            color: ZColors.ink,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Bleeding extends StatelessWidget {
@@ -363,27 +686,46 @@ class _Bleeding extends StatelessWidget {
     );
     final removes = context.select((LogBloc b) => b.removesBleeding);
     final oldNote = context.select((LogBloc b) => b.savedBleedingNote);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return _PartCard(
+      icon: 'droplet',
+      tint: ZColors.clay,
+      title: 'log.bleeding'.tr(),
       children: [
-        _SectionTitle('log.bleeding'.tr()),
-        const SizedBox(height: ZSpace.sm),
-        // No "started / still going / ended": that is worked out from the days beside this one.
-        ChipGroup.single(
-          semanticsLabel: 'log.bleeding_label'.tr(),
-          options: [
-            ChipOption(logBleedBleeding, label: 'log.bleeding_yes'.tr()),
-            ChipOption(logBleedSpotting, label: 'log.bleeding_spotting'.tr()),
-          ],
-          value: value,
-          allowDeselect: true,
-          onChanged: bloc.setBleed,
+        // No "started / still going / ended": that is worked out from the days beside this one. A tap on the
+        // chosen one takes it off again.
+        Semantics(
+          container: true,
+          label: 'log.bleeding_label'.tr(),
+          child: Wrap(
+            spacing: ZSpace.sm,
+            runSpacing: ZSpace.sm,
+            children: [
+              _RoundChoice(
+                label: 'log.bleeding_yes'.tr(),
+                selected: value == logBleedBleeding,
+                drops: 1,
+                dropSize: 26,
+                onPressed: () => bloc.setBleed(
+                  value == logBleedBleeding ? null : logBleedBleeding,
+                ),
+              ),
+              _RoundChoice(
+                label: 'log.bleeding_spotting'.tr(),
+                selected: value == logBleedSpotting,
+                drops: 1,
+                dropSize: 14,
+                onPressed: () => bloc.setBleed(
+                  value == logBleedSpotting ? null : logBleedSpotting,
+                ),
+              ),
+            ],
+          ),
         ),
         if (onRecord) ...[
           const SizedBox(height: ZSpace.xs),
           Txt('log.bleeding_on_record'.tr(), variant: TxtVariant.caption),
         ],
-        // She untapped it: the page now looks empty, so say what Save will do.
+        // She untapped it: the card now looks empty, so say what Save will do.
         if (removes) ...[
           const SizedBox(height: ZSpace.xs),
           Semantics(
@@ -402,12 +744,25 @@ class _Bleeding extends StatelessWidget {
         if (value == logBleedBleeding) ...[
           const SizedBox(height: ZSpace.md),
           FieldLabel(label: 'log.flow'.tr(), optional: true),
-          ChipGroup.single(
-            semanticsLabel: 'log.flow'.tr(),
-            options: ChipOption.list(logFlows),
-            value: flow,
-            allowDeselect: true,
-            onChanged: bloc.setFlow,
+          Semantics(
+            container: true,
+            label: 'log.flow'.tr(),
+            child: Wrap(
+              spacing: ZSpace.sm,
+              runSpacing: ZSpace.sm,
+              children: [
+                for (var i = 0; i < logFlows.length; i++)
+                  _RoundChoice(
+                    label: logFlows[i],
+                    selected: flow == logFlows[i],
+                    drops: i + 1,
+                    dropSize: 16,
+                    onPressed: () => bloc.setFlow(
+                      flow == logFlows[i] ? null : logFlows[i],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ],
@@ -426,55 +781,44 @@ class _Note extends StatelessWidget {
     final seconds = context.select((LogBloc b) => b.seconds);
     final supported = context.select((LogBloc b) => b.voiceSupported);
     final error = context.select((LogBloc b) => b.dictationError);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionTitle('log.note'.tr()),
-        const SizedBox(height: ZSpace.sm),
-        // The mic sits in the field, at its end, where a phone keyboard's own mic would be looked for.
-        Stack(
-          children: [
-            CaptureTextBox(
-              value: words,
-              onChanged: bloc.setWords,
-              multiline: true,
-              // One line until she writes more (it grows to 200). A taller minimum only left an empty band
-              // under the field's outline.
-              minHeight: 56,
-              maxHeight: 200,
-              look: CaptureBoxLook.typed,
-              placeholder: 'log.note_placeholder'.tr(),
-              placeholderColor: ZColors.ink3,
-              semanticsLabel: 'log.note_label'.tr(),
-              rightInset: supported ? 44 : 0,
-            ),
-            if (supported)
-              Positioned(
-                top: ZSpace.xs,
-                right: ZSpace.xs,
-                child: PressScale(
-                  onPressed: bloc.toggleMic,
-                  haptic: PressHaptic.selection,
-                  semanticsLabel:
-                      (recording ? 'capture.stop_recording' : 'log.note_speak')
-                          .tr(),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: recording ? ZColors.accent : ZColors.accentTint,
-                      shape: BoxShape.circle,
-                    ),
-                    child: ZIcon(
-                      'mic',
-                      size: 22,
-                      color: recording ? ZColors.onAccent : ZColors.accent,
-                    ),
-                  ),
+    return _PartCard(
+      icon: 'pencil',
+      title: 'log.note'.tr(),
+      // The mic is a round button at the end of the card's title row, where Juno's note card has its own.
+      trailing: supported
+          ? PressScale(
+              onPressed: bloc.toggleMic,
+              haptic: PressHaptic.selection,
+              semanticsLabel:
+                  (recording ? 'capture.stop_recording' : 'log.note_speak')
+                      .tr(),
+              child: Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: recording ? ZColors.accent : ZColors.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: ZIcon(
+                  'mic',
+                  size: 22,
+                  color: recording ? ZColors.onAccent : ZColors.ink,
                 ),
               ),
-          ],
+            )
+          : null,
+      children: [
+        CaptureTextBox(
+          value: words,
+          onChanged: bloc.setWords,
+          multiline: true,
+          minHeight: 88,
+          maxHeight: 200,
+          look: CaptureBoxLook.typed,
+          placeholder: 'log.note_placeholder'.tr(),
+          placeholderColor: ZColors.ink3,
+          semanticsLabel: 'log.note_label'.tr(),
         ),
         if (recording) ...[
           const SizedBox(height: ZSpace.sm),
@@ -499,7 +843,7 @@ class _More extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _SectionTitle('log.more'.tr()),
+      Txt('log.more'.tr(), variant: TxtVariant.headline, header: true),
       const SizedBox(height: ZSpace.sm),
       _MoreRow(
         icon: 'pill',
@@ -522,6 +866,8 @@ class _More extends StatelessWidget {
   );
 }
 
+/// One form as a grey rounded row: its tile, its name, a chevron (Juno's "Log a symptom" list; Clue's "What do
+/// you want to track?" list).
 class _MoreRow extends StatelessWidget {
   const _MoreRow({
     required this.icon,
@@ -537,28 +883,18 @@ class _MoreRow extends StatelessWidget {
     haptic: PressHaptic.selection,
     semanticsLabel: label,
     child: Container(
-      constraints: const BoxConstraints(minHeight: 56),
+      constraints: const BoxConstraints(minHeight: 60),
       padding: const EdgeInsets.symmetric(
         horizontal: ZSpace.sm,
         vertical: ZSpace.xs,
       ),
       decoration: BoxDecoration(
-        color: ZColors.surface,
+        color: ZColors.sunken,
         borderRadius: BorderRadius.circular(ZRadii.tile),
-        border: Border.all(color: ZColors.cardBorder),
       ),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ZColors.accentTint,
-              shape: BoxShape.circle,
-            ),
-            child: ZIcon(icon, size: 18, color: ZColors.accent),
-          ),
+          _Tile(icon: icon),
           const SizedBox(width: ZSpace.sm),
           Expanded(
             child: Txt(

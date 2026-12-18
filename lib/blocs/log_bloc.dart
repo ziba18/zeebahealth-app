@@ -114,6 +114,9 @@ class LogBloc extends BaseBloc {
   /// The body picture is open.
   bool whereOpen = false;
 
+  /// The answers to "Did it stop you doing anything?" are open.
+  bool stoppedOpen = false;
+
   // ---- bleeding -------------------------------------------------------------------------------
 
   /// Her choice for this day. Opens as what her record already holds for it.
@@ -314,6 +317,11 @@ class LogBloc extends BaseBloc {
 
   void toggleWhere() {
     whereOpen = !whereOpen;
+    notify();
+  }
+
+  void toggleStopped() {
+    stoppedOpen = !stoppedOpen;
     notify();
   }
 

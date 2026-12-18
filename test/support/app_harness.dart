@@ -102,3 +102,17 @@ Widget _app(Widget child) => MultiProvider(
     home: Scaffold(body: Stack(children: [child, const ToastHost()])),
   ),
 );
+
+/// Sets the 0 to 10 slider on the page to [n] with one tap on its track, as a finger would. For the slider with
+/// the dotted track (PainSliderLook.dots, the log page): it has no digits to tap. Its thumb is 40 wide, so 0 sits
+/// 20 in from the track's left edge and 10 sits 20 in from its right edge.
+Future<void> tapPainNumber(WidgetTester tester, int n) async {
+  final track = find.byKey(const ValueKey('pain-slider-track')).last;
+  await tester.ensureVisible(track);
+  await tester.pumpAndSettle();
+  final r = tester.getRect(track);
+  await tester.tapAt(
+    Offset(r.left + 20 + (r.width - 40) * n / 10, r.center.dy),
+  );
+  await tester.pumpAndSettle();
+}

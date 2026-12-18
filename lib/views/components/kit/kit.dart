@@ -79,7 +79,7 @@ export 'motion.dart'
         Rise,
         WrenSays,
         WrenSaysSide;
-export 'pain_slider.dart' show PainSlider, PainSliderSize;
+export 'pain_slider.dart' show PainSlider, PainSliderLook, PainSliderSize;
 export 'press_spring.dart' show PressSpring, ZSprings, springTo;
 export 'severity.dart' show SeverityRow, SeverityTag;
 export 'sheet.dart' show ZSheet, ZSheetTitleIcon, reduceMotionOf, showZSheet;

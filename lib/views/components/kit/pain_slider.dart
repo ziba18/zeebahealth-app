@@ -28,6 +28,14 @@ import 'txt.dart';
 // answer can be given by dragging, by tapping the track, or by tapping a button (WCAG 2.5.7: never drag-only).
 enum PainSliderSize { regular, large }
 
+/// How the track is drawn.
+/// `segments` (15 Dec 2026): eleven segments with the digits under them, minus and plus beside the readout.
+/// `dots` (18 Dec 2026, the log page; owner: "everything should be copied from a real app reference"): after the
+/// slider on Juno's "How bad is it?" and "How's your energy?" pages (her own recording of Juno 3.15.1, Miro
+/// section 6): one rounded track with a dot at each whole number, filled up to a white thumb, and the number
+/// read large above it as "6/10". Still nothing pre-selected, still whole numbers, still tap or drag.
+enum PainSliderLook { segments, dots }
+
 class _Dims {
   const _Dims(this.thumb, this.track, this.hit, this.num, this.digits);
   final double thumb, track, hit, num, digits;
@@ -37,6 +45,9 @@ const _dims = {
   PainSliderSize.regular: _Dims(34, 12, 48, 14, 20),
   PainSliderSize.large: _Dims(46, 18, 58, 19, 20),
 };
+
+/// The `dots` look: a 40 pt white thumb on a 32 pt track, no digits under it.
+const _dotDims = _Dims(40, 32, 48, 0, 0);
 
 /// The gap between two segments of the track.
 const _gap = 3.0;
@@ -95,6 +106,7 @@ class PainSlider extends StatefulWidget {
     this.readout = false,
     this.clearable = false,
     this.size = PainSliderSize.regular,
+    this.look = PainSliderLook.segments,
   });
 
   final int? value;
@@ -120,6 +132,9 @@ class PainSlider extends StatefulWidget {
   /// `large`: bigger thumb and track, digits under the track (the Today check-in).
   final PainSliderSize size;
 
+  /// See [PainSliderLook]. With `dots`, [size] is not used.
+  final PainSliderLook look;
+
   @override
   State<PainSlider> createState() => _PainSliderState();
 }
@@ -135,7 +150,8 @@ class _PainSliderState extends State<PainSlider>
   double _width = 0;
   int? _live; // the latest value we reported (the parent may not have rebuilt yet mid-drag)
 
-  _Dims get _d => _dims[widget.size]!;
+  bool get _dots => widget.look == PainSliderLook.dots;
+  _Dims get _d => _dots ? _dotDims : _dims[widget.size]!;
 
   @override
   void initState() {
@@ -214,7 +230,8 @@ class _PainSliderState extends State<PainSlider>
       children: [
         if (widget.label != null && widget.showLabel)
           FieldLabel(label: widget.label!, hint: widget.hint),
-        if (widget.readout)
+        if (widget.readout && _dots) _plainReadout(v),
+        if (widget.readout && !_dots)
           Row(
             children: [
               _StepButton(
@@ -326,6 +343,8 @@ class _PainSliderState extends State<PainSlider>
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
               child: SizedBox(
+                // Tests set a number with a tap on the track (test/support/app_harness.dart, tapPainNumber).
+                key: const ValueKey('pain-slider-track'),
                 height: d.hit + d.digits,
                 child: LayoutBuilder(
                   builder: (context, c) {
@@ -345,7 +364,7 @@ class _PainSliderState extends State<PainSlider>
                       onHorizontalDragCancel: () => _dragging.value = false,
                       child: _width <= 0
                           ? const SizedBox.expand()
-                          : _track(d, v),
+                          : (_dots ? _dotTrack(d, v) : _track(d, v)),
                     );
                   },
                 ),
@@ -400,6 +419,110 @@ class _PainSliderState extends State<PainSlider>
                       ),
                     ),
                   ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The `dots` look's readout: her number as "6/10", large and centred, the "/10" in the quieter ink (Juno's
+  /// "How's your energy?" card). Before she has chosen: the range and how to answer, never a default number.
+  Widget _plainReadout(int? v) => ExcludeSemantics(
+    child: SizedBox(
+      height: 64,
+      child: Center(
+        child: v == null
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Txt(
+                      'kit.slider_range'.tr(),
+                      style: ZFont.roundedBold.copyWith(
+                        fontSize: 28,
+                        height: 34 / 28,
+                        color: ZColors.ink3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Txt(
+                      'kit.slider_hint_dots'.tr(),
+                      variant: TxtVariant.caption,
+                    ),
+                  ],
+                ),
+              )
+            : ScaleTransition(
+                scale: _pop,
+                child: Txt.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '$v'),
+                      TextSpan(
+                        text: '/10',
+                        style: TextStyle(color: ZColors.ink3),
+                      ),
+                    ],
+                  ),
+                  maxScale: 1.2,
+                  style: ZFont.roundedBold.copyWith(
+                    fontSize: 36,
+                    height: 42 / 36,
+                    color: ZColors.ink,
+                  ),
+                ),
+              ),
+      ),
+    ),
+  );
+
+  /// The `dots` look's track: one rounded track, a dot at each whole number, filled in her number's step of the
+  /// pain ramp up to a white thumb.
+  Widget _dotTrack(_Dims d, int? v) {
+    final usable = (_width - d.thumb) < 1 ? 1.0 : _width - d.thumb;
+    double xOf(int n) => d.thumb / 2 + (n / 10) * usable;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _DotTrackPainter(dims: d, value: v, width: _width),
+            ),
+          ),
+        ),
+        if (v != null)
+          Positioned(
+            top: (d.hit - d.thumb) / 2,
+            left: xOf(v) - d.thumb / 2,
+            width: d.thumb,
+            height: d.thumb,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_pop, _dragging]),
+              builder: (context, child) => Transform.scale(
+                scale: _pop.value * (_dragging.value ? 1.08 : 1),
+                child: child,
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: ZColors.white,
+                  border: Border.all(color: ZColors.hairline),
+                  boxShadow: const [
+                    BoxShadow(
+                      offset: Offset(0, 1),
+                      blurRadius: 2,
+                      color: Color(0x2E000000),
+                    ),
+                    BoxShadow(
+                      offset: Offset(0, 4),
+                      blurRadius: 10,
+                      color: Color(0x1F000000),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -522,5 +645,48 @@ class _TrackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TrackPainter old) =>
+      old.value != value || old.width != width || old.dims != dims;
+}
+
+class _DotTrackPainter extends CustomPainter {
+  _DotTrackPainter({
+    required this.dims,
+    required this.value,
+    required this.width,
+  });
+  final _Dims dims;
+  final int? value;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final d = dims;
+    final usable = (width - d.thumb) < 1 ? 1.0 : width - d.thumb;
+    double xOf(int n) => d.thumb / 2 + (n / 10) * usable;
+    final top = (d.hit - d.track) / 2;
+    final r = Radius.circular(d.track / 2);
+    final v = value;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(0, top, width, d.track), r),
+      Paint()..color = ZColors.hairline,
+    );
+    if (v != null) {
+      // Filled to the far side of the thumb, so the colour never stops short of it.
+      var end = xOf(v) + d.thumb / 2;
+      if (end > width) end = width;
+      if (end < d.track) end = d.track;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(0, top, end, d.track), r),
+        Paint()..color = severityRamp[severityStep(v)],
+      );
+    }
+    final dot = Paint()..color = ZColors.white;
+    for (var n = 0; n <= 10; n++) {
+      canvas.drawCircle(Offset(xOf(n), top + d.track / 2), 2, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotTrackPainter old) =>
       old.value != value || old.width != width || old.dims != dims;
 }

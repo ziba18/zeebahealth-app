@@ -224,11 +224,8 @@ void main() {
       expect(locator<CaptureBloc>().open, isTrue);
       expect(find.text('Something else'), findsOneWidget);
 
-      // The large slider shows the digits under its track: one tap on a digit is a full entry.
-      await tester.ensureVisible(find.text('6').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('6').last);
-      await tester.pumpAndSettle();
+      // One tap on the slider's track is a full entry.
+      await tapPainNumber(tester, 6);
       await tester.runAsync(() async {
         await tester.tap(find.text('Save'));
         // Long enough for the save moment to be handed over (it waits for the page to leave).
