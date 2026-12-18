@@ -15,6 +15,7 @@
 //   - a picture in the card → [AppTour] lays the knitted Wren (assets/wren/wren-knitted.png, the kit's Wren)
 //     over the card's stock "tap" icon on every step, in an entry of its own just above the card.
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flow_showcase/flow_showcase.dart';
@@ -22,6 +23,7 @@ import 'package:flow_showcase/flow_showcase.dart';
 // ignore: implementation_imports
 import 'package:flow_showcase/src/overlay/flow_showcase_overlay.dart'
     show FlowShowcaseOverlay;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
@@ -134,6 +136,7 @@ class AppTour extends FlowShowcaseController {
       if (i >= steps.length || !context.mounted) {
         _closed = true;
         _removeWren();
+        _removeShade();
         super.skip(); // takes the card away and calls onComplete; [skipped] stays false
         return;
       }
@@ -141,11 +144,39 @@ class AppTour extends FlowShowcaseController {
       _removeWren();
       // Drawn on the layer that fills the window, so the spotlight lands on its target (see [TourLayer]).
       final layer = TourLayer.contextOr(context);
+      _removeShade();
+      // Before the card, so the card is above it.
+      if (_ownShade) _addShade(layer, i);
       super.jumpTo(layer, i);
       if (wren?.call(i) ?? false) _addWren(layer, i);
     } finally {
       _busy = false;
     }
+  }
+
+  // ---- The dimmed screen, where this file draws it (the web) ----------------------------------------
+
+  OverlayEntry? _shade;
+
+  /// A step before this one was already dimmed: the next one does not fade in again.
+  bool _shaded = false;
+
+  void _removeShade() {
+    final entry = _shade;
+    if (entry != null && entry.mounted) entry.remove();
+    _shade = null;
+  }
+
+  void _addShade(BuildContext context, int i) {
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null) return;
+    final fade = _shaded ? Duration.zero : style.fadeDuration;
+    _shaded = true;
+    final entry = OverlayEntry(
+      builder: (_) => _Shade(target: steps[i].key, fade: fade),
+    );
+    _shade = entry;
+    overlay.insert(entry);
   }
 
   // ---- Wren on the card ---------------------------------------------------------------------------
@@ -233,6 +264,7 @@ class AppTour extends FlowShowcaseController {
     skipped = true;
     _closed = true;
     _removeWren();
+    _removeShade();
     super.skip();
   }
 
@@ -240,8 +272,76 @@ class AppTour extends FlowShowcaseController {
   void dispose() {
     _closed = true;
     _removeWren();
+    _removeShade();
     super.dispose();
   }
+}
+
+/// The dimmed screen behind a guide's card, and the clear part over what the card points at.
+const _shadeColor = Color(0x73101014);
+const _shadeBlur = 5.0;
+
+/// Small corners: the spotlight is cut exactly at the target's edge, and round corners would clip text that
+/// reaches into them (the ends of the pain scale).
+const _spotRadius = 10.0;
+
+/// On the web this file dims the screen itself. The package cuts its spotlight with Path.combine, and in a
+/// browser that came out with no hole whenever the target lay wholly inside the window: the card pointed at a
+/// control as blurred as the rest (seen in the preview, 18 Dec 2026; a target that ran off an edge did get its
+/// hole). Phones draw the package's own picture, as before.
+const bool _ownShade = kIsWeb;
+
+/// The dimmed, softly blurred screen with a clear hole over [target]: the package's picture, drawn with the
+/// hole as a second shape in the same path (even-odd), which every renderer fills the same way. It sits under
+/// the package's card and takes no touches.
+class _Shade extends StatelessWidget {
+  const _Shade({required this.target, required this.fade});
+
+  final GlobalKey target;
+
+  /// Zero = already there (the step before was dimmed too).
+  final Duration fade;
+
+  @override
+  Widget build(BuildContext context) {
+    final box = target.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return const SizedBox.shrink();
+    final hole = box.localToGlobal(Offset.zero) & box.size;
+    return IgnorePointer(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: fade == Duration.zero ? 1 : 0, end: 1),
+        duration: fade,
+        builder: (_, t, child) => Opacity(opacity: t, child: child),
+        child: ClipPath(
+          clipper: _HoleClipper(hole),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: _shadeBlur, sigmaY: _shadeBlur),
+            child: const ColoredBox(
+              color: _shadeColor,
+              child: SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HoleClipper extends CustomClipper<Path> {
+  const _HoleClipper(this.hole);
+
+  final Rect hole;
+
+  @override
+  Path getClip(Size size) => Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(Offset.zero & size)
+    ..addRRect(
+      RRect.fromRectAndRadius(hole, const Radius.circular(_spotRadius)),
+    );
+
+  @override
+  bool shouldReclip(_HoleClipper oldClipper) => oldClipper.hole != hole;
 }
 
 /// The look of every guide's card and spotlight (this tour, and the period tracker's own guide).
@@ -249,11 +349,10 @@ FlowShowcaseStyle tourStyle(BuildContext context, {required String skipLabel}) {
   // The smallest phones (320 wide): tighter edges, so the row of step dots and the button fit.
   final narrow = MediaQuery.sizeOf(context).width < 360;
   return FlowShowcaseStyle(
-    overlayColor: const Color(0x73101014),
-    blurSigma: 5,
-    // Small corners: the spotlight is cut exactly at the target's edge, and round corners would clip
-    // text that reaches into them (the ends of the pain scale).
-    spotlightBorderRadius: 10,
+    // Where this file dims the screen itself ([_Shade]), the package's own dimming draws nothing.
+    overlayColor: _ownShade ? const Color(0x00000000) : _shadeColor,
+    blurSigma: _ownShade ? 0 : _shadeBlur,
+    spotlightBorderRadius: _spotRadius,
     tooltipBorderRadius: 24,
     tooltipPadding: EdgeInsets.symmetric(
       horizontal: narrow ? 14 : 20,

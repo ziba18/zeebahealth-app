@@ -1079,8 +1079,8 @@
     "chart_line_sentence": "A pain number on {n} of these {total} days. Highest {top}, lowest {low}.",
     "chart_where_sentence": "Days you marked each area.",
     "chart_affected_sentence": "Days you ticked each one.",
-    "chart_recorded_title": "Days recorded each week",
-    "chart_recorded_sentence": "You recorded on {n} of {total} days.",
+    "chart_recorded_title": "Days with pain or a note, week by week",
+    "chart_recorded_sentence": "Pain or a note on {n} of {total} days. Days with bleeding alone are counted under Bleeding.",
     "chart_week_of": "Week of {from}",
     "mode_day": "Day",
     "diary_today": "Today",
@@ -1099,7 +1099,7 @@
     "diary_add": "Add",
     "diary_add_a11y": "Add to {section}",
     "diary_hint": "One page per day. Log this day to add pain, bleeding or a note.",
-    "stat_recorded": "Days recorded",
+    "stat_recorded": "Pain or a note",
     "stat_of_days": "of {total} days",
     "stat_pain_days": "Pain number",
     "stat_with_number": "days with one",
@@ -1497,7 +1497,8 @@
     "split_not": "Did not",
     "split_a11y": "{total} with pain: {stopped} stopped me, {not} did not",
     "appts_title": "Appointments",
-    "appt_no_outcome": "No outcome entered"
+    "appt_no_outcome": "No outcome entered",
+    "appt_upcoming": "Coming up"
   },
   "log": {
     "title": "Log",

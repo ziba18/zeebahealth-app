@@ -10,6 +10,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/record_detail_bloc.dart' show isUpcoming;
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
 import '../timeline/timeline_nav.dart' show openRecord;
@@ -436,7 +437,12 @@ class _ApptRow extends StatelessWidget {
         : (a.seenBy ?? 'today.appt_fallback'.tr());
     final outcome = (a.outcomes ?? const <String>[]).firstOrNull;
     final when = a.date.isEmpty ? '' : _month(a.date, year: true);
-    final pill = outcome ?? 'dashboards.appt_no_outcome'.tr();
+    // A visit that has not happened yet has no outcome to enter: say it is coming up (18 Dec 2026).
+    final pill =
+        outcome ??
+        (isUpcoming(a)
+            ? 'dashboards.appt_upcoming'.tr()
+            : 'dashboards.appt_no_outcome'.tr());
     return PressSpring(
       to: 0.98,
       onPressed: () =>
