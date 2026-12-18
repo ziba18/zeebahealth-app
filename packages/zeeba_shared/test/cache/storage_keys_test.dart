@@ -26,6 +26,7 @@ void main() {
     expect(PrefKeys.about, 'zeeba.about');
     expect(PrefKeys.milestones, 'zeeba.milestones');
     expect(PrefKeys.tour, 'zeeba.tour.v1');
+    expect(PrefKeys.periodGuide, 'zeeba.periodGuide.v1');
     expect(PrefKeys.appearance, 'zeeba.appearance');
     expect(PrefKeys.reminders, 'zeeba.reminders.v1');
     expect(focusPrefKey, PrefKeys.focus);
@@ -51,6 +52,7 @@ void main() {
           PrefKeys.focus,
           PrefKeys.milestones,
           PrefKeys.tour,
+          PrefKeys.periodGuide,
         ],
       ]) {
         expect(names.toSet().length, names.length);

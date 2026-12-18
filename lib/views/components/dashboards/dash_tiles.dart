@@ -23,30 +23,65 @@ import '../kit/kit.dart';
 
 /// The data colours of the dashboards (the constants at the top of dashboards.py). Burgundy and raspberry are the
 /// palette's own accents; the rest are only used here.
+///
+/// The light set is the approved drawing. The dark set (15 Dec 2026) says the same things on a dark card: what is
+/// now is bright and what was before is dim, and more pain is LIGHTER, because the burgundy end of the light
+/// ramp disappears there. Marks keep 3:1 against the card, words on a fill 4.5:1 (dash_tiles_test.dart).
 abstract final class DashColors {
+  static Color _pick(int light, int dark) => Color(ZTheme.dark ? dark : light);
+
   static Color get burgundy => ZColors.accent;
-  static Color get raspberry => ZColors.accent2;
-  static const rose = Color(0xFFE596AE);
+
+  /// Words on a [burgundy] column.
+  static Color get onBurgundy => ZColors.onAccent;
+  static Color get raspberry =>
+      ZTheme.dark ? const Color(0xFFF58AA5) : ZColors.accent2;
 
   /// "The same length of time before": columns, lines and bars.
-  static const before = Color(0xFFE3CFCB);
-  static const beforeLine = Color(0xFFC3ACA8);
-  static const beforeBar = Color(0xFFD5C0BC);
-  static const grid = Color(0xFFEADAD6);
-  static const tag = Color(0xFFF6E4E1);
+  static Color get before => _pick(0xFFE3CFCB, 0xFF6B5059);
+  static Color get beforeLine => _pick(0xFFC3ACA8, 0xFFA88C94);
+  static Color get beforeBar => _pick(0xFFD5C0BC, 0xFF8C717A);
+  static Color get grid => _pick(0xFFEADAD6, 0xFF4A383E);
+  static Color get tag => _pick(0xFFF6E4E1, 0xFF4A222E);
+
+  /// A small pill on a tile, with ink words.
+  static Color get pill => ZTheme.dark ? ZColors.raised : ZColors.white;
+
+  /// The glass of a tile on a photograph, and its edge.
+  static Color get glass => ZTheme.dark
+      ? ZColors.surface.withValues(alpha: 0.9)
+      : ZColors.white.withValues(alpha: 0.82);
+  static Color get glassEdge =>
+      ZColors.white.withValues(alpha: ZTheme.dark ? 0.16 : 0.9);
+
+  /// The filled "On record for" tile, top to bottom, under white words.
+  static List<Color> get hero => ZTheme.dark
+      ? const [Color(0xFF4A1226), Color(0xFFA93358)]
+      : [zones[0], raspberry];
 
   /// Pain 1 to 3, 4 to 6, 7 to 10.
-  static List<Color> get bands => [rose, raspberry, burgundy];
+  static List<Color> get bands => ZTheme.dark
+      ? const [Color(0xFFA9657A), Color(0xFFF38BA6), Color(0xFFFFD3DB)]
+      : [const Color(0xFFE596AE), raspberry, burgundy];
 
   /// Body areas, most named first.
-  static const zones = [
-    Color(0xFF3A0F1E),
-    Color(0xFF7A1F3A),
-    Color(0xFFC4245A),
-    Color(0xFFE596AE),
-    Color(0xFFF3C6D1),
-    Color(0xFFFBE9EC),
-  ];
+  static List<Color> get zones => ZTheme.dark
+      ? const [
+          Color(0xFFFFE3E8),
+          Color(0xFFF8AFC0),
+          Color(0xFFEE7B98),
+          Color(0xFFC9557A),
+          Color(0xFFA9657A),
+          Color(0xFF634852),
+        ]
+      : const [
+          Color(0xFF3A0F1E),
+          Color(0xFF7A1F3A),
+          Color(0xFFC4245A),
+          Color(0xFFE596AE),
+          Color(0xFFF3C6D1),
+          Color(0xFFFBE9EC),
+        ];
 }
 
 String dashDays(int n) =>
@@ -83,7 +118,7 @@ TextPainter _paintText(
 )..layout(maxWidth: maxWidth ?? double.infinity);
 
 /// One dashboard tile: a white rounded box with a small title, then the drawing. [frosted] is the see-through
-/// white of the rows on the "Treatments" dashboard, for a tile that sits on a photograph. Screen readers get
+/// glass (white, or the dark card's colour in dark mode) of the rows on the "Treatments" dashboard, for a tile that sits on a photograph. Screen readers get
 /// [a11y] in place of the drawing.
 class DashTile extends StatelessWidget {
   const DashTile({
@@ -128,14 +163,10 @@ class DashTile extends StatelessWidget {
     }
     Widget box = DecoratedBox(
       decoration: BoxDecoration(
-        color: frosted
-            ? ZColors.white.withValues(alpha: 0.82)
-            : ZColors.surface,
+        color: frosted ? DashColors.glass : ZColors.surface,
         borderRadius: radius,
         border: Border.all(
-          color: frosted
-              ? ZColors.white.withValues(alpha: 0.9)
-              : ZColors.hairline,
+          color: frosted ? DashColors.glassEdge : ZColors.hairline,
         ),
       ),
       child: Padding(
@@ -389,6 +420,7 @@ class _WeekLinesPainter extends CustomPainter {
   _WeekLinesPainter(this.week, this.days);
   final DashWeek week;
   final List<String> days;
+  final bool _dark = ZTheme.dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -493,7 +525,9 @@ class _WeekLinesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WeekLinesPainter old) =>
-      !identical(old.week, week) || old.days.join() != days.join();
+      old._dark != _dark ||
+      !identical(old.week, week) ||
+      old.days.join() != days.join();
 }
 
 // ---- one count, the 12 weeks before beside the last 12 weeks (pair_columns) ---------------------------
@@ -606,7 +640,7 @@ class PairColumnsTile extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: ZColors.white,
+                          color: DashColors.pill,
                           borderRadius: BorderRadius.circular(ZRadii.pill),
                           border: Border.all(color: ZColors.ink2, width: 0.8),
                         ),
@@ -624,7 +658,7 @@ class PairColumnsTile extends StatelessWidget {
                     now,
                     'dashboards.col_now'.tr(),
                     DashColors.burgundy,
-                    ZColors.white,
+                    DashColors.onBurgundy,
                   ),
                 ],
               ),
@@ -797,6 +831,7 @@ class _RingPainter extends CustomPainter {
   final List<int> values;
   final List<Color> colors;
   final double stroke;
+  final bool _dark = ZTheme.dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -829,7 +864,9 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.values.join(',') != values.join(',') || old.stroke != stroke;
+      old._dark != _dark ||
+      old.values.join(',') != values.join(',') ||
+      old.stroke != stroke;
 }
 
 // ---- pain entries by body area (mix_bars) -------------------------------------------------------------
@@ -1052,6 +1089,7 @@ class _PairedBarsPainter extends CustomPainter {
   /// The words for "no change".
   final String same;
   final bool showBefore;
+  final bool _dark = ZTheme.dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1147,5 +1185,7 @@ class _PairedBarsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PairedBarsPainter old) =>
-      !identical(old.rows, rows) || old.showBefore != showBefore;
+      old._dark != _dark ||
+      !identical(old.rows, rows) ||
+      old.showBefore != showBefore;
 }

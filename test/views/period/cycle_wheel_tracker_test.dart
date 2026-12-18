@@ -181,6 +181,48 @@ void main() {
     expect(_scroll.offset, greaterThan(0));
   });
 
+  testWidgets(
+    'everything she recorded: words for the day, chips for the cycle, '
+    'one thing at a time',
+    (tester) async {
+      await setUpTimeline(tester, records: const Buckets());
+      final data = CycleWheelData(
+        start: '2026-12-01',
+        today: 12,
+        logged: const {1, 2, 3},
+        logs: {
+          1: DayLog()
+            ..bleeding = true
+            ..flow = 'Heavy'
+            ..pain = 8,
+          2: DayLog()..bleeding = true,
+          3: DayLog()..spotting = true,
+          12: DayLog()
+            ..pain = 3
+            ..tiredness = 6
+            ..appointments.add('GP'),
+        },
+      );
+      expect(wheelBadge(1, data), 'Heavy bleeding');
+      expect(wheelBadge(2, data), 'Bleeding logged');
+      expect(wheelBadge(3, data), 'Spotting logged');
+      expect(data.bled(3), isFalse); // spotting is not part of the band
+      await _pump(tester, data);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Pain 3/10'), findsOneWidget);
+      expect(find.text('Tiredness 6/10'), findsOneWidget);
+      expect(find.text('Appointment: GP'), findsOneWidget);
+      // Only what this cycle holds gets a chip.
+      expect(find.text('Pain'), findsOneWidget);
+      expect(find.text('Notes'), findsNothing);
+      await tester.tap(find.text('Pain'));
+      await tester.pumpAndSettle();
+      // Showing one thing on the ring never hides the rest of the day's record.
+      expect(find.text('Tiredness 6/10'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('picture for review', (tester) async {
     final out = Platform.environment['WHEEL_PNG'];
     if (out == null) return;

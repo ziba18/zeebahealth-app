@@ -243,3 +243,111 @@ Dashboards buildDashboards(
     impactRows: _rows(last12.impacts, prev12.impacts, 4, byNow: true),
   );
 }
+
+// ---- "My record" (the second dashboard): the last six months, month by month -----------------------------
+
+/// Days with pain in one calendar month, by strength (index = [dashBand]).
+class DashMonth {
+  /// "2026-09".
+  final String month;
+  final List<int> bands;
+
+  /// The month [today] falls in: it is not finished, so its column is drawn paler. Nothing is predicted.
+  final bool inProgress;
+  const DashMonth(this.month, this.bands, {this.inProgress = false});
+  int get total => bands[0] + bands[1] + bands[2];
+}
+
+class DashRecord {
+  /// The first day with anything on her record ('' = nothing yet).
+  final String first;
+
+  /// From [first] to today, both included (0 = nothing yet).
+  final int daysOnRecord;
+
+  /// The highest pain number she ever entered, and on how many days she entered it.
+  final num? highest;
+  final int highestDays;
+
+  /// This month and the five before it, oldest first. A month with no pain day has no column.
+  final List<DashMonth> months;
+
+  /// Days with pain in those six months, and how many of them she said got in the way of something.
+  final int painDays;
+  final int stoppedDays;
+
+  const DashRecord({
+    this.first = '',
+    this.daysOnRecord = 0,
+    this.highest,
+    this.highestDays = 0,
+    this.months = const [],
+    this.painDays = 0,
+    this.stoppedDays = 0,
+  });
+}
+
+/// The numbers of the "My record" dashboard, counted from her notes and bleeding days as at [today].
+DashRecord buildDashRecord(
+  Iterable<SymptomData> notes,
+  Iterable<PeriodDayData> periodDays,
+  String today,
+) {
+  var first = '';
+  void seen(String date) {
+    if (date.isEmpty || date.compareTo(today) > 0) return;
+    if (first.isEmpty || date.compareTo(first) < 0) first = date;
+  }
+
+  final painByDay = <String, num>{};
+  final stopped = <String>{};
+  for (final s in notes) {
+    seen(s.date);
+    final v = peakOf(s);
+    if (v == null || v < 1 || s.date.isEmpty) continue;
+    final had = painByDay[s.date];
+    if (had == null || v > had) painByDay[s.date] = v;
+    if (gotInTheWay(s)) stopped.add(s.date);
+  }
+  for (final d in periodDays) {
+    seen(d.date);
+  }
+
+  num? top;
+  var topDays = 0;
+  painByDay.forEach((_, v) {
+    if (top == null || v > top!) {
+      top = v;
+      topDays = 1;
+    } else if (v == top) {
+      topDays++;
+    }
+  });
+
+  final p = parseKey(today);
+  final start = p.y * 12 + p.m0 - 5;
+  final from =
+      '${start ~/ 12}-${(start % 12 + 1).toString().padLeft(2, '0')}-01';
+  final thisMonth = today.substring(0, 7);
+  final byMonth = <String, List<int>>{};
+  var painDays = 0, stoppedDays = 0;
+  painByDay.forEach((date, v) {
+    if (!inRange(date, from, today)) return;
+    painDays++;
+    if (stopped.contains(date)) stoppedDays++;
+    byMonth.putIfAbsent(date.substring(0, 7), () => [0, 0, 0])[dashBand(v)]++;
+  });
+  final keys = byMonth.keys.toList()..sort();
+  return DashRecord(
+    first: first,
+    daysOnRecord: first.isEmpty ? 0 : inclusiveDays(first, today),
+    highest: top,
+    highestDays: topDays,
+    months: [
+      for (final k in keys)
+        DashMonth(k, byMonth[k]!, inProgress: k == thisMonth),
+    ],
+    painDays: painDays,
+    stoppedDays: stoppedDays,
+  );
+}

@@ -4,14 +4,18 @@
 //
 // What it shows, and what it deliberately leaves out (CLAUDE.md, 26 Nov 2026: fixed purpose + medical-device
 // rules):
-//   - Her facts: the day of her cycle (counted from the start she logged), its date, and the days she logged
-//     bleeding (solid clay, the app's bleeding colour, and nothing else is solid clay).
-//   - Since 9 Dec 2026 each textbook phase has its own colour (CyclePhaseColors in tokens.dart).
+//   - Her facts (16 Dec 2026, after Clue's cycle view): one smooth ring with the days she logged bleeding joined
+//     into a band, shaded by the flow she picked; spotting as a small dot in the ring; and inside it a dot a day,
+//     coloured and stacked for everything else she recorded (pain, tiredness, daily life, notes, treatment or
+//     appointment). The chips under the wheel are the key and show one thing at a time; the list says in words
+//     what is on the chosen day.
+//   - The textbook phases are a thin line OUTSIDE the ring (CyclePhaseColors), so they never read as her record.
 //   - The textbook 28-day pattern from cycle_ring.dart, in the same words ("In a textbook 28-day cycle, day N
 //     falls in…") and never scaled to her cycle. On a longer ring the days past 28 carry no phase.
 //   - NOT here: a fertile window, a chance of pregnancy, her own ovulation day, a next-period date. Ask the
 //     owner before adding any of them.
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
@@ -34,6 +38,7 @@ class CycleWheelData {
     required this.start,
     required this.today,
     required this.logged,
+    this.logs = const {},
   }) : assert(today >= 1 && today <= wheelMaxDays);
 
   /// The first day of the last period she logged (a date key): day 1.
@@ -44,6 +49,21 @@ class CycleWheelData {
 
   /// The days of this cycle she logged bleeding on.
   final Set<int> logged;
+
+  /// Everything she entered, by day of this cycle (nothing after today).
+  final Map<int, DayLog> logs;
+
+  /// Bleeding that day: a band on the ring. Spotting alone is not.
+  bool bled(int day) {
+    final log = logs[day];
+    return log == null ? logged.contains(day) : log.bleeding;
+  }
+
+  /// What she recorded in this cycle beside bleeding, in stacking order.
+  List<CycleParam> get params => [
+    for (final p in CycleParam.values)
+      if (logs.values.any((l) => l.has(p))) p,
+  ];
 
   /// Whether the wheel has a place for her day.
   static bool fits(int today) => today >= 1 && today <= wheelMaxDays;
@@ -56,7 +76,16 @@ class CycleWheelData {
 
 /// The pill in the middle: her own record first, then the textbook pattern, then nothing.
 String wheelBadge(int day, CycleWheelData data) {
-  if (data.logged.contains(day)) return 'period.wheel_logged'.tr();
+  final log = data.logs[day];
+  if (log != null && log.spotting) return 'period.wheel_spotting'.tr();
+  if (data.bled(day)) {
+    return switch (log?.flow) {
+      'Light' => 'period.wheel_flow_light',
+      'Medium' => 'period.wheel_flow_medium',
+      'Heavy' => 'period.wheel_flow_heavy',
+      _ => 'period.wheel_logged',
+    }.tr();
+  }
   final phase = phaseOn(day);
   if (phase == null) {
     return 'period.wheel_beyond'.tr(namedArgs: {'days': '$textbookDays'});
@@ -77,6 +106,55 @@ String wheelLine(int day, CycleWheelData data) {
   );
 }
 
+/// The chosen day in words, each with the colour it has on the wheel.
+List<(Color, String)> wheelDayLines(DayLog? log) {
+  if (log == null) return const [];
+  Color of(CycleParam p) => CycleParamColors.of(p);
+  String fill(String key, String name, String value) =>
+      'period.$key'.tr(namedArgs: {name: value});
+  return [
+    if (log.spotting) (ZColors.clay, 'period.wheel_spotting'.tr()),
+    if (log.bleeding)
+      (
+        FlowColors.of(log.flow),
+        switch (log.flow) {
+          'Light' => 'period.wheel_flow_light',
+          'Medium' => 'period.wheel_flow_medium',
+          'Heavy' => 'period.wheel_flow_heavy',
+          _ => 'period.flow_unsaid',
+        }.tr(),
+      ),
+    if (log.pain != null)
+      (of(CycleParam.pain), fill('log_pain', 'n', jsNum(log.pain!))),
+    if (log.tiredness != null)
+      (
+        of(CycleParam.tiredness),
+        fill('log_tiredness', 'n', jsNum(log.tiredness!)),
+      ),
+    if (log.gotInTheWay)
+      (
+        of(CycleParam.life),
+        log.stopped.isEmpty
+            ? 'period.log_life'.tr()
+            : fill('log_life_what', 'what', log.stopped.join(', ')),
+      ),
+    for (final w in log.words) (of(CycleParam.notes), '“$w”'),
+    if (log.notes > log.words.length)
+      (of(CycleParam.notes), 'period.log_note'.tr()),
+    for (final n in log.started)
+      (of(CycleParam.care), fill('log_started', 'name', n)),
+    for (final n in log.ended)
+      (of(CycleParam.care), fill('log_ended', 'name', n)),
+    for (final w in log.appointments)
+      (
+        of(CycleParam.care),
+        w.isEmpty
+            ? 'period.log_appointment'.tr()
+            : fill('log_appointment_who', 'who', w),
+      ),
+  ];
+}
+
 // ---- Widget ----------------------------------------------------------------------------------------------------
 
 class CycleWheelTracker extends StatefulWidget {
@@ -85,6 +163,7 @@ class CycleWheelTracker extends StatefulWidget {
     required this.data,
     this.onLog,
     this.onDayChanged,
+    this.dialKey,
   });
 
   final CycleWheelData data;
@@ -92,6 +171,9 @@ class CycleWheelTracker extends StatefulWidget {
   /// The button in the middle. Gets the date key of the day she has chosen (never a day after today).
   final ValueChanged<String>? onLog;
   final ValueChanged<int>? onDayChanged;
+
+  /// Put on the wheel alone, without the words under it (the page's guide points at it).
+  final Key? dialKey;
 
   /// The widest the wheel is drawn; it shrinks to the room it has.
   static const maxSize = 320.0;
@@ -102,7 +184,6 @@ class CycleWheelTracker extends StatefulWidget {
 
 class _CycleWheelTrackerState extends State<CycleWheelTracker>
     with TickerProviderStateMixin {
-  static const _stroke = 18.0;
   static const _hitSlop = 35.0;
 
   /// The ring sweeping in clockwise from 12 o'clock.
@@ -128,8 +209,15 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
   bool _started = false;
   double _size = CycleWheelTracker.maxSize;
 
+  /// The one thing she is looking at, or null for all of them.
+  CycleParam? _only;
+
   CycleWheelData get _data => widget.data;
-  double get _radius => _size / 2 - _stroke / 2 - 14;
+
+  /// Everything is drawn for the full size and shrinks with it on a narrow phone.
+  double get _k => _size / CycleWheelTracker.maxSize;
+  double get _stroke => 18 * _k;
+  double get _radius => _size / 2 - _stroke / 2 - 14 * _k;
 
   @override
   void didChangeDependencies() {
@@ -160,6 +248,7 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
   @override
   void didUpdateWidget(CycleWheelTracker old) {
     super.didUpdateWidget(old);
+    if (_only != null && !_data.params.contains(_only)) _only = null;
     // Another day or another period start: keep the chosen day if the ring still has it.
     if (old.data.totalDays != _data.totalDays ||
         old.data.today != _data.today) {
@@ -242,10 +331,17 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
         LayoutBuilder(
           builder: (context, box) {
             _size = math.min(box.maxWidth, CycleWheelTracker.maxSize);
-            return Center(child: _wheel(line));
+            return Center(
+              child: KeyedSubtree(key: widget.dialKey, child: _wheel(line)),
+            );
           },
         ),
         const SizedBox(height: ZSpace.xs),
+        _FlowKey(data: _data),
+        _dayList(),
+        const SizedBox(height: ZSpace.sm),
+        _chips(),
+        const SizedBox(height: ZSpace.md),
         Txt(
           line,
           variant: TxtVariant.secondary,
@@ -263,8 +359,99 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
     );
   }
 
+  /// The key to the dots, and a way to look at one thing at a time. Only what this cycle holds.
+  Widget _chips() {
+    final params = _data.params;
+    if (params.isEmpty) {
+      return Txt(
+        'period.params_hint'.tr(),
+        variant: TxtVariant.caption,
+        color: ZColors.ink2,
+        textAlign: TextAlign.center,
+      );
+    }
+    return Semantics(
+      label: 'period.params_a11y'.tr(),
+      container: true,
+      explicitChildNodes: true,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: ZSpace.xs,
+        runSpacing: ZSpace.xxs,
+        children: [
+          if (params.length > 1)
+            ZChip(
+              label: 'period.param_all'.tr(),
+              role: ChipRole.radio,
+              selected: _only == null,
+              onPressed: () => setState(() => _only = null),
+            ),
+          for (final p in params)
+            ZChip(
+              label: 'period.param_${p.name}'.tr(),
+              dot: CycleParamColors.of(p),
+              role: params.length > 1 ? ChipRole.radio : ChipRole.button,
+              selected: _only == p,
+              onPressed: () => setState(() => _only = _only == p ? null : p),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// What is on her record for the chosen day.
+  Widget _dayList() {
+    final lines = wheelDayLines(_data.logs[_day]);
+    return Container(
+      padding: const EdgeInsets.all(ZSpace.sm),
+      decoration: BoxDecoration(
+        color: ZColors.sunken,
+        borderRadius: BorderRadius.circular(ZRadii.input),
+      ),
+      child: lines.isEmpty
+          ? Txt(
+              (_day > _data.today ? 'period.log_future' : 'period.log_none')
+                  .tr(),
+              variant: TxtVariant.secondary,
+              textAlign: TextAlign.center,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, (color, words)) in lines.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 9,
+                          height: 9,
+                          margin: const EdgeInsets.only(top: 6, right: 8),
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        Expanded(
+                          child: Txt(
+                            words,
+                            variant: TxtVariant.secondary,
+                            color: ZColors.ink,
+                            maxLines: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
   Widget _wheel(String line) {
-    final hub = math.max(0.0, (_radius - _hitSlop) * 2 - 8);
+    // Inside the dots: five deep they reach 46 in from the middle of the ring.
+    final hub = math.max(0.0, (_radius - 48 * _k) * 2);
     final key = _data.keyOf(_day);
     return SizedBox.square(
       dimension: _size,
@@ -281,6 +468,10 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
                   'day': '$_day',
                   'total': '${_data.totalDays}',
                   'date': formatDay(key),
+                  'logged': [
+                    for (final (_, words) in wheelDayLines(_data.logs[_day]))
+                      '$words.',
+                  ].join(' '),
                   'line': line,
                 },
               ),
@@ -314,44 +505,19 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
                       sweep: _sweep,
                       pos: _pos,
                       pulse: _pulse,
+                      only: _only,
+                      dark: ZTheme.dark,
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          IgnorePointer(
-            child: Container(
-              width: hub,
-              height: hub,
-              decoration: BoxDecoration(
-                color: ZColors.raised,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 24,
-                    offset: Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: Color(0x0D000000),
-                    blurRadius: 2,
-                    offset: Offset(0, 1),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // The middle sits on top and is round, so its button never scrubs the wheel and its corners never
-          // cover the ring.
+          // The middle sits on top, so its button never scrubs the wheel. Its box fits inside the circle the dots
+          // leave free, so neither its words nor its corners reach them.
           SizedBox.square(
-            dimension: hub,
-            child: ClipOval(
-              child: Padding(
-                padding: const EdgeInsets.all(ZSpace.sm),
-                child: FittedBox(fit: BoxFit.scaleDown, child: _hub(key)),
-              ),
-            ),
+            dimension: hub * 0.78,
+            child: FittedBox(fit: BoxFit.scaleDown, child: _hub(key)),
           ),
         ],
       ),
@@ -365,30 +531,12 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AnimatedContainer(
-          duration: ZMotion.fast,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: logged ? ZColors.clayTint : ZColors.accentTint,
-            borderRadius: BorderRadius.circular(ZRadii.pill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (logged) ...[
-                ZIcon('droplet', size: 14, color: ZColors.clay),
-                const SizedBox(width: ZSpace.xxs),
-              ],
-              Txt(
-                wheelBadge(_day, _data),
-                variant: TxtVariant.caption,
-                color: logged || ZTheme.dark ? ZColors.ink : ZColors.ink2,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
+        Txt(
+          today
+              ? 'period.wheel_today'.tr(namedArgs: {'day': formatDay(key)})
+              : formatDay(key),
+          variant: TxtVariant.secondary,
         ),
-        const SizedBox(height: ZSpace.xxs),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 370),
           transitionBuilder: (child, animation) => FadeTransition(
@@ -412,11 +560,29 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
             ),
           ),
         ),
-        Txt(
-          today
-              ? 'period.wheel_today'.tr(namedArgs: {'day': formatDay(key)})
-              : formatDay(key),
-          variant: TxtVariant.secondary,
+        const SizedBox(height: ZSpace.xxs),
+        AnimatedContainer(
+          duration: ZMotion.fast,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: logged ? ZColors.clayTint : ZColors.accentTint,
+            borderRadius: BorderRadius.circular(ZRadii.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (logged) ...[
+                ZIcon('droplet', size: 14, color: ZColors.clay),
+                const SizedBox(width: ZSpace.xxs),
+              ],
+              Txt(
+                wheelBadge(_day, _data),
+                variant: TxtVariant.caption,
+                color: logged || ZTheme.dark ? ZColors.ink : ZColors.ink2,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: ZSpace.xs),
         // A day that has not come yet cannot be on her record.
@@ -450,14 +616,69 @@ class _RingScrubRecognizer extends PanGestureRecognizer {
   }
 }
 
+// ---- Flow key --------------------------------------------------------------------------------------------------
+
+/// The shades of the band, only those this cycle holds. Nothing when she has not said how heavy it was.
+class _FlowKey extends StatelessWidget {
+  const _FlowKey({required this.data});
+  final CycleWheelData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final flows = [
+      for (final f in const ['Light', 'Medium', 'Heavy'])
+        if (data.logs.values.any((l) => l.bleeding && l.flow == f)) f,
+    ];
+    final spotting = data.logs.values.any((l) => l.spotting);
+    if (flows.isEmpty && !spotting) return const SizedBox.shrink();
+    Widget item(Widget mark, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        mark,
+        const SizedBox(width: 6),
+        Txt(label, variant: TxtVariant.caption),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ZSpace.sm),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: ZSpace.md,
+        runSpacing: ZSpace.xxs,
+        children: [
+          for (final f in flows)
+            item(
+              Container(
+                width: 22,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: FlowColors.of(f),
+                  borderRadius: BorderRadius.circular(ZRadii.pill),
+                ),
+              ),
+              'period.flow_${f.toLowerCase()}'.tr(),
+            ),
+          if (spotting)
+            item(
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: ZColors.clay,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              'period.strip_spotting'.tr(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 // ---- Painter ---------------------------------------------------------------------------------------------------
 
-// Light: the chosen phase is ink on a pale track (the approved ring). Dark: ink is near-white, which glared
-// beside a track that all but vanished, and the thumb's core disappeared into its white ring. So in dark the
-// chosen phase is the accent, the track is lifted off the card, and the thumb's core is the deep ink.
-Color get _strong => ZTheme.dark ? ZColors.accent : ZColors.ink;
-Color get _track => ZTheme.dark ? const Color(0xFF5A3542) : ZColors.chartTrack;
-Color get _thumbCore => ZTheme.dark ? ZColors.onAccent : ZColors.ink;
+Color get _track => ZTheme.dark ? const Color(0xFF45303A) : ZColors.chartTrack;
 
 class _WheelPainter extends CustomPainter {
   _WheelPainter({
@@ -467,6 +688,8 @@ class _WheelPainter extends CustomPainter {
     required this.sweep,
     required this.pos,
     required this.pulse,
+    required this.only,
+    required this.dark,
   }) : super(repaint: Listenable.merge([sweep, pos, pulse]));
 
   final CycleWheelData data;
@@ -475,118 +698,187 @@ class _WheelPainter extends CustomPainter {
   final Animation<double> sweep;
   final Animation<double> pos;
   final Animation<double> pulse;
+  final CycleParam? only;
+
+  /// Only so that a change of theme repaints.
+  final bool dark;
 
   static const _top = -math.pi / 2;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final k = stroke / 18;
     final centre = size.center(Offset.zero);
     final rect = Rect.fromCircle(center: centre, radius: radius);
     final total = data.totalDays;
     final per = 2 * math.pi / total;
-    // Room for the round caps plus a small gap between segments.
+    // Room for a round end plus a small gap, so day 1 and the last day stay apart.
     final inset = (stroke / 2 + 1.5) / radius;
     final shown = sweep.value * total;
     final p = pos.value % total;
     final chosen = p.floor().clamp(0, total - 1) + 1;
-    // The chosen day's textbook phase is the dark one, as on the cycle ring.
-    final chosenPhase = phaseOn(chosen);
 
-    Offset at(double days, [double r = 0]) {
+    Offset at(double days, double r) {
       final a = _top + days * per;
-      return centre + Offset(math.cos(a), math.sin(a)) * (radius + r);
+      return centre + Offset(math.cos(a), math.sin(a)) * r;
     }
 
-    Color colorOf(int day) {
-      // Solid clay is a day she logged bleeding, and nothing else is solid clay. The rest carry their textbook
-      // phase's colour (CyclePhaseColors): full for the chosen day's phase, quiet for the others; days past the
-      // textbook 28 have no phase and stay the plain track.
-      if (data.logged.contains(day)) return ZColors.clay;
-      final phase = phaseOn(day);
-      if (phase == null) return _track;
-      if (phase != chosenPhase) return CyclePhaseColors.quiet(phase.id);
-      // The textbook period phase on a day she did not log: never the solid clay of a logged day.
-      return phase.id == 'period'
-          ? ZColors.clay.withValues(alpha: 0.6)
-          : CyclePhaseColors.of(phase.id);
-    }
-
-    for (var i = 0; i < total; i++) {
-      // The entrance: segments appear in order; the one being reached grows in.
-      final grown = (shown - i).clamp(0.0, 1.0);
-      if (grown <= 0) break;
-      final day = i + 1;
-      // 1 on the chosen segment, easing to 0 one day away (also across the 12 o'clock join).
-      var away = (p - (i + 0.5)).abs();
-      away = math.min(away, total - away);
-      final lift = Curves.easeOut.transform((1 - away).clamp(0.0, 1.0));
-      final start = _top + i * per + inset;
-      final length = math.max(0.001, (per - 2 * inset) * grown);
-      final color = colorOf(day);
-      final width = stroke + 6 * lift;
-
-      if (lift > 0.01) {
-        canvas.drawArc(
-          rect,
-          start,
-          length,
-          false,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeCap = StrokeCap.round
-            ..strokeWidth = width
-            ..color =
-                (data.logged.contains(day)
-                        ? ZColors.clay
-                        : phaseOn(day) == null
-                        ? _strong
-                        : CyclePhaseColors.of(phaseOn(day)!.id))
-                    .withValues(alpha: 0.28 * lift)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-        );
-      }
-      canvas.drawArc(
-        rect,
-        start,
-        length,
-        false,
+    Paint line(Color color, double width, [StrokeCap cap = StrokeCap.round]) =>
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
+          ..strokeCap = cap
           ..strokeWidth = width
-          ..color = color,
+          ..color = color;
+
+    // The ring itself: plain, whole, open at 12 o'clock.
+    final reach = math.max(0.001, shown * per - 2 * inset);
+    canvas.drawArc(rect, _top + inset, reach, false, line(_track, stroke));
+
+    // Her bleeding days: neighbours join into one band with round ends, each day in its own shade.
+    for (var day = 1; day <= total && day <= shown; day++) {
+      if (data.logs[day]?.spotting ?? false) {
+        canvas.drawCircle(
+          at(day - 0.5, radius),
+          3.5 * k,
+          Paint()..color = ZColors.clay,
+        );
+      }
+      if (!data.bled(day)) continue;
+      final color = FlowColors.of(data.logs[day]?.flow);
+      final opens = day == 1 || !data.bled(day - 1);
+      final closes = day == total || !data.bled(day + 1);
+      final from = (day - 1) * per + (opens ? inset : 0);
+      final to = math.max(from + 0.001, day * per - (closes ? inset : 0));
+      canvas.drawArc(
+        rect,
+        _top + from,
+        // A hair over the join, so no seam shows between two days.
+        to - from + (closes ? 0 : 0.004),
+        false,
+        line(color, stroke, StrokeCap.butt),
+      );
+      for (final (end, a) in [(opens, from), (closes, to)]) {
+        if (!end) continue;
+        canvas.drawCircle(
+          at(a / per, radius),
+          stroke / 2,
+          Paint()..color = color,
+        );
+      }
+    }
+
+    // The textbook phases: a thin line outside, the chosen day's phase in full colour.
+    final outside = radius + stroke / 2 + 6 * k;
+    final chosenPhase = phaseOn(chosen);
+    for (final phase in phases) {
+      final from = phase.from - 1 + 0.12;
+      final to = math.min(shown, phase.to - 0.12);
+      if (to <= from) continue;
+      canvas.drawArc(
+        Rect.fromCircle(center: centre, radius: outside),
+        _top + from * per,
+        (to - from) * per,
+        false,
+        line(
+          phase == chosenPhase
+              ? CyclePhaseColors.of(phase.id)
+              : CyclePhaseColors.quiet(phase.id),
+          2.5 * k,
+        ),
       );
     }
 
-    // Today: a small dot outside the ring, breathing slowly. A fact (her logged day), not a forecast.
-    if (shown >= data.today) {
-      final c = at(data.today - 0.5, stroke / 2 + 9);
+    // Inside: a dot a day, or one for each thing she recorded, stacked towards the middle.
+    final first = radius - stroke / 2 - 12 * k;
+    for (var day = 1; day <= total && day <= shown; day++) {
+      final log = data.logs[day];
+      final has = log == null
+          ? const <CycleParam>[]
+          : only == null
+          ? log.params
+          : [if (log.has(only!)) only!];
+      if (has.isEmpty) {
+        canvas.drawCircle(
+          at(day - 0.5, first),
+          1.6 * k,
+          Paint()
+            ..color = ZColors.borderStrong.withValues(
+              alpha: day <= data.today ? 0.75 : 0.3,
+            ),
+        );
+        continue;
+      }
+      for (final (i, param) in has.indexed) {
+        final color = CycleParamColors.of(param);
+        final value = switch (param) {
+          CycleParam.pain => log!.pain,
+          CycleParam.tiredness => log!.tiredness,
+          _ => null,
+        };
+        // On its own there is room to show how strong: the disc grows with her number.
+        final r = only == null
+            ? 2.5 * k
+            : (value == null ? 4.5 : 2.5 + 4 * value.clamp(0, 10) / 10) * k;
+        final c = at(day - 0.5, first - (only == null ? i * 6.2 * k : 5 * k));
+        // A 0 is her saying "none": a hollow dot.
+        canvas.drawCircle(
+          c,
+          r,
+          value == 0 ? line(color, 1.3 * k) : (Paint()..color = color),
+        );
+      }
+    }
+
+    // Today: a dot on the outer line, breathing slowly. A fact (her logged day), not a forecast.
+    // Not while the bubble is over it.
+    if (shown >= data.today && (p - (data.today - 0.5)).abs() > 0.6) {
+      final c = at(data.today - 0.5, outside);
+      canvas.drawCircle(c, 6 * k, Paint()..color = ZColors.surface);
       canvas.drawCircle(
         c,
-        4 + 3 * pulse.value,
-        Paint()..color = _strong.withValues(alpha: 0.12 * (1 - pulse.value)),
+        (4 + 3 * pulse.value) * k,
+        Paint()..color = ZColors.ink.withValues(alpha: 0.2 * (1 - pulse.value)),
       );
-      canvas.drawCircle(c, 3, Paint()..color = _strong);
+      canvas.drawCircle(c, 3.5 * k, Paint()..color = ZColors.ink);
     }
 
-    // The thumb: shadow, white ring, core in the chosen day's colour.
-    final t = at(p);
+    // The bubble she slides, with the day on it.
+    final t = at(p, radius);
+    final bubble = 17 * k;
     canvas.drawCircle(
-      t + const Offset(0, 3),
-      15,
+      t + Offset(0, 2 * k),
+      bubble,
       Paint()
-        ..color = const Color(0x33000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        ..color = const Color(0x40000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
-    canvas.drawCircle(t, 15, Paint()..color = ZColors.white);
-    canvas.drawCircle(
-      t,
-      9.5,
-      Paint()..color = data.logged.contains(chosen) ? ZColors.clay : _thumbCore,
-    );
+    canvas.drawCircle(t, bubble, Paint()..color = ZColors.white);
+    const ink = Color(0xFF3A0F1E); // on white in both themes
+    void write(String words, double fontSize, double dy) {
+      final text = TextPainter(
+        text: TextSpan(
+          text: words,
+          style: ZFont.roundedBold.copyWith(
+            fontSize: fontSize * k,
+            height: 1,
+            color: ink,
+          ),
+        ),
+        textDirection: ui.TextDirection.ltr,
+      )..layout();
+      text.paint(canvas, t + Offset(-text.width / 2, dy * k - text.height / 2));
+      text.dispose();
+    }
+
+    write('period.ring_day'.tr(), 8, -7);
+    write('$chosen', 15, 4);
   }
 
   @override
   bool shouldRepaint(_WheelPainter old) =>
-      old.data != data || old.radius != radius || old.stroke != stroke;
+      old.data != data ||
+      old.radius != radius ||
+      old.stroke != stroke ||
+      old.only != only ||
+      old.dark != dark;
 }

@@ -9,6 +9,7 @@ import 'package:zeebahealth/blocs/period_tracker_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/period/cycle_ring.dart';
+import 'package:zeebahealth/views/components/period/cycle_strips.dart';
 import 'package:zeebahealth/views/components/period/cycle_wheel_tracker.dart';
 import 'package:zeebahealth/views/components/period/period_tracker.dart';
 
@@ -69,7 +70,9 @@ void main() {
       await _setTool(tester, true);
       await pumpTimeline(tester, Routes.periodTracker, width: 320);
       expect(tester.takeException(), isNull);
-      expect(find.text('Day 7 since your last period started'), findsOneWidget);
+      // The wheel says the day once; the words under it are her last period.
+      expect(find.text('Day 7 since your last period started'), findsNothing);
+      expect(find.text('Last period: 18–23 Sep, 6 days.'), findsOneWidget);
       final wheel = tester.widget<CycleWheelTracker>(
         find.byType(CycleWheelTracker),
       );
@@ -120,6 +123,162 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'cycle by cycle: a strip for each logged cycle, the current one stopping at today',
+    (tester) async {
+      await setUpTimeline(tester);
+      await _setTool(tester, true);
+      await pumpTimeline(tester, Routes.periodTracker, width: 320);
+      await tester.scrollUntilVisible(
+        find.text('Cycle by cycle'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      final strips = tester.widget<CycleStrips>(find.byType(CycleStrips));
+      final now = strips.cycles.first;
+      expect((now.start, now.end, now.length), ('2026-09-18', '2026-09-24', 7));
+      expect(now.current, isTrue);
+      expect(find.text('Since 18 Sep'), findsOneWidget);
+      expect(find.text('Day 7 today'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('more than four cycles: the older ones wait behind Show all', (
+    tester,
+  ) async {
+    await setUpTimeline(
+      tester,
+      records: Buckets(
+        periodDay: [
+          for (var i = 0; i < 6; i++)
+            periodDay('p$i', addDays('2026-09-18', -28 * i)),
+        ],
+      ),
+    );
+    await _setTool(tester, true);
+    await pumpTimeline(tester, Routes.periodTracker, width: 320);
+    final oldest = find.byKey(ValueKey('cycle-${addDays('2026-09-18', -140)}'));
+    await tester.scrollUntilVisible(
+      find.text('Show all 6 cycles'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(oldest, findsNothing);
+    await tester.tap(find.text('Show all 6 cycles'));
+    await tester.pumpAndSettle();
+    expect(oldest, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  group('how to use', () {
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.tap(find.bySemanticsLabel('How to use the period tracker'));
+      await settle(tester);
+    }
+
+    // The card and its button must be on the screen whole, on a small phone too.
+    void cardOnScreen(WidgetTester tester, String title, String button) {
+      final screen =
+          Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
+      for (final t in [title, button]) {
+        final r = tester.getRect(find.text(t));
+        expect(
+          screen.contains(r.topLeft) && screen.contains(r.bottomRight),
+          isTrue,
+          reason: '$title / $t at $r',
+        );
+      }
+    }
+
+    for (final (w, h) in [(390.0, 844.0), (375.0, 667.0), (320.0, 568.0)]) {
+      testWidgets('four steps, each card whole on a ${w.toInt()} × '
+          '${h.toInt()} screen', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await setUpTimeline(tester);
+        await _setTool(tester, true);
+        await pumpTimeline(tester, Routes.periodTracker, width: w);
+        tester.view.physicalSize = Size(w * 3, h * 3);
+        await tester.pumpAndSettle();
+        await open(tester);
+        cardOnScreen(tester, 'Where you are today', 'Next');
+        expect(find.text('Skip'), findsOneWidget);
+        await tester.tap(find.text('Next'));
+        await settle(tester);
+        cardOnScreen(tester, 'One tap for today', 'Next');
+        await tester.tap(find.text('Next'));
+        await settle(tester);
+        cardOnScreen(tester, 'Fill in past days', 'Next');
+        await tester.tap(find.text('Next'));
+        await settle(tester);
+        cardOnScreen(tester, 'Each cycle, day by day', 'Done');
+        await tester.tap(find.text('Done'));
+        await settle(tester);
+        expect(find.text('Each cycle, day by day'), findsNothing);
+        expect(find.byType(CycleStrips), findsOneWidget); // still on the page
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('before her first period: only the two parts on screen', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await setUpTimeline(tester, records: const Buckets());
+      await _setTool(tester, true);
+      await pumpTimeline(tester, Routes.periodTracker);
+      await open(tester);
+      expect(find.text('One tap for today'), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      expect(find.text('Fill in past days'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('Back closes the guide and stays on the page', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await setUpTimeline(tester);
+      await _setTool(tester, true);
+      await pumpTimeline(tester, Routes.periodTracker);
+      await open(tester);
+      expect(find.text('Where you are today'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text('Where you are today'), findsNothing);
+      expect(find.byType(PeriodTracker), findsOneWidget);
+      semantics.dispose();
+    });
+
+    // What it remembers is in test/blocs/period_guide_test.dart: a disk write on the test clock never finishes.
+    testWidgets('plays by itself the first time the page is idle', (
+      tester,
+    ) async {
+      await setUpTimeline(tester);
+      await _setTool(tester, true);
+      SharedEnv.isPreview = false; // in the design preview it never does
+      addTearDown(() => SharedEnv.isPreview = true);
+      await pumpTimeline(tester, Routes.periodTracker);
+      expect(find.text('Skip'), findsNothing);
+      SharedEnv.isPreview = true; // nothing is written to the disk from here
+      await tester.pump(const Duration(milliseconds: 950));
+      await settle(tester);
+      expect(find.text('Where you are today'), findsOneWidget);
+      await tester.tap(find.text('Skip'));
+      await settle(tester);
+      expect(find.text('Where you are today'), findsNothing);
+    });
+  });
 
   testWidgets('tapping days marks them; Save writes period_day records', (
     tester,

@@ -212,4 +212,31 @@ void main() {
       );
     });
   });
+
+  test('My record: six months by month and strength, stopped or not, length and highest', () {
+    final r = buildDashRecord(notes, [_p('2026-06-26')], today);
+    // First entry 26 Jun (bleeding); 26 Jun to 13 Dec is 171 days.
+    expect(r.first, '2026-06-26');
+    expect(r.daysOnRecord, 171);
+    // Pain days since 1 Jul: 13, 10, 7, 6 Dec and 20 Sep (a 0 and a note with no number are not pain days).
+    expect(r.painDays, 5);
+    // The highest ever entered, also outside the six months: the 10 of 28 Jun.
+    expect(r.highest, 10);
+    expect(r.highestDays, 1);
+    expect([for (final m in r.months) m.month], ['2026-09', '2026-12']);
+    expect(r.months.last.inProgress, isTrue);
+    expect(r.months.first.inProgress, isFalse);
+    // December: 2 (pain 1 to 3), 5 (4 to 6), 7 and 8 (7 to 10).
+    expect(r.months.last.bands, [1, 1, 2]);
+    expect(r.months.first.bands, [0, 0, 1]);
+    // Stopped her: 13 Dec (cancelled plans), 10 Dec (ticked), 20 Sep.
+    expect(r.stoppedDays, 3);
+  });
+
+  test('My record: nothing entered, nothing counted', () {
+    final r = buildDashRecord(const [], const [], today);
+    expect(r.months, isEmpty);
+    expect(r.daysOnRecord, 0);
+    expect(r.highest, isNull);
+  });
 }

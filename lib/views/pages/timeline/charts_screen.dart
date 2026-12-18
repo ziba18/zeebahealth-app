@@ -18,6 +18,7 @@ import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../components/capture/today_summary.dart' show StatCell;
 import '../../components/dashboards/last_twelve_weeks.dart';
+import '../../components/dashboards/my_record.dart';
 import '../../components/kit/kit.dart';
 import '../../components/timeline/overview_charts.dart';
 
@@ -46,6 +47,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// follow the 4 / 12 weeks choice below it.
   Dashboards? _d;
 
+  /// The "My record" block under it: six months, month by month (15 Dec 2026).
+  DashRecord? _r;
+
   /// Her last six logged periods, oldest first (period tracker's own list). Not tied to the range above: a
   /// 4-week window holds one period at most, and these two cards are about one period beside the next.
   List<LoggedPeriod> _periods = const [];
@@ -60,6 +64,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
     }
     if (!identical(_for, records) || _day != today) {
       _d = buildDashboards(
+        records.symptom.map((r) => r.data),
+        records.periodDay.map((r) => r.data),
+        today,
+      );
+      _r = buildDashRecord(
         records.symptom.map((r) => r.data),
         records.periodDay.map((r) => r.data),
         today,
@@ -159,6 +168,12 @@ class _ChartsScreenState extends State<ChartsScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: ZSpace.lg),
             child: LastTwelveWeeks(d: _d!),
+          ),
+        // The second approved dashboard: her record month by month, and her appointments with their outcome.
+        if (_r!.months.isNotEmpty || records.appointment.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZSpace.lg),
+            child: MyRecord(r: _r!, appointments: records.appointment),
           ),
         TourTargetBox(
           target: TourTarget.chartsRange,

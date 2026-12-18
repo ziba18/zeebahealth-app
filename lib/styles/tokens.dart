@@ -5,7 +5,7 @@
 // Light and dark (dark added 7 Dec 2026 at the developer's request; the owner said "keep everything in light
 // mode for now" on 20 Nov 2026 and has not seen it). The app follows the phone's appearance setting.
 import 'package:flutter/painting.dart';
-import 'package:zeeba_shared/zeeba_shared.dart' show severityStep;
+import 'package:zeeba_shared/zeeba_shared.dart' show CycleParam, severityStep;
 
 // One severityStep for the app (shared domain, used by the doctor document too).
 export 'package:zeeba_shared/zeeba_shared.dart' show severityStep;
@@ -281,6 +281,37 @@ abstract final class CyclePhaseColors {
   static Color quiet(String? id) => id == null || !ids.contains(id)
       ? ZColors.chartTrack
       : of(id).withValues(alpha: ZTheme.dark ? 0.42 : 0.32);
+}
+
+/// Bleeding by how heavy she said it was (16 Dec 2026): three steps either side of the clay. Heavier is deeper on
+/// the light card and brighter on the dark one, so it always stands out more. No flow given = the plain clay.
+abstract final class FlowColors {
+  static Color of(String? flow) => switch (flow) {
+    'Light' => Color(ZTheme.dark ? 0xFFB9592F : 0xFFDB8059),
+    'Heavy' => Color(ZTheme.dark ? 0xFFFFC9AE : 0xFF7F2A10),
+    _ => ZColors.clay,
+  };
+
+  /// A day's number written on [of].
+  static Color on(String? flow) => switch (flow) {
+    'Light' => ZTheme.dark ? ZColors.white : ZColors.ink,
+    _ => ZColors.onClay,
+  };
+}
+
+/// The period tracker's dots, one colour for each thing she can record beside bleeding. Kept apart from the clay
+/// and from the textbook phases; always shown with the name (the chips under the wheel, the list for the day).
+abstract final class CycleParamColors {
+  static Color of(CycleParam p) {
+    final (light, dark) = switch (p) {
+      CycleParam.pain => (0xFFC4245A, 0xFFFF8FB0),
+      CycleParam.tiredness => (0xFF8A5CC2, 0xFFC9A6F5),
+      CycleParam.life => (0xFFB26A00, 0xFFF2C14E),
+      CycleParam.notes => (0xFF2F6DB5, 0xFF86B9F5),
+      CycleParam.care => (0xFF2E7566, 0xFF7FCDB6),
+    };
+    return Color(ZTheme.dark ? dark : light);
+  }
 }
 
 /// The one colour for a whole pain number, 0 to 10: the same ramp on the calendar, the charts, the notes and the

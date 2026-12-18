@@ -95,7 +95,8 @@ class TreatmentRow extends StatelessWidget {
                       style: ZFont.bold.copyWith(
                         fontSize: 17,
                         height: 1.1,
-                        color: ZColors.white,
+                        // All three badge colours are pale in dark mode.
+                        color: ZTheme.dark ? ZColors.onAccent : ZColors.white,
                       ),
                     ),
                   ),

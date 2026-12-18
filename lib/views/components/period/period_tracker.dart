@@ -1,13 +1,16 @@
 // The period tracker: one optional tool, not a tab. It reads and writes the same bleeding days as "Add bleeding"
 // on Today and the Evidence calendar, so there is one record, not two.
-//   top       where she is now, in her own logged facts, and one tap for today
-//   wheel     her day on a ring she can scrub, with "Add bleeding" for the day she stops on
+//   top       her day on a ring she can scrub, with everything she recorded on it (cycle_wheel_tracker.dart), with "Add bleeding" for the day she stops on, her last period in
+//             words, and one tap for today (before her first period: the words and the tap only)
 //   calendar  tap days to mark or unmark them, then Save (the "edit period dates" pattern from Flo and Clue)
-//   history   each period she logged: dates, length, days since the one before, her highest pain number
+//   record    three facts from her own periods, then each cycle as a strip of days with her pain numbers on it
+//             (cycle_strips.dart, 15 Dec 2026)
+//   guide     how to use the page, once by itself and again from the "?" beside the title (period_guide.dart)
 // Logged facts only: no estimate of the next period or of ovulation, no fertile window, no "regular / irregular"
 // (owner, 12 Dec 2026: predictions rejected).
 // Off for women who don't have periods; bleeding can still be recorded from Today either way.
 // Port of rn_legacy/components/zeeba/period/PeriodTracker.tsx; state in PeriodTrackerBloc.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
@@ -24,55 +27,136 @@ import '../timeline/grouped_rows.dart';
 import '../timeline/month_calendar.dart';
 import '../timeline/timeline_nav.dart';
 import 'cycle_ring.dart';
+import 'cycle_strips.dart';
 import 'cycle_wheel_tracker.dart';
+import 'period_guide.dart';
 
 String _days(int n) => n == 1
     ? 'period.n_day'.tr(namedArgs: {'n': '$n'})
     : 'period.n_days'.tr(namedArgs: {'n': '$n'});
 
-class PeriodTracker extends StatelessWidget {
+class PeriodTracker extends StatefulWidget {
   const PeriodTracker({super.key, required this.from});
   final String from;
 
   @override
+  State<PeriodTracker> createState() => _PeriodTrackerState();
+}
+
+class _PeriodTrackerState extends State<PeriodTracker> {
+  final _targets = PeriodGuideTargets();
+  PeriodGuide? _guide;
+  Timer? _guideTimer;
+
+  @override
+  void dispose() {
+    _guideTimer?.cancel();
+    _guide?.dispose();
+    super.dispose();
+  }
+
+  /// The first time the tracker is on screen and idle, the guide plays by itself (as Today does with the tour).
+  void _syncGuide(bool ready) {
+    if (!ready) {
+      _guideTimer?.cancel();
+      _guideTimer = null;
+      return;
+    }
+    _guideTimer ??= Timer(const Duration(milliseconds: 900), () {
+      _guideTimer = null;
+      if (mounted) _startGuide();
+    });
+  }
+
+  void _startGuide() {
+    if (_guide != null) return;
+    final bloc = context.read<PeriodTrackerBloc>();
+    final today = todayKey();
+    final latest = bloc.periods.firstOrNull;
+    bloc.guideShown();
+    final guide = PeriodGuide(
+      targets: _targets,
+      wheel:
+          latest != null &&
+          CycleWheelData.fits(diffDays(latest.start, today) + 1),
+      todayLogged: bloc.logged.containsKey(today),
+      onEnd: () {
+        if (mounted) setState(() => _guide = null);
+      },
+    );
+    setState(() => _guide = guide);
+    guide.start(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final on = context.select((PeriodTrackerBloc b) => b.on);
-    final back = ScreenBack(from, onPressed: () => goBack(context, from));
+    final back = ScreenBack(
+      widget.from,
+      onPressed: () => goBack(context, widget.from),
+    );
     final title = 'period.title'.tr();
+    final here =
+        (ModalRoute.isCurrentOf(context) ?? true) &&
+        TickerMode.valuesOf(context).enabled;
+    final wanted = context.select((PeriodTrackerBloc b) => b.guideWanted);
+    final busy = context.select(
+      (PeriodTrackerBloc b) => b.sheetFor != null || b.saving || b.changed,
+    );
+    _syncGuide(on && here && wanted && !busy && _guide == null);
     if (!on) {
       return ScreenLarge(title: title, back: back, children: const [_Off()]);
+    }
+    final guiding = _guide != null;
+    if (guiding && !here) {
+      // Something else opened over the page (a reminder she tapped): the card goes with the page.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _guide?.close());
     }
     final hasPeriods = context.select(
       (PeriodTrackerBloc b) => b.periods.isNotEmpty,
     );
-    return ScreenLarge(
-      title: title,
-      back: back,
-      children: [
-        const _Now(),
-        if (hasPeriods) const _Ring(),
-        GroupHeading(title: 'period.your_days'.tr(), top: ZSpace.xl),
-        const _Calendar(),
-        if (hasPeriods) const _History(),
-        const SizedBox(height: ZSpace.xl),
-        Group(
-          withIcons: true,
+    return PopScope(
+      canPop: !guiding,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _guide?.close();
+      },
+      // A tap inside the spotlight must not press what is under it.
+      child: IgnorePointer(
+        ignoring: guiding,
+        child: ScreenLarge(
+          title: title,
+          back: back,
+          right: ZIconButton(
+            icon: 'help',
+            label: 'period.guide_open'.tr(),
+            onPressed: _startGuide,
+          ),
           children: [
-            GroupSwitchRow(
-              icon: 'droplet',
-              label: title,
-              detail: 'period.switch_detail'.tr(),
-              value: true,
-              onChanged: (v) {
-                if (!v) context.read<PeriodTrackerBloc>().setOn(false);
-              },
+            _Now(targets: _targets),
+            GroupHeading(title: 'period.your_days'.tr(), top: ZSpace.xl),
+            KeyedSubtree(key: _targets.calendar, child: const _Calendar()),
+            if (hasPeriods) _History(targets: _targets),
+            const SizedBox(height: ZSpace.xl),
+            Group(
+              withIcons: true,
+              children: [
+                GroupSwitchRow(
+                  icon: 'droplet',
+                  label: title,
+                  detail: 'period.switch_detail'.tr(),
+                  value: true,
+                  onChanged: (v) {
+                    if (!v) context.read<PeriodTrackerBloc>().setOn(false);
+                  },
+                ),
+              ],
             ),
+            GroupFooter('period.no_predict'.tr()),
+            // Unmounted while a page is pushed on top (see the note in timeline_screen.dart).
+            if (ModalRoute.isCurrentOf(context) ?? true) const _Sheet(),
           ],
         ),
-        GroupFooter('period.no_predict'.tr()),
-        // Unmounted while a page is pushed on top (see the note in timeline_screen.dart).
-        if (ModalRoute.isCurrentOf(context) ?? true) const _Sheet(),
-      ],
+      ),
     );
   }
 }
@@ -124,7 +208,8 @@ class _Off extends StatelessWidget {
 
 /// Where she is now, from her own days, and one tap for today.
 class _Now extends StatelessWidget {
-  const _Now();
+  const _Now({required this.targets});
+  final PeriodGuideTargets targets;
 
   Future<void> _saveToday(BuildContext context) async {
     final bloc = context.read<PeriodTrackerBloc>();
@@ -161,6 +246,10 @@ class _Now extends StatelessWidget {
         : 'period.day_since'.tr(
             namedArgs: {'n': '${diffDays(latest.start, today) + 1}'},
           );
+    // The wheel already says "Day 7": the words are the headline only when there is no wheel.
+    final wheel =
+        latest != null &&
+        CycleWheelData.fits(diffDays(latest.start, today) + 1);
     final line = latest == null
         ? 'period.none_yet_line'.tr()
         : inPeriod
@@ -172,36 +261,29 @@ class _Now extends StatelessWidget {
             },
           );
     return ZCard(
-      clayEdge: true,
-      padding: const EdgeInsets.fromLTRB(
-        ZSpace.lg + 4,
-        ZSpace.lg,
-        ZSpace.lg,
-        ZSpace.lg,
-      ),
+      padding: const EdgeInsets.all(ZSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              ZIcon('droplet', size: 18, color: ZColors.clay),
-              const SizedBox(width: ZSpace.xs),
-              Flexible(
-                child: Txt(
-                  formatDay(today),
-                  variant: TxtVariant.eyebrow,
-                  color: ZColors.ink2,
-                ),
-              ),
-            ],
+          if (latest != null) ...[
+            _Ring(dialKey: targets.ring),
+            const SizedBox(height: ZSpace.md),
+            Container(height: 1, color: ZColors.hairline),
+            const SizedBox(height: ZSpace.md),
+          ],
+          if (!wheel) ...[
+            Txt(headline, variant: TxtVariant.title, header: true),
+            const SizedBox(height: ZSpace.xs),
+          ],
+          Txt(
+            line,
+            variant: TxtVariant.secondary,
+            textAlign: wheel ? TextAlign.center : null,
           ),
           const SizedBox(height: ZSpace.sm),
-          Txt(headline, variant: TxtVariant.hero, header: true),
-          const SizedBox(height: ZSpace.sm),
-          Txt(line, variant: TxtVariant.secondary),
-          const SizedBox(height: ZSpace.sm + ZSpace.xs),
           if (todayLogged)
             Button(
+              key: targets.today,
               label: 'period.add_flow_today'.tr(),
               icon: 'pencil',
               variant: ButtonVariant.secondary,
@@ -209,6 +291,7 @@ class _Now extends StatelessWidget {
             )
           else ...[
             Button(
+              key: targets.today,
               label: yesterdayLogged
                   ? 'period.still_bleeding'.tr()
                   : 'period.started_today'.tr(),
@@ -217,13 +300,16 @@ class _Now extends StatelessWidget {
               disabled: saving || changed,
               onPressed: () => _saveToday(context),
             ),
-            const SizedBox(height: ZSpace.xs),
-            Button(
-              label: 'period.add_instead'.tr(),
-              variant: ButtonVariant.text,
-              small: true,
-              onPressed: () => bloc.openSheet(today),
-            ),
+            // The wheel's own button opens the same sheet.
+            if (!wheel) ...[
+              const SizedBox(height: ZSpace.xs),
+              Button(
+                label: 'period.add_instead'.tr(),
+                variant: ButtonVariant.text,
+                small: true,
+                onPressed: () => bloc.openSheet(today),
+              ),
+            ],
           ],
         ],
       ),
@@ -232,7 +318,8 @@ class _Now extends StatelessWidget {
 }
 
 class _Ring extends StatelessWidget {
-  const _Ring();
+  const _Ring({required this.dialKey});
+  final Key dialKey;
 
   @override
   Widget build(BuildContext context) {
@@ -242,32 +329,31 @@ class _Ring extends StatelessWidget {
     final today = todayKey();
     // The same map until her records change, so this only rebuilds when they do.
     final logged = context.select((PeriodTrackerBloc b) => b.logged);
+    final logs = context.select((PeriodTrackerBloc b) => b.logs);
     final day = diffDays(start, today) + 1;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GroupHeading(title: 'period.where_in_cycle'.tr(), top: ZSpace.xl),
-        if (CycleWheelData.fits(day))
-          ZCard(
-            padding: const EdgeInsets.all(ZSpace.sm),
-            child: CycleWheelTracker(
-              // A new period start is a new wheel: it opens on today again.
-              key: ValueKey(start),
-              data: CycleWheelData(
-                start: start,
-                today: day,
-                logged: {
-                  for (var d = 1; d <= math.max(textbookDays, day); d++)
-                    if (logged.containsKey(addDays(start, d - 1))) d,
-                },
-              ),
-              onLog: context.read<PeriodTrackerBloc>().openSheet,
-            ),
-          )
-        else
-          // Too long since her last period for the wheel: the still ring says it has no place for today.
-          CycleRing(day: day, bleedingToday: logged.containsKey(today)),
-      ],
+    if (!CycleWheelData.fits(day)) {
+      // Too long since her last period for the wheel: the still ring says it has no place for today.
+      return CycleRing(
+        key: dialKey,
+        day: day,
+        bleedingToday: logged.containsKey(today),
+        bare: true,
+      );
+    }
+    return CycleWheelTracker(
+      // A new period start is a new wheel: it opens on today again.
+      key: ValueKey(start),
+      dialKey: dialKey,
+      data: CycleWheelData(
+        start: start,
+        today: day,
+        logged: {
+          for (var d = 1; d <= math.max(textbookDays, day); d++)
+            if (logged.containsKey(addDays(start, d - 1))) d,
+        },
+        logs: {for (var d = 1; d <= day; d++) d: ?logs[addDays(start, d - 1)]},
+      ),
+      onLog: context.read<PeriodTrackerBloc>().openSheet,
     );
   }
 }
@@ -382,100 +468,30 @@ class _Calendar extends StatelessWidget {
   }
 }
 
-/// What her record shows, and each period she logged.
+/// What her record shows, then each cycle she logged, day by day.
 class _History extends StatelessWidget {
-  const _History();
+  const _History({required this.targets});
+  final PeriodGuideTargets targets;
 
   @override
   Widget build(BuildContext context) {
     final periods = context.select((PeriodTrackerBloc b) => b.periods);
-    final lengths = periods.map((p) => p.days).toList();
-    final gaps = periods.map((p) => p.gap).whereType<int>().toList();
-    final title = 'period.title'.tr();
+    final cycles = context.select((PeriodTrackerBloc b) => b.cycles);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GroupHeading(title: 'period.record_shows'.tr(), top: ZSpace.xl),
-        Group(
-          children: [
-            _Fact(
-              label: 'period.periods_logged'.tr(),
-              value: '${periods.length}',
-            ),
-            _Fact(label: 'period.how_long'.tr(), value: spanText(lengths)),
-            if (gaps.isNotEmpty)
-              _Fact(label: 'period.start_to_start'.tr(), value: spanText(gaps)),
-          ],
-        ),
-        GroupHeading(title: 'period.your_periods'.tr(), top: ZSpace.xl),
-        Group(
-          clayEdge: true,
-          children: [
-            for (final p in periods)
-              () {
-                final range = formatRange(p.start, p.end);
-                final detail = [
-                  _days(p.days),
-                  p.flows,
-                  if (p.worstPain != null)
-                    'period.pain_up_to'.tr(
-                      namedArgs: {'n': jsNum(p.worstPain!)},
-                    ),
-                  if (p.gap != null)
-                    'period.since_before'.tr(
-                      namedArgs: {'days': _days(p.gap!)},
-                    ),
-                ].where((s) => s.isNotEmpty).join(' · ');
-                return GroupRow(
-                  key: ValueKey(p.start),
-                  label: range,
-                  detail: detail,
-                  semanticsLabel: '$range. $detail',
-                  onPressed: () => openPeriod(context, p.start, from: title),
-                );
-              }(),
-          ],
+        CycleFacts(periods: periods),
+        GroupHeading(title: 'period.cycle_by_cycle'.tr(), top: ZSpace.xl),
+        CycleStrips(
+          cycles: cycles,
+          from: 'period.title'.tr(),
+          firstKey: targets.cycle,
         ),
         GroupFooter('period.in_report'.tr()),
       ],
     );
   }
-}
-
-/// One plain fact from her record: words on the left, her number on the right. Not a button.
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: '$label: $value',
-    excludeSemantics: true,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ZSpace.md,
-          vertical: ZSpace.sm,
-        ),
-        child: Row(
-          children: [
-            Expanded(child: Txt(label, variant: TxtVariant.body)),
-            const SizedBox(width: ZSpace.md),
-            Txt(
-              value,
-              variant: TxtVariant.body,
-              color: ZColors.ink2,
-              style: const TextStyle(
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _Sheet extends StatelessWidget {

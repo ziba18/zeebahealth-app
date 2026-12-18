@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +10,7 @@ import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/dashboards/dash_tiles.dart';
+import 'package:zeebahealth/views/components/dashboards/my_record.dart';
 import 'package:zeebahealth/views/pages/timeline/charts_screen.dart';
 
 import '../../support/app_harness.dart';
@@ -151,6 +155,24 @@ void main() {
     },
   );
 
+  testWidgets(
+    'My record block: length of the record, months as columns, stopped or not, appointments with their outcome',
+    (tester) async {
+      await setUpTimeline(tester);
+      await _pump(tester);
+      expect(find.text('My record'), findsOneWidget);
+      expect(find.text('On record for'), findsOneWidget);
+      expect(find.byType(MonthColumnsTile), findsOneWidget);
+      expect(find.text('Days with pain, month by month'), findsOneWidget);
+      expect(find.text('Month not finished'), findsOneWidget);
+      expect(find.byType(SplitBarTile), findsOneWidget);
+      expect(find.text('Stopped me'), findsOneWidget);
+      expect(find.byType(AppointmentsTile), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Last 12 weeks block: nothing in the last 12 weeks, no block', (
     tester,
   ) async {
@@ -159,5 +181,36 @@ void main() {
     expect(find.byType(DashTile), findsNothing);
     expect(find.text('Last 12 weeks'), findsNothing);
     expect(find.text('Where the pain was'), findsNothing);
+  });
+
+  final out = Platform.environment['CHART_PICTURE'];
+  testWidgets('picture', skip: out == null, (tester) async {
+    await tester.runAsync(() async {
+      for (final family in [
+        '.SF Pro Text',
+        '.SF Pro Display',
+        '.SF Pro Rounded',
+        'Roboto',
+      ]) {
+        final loader = FontLoader(family)
+          ..addFont(
+            Future.value(
+              ByteData.sublistView(
+                File('/System/Library/Fonts/Supplemental/Arial.ttf')
+                    .readAsBytesSync(),
+              ),
+            ),
+          );
+        await loader.load();
+      }
+    });
+    await setUpTimeline(tester);
+    await _pump(tester);
+    tester.view.physicalSize = const Size(390, 2600);
+    await tester.pump();
+    await expectLater(
+      find.byType(ChartsScreen),
+      matchesGoldenFile('$out/charts_page.png'),
+    );
   });
 }
