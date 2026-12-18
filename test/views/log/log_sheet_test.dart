@@ -24,11 +24,13 @@ void main() {
   tearDown(disposeTestStorage);
 
   late List<Map<String, dynamic>> posted;
-  late List<RecordKind> more;
+  // The longer forms she asked for, each with the day the page was for.
+  late List<(RecordKind, String)> more;
 
   Future<void> start(
     WidgetTester tester, [
     CaptureOptions options = const CaptureOptions(),
+    List<Map<String, dynamic>> onServer = const [],
   ]) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -51,7 +53,7 @@ void main() {
               'created_at': 'now',
             });
           }
-          return const Reply(200, {'records': [], 'next_cursor': null});
+          return Reply(200, {'records': onServer, 'next_cursor': null});
         }),
       ),
     );
@@ -62,7 +64,10 @@ void main() {
       locator<TourBloc>();
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
-    await pumpInApp(tester, LogSheet(onMore: more.add));
+    await pumpInApp(
+      tester,
+      LogSheet(onMore: (kind, day) => more.add((kind, day))),
+    );
     locator<CaptureBloc>().openCapture(options);
     await tester.pumpAndSettle();
   }
@@ -171,7 +176,7 @@ void main() {
 
       expect(posted.single['kind'], 'symptom');
       expect(dataOf(posted.single)['worst'], 4);
-      expect(more, [RecordKind.appointment]);
+      expect(more, [(RecordKind.appointment, todayKey())]);
       expect(locator<CaptureBloc>().open, isFalse);
     },
   );
@@ -183,10 +188,71 @@ void main() {
       await tapAndWait(tester, 'A medicine or treatment');
 
       expect(posted, isEmpty);
-      expect(more, [RecordKind.medicine]);
+      expect(more, [(RecordKind.medicine, todayKey())]);
       expect(locator<CaptureBloc>().open, isFalse);
     },
   );
+
+  testWidgets('the longer form is handed the day the page was for', (
+    tester,
+  ) async {
+    final yesterday = addDays(todayKey(), -1);
+    await start(tester, CaptureOptions(date: yesterday));
+    await tapAndWait(tester, 'An appointment');
+    expect(more, [(RecordKind.appointment, yesterday)]);
+  });
+
+  testWidgets('0 is "no pain": it does not ask where it is or what it stopped', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.ensureVisible(find.text('0').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('0').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Where is it? · Optional'), findsNothing);
+    expect(
+      find.text('Did it stop you doing anything? · Optional'),
+      findsNothing,
+    );
+    await tapAndWait(tester, 'Save');
+    expect(dataOf(posted.single)['worst'], 0);
+  });
+
+  testWidgets('a day whose bleeding is already saved: Save says nothing is new, '
+      'and taking the bleeding off says what Save will do', (tester) async {
+    await start(tester, const CaptureOptions(), [
+      {
+        'id': 'p1',
+        'kind': 'period_day',
+        'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
+        'created_at': 'now',
+      },
+    ]);
+    expect(
+      find.text('On your record for this day. Tap it to take it off.'),
+      findsOneWidget,
+    );
+    // Not "Choose a pain number, bleeding…": bleeding is already chosen.
+    expect(
+      find.text('Choose a pain number, bleeding, or write a note.'),
+      findsNothing,
+    );
+    expect(
+      find.text(
+        'Nothing new to save yet. Change the bleeding, or add a pain number or a note.',
+      ),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Bleeding').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bleeding').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Save will take the bleeding off this day.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a day that is not today is named on the page', (tester) async {
     final yesterday = addDays(todayKey(), -1);

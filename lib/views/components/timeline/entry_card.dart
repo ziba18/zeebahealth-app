@@ -35,7 +35,8 @@ String timeOfNote(Rec<SymptomData> rec, String date) {
 IconName _symptomGlyph(SymptomData s) =>
     s.source == 'voice' ? 'mic' : 'pen-line';
 
-/// "Rough day" for a quick log; a note with no words otherwise reads "Note". Never a quote.
+/// "Pain number" for a number saved with no words; a note with no words otherwise reads "Note". Never a quote.
+/// (Until 18 Dec 2026 a number alone was titled "Rough day", words she never chose, even for a 2.)
 String _wordlessTitle(SymptomData s) =>
     s.source == 'quick' ? 'timeline.rough_day'.tr() : 'timeline.note'.tr();
 
@@ -182,7 +183,8 @@ class EntryCard extends StatelessWidget {
           GlyphLine(icon: 'clock', text: 'timeline.pending'.tr()),
         if (words.isNotEmpty)
           Quote(words, maxLines: 3)
-        else
+        // The line above already says what it is when the date is hidden and there is no time.
+        else if (top != _wordlessTitle(s))
           Txt(_wordlessTitle(s), variant: TxtVariant.headline),
         // The severity words sit INSIDE the pill ("9/10 at worst", N7); long facts wrap below it.
         if (f.tag != null || f.facts.isNotEmpty)
@@ -274,9 +276,8 @@ class EntryCard extends StatelessWidget {
   Widget _appointment(AppointmentItem item) {
     final a = item.rec.data;
     final when = formatRecordDate(a.date, item.precision);
-    final who = a.who.trim().isNotEmpty
-        ? a.who.trim()
-        : 'timeline.appointment'.tr();
+    // The same title as in Profile, Charts and the report: the name she typed, else who she saw.
+    final who = recordTitle(RecordKind.appointment, a);
     final told = a.told.trim();
     final toldLine = told.isNotEmpty
         ? 'timeline.i_was_told'.tr(namedArgs: {'told': told})

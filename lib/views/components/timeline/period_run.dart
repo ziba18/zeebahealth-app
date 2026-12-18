@@ -1,5 +1,5 @@
 // One Notes card stands for consecutive bleeding days ("Period · 21–26 Aug"); this screen lists those days in ONE
-// grouped card (clay edge once, a row per day, N8), each opening its own bleeding detail. Logged facts only — no
+// grouped card (clay edge once, a row per day, N8), each opening the log page for that day. Logged facts only — no
 // cycle maths. Port of rn_legacy/components/zeeba/timeline/PeriodRun.tsx; state in PeriodRunBloc.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
@@ -94,8 +94,7 @@ class _PeriodRunViewState extends State<PeriodRunView> {
                     facts,
                     note,
                   ].where((p) => p.isNotEmpty).join('. '),
-                  onPressed: () =>
-                      openBleedingDay(context, d.data.date, from: r.title),
+                  onPressed: () => openLogDay(context, d.data.date),
                 );
               }(),
           ],

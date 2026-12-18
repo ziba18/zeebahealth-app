@@ -121,8 +121,12 @@ String recordTitle(RecordKind kind, RecordData data) {
     return n.isNotEmpty ? n : 'Treatment';
   }
   if (kind == RecordKind.appointment) {
-    final w = (data as AppointmentData).who.trim();
-    return w.isNotEmpty ? w : 'Appointment';
+    // The name she typed, else her "Who you saw" answer (the form accepts either), else the kind.
+    final a = data as AppointmentData;
+    final w = a.who.trim();
+    if (w.isNotEmpty) return w;
+    final seen = (a.seenBy ?? '').trim();
+    return seen.isNotEmpty ? seen : 'Appointment';
   }
   final t = (data as HistoryData).type;
   return t.isNotEmpty ? t : 'Health history';

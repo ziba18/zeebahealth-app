@@ -376,6 +376,16 @@ void main() {
     expect(find.text('No health history yet.'), findsOneWidget);
   });
 
+  testWidgets('a new record opened from a day starts on that day', (
+    tester,
+  ) async {
+    setWindow(tester, 400);
+    await setUpProfileApp(tester, FakeServer(), FakePlatform());
+    await pumpRouted(tester, '/profile/records/medicines/new?date=2025-02-03');
+    // The day she came from is already the start date: only the name is still asked for.
+    expect(find.text('Add a name to save.'), findsOneWidget);
+  });
+
   testWidgets('urgent words in a record show the 999 / 111 line', (
     tester,
   ) async {

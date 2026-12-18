@@ -124,6 +124,7 @@ class LogBloc extends BaseBloc {
 
   DayBleed _savedBleed = DayBleed.none;
   String? _savedFlow;
+  String _savedNote = '';
 
   /// She changed the bleeding answer herself (so choosing another day keeps it).
   bool _bleedTouched = false;
@@ -143,6 +144,13 @@ class LogBloc extends BaseBloc {
   /// This day already had bleeding on her record when the page opened (so clearing it removes that).
   bool get hadBleeding => _savedBleed != DayBleed.none;
 
+  /// Save would take this day's bleeding off her record.
+  bool get removesBleeding => hadBleeding && bleed == DayBleed.none;
+
+  /// Words saved with this day's bleeding by the older "Bleeding" form ('' when none). They live on the
+  /// bleeding record, so taking the bleeding off the day takes them with it: the page says so first.
+  String get savedBleedingNote => _savedNote;
+
   // ---- her words ------------------------------------------------------------------------------
 
   String words = '';
@@ -157,11 +165,18 @@ class LogBloc extends BaseBloc {
   String saveError = '';
   bool confirmClose = false;
 
+  /// "Where is it?" and "Did it stop you doing anything?" are asked about a number above 0. Without one
+  /// they are not on the page, so they are not on the entry either (her answers are kept in case she goes
+  /// back to a number).
+  bool get asksAboutPain => (pain ?? 0) > 0;
+  List<String> get _zonesToSave => asksAboutPain ? zones : const [];
+  List<String> get _impactsToSave => asksAboutPain ? impacts : const [];
+
   /// There is something to write as an entry: a number, where, what it stopped, or words.
   bool get hasEntry =>
       pain != null ||
-      zones.isNotEmpty ||
-      impacts.isNotEmpty ||
+      _zonesToSave.isNotEmpty ||
+      _impactsToSave.isNotEmpty ||
       words.trim().isNotEmpty;
 
   /// Anything Save would write.
@@ -261,6 +276,7 @@ class LogBloc extends BaseBloc {
         ?.data;
     _savedBleed = dayBleedOf(existing);
     _savedFlow = dayFlowOf(existing);
+    _savedNote = existing?.note.trim() ?? '';
   }
 
   void toggleChoosingDate() {
@@ -361,6 +377,8 @@ class LogBloc extends BaseBloc {
     if (!hasEntry) return null;
     final text = words.trim();
     final n = pain;
+    final zones = _zonesToSave;
+    final impacts = _impactsToSave;
     if (n != null && text.isEmpty && zones.isEmpty && impacts.isEmpty) {
       // One number is a complete entry: exactly what Today's slider wrote.
       return SymptomData(

@@ -8,7 +8,6 @@ import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/router/go_router.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
-import 'package:zeebahealth/views/pages/timeline/bleeding_day_screen.dart';
 import 'package:zeebahealth/views/pages/timeline/entry_screen.dart';
 import 'package:zeebahealth/views/pages/timeline/period_screen.dart';
 import 'package:zeebahealth/views/pages/timeline/period_tracker_screen.dart';
@@ -63,11 +62,6 @@ GoRouter timelineRouter(String initial) => AppRouter(
           path: 'entry/:id',
           name: RouteNames.entry,
           builder: (_, s) => EntryScreen(id: s.pathParameters['id']!),
-        ),
-        GoRoute(
-          path: 'bleeding/:date',
-          name: RouteNames.bleedingDay,
-          builder: (_, s) => BleedingDayScreen(date: s.pathParameters['date']!),
         ),
         GoRoute(
           path: 'period/:start',

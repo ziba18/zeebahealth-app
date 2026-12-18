@@ -30,8 +30,8 @@ class LogSheet extends StatefulWidget {
   const LogSheet({super.key, required this.onMore});
 
   /// She chose one of the longer forms under "Something else". Called once this page has saved what she had
-  /// entered (or closed, with nothing entered).
-  final void Function(RecordKind kind) onMore;
+  /// entered (or closed, with nothing entered), with the day this page was for.
+  final void Function(RecordKind kind, String day) onMore;
 
   @override
   State<LogSheet> createState() => _LogSheetState();
@@ -66,14 +66,11 @@ class _LogSheetState extends State<LogSheet> {
 class _LogPage extends StatefulWidget {
   const _LogPage({required this.visible, required this.onMore});
   final bool visible;
-  final void Function(RecordKind kind) onMore;
+  final void Function(RecordKind kind, String day) onMore;
 
   @override
   State<_LogPage> createState() => _LogPageState();
 }
-
-/// A whole pain number reads "6", never "6.0".
-String _painText(num n) => n == n.roundToDouble() ? '${n.round()}' : '$n';
 
 class _LogPageState extends State<_LogPage> {
   @override
@@ -92,18 +89,22 @@ class _LogPageState extends State<_LogPage> {
     );
     if (r == null) return false;
     Haptics.success();
-    final pain = r.pain;
+    // One wording whatever was saved (a number, bleeding, a note, or all three), and the day whenever it is
+    // not today. Before, a save with a number said only "Pain 5/10 is on your record", without the day.
+    final today = r.date == todayKey();
     final String message;
     if (r.pending) {
       message = 'log.saved_pending'.tr();
-    } else if (pain != null) {
-      message = (r.hard ? 'log.saved_hard' : 'log.saved_pain').tr(
-        namedArgs: {'n': _painText(pain)},
-      );
-    } else if (r.date == todayKey()) {
-      message = 'log.saved'.tr();
+    } else if (!r.entry && r.bleeding == DayBleed.none) {
+      // All she did was take the bleeding off the day.
+      message = today
+          ? 'log.removed'.tr()
+          : 'log.removed_day'.tr(namedArgs: {'day': formatDay(r.date)});
     } else {
-      message = 'log.saved_day'.tr(namedArgs: {'day': formatDay(r.date)});
+      final saved = today
+          ? 'log.saved'.tr()
+          : 'log.saved_day'.tr(namedArgs: {'day': formatDay(r.date)});
+      message = r.hard ? '$saved ${'log.saved_hard'.tr()}' : saved;
     }
     showToast(
       message,
@@ -115,13 +116,14 @@ class _LogPageState extends State<_LogPage> {
   /// "Something else": what she has entered is saved first, so nothing is lost and nothing is asked.
   Future<void> _more(RecordKind kind) async {
     final bloc = context.read<LogBloc>();
+    final day = bloc.date;
     if (bloc.dirty) {
       if (!await _save()) return;
     } else {
       bloc.close();
     }
     if (!mounted) return;
-    widget.onMore(kind);
+    widget.onMore(kind, day);
   }
 
   @override
@@ -134,6 +136,8 @@ class _LogPageState extends State<_LogPage> {
     final canSave = context.select((LogBloc b) => b.canSave);
     final dirty = context.select((LogBloc b) => b.dirty);
     final saving = context.select((LogBloc b) => b.saving);
+    final hadBleeding = context.select((LogBloc b) => b.hadBleeding);
+    final removes = context.select((LogBloc b) => b.removesBleeding);
 
     Widget? footer;
     if (!confirmClose) {
@@ -152,11 +156,12 @@ class _LogPageState extends State<_LogPage> {
             disabled: !canSave,
             loading: saving,
           ),
-          // A greyed-out Save with no reason reads as broken: say what it is waiting for.
+          // A greyed-out Save with no reason reads as broken: say what it is waiting for. On a day whose
+          // bleeding is already saved the page opens with it chosen, so the reason is "nothing has changed".
           if (!dirty) ...[
             const SizedBox(height: ZSpace.xxs),
             Txt(
-              'log.save_hint'.tr(),
+              (hadBleeding ? 'log.save_hint_same' : 'log.save_hint').tr(),
               variant: TxtVariant.caption,
               textAlign: TextAlign.center,
             ),
@@ -169,7 +174,8 @@ class _LogPageState extends State<_LogPage> {
     if (confirmClose) {
       body = ConfirmCard(
         title: 'log.keep_title'.tr(),
-        message: 'capture.keep_message'.tr(),
+        // When Save would take bleeding off the day, say so: here "Save" removes and "Discard" keeps.
+        message: (removes ? 'log.keep_removes' : 'capture.keep_message').tr(),
         actions: [
           ConfirmAction(
             label: 'log.save'.tr(),
@@ -292,8 +298,9 @@ class _Pain extends StatelessWidget {
           minLabel: 'today.min_label'.tr(),
           maxLabel: 'today.max_label'.tr(),
         ),
-        // Asked only once there is a number: the two things a doctor asks next, both optional.
-        if (pain != null) ...[
+        // Asked only once there is a number above 0: the two things a doctor asks next, both optional.
+        // 0 is her saying "no pain": there is nowhere it is and nothing it stopped.
+        if (pain != null && pain > 0) ...[
           const SizedBox(height: ZSpace.lg),
           FieldLabel(label: 'log.where'.tr(), optional: true),
           if (whereOpen) ...[
@@ -354,6 +361,8 @@ class _Bleeding extends StatelessWidget {
     final onRecord = context.select(
       (LogBloc b) => b.hadBleeding && !b.bleedingChanged,
     );
+    final removes = context.select((LogBloc b) => b.removesBleeding);
+    final oldNote = context.select((LogBloc b) => b.savedBleedingNote);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -373,6 +382,22 @@ class _Bleeding extends StatelessWidget {
         if (onRecord) ...[
           const SizedBox(height: ZSpace.xs),
           Txt('log.bleeding_on_record'.tr(), variant: TxtVariant.caption),
+        ],
+        // She untapped it: the page now looks empty, so say what Save will do.
+        if (removes) ...[
+          const SizedBox(height: ZSpace.xs),
+          Semantics(
+            liveRegion: true,
+            child: Txt(
+              oldNote.isEmpty
+                  ? 'log.bleeding_removes'.tr()
+                  : 'log.bleeding_removes_note'.tr(
+                      namedArgs: {'note': oldNote},
+                    ),
+              variant: TxtVariant.caption,
+              color: ZColors.ink,
+            ),
+          ),
         ],
         if (value == logBleedBleeding) ...[
           const SizedBox(height: ZSpace.md),

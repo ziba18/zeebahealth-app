@@ -84,20 +84,18 @@ void main() {
     expect(b.monthCounts.spottingDays, 1);
   });
 
-  test('period tracker: taps make a draft; tapping back undoes it; future days do nothing', () {
+  test('period tracker: a calendar tap asks for the log page; a day that has '
+      'not come yet does nothing', () {
     final records = seeded();
     final t = PeriodTrackerBloc(dm, records, PeriodToolBloc(dm, records));
     expect(t.periods.first.start, '2026-09-18');
-    expect(t.toggle('2026-09-30'), isFalse); // future (today = 24 Sep)
-    t.toggle('2026-09-10');
-    t.toggle('2026-09-20');
-    expect(t.adding, 1);
-    expect(t.removing, 1);
-    expect(t.marks.containsKey('2026-09-10'), isTrue);
-    expect(t.marks['2026-09-20']?.bleeding, isNull);
-    t.toggle('2026-09-10');
-    expect(t.adding, 0);
-    t.undo();
-    expect(t.changed, isFalse);
+    expect(t.openDay('2026-09-30'), isFalse); // future (today = 24 Sep)
+    expect(t.sheetFor, isNull);
+    expect(t.openDay('2026-09-10'), isTrue);
+    expect(t.sheetFor, '2026-09-10');
+    t.closeSheet();
+    // The calendar draws what is on her record: asking for a day marks nothing.
+    expect(t.marks['2026-09-10']?.bleeding, isNull);
+    expect(t.marks['2026-09-20']?.bleeding, isNotNull);
   });
 }

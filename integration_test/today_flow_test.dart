@@ -105,7 +105,7 @@ void main() {
     expect(data['words'], '');
     expect(data['source'], 'quick');
     expect(data['date'], todayKey());
-    expect(find.text('Pain 6/10 is on your record.'), findsOneWidget);
+    expect(find.text('Saved to your record.'), findsOneWidget);
     expect(find.text('Done for today'), findsOneWidget);
     expectNoErrors(tester, 'quick log');
   });

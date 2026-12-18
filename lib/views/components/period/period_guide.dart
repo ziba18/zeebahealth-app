@@ -27,7 +27,6 @@ class PeriodGuide {
   PeriodGuide({
     required this.targets,
     required this.wheel,
-    required this.todayLogged,
     required this.onEnd,
   });
 
@@ -35,7 +34,6 @@ class PeriodGuide {
 
   /// The wheel she can slide is showing (not the still ring of a long gap).
   final bool wheel;
-  final bool todayLogged;
   final VoidCallback onEnd;
 
   AppTour? _tour;
@@ -49,7 +47,7 @@ class PeriodGuide {
     );
     final steps = [
       step(targets.ring, wheel ? 'wheel' : 'ring'),
-      step(targets.today, todayLogged ? 'flow' : 'today'),
+      step(targets.today, 'today'),
       step(targets.calendar, 'days'),
       step(targets.cycle, 'cycles'),
     ].where((s) => s.key.currentContext != null).toList();

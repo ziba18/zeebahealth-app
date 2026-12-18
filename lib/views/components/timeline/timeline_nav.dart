@@ -9,7 +9,9 @@
 // resets a tab's stack on every tab press: MainShell `goBranch(initialLocation: true)`).
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../../blocs/capture_bloc.dart';
 import '../../../router/routes.dart';
 
 Map<String, String> _q(String from) => {'from': from};
@@ -21,15 +23,12 @@ void openEntry(BuildContext context, String id, {String from = 'Records'}) =>
       queryParameters: _q(from),
     );
 
-void openBleedingDay(
-  BuildContext context,
-  String date, {
-  String from = 'Records',
-}) => context.pushNamed(
-  RouteNames.bleedingDay,
-  pathParameters: {'date': date},
-  queryParameters: _q(from),
-);
+/// A saved bleeding day → the log page for that day: the one place a day's bleeding is changed or taken off
+/// (18 Dec 2026). Before, it opened a page of its own, "Bleeding", which asked other questions in other words
+/// (started / still going / ended, a flow of "None", a note of its own).
+void openLogDay(BuildContext context, String date) => context
+    .read<CaptureBloc>()
+    .openCapture(CaptureOptions(date: date, mode: CaptureMode.type));
 
 /// The period tracker tool (opened from Profile, Today and the Evidence calendar).
 void openPeriodTracker(BuildContext context, {String from = 'Records'}) =>

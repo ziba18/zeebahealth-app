@@ -172,27 +172,6 @@ void main() {
     expectNoErrors(tester, 'entry detail');
   });
 
-  flow('a bleeding day can be changed and deleted', (tester) async {
-    final server = FakeServer.onboarded(records: _seed());
-    final router = await _launch(tester, server);
-    router.go('${Routes.bleedingDay(_day(3))}?from=Evidence');
-    await settle(tester);
-    expect(find.text('Bleeding'), findsWidgets);
-
-    await _tapText(tester, 'Ended');
-    await _tapText(tester, 'Save');
-    final put = server.sent('PUT', '/records/p3').single;
-    expect(((put.body as Map)['data'] as Map)['status'], 'ended');
-
-    router.go('${Routes.bleedingDay(_day(3))}?from=Evidence');
-    await settle(tester);
-    await _tapText(tester, 'Delete entry');
-    expect(find.text('Delete this bleeding entry?'), findsOneWidget);
-    await _tapText(tester, 'Delete');
-    expect(server.sent('DELETE', '/records/p3'), hasLength(1));
-    expectNoErrors(tester, 'bleeding day');
-  });
-
   flow('a period opens on its own page with its length', (tester) async {
     final router = await _launch(
       tester,

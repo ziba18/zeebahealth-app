@@ -33,7 +33,6 @@ import '../views/pages/profile/records_list_screen.dart';
 import '../views/pages/profile/reminders_screen.dart';
 import '../views/pages/profile/settings_screen.dart';
 import '../views/pages/shell/main_shell.dart';
-import '../views/pages/timeline/bleeding_day_screen.dart';
 import '../views/pages/timeline/charts_screen.dart';
 import '../views/pages/timeline/entry_screen.dart';
 import '../views/pages/timeline/period_screen.dart';
@@ -167,11 +166,6 @@ List<RouteBase> get appRoutes => [
                 'entry/:id',
                 RouteNames.entry,
                 (s) => EntryScreen(id: _p(s, 'id')),
-              ),
-              _r(
-                'bleeding/:date',
-                RouteNames.bleedingDay,
-                (s) => BleedingDayScreen(date: _p(s, 'date')),
               ),
               _r(
                 'period/:start',

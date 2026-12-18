@@ -245,7 +245,7 @@ void main() {
       expect(data['score'], 6);
       expect(data['createdAt'], isNotNull);
       expect(locator<CaptureBloc>().open, isFalse);
-      expect(find.text('Pain 6/10 is on your record.'), findsOneWidget);
+      expect(find.text('Saved to your record.'), findsOneWidget);
       expect(find.text('Done for today'), findsOneWidget);
       expect(find.text('Add to today'), findsOneWidget);
       // The save moment was handed to the flight (it flies to the Doctor tab in the shell).

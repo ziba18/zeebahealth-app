@@ -20,8 +20,12 @@ class RecordDetailScreen extends StatelessWidget {
     if (k == null) return const RedirectTo(RouteNames.profile);
     final info = kindInfo[k]!;
     String? from;
+    // A new record opened from a day (its page in Records, or the log page) starts on that day.
+    String? day;
     try {
-      from = GoRouterState.of(context).uri.queryParameters['from'];
+      final q = GoRouterState.of(context).uri.queryParameters;
+      from = q['from'];
+      day = q['date'];
     } catch (_) {}
     final backLabel = safeBackLabel(from, info.listTitle);
 
@@ -32,6 +36,12 @@ class RecordDetailScreen extends StatelessWidget {
             pathParameters: {'kind': info.slug},
           );
 
-    return RecordDetail(kind: k, id: id, backLabel: backLabel, onDone: done);
+    return RecordDetail(
+      kind: k,
+      id: id,
+      backLabel: backLabel,
+      onDone: done,
+      day: day,
+    );
   }
 }

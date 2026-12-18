@@ -1,8 +1,11 @@
-// The period tracker: one optional tool, not a tab. It reads and writes the same bleeding days as "Add bleeding"
-// on Today and the Evidence calendar, so there is one record, not two.
-//   top       her day on a ring she can scrub, with everything she recorded on it (cycle_wheel_tracker.dart), with "Add bleeding" for the day she stops on, her last period in
-//             words, and one tap for today (before her first period: the words and the tap only)
-//   calendar  tap days to mark or unmark them, then Save (the "edit period dates" pattern from Flo and Clue)
+// The period tracker: one optional tool, not a tab. It shows the bleeding days she logged, and every button on
+// it that adds or changes a day opens the log page for that day (18 Dec 2026): the tracker writes nothing itself.
+// Before that it had three ways of its own: one tap for today, a calendar whose taps marked and unmarked days
+// (then Save), and a page of its own for a saved day.
+//   top       her day on a ring she can scrub, with everything she recorded on it (cycle_wheel_tracker.dart)
+//             and "Log this day" for the day she stops on; her last period in words (before her first period,
+//             or after a long gap: the words and "Log today")
+//   calendar  her bleeding days by month; a tap opens the log page for that day, as on the Records calendar
 //   record    three facts from her own periods, then each cycle as a strip of days with her pain numbers on it
 //             (cycle_strips.dart, 15 Dec 2026)
 //   guide     how to use the page, once by itself and again from the "?" beside the title (period_guide.dart)
@@ -79,7 +82,6 @@ class _PeriodTrackerState extends State<PeriodTracker> {
       wheel:
           latest != null &&
           CycleWheelData.fits(diffDays(latest.start, today) + 1),
-      todayLogged: bloc.logged.containsKey(today),
       onEnd: () {
         if (mounted) setState(() => _guide = null);
       },
@@ -100,9 +102,7 @@ class _PeriodTrackerState extends State<PeriodTracker> {
         (ModalRoute.isCurrentOf(context) ?? true) &&
         TickerMode.valuesOf(context).enabled;
     final wanted = context.select((PeriodTrackerBloc b) => b.guideWanted);
-    final busy = context.select(
-      (PeriodTrackerBloc b) => b.sheetFor != null || b.saving || b.changed,
-    );
+    final busy = context.select((PeriodTrackerBloc b) => b.sheetFor != null);
     _syncGuide(on && here && wanted && !busy && _guide == null);
     if (!on) {
       return ScreenLarge(title: title, back: back, children: const [_Off()]);
@@ -206,18 +206,11 @@ class _Off extends StatelessWidget {
   );
 }
 
-/// Where she is now, from her own days, and one tap for today.
+/// Where she is now, from her own days. To add or change a day: the wheel's own button, or, when there is no
+/// wheel, one button for today. Both open the log page.
 class _Now extends StatelessWidget {
   const _Now({required this.targets});
   final PeriodGuideTargets targets;
-
-  Future<void> _saveToday(BuildContext context) async {
-    final bloc = context.read<PeriodTrackerBloc>();
-    if (await bloc.save(bloc.withToday)) {
-      Haptics.success();
-      showToast('period.saved_today'.tr());
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -226,14 +219,6 @@ class _Now extends StatelessWidget {
       (PeriodTrackerBloc b) => b.periods.firstOrNull,
     );
     final today = todayKey();
-    final todayLogged = context.select(
-      (PeriodTrackerBloc b) => b.logged.containsKey(today),
-    );
-    final yesterdayLogged = context.select(
-      (PeriodTrackerBloc b) => b.logged.containsKey(addDays(today, -1)),
-    );
-    final saving = context.select((PeriodTrackerBloc b) => b.saving);
-    final changed = context.select((PeriodTrackerBloc b) => b.changed);
     final inPeriod = latest != null && latest.end == today;
     final headline = latest == null
         ? 'period.none_yet'.tr()
@@ -266,7 +251,8 @@ class _Now extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (latest != null) ...[
-            _Ring(dialKey: targets.ring),
+            // The wheel carries the guide's "log a day" target on its own button.
+            _Ring(dialKey: targets.ring, logKey: targets.today),
             const SizedBox(height: ZSpace.md),
             Container(height: 1, color: ZColors.hairline),
             const SizedBox(height: ZSpace.md),
@@ -280,36 +266,15 @@ class _Now extends StatelessWidget {
             variant: TxtVariant.secondary,
             textAlign: wheel ? TextAlign.center : null,
           ),
-          const SizedBox(height: ZSpace.sm),
-          if (todayLogged)
+          // The wheel has "Log this day" inside it. Without a wheel, this is the one button.
+          if (!wheel) ...[
+            const SizedBox(height: ZSpace.sm),
             Button(
               key: targets.today,
-              label: 'period.add_flow_today'.tr(),
-              icon: 'pencil',
-              variant: ButtonVariant.secondary,
+              label: 'period.log_today'.tr(),
+              icon: 'plus',
               onPressed: () => bloc.openSheet(today),
-            )
-          else ...[
-            Button(
-              key: targets.today,
-              label: yesterdayLogged
-                  ? 'period.still_bleeding'.tr()
-                  : 'period.started_today'.tr(),
-              icon: 'droplet',
-              loading: saving && !changed,
-              disabled: saving || changed,
-              onPressed: () => _saveToday(context),
             ),
-            // The wheel's own button opens the same sheet.
-            if (!wheel) ...[
-              const SizedBox(height: ZSpace.xs),
-              Button(
-                label: 'period.add_instead'.tr(),
-                variant: ButtonVariant.text,
-                small: true,
-                onPressed: () => bloc.openSheet(today),
-              ),
-            ],
           ],
         ],
       ),
@@ -318,8 +283,11 @@ class _Now extends StatelessWidget {
 }
 
 class _Ring extends StatelessWidget {
-  const _Ring({required this.dialKey});
+  const _Ring({required this.dialKey, required this.logKey});
   final Key dialKey;
+
+  /// Goes on the wheel's "Log this day" button (the still ring has no button of its own).
+  final Key logKey;
 
   @override
   Widget build(BuildContext context) {
@@ -344,6 +312,7 @@ class _Ring extends StatelessWidget {
       // A new period start is a new wheel: it opens on today again.
       key: ValueKey(start),
       dialKey: dialKey,
+      logKey: logKey,
       data: CycleWheelData(
         start: start,
         today: day,
@@ -358,17 +327,11 @@ class _Ring extends StatelessWidget {
   }
 }
 
-/// Tap days to mark or unmark them, then Save.
+/// Her bleeding days, a month at a time. A tap opens the log page for that day, as on the Records calendar
+/// (18 Dec 2026). Before, a tap marked or unmarked the day here and a Save button wrote them all: a second way
+/// to log bleeding, which could also take a day off, with its flow and its note, without a warning.
 class _Calendar extends StatelessWidget {
   const _Calendar();
-
-  Future<void> _save(BuildContext context) async {
-    final bloc = context.read<PeriodTrackerBloc>();
-    if (await bloc.save(bloc.wanted)) {
-      Haptics.success();
-      showToast('period.saved_days'.tr());
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -376,18 +339,6 @@ class _Calendar extends StatelessWidget {
     final y = context.select((PeriodTrackerBloc b) => b.monthYear);
     final m0 = context.select((PeriodTrackerBloc b) => b.month0);
     final marks = context.select((PeriodTrackerBloc b) => b.marks);
-    final adding = context.select((PeriodTrackerBloc b) => b.adding);
-    final removing = context.select((PeriodTrackerBloc b) => b.removing);
-    final saving = context.select((PeriodTrackerBloc b) => b.saving);
-    final error = context.select((PeriodTrackerBloc b) => b.error);
-    final changed = adding + removing > 0;
-    final changeText = [
-      if (adding > 0) 'period.add_n'.tr(namedArgs: {'days': _days(adding)}),
-      if (removing > 0)
-        (adding > 0 ? 'period.remove_n_lower' : 'period.remove_n').tr(
-          namedArgs: {'days': _days(removing)},
-        ),
-    ].join(', ');
     return ZCard(
       padding: const EdgeInsets.all(ZSpace.sm),
       child: Column(
@@ -400,7 +351,7 @@ class _Calendar extends StatelessWidget {
             onPrev: () => bloc.shiftMonth(-1),
             onNext: () => bloc.shiftMonth(1),
             onDayPressed: (k) {
-              if (bloc.toggle(k)) Haptics.selection();
+              if (bloc.openDay(k)) Haptics.selection();
             },
             dayHint: 'period.day_hint'.tr(),
           ),
@@ -412,56 +363,12 @@ class _Calendar extends StatelessWidget {
               ZSpace.xs,
               ZSpace.xs,
             ),
-            child: changed
-                ? Semantics(
-                    liveRegion: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Txt(
-                          'period.not_saved'.tr(
-                            namedArgs: {'change': changeText},
-                          ),
-                          variant: TxtVariant.secondary,
-                          color: ZColors.ink,
-                        ),
-                        const SizedBox(height: ZSpace.xs),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Button(
-                                label: 'period.undo'.tr(),
-                                variant: ButtonVariant.secondary,
-                                disabled: saving,
-                                onPressed: bloc.undo,
-                              ),
-                            ),
-                            const SizedBox(width: ZSpace.xs),
-                            Expanded(
-                              flex: 2,
-                              child: Button(
-                                label: 'period.save'.tr(),
-                                icon: 'check',
-                                loading: saving,
-                                onPressed: () => _save(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  )
-                : Txt(
-                    'period.tap_hint'.tr(),
-                    variant: TxtVariant.caption,
-                    color: ZColors.ink2,
-                  ),
-          ),
-          if (error.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: ZSpace.xs),
-              child: InlineError(message: 'period.$error'.tr()),
+            child: Txt(
+              'period.tap_hint'.tr(),
+              variant: TxtVariant.caption,
+              color: ZColors.ink2,
             ),
+          ),
         ],
       ),
     );

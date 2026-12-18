@@ -51,6 +51,62 @@ void main() {
       ]);
     });
 
+    test('a new record opened from a day starts on that day', () {
+      const day = '2026-09-21';
+      expect(
+        (blankRecord(RecordKind.medicine, day: day) as MedicineData).started,
+        day,
+      );
+      expect(
+        (blankRecord(RecordKind.appointment, day: day) as AppointmentData).date,
+        day,
+      );
+      expect(
+        (blankRecord(RecordKind.history, day: day) as HistoryData).date,
+        day,
+      );
+      // Only the date is filled in: Save still waits for the rest.
+      expect(
+        missingFor(
+          RecordKind.medicine,
+          blankRecord(RecordKind.medicine, day: day),
+        ),
+        ['records.need_name'],
+      );
+      // Not a day, or a day that has not come yet: left for her to fill in.
+      expect(
+        (blankRecord(RecordKind.appointment, day: 'x') as AppointmentData).date,
+        '',
+      );
+      expect(
+        (blankRecord(RecordKind.appointment, day: '2999-01-01')
+                as AppointmentData)
+            .date,
+        '',
+      );
+    });
+
+    test('an appointment is titled by her own name for it, else who she saw', () {
+      expect(
+        recordTitle(
+          RecordKind.appointment,
+          AppointmentData(date: '2026-09-21', who: 'Dr Patel', seenBy: 'GP'),
+        ),
+        'Dr Patel',
+      );
+      expect(
+        recordTitle(
+          RecordKind.appointment,
+          AppointmentData(date: '2026-09-21', seenBy: 'Gynaecology'),
+        ),
+        'Gynaecology',
+      );
+      expect(
+        recordTitle(RecordKind.appointment, AppointmentData(date: '')),
+        'Appointment',
+      );
+    });
+
     test('signature ignores trailing spaces and a precision with no date', () {
       final a = MedicineData(name: 'Naproxen', dose: '');
       final b = MedicineData(

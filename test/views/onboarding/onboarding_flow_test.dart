@@ -405,20 +405,20 @@ void main() {
   });
 
   testWidgets(
-    'ready (Reduce Motion): all set at once; "Write my first note" opens Today and the typing sheet',
+    'ready (Reduce Motion): all set at once; "Log my first day" opens Today and the typing sheet',
     (tester) async {
       await setUp(tester);
       final router = await pumpRouted(tester, Routes.onboardingReady);
       expect(find.text('You’re all set, Sam.'), findsOneWidget);
       expect(
-        find.text('Your first note goes straight onto your report.'),
+        find.text('Your first entry goes straight onto your report.'),
         findsOneWidget,
       );
       expect(
         tester.widget<PopScope>(find.byType(PopScope).first).canPop,
         isFalse,
       );
-      await tester.tap(find.text('Write my first note'));
+      await tester.tap(find.text('Log my first day'));
       await tester.pumpAndSettle();
       expect(location(router), Routes.today);
       await tester.runAsync(

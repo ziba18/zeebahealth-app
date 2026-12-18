@@ -33,7 +33,7 @@ void main() {
   tearDown(disposeTestStorage);
 
   testWidgets(
-    'off: says so, offers to switch it on, and points to Bleeding on Today',
+    'off: says so, offers to switch it on, and points to the + button',
     (tester) async {
       await setUpTimeline(tester);
       await _setTool(tester, false);
@@ -41,7 +41,7 @@ void main() {
       expect(find.text('This tool is off'), findsOneWidget);
       expect(
         find.text(
-          'Any bleeding can still go on your record without it: use Bleeding on Today.',
+          'Any bleeding can still go on your record without it: use the + button.',
         ),
         findsOneWidget,
       );
@@ -215,7 +215,7 @@ void main() {
         expect(find.text('Skip'), findsOneWidget);
         await tester.tap(find.text('Next'));
         await settle(tester);
-        cardOnScreen(tester, 'One tap for today', 'Next');
+        cardOnScreen(tester, 'Log a day', 'Next');
         await tester.tap(find.text('Next'));
         await settle(tester);
         cardOnScreen(tester, 'Fill in past days', 'Next');
@@ -239,7 +239,8 @@ void main() {
       await _setTool(tester, true);
       await pumpTimeline(tester, Routes.periodTracker);
       await open(tester);
-      expect(find.text('One tap for today'), findsOneWidget);
+      // No wheel yet: the one button under the words is "Log today".
+      expect(find.text('Log a day'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await settle(tester);
       expect(find.text('Fill in past days'), findsOneWidget);
@@ -281,9 +282,8 @@ void main() {
     });
   });
 
-  testWidgets('tapping days marks them; Save writes period_day records', (
-    tester,
-  ) async {
+  testWidgets('a tap on a calendar day opens the log page for that day; nothing '
+      'is marked or saved on the tracker itself', (tester) async {
     final rb = await setUpTimeline(tester);
     await _setTool(tester, true);
     await pumpTimeline(tester, Routes.periodTracker);
@@ -294,21 +294,28 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
+    expect(find.text('Tap a day to open its log page.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('day-2026-09-10')));
     await tester.pumpAndSettle();
-    expect(find.text('Add 1 day. Not saved yet.'), findsOneWidget);
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Save'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    // One way to log: no draft, no Save or Undo here.
+    expect(find.textContaining('Not saved yet'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
+    expect(rb.records.periodDay.length, before);
+    expect(locator<CaptureBloc>().open, isTrue);
+    expect(locator<CaptureBloc>().options.date, '2026-09-10');
+  });
+
+  testWidgets('no wheel yet: one button, and it opens the log page for today', (
+    tester,
+  ) async {
+    await setUpTimeline(tester, records: const Buckets());
+    await _setTool(tester, true);
+    await pumpTimeline(tester, Routes.periodTracker);
+    expect(find.text('My period started today'), findsNothing);
+    await tester.tap(find.text('Log today'));
     await tester.pumpAndSettle();
-    expect(rb.records.periodDay.length, before + 1);
-    expect(
-      rb.records.periodDay.any(
-        (r) => r.data.date == '2026-09-10' && r.data.status == 'started',
-      ),
-      isTrue,
-    );
+    expect(locator<CaptureBloc>().open, isTrue);
+    expect(locator<CaptureBloc>().options.date, '2026-09-24');
   });
 
   testWidgets('the wheel\'s button opens the log page for the chosen day', (
@@ -328,7 +335,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(CycleWheelTracker),
-        matching: find.text('Add bleeding'),
+        matching: find.text('Log this day'),
       ),
     );
     await tester.pumpAndSettle();

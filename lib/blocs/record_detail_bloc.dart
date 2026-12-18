@@ -16,12 +16,25 @@ bool isUpcoming(AppointmentData a) =>
     a.date.isNotEmpty &&
     isBeforeAtPrecision(todayKey(), 'exact', a.date, a.datePrecision);
 
-/// A new, empty record of [kind]. Nothing is pre-selected: a history draft has no type yet ('').
-RecordData blankRecord(RecordKind kind) => switch (kind) {
-  RecordKind.medicine => MedicineData(name: '', dose: ''),
-  RecordKind.appointment => AppointmentData(date: ''),
-  _ => HistoryData(type: '', date: ''),
-};
+/// A new, empty record of [kind]. Nothing is pre-selected: a history draft has no type yet (''). With [day]
+/// (she came from a day: its page in Records, or the log page) that day is already filled in as the date, so
+/// what she adds from a day lands on that day; she can still change it. A day that is not a past or present
+/// date key is ignored.
+RecordData blankRecord(RecordKind kind, {String? day}) {
+  final d = _dayOrEmpty(day);
+  return switch (kind) {
+    RecordKind.medicine => MedicineData(name: '', dose: '', started: d),
+    RecordKind.appointment => AppointmentData(date: d),
+    _ => HistoryData(type: '', date: d),
+  };
+}
+
+final _dateKey = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+String _dayOrEmpty(String? day) =>
+    day != null && _dateKey.hasMatch(day) && day.compareTo(todayKey()) <= 0
+    ? day
+    : '';
 
 /// A copy of a saved record with the fields older records may lack filled in, so every input is controlled.
 RecordData normaliseRecord(RecordKind kind, RecordData data) {
@@ -107,11 +120,15 @@ class DiscardAsk {
 }
 
 class RecordDetailBloc extends BaseBloc {
-  RecordDetailBloc(super.dataManager, this._records, RecordRef ref)
-    : kind = ref.kind,
-      id = ref.id {
+  RecordDetailBloc(
+    super.dataManager,
+    this._records,
+    RecordRef ref, {
+    String? day,
+  }) : kind = ref.kind,
+       id = ref.id {
     if (isNew) {
-      _fill(blankRecord(kind));
+      _fill(blankRecord(kind, day: day));
     } else {
       final existing = _existing();
       if (existing != null) _fill(normaliseRecord(kind, existing.data));

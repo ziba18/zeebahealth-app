@@ -2,7 +2,6 @@
 // app-wide ones: registerLazySingleton + add to main_providers.dart). Called from GetItLocator.setUp().
 import 'package:get_it/get_it.dart';
 
-import '../../blocs/bleeding_day_bloc.dart';
 import '../../blocs/entry_bloc.dart';
 import '../../blocs/period_run_bloc.dart';
 import '../../blocs/period_tool_bloc.dart';
@@ -26,9 +25,6 @@ void registerTimelineBlocs(GetIt locator) {
     )
     ..registerFactoryParam<EntryBloc, String, void>(
       (id, _) => EntryBloc(locator(), locator<RecordsBloc>(), id),
-    )
-    ..registerFactoryParam<BleedingDayBloc, String, void>(
-      (date, _) => BleedingDayBloc(locator(), locator<RecordsBloc>(), date),
     )
     ..registerFactoryParam<PeriodRunBloc, String, void>(
       (start, _) => PeriodRunBloc(locator(), locator<RecordsBloc>(), start),

@@ -34,10 +34,11 @@ class DiaryDay extends StatelessWidget {
     final isToday = context.select((TimelineBloc b) => b.diaryIsToday);
     final items = context.select((TimelineBloc b) => b.itemsOn(b.diaryDay));
     final capture = context.read<CaptureBloc>();
+    // The form opens on the day shown, so what she adds here lands here.
     void record(RecordKind kind) => context.pushNamed(
       RouteNames.recordDetail,
       pathParameters: {'kind': kindInfo[kind]!.slug, 'id': 'new'},
-      queryParameters: {'from': 'Records'},
+      queryParameters: {'from': 'Records', 'date': day},
     );
     final symptoms = [
       for (final i in items)

@@ -13,6 +13,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/main_shell_bloc.dart';
 import '../../../blocs/save_moment_bloc.dart';
+import '../../../blocs/timeline_bloc.dart' show TimelineSession;
 import '../../../blocs/tour_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
@@ -120,14 +121,30 @@ class _MainShellViewState extends State<_MainShellView>
     widget.shell.goBranch(i, initialLocation: true);
   }
 
-  // The + in the bar: the log page, for today. There is one way to add to a day, and this is it.
-  void _openAdd() => context.read<CaptureBloc>().openCapture(
-    const CaptureOptions(mode: CaptureMode.type),
-  );
+  // The + in the bar: the log page. There is one way to add to a day, and this is it. On Records with one day
+  // open it is for that day, the same as "Log this day" beside it (18 Dec 2026: it always said Today, so an
+  // entry could land on the wrong day). Everywhere else it is for today.
+  void _openAdd() {
+    String? day;
+    if (widget.shell.currentIndex == 1) {
+      final session = locator<TimelineSession>();
+      final path = GoRouter.of(
+        context,
+      ).routerDelegate.currentConfiguration.uri.path;
+      if (path == Routes.timeline &&
+          session.mode == TimelineMode.day &&
+          session.query.trim().isEmpty) {
+        day = session.diaryDay;
+      }
+    }
+    context.read<CaptureBloc>().openCapture(
+      CaptureOptions(date: day, mode: CaptureMode.type),
+    );
+  }
 
   // "Something else" on the log page: a medicine, an appointment or a result has a form of its own. It goes
-  // back to the tab she was on.
-  void _openRecordForm(RecordKind kind) {
+  // back to the tab she was on, and it opens on the day the log page was for.
+  void _openRecordForm(RecordKind kind, String day) {
     const titles = ['Today', 'Records', 'Charts', 'For my doctor'];
     final current = widget.shell.currentIndex;
     GoRouter.of(context).pushNamed(
@@ -135,6 +152,7 @@ class _MainShellViewState extends State<_MainShellView>
       pathParameters: {'kind': kindInfo[kind]!.slug, 'id': 'new'},
       queryParameters: {
         'from': current < _visibleTabs ? titles[current] : 'Profile',
+        'date': day,
       },
     );
   }

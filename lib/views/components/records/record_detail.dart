@@ -33,6 +33,7 @@ class RecordDetail extends StatelessWidget {
     required this.id,
     required this.backLabel,
     required this.onDone,
+    this.day,
   });
 
   final RecordKind kind;
@@ -40,9 +41,15 @@ class RecordDetail extends StatelessWidget {
   final String backLabel;
   final VoidCallback onDone;
 
+  /// For a new record: the day it starts on (YYYY-MM-DD), when she came from a day.
+  final String? day;
+
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (_) => locator<RecordDetailBloc>(param1: (kind: kind, id: id)),
+    create: (_) => locator<RecordDetailBloc>(
+      param1: (kind: kind, id: id),
+      param2: day,
+    ),
     child: _RecordDetailView(backLabel: backLabel, onDone: onDone),
   );
 }
@@ -654,6 +661,7 @@ class _AppointmentFields extends StatelessWidget {
           ZTextField(
             label: 'records.they_said'.tr(),
             hint: 'records.own_words'.tr(),
+            optional: true,
             multiline: true,
             value: told,
             onChanged: (v) =>
@@ -666,7 +674,8 @@ class _AppointmentFields extends StatelessWidget {
               ChipGroup.multi(
                 options: _opts(outcomeOptions),
                 ghosts: const [],
-                exclusive: const [],
+                // "Nothing offered" cannot be true together with a scan or a referral.
+                exclusive: const ['Nothing offered'],
                 values: outcomeList,
                 onChanged: (v) =>
                     _edit<AppointmentData>(context, (d) => d.outcomes = v),

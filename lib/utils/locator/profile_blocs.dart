@@ -46,7 +46,8 @@ void registerProfileBlocs(GetIt locator) {
     ..registerFactoryParam<RecordsListBloc, RecordKind, void>(
       (kind, _) => RecordsListBloc(locator(), locator<RecordsBloc>(), kind),
     )
-    ..registerFactoryParam<RecordDetailBloc, RecordRef, void>(
-      (ref, _) => RecordDetailBloc(locator(), locator<RecordsBloc>(), ref),
+    ..registerFactoryParam<RecordDetailBloc, RecordRef, String?>(
+      (ref, day) =>
+          RecordDetailBloc(locator(), locator<RecordsBloc>(), ref, day: day),
     );
 }

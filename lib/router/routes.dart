@@ -34,7 +34,6 @@ abstract final class Routes {
   static const periodTracker = '/timeline/period-tracker';
   static String entry(String id) =>
       '/timeline/entry/${Uri.encodeComponent(id)}';
-  static String bleedingDay(String date) => '/timeline/bleeding/$date';
   static String period(String start) => '/timeline/period/$start';
   static String timelineRecord(String kind, String id) =>
       '/timeline/record/$kind/${Uri.encodeComponent(id)}';
@@ -55,7 +54,7 @@ abstract final class Routes {
 }
 
 /// One name per route and subroute (set in app_routes.dart). The name stays the same if a path ever changes.
-/// Parameters, where a route has them: [entry] `id` · [bleedingDay] `date` · [period] `start` ·
+/// Parameters, where a route has them: [entry] `id` · [period] `start` ·
 /// [timelineRecord] `kind`, `id` · [learn] `page` · [records] `kind` · [recordDetail] `kind`, `id`.
 abstract final class RouteNames {
   static const splash = 'splash';
@@ -79,7 +78,6 @@ abstract final class RouteNames {
   static const charts = 'charts';
   static const periodTracker = 'periodTracker';
   static const entry = 'entry';
-  static const bleedingDay = 'bleedingDay';
   static const period = 'period';
   static const timelineRecord = 'timelineRecord';
   static const doctor = 'doctor';

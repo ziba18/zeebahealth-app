@@ -45,7 +45,7 @@ void openTimelineItem(BuildContext context, ListItem item) {
     case SymptomItem(:final rec):
       openEntry(context, rec.id);
     case BleedingItem(:final rec):
-      openBleedingDay(context, rec.data.date);
+      openLogDay(context, rec.data.date);
     case BleedingRunItem(:final start):
       openPeriod(context, start);
     case AppointmentItem(:final rec):

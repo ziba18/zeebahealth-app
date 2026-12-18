@@ -1,7 +1,7 @@
-// Page bloc for the period tracker tool (rn_legacy/components/zeeba/period/PeriodTracker.tsx). It reads and
-// writes the same bleeding days as "Add bleeding" on Today and the Evidence calendar, so there is one record,
-// not two. Logged facts only: no estimate of the next period or of ovulation, no fertile window and no
-// "regular / irregular" (owner, 12 Dec 2026: predictions rejected).
+// Page bloc for the period tracker tool. It reads the bleeding days she logged and writes nothing itself: to add
+// or change a day it asks for the log page (18 Dec 2026; before, taps on its calendar made a draft that a Save
+// button wrote, and one button saved today). Logged facts only: no estimate of the next period or of ovulation,
+// no fertile window and no "regular / irregular" (owner, 12 Dec 2026: predictions rejected).
 import 'dart:async';
 
 import 'package:zeeba_shared/zeeba_shared.dart';
@@ -27,17 +27,10 @@ class PeriodTrackerBloc extends BaseBloc {
   late int monthYear;
   late int month0;
 
-  /// Taps not saved yet: date → marked or not. Days she has not touched are absent.
-  final Map<String, bool> draft = {};
-  bool saving = false;
-
-  /// '' | 'save_failed'.
-  String error = '';
-
-  /// The "Add bleeding" sheet's day, or null when closed.
+  /// The day the log page was asked for, or null. The page opens it and clears this at once.
   String? sheetFor;
 
-  // ---- derived (cached until the records or the draft change) --------------------------------
+  // ---- derived (cached until the records change) ---------------------------------------------
 
   List<Rec<PeriodDayData>>? _days;
   List<Rec<SymptomData>>? _symptoms;
@@ -45,7 +38,6 @@ class PeriodTrackerBloc extends BaseBloc {
   List<LoggedPeriod>? _periods;
   List<LoggedCycle>? _cycles;
   String? _cyclesDay;
-  Set<String>? _wanted;
   Map<String, DayMark>? _marks;
   Buckets? _source;
   Map<String, DayLog>? _logs;
@@ -64,14 +56,8 @@ class PeriodTrackerBloc extends BaseBloc {
       _logged = null;
       _periods = null;
       _cycles = null;
-      _wanted = null;
       _marks = null;
     }
-  }
-
-  void _draftChanged() {
-    _wanted = null;
-    _marks = null;
   }
 
   Map<String, PeriodDayData> get logged {
@@ -100,37 +86,26 @@ class PeriodTrackerBloc extends BaseBloc {
     return _cycles ??= loggedCycles(list, _days!, _symptoms!, today);
   }
 
-  Set<String> get wanted {
-    _sync();
-    return _wanted ??= () {
-      final set = logged.keys.toSet();
-      draft.forEach((d, marked) => marked ? set.add(d) : set.remove(d));
-      return set;
-    }();
-  }
-
-  int get adding => wanted.where((d) => !logged.containsKey(d)).length;
-  int get removing => logged.keys.where((d) => !wanted.contains(d)).length;
-  bool get changed => adding + removing > 0;
-
+  /// What the calendar draws: her bleeding days, and a tick for anything else she recorded on a day.
   Map<String, DayMark> get marks {
     _sync();
     final today = todayKey();
     final logs = this.logs;
+    final logged = this.logged;
     return _marks ??= {
       for (final d in {
-        ...wanted,
+        ...logged.keys,
         for (final e in logs.entries)
           if (e.key.compareTo(today) <= 0 && e.value.params.isNotEmpty) e.key,
       })
         d: DayMark(
           hasEntries: true,
-          bleeding: !wanted.contains(d)
+          bleeding: !logged.containsKey(d)
               ? null
-              : logged[d] != null && bleedingStatus(logged[d]!) == 'spotting'
+              : bleedingStatus(logged[d]!) == 'spotting'
               ? DayBleeding.spotting
               : DayBleeding.bleeding,
-          flow: wanted.contains(d) ? logs[d]?.flow : null,
+          flow: logged.containsKey(d) ? logs[d]?.flow : null,
           params: d.compareTo(today) <= 0
               ? logs[d]?.params ?? const []
               : const [],
@@ -165,35 +140,7 @@ class PeriodTrackerBloc extends BaseBloc {
 
   void _onChange() => notify();
 
-  void setOn(bool v) {
-    if (!v) {
-      draft.clear();
-      _draftChanged();
-    }
-    _tool.set(v);
-  }
-
-  /// Marks or unmarks a day (not saved yet). False when the tap does nothing (a future day, or while saving).
-  bool toggle(String key) {
-    if (key.compareTo(todayKey()) > 0 || saving) return false;
-    error = '';
-    final marked = !wanted.contains(key);
-    if (marked == logged.containsKey(key)) {
-      draft.remove(key); // back to what is saved: no longer a change
-    } else {
-      draft[key] = marked;
-    }
-    _draftChanged();
-    notify();
-    return true;
-  }
-
-  void undo() {
-    draft.clear();
-    error = '';
-    _draftChanged();
-    notify();
-  }
+  void setOn(bool v) => _tool.set(v);
 
   void shiftMonth(int n) {
     final t = month0 + n;
@@ -202,50 +149,22 @@ class PeriodTrackerBloc extends BaseBloc {
     notify();
   }
 
+  /// Asks for the log page for [day].
   void openSheet(String day) {
     sheetFor = day;
     notify();
   }
 
+  /// A tap on a calendar day. False when it does nothing: a day that has not come yet cannot be on her record.
+  bool openDay(String day) {
+    if (day.compareTo(todayKey()) > 0) return false;
+    openSheet(day);
+    return true;
+  }
+
   void closeSheet() {
     sheetFor = null;
     notify();
-  }
-
-  /// "My period started today" / "Still bleeding today": every logged day plus today.
-  Set<String> get withToday => {...logged.keys, todayKey()};
-
-  /// Writes [target] as her period days. True when everything saved.
-  Future<bool> save(Set<String> target) async {
-    if (saving) return false;
-    final plan = planPeriodEdit(_records.records.periodDay, target);
-    saving = true;
-    error = '';
-    notify();
-    try {
-      if (plan.save.isNotEmpty) await _records.savePeriodDays(plan.save);
-      var failed = false;
-      await Future.wait(
-        plan.remove.map((d) async {
-          try {
-            await _records.deletePeriodDay(d);
-          } catch (_) {
-            failed = true;
-          }
-        }),
-      );
-      if (failed) throw StateError('Some days could not be removed');
-      draft.clear();
-      _draftChanged();
-      return true;
-    } catch (_) {
-      // What did save is already on her record; her other taps stay on the calendar to try again.
-      error = 'save_failed';
-      return false;
-    } finally {
-      saving = false;
-      notify();
-    }
   }
 
   @override

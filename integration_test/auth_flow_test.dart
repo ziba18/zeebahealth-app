@@ -113,7 +113,7 @@ void main() {
       // Ready → Today with the typing sheet open.
       await expectPath(tester, router, Routes.onboardingReady);
       expect(find.text('You’re all set, Sam.'), findsOneWidget);
-      await tapText(tester, 'Write my first note');
+      await tapText(tester, 'Log my first day');
       await expectPath(tester, router, Routes.today);
       expectNoErrors(tester, 'sign-up flow');
     },

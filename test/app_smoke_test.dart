@@ -30,7 +30,6 @@ void main() {
       .firstWhere((r) => r.data.isStart, orElse: () => seed.periodDay.first)
       .data
       .date;
-  final bleedingDate = seed.periodDay.first.data.date;
   String? idOf(RecordKind k) => seed.of(k).isEmpty ? null : seed.of(k).first.id;
 
   final routes = <String>[
@@ -39,7 +38,6 @@ void main() {
     '/timeline',
     '/timeline/period-tracker',
     '/timeline/entry/$symptomId?from=Today',
-    '/timeline/bleeding/$bleedingDate',
     '/timeline/period/$periodStart',
     if (idOf(RecordKind.medicine) case final id?)
       '/timeline/record/medicine/$id',

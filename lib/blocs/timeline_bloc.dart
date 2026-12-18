@@ -14,6 +14,10 @@ class TimelineSession {
   TimelineMode mode = defaultTimelineMode;
   TimelineFilter filter = defaultTimelineFilter;
 
+  /// The day the Day view shows; null = today. Kept here, not in the page bloc, so the + in the tab bar can
+  /// add to the day she is looking at.
+  String? diaryDay;
+
   /// What she typed in the search box over the All list ('' = no search).
   String query = '';
 }
@@ -198,18 +202,22 @@ class TimelineBloc extends BaseBloc {
   /// Day sheet: the date key, or null when closed.
   String? day;
 
-  /// The day the Diary's day page shows. Never in the future.
-  String diaryDay = todayKey();
+  /// The day the Day view shows. Never in the future.
+  String get diaryDay {
+    final today = todayKey();
+    final d = _session.diaryDay;
+    return d == null || d.compareTo(today) > 0 ? today : d;
+  }
 
   bool get diaryIsToday => diaryDay.compareTo(todayKey()) >= 0;
 
   void shiftDiaryDay(int n) => setDiaryDay(addDays(diaryDay, n));
 
   void setDiaryDay(String key) {
-    final today = todayKey();
-    final next = key.compareTo(today) > 0 ? today : key;
-    if (next == diaryDay) return;
-    diaryDay = next;
+    // Today is kept as "no day chosen", so a page left open overnight shows the new day.
+    final next = key.compareTo(todayKey()) >= 0 ? null : key;
+    if (next == _session.diaryDay) return;
+    _session.diaryDay = next;
     notify();
   }
 

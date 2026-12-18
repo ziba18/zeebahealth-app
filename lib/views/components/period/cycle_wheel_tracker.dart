@@ -164,6 +164,7 @@ class CycleWheelTracker extends StatefulWidget {
     this.onLog,
     this.onDayChanged,
     this.dialKey,
+    this.logKey,
   });
 
   final CycleWheelData data;
@@ -174,6 +175,9 @@ class CycleWheelTracker extends StatefulWidget {
 
   /// Put on the wheel alone, without the words under it (the page's guide points at it).
   final Key? dialKey;
+
+  /// Put on the button under the wheel (the guide's "log a day" step points at it).
+  final Key? logKey;
 
   /// The widest the wheel is drawn; it shrinks to the room it has.
   static const maxSize = 320.0;
@@ -585,9 +589,12 @@ class _CycleWheelTrackerState extends State<CycleWheelTracker>
           ),
         ),
         const SizedBox(height: ZSpace.xs),
-        // A day that has not come yet cannot be on her record.
+        // One name whatever the day holds: it opens the log page for that day, where bleeding is added,
+        // changed or taken off (the same words as the button on a day in Records). Greyed out for a day that
+        // has not come yet: it cannot be on her record.
         Button(
-          label: (logged ? 'period.wheel_edit' : 'period.wheel_add').tr(),
+          key: widget.logKey,
+          label: 'period.wheel_log'.tr(),
           variant: ButtonVariant.secondary,
           disabled: future,
           onPressed: () {
