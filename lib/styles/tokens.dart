@@ -4,7 +4,7 @@
 // errors, her charts). It was put back on 18 Dec 2026, after she said of the colours then in the app: "i hate the
 // colors we have". Between 7 and 18 Dec the developer's side had replaced it three times ("Bloom" violet, cream
 // and burgundy, then "Clay"); none of the three had been seen or approved by her. "Clay" is kept below as
-// [ZPalette.clay] so it can be compared, not used.
+// [ZPalette.clayTheme] so it can be compared, not used.
 // Light mode only (owner, 20 Nov 2026: "keep everything in light mode for now. the dark mode is so ugly and
 // annoying"). The dark palette stays in this file for a later redesign; utils/platform/app_appearance.dart keeps
 // it switched off (`darkModeEnabled`).
@@ -149,7 +149,7 @@ class ZPalette {
   // ink is the card's deep maroon. Before it: the cream-and-burgundy of 8 Dec, in git history. Data colours
   // (pain ramp, bleeding, saved, errors) are unchanged. Kept only so the two can be compared.
   // Contrast: ink on canvas 15:1, ink2 on canvas 7.3:1, white on accent 10:1, white on accent2 5.6:1.
-  static const clay = ZPalette(
+  static const clayTheme = ZPalette(
     canvas: Color(0xFFFDF2EF),
     surface: Color(0xFFFFFFFF),
     raised: Color(0xFFFFFFFF),
