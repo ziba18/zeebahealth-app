@@ -212,7 +212,10 @@ void main() {
         expect(titleFromWords('One. Two.'), 'One');
         expect(titleFromWords('No full stop'), 'No full stop');
         expect(titleFromWords('Line one\nline two'), 'Line one');
-        expect(titleFromWords('It was 3.5 hours of pain!'), 'It was 3.5 hours of pain');
+        expect(
+          titleFromWords('It was 3.5 hours of pain!'),
+          'It was 3.5 hours of pain',
+        );
       },
     );
 
