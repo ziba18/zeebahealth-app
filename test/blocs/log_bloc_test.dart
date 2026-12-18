@@ -203,27 +203,30 @@ void main() {
     b.dispose();
   });
 
-  test('0 is "no pain": where and what it stopped are not asked, and not '
-      'written, though her answers are kept if she goes back to a number', () async {
-    await start();
-    final b = bloc()
-      ..setPain(5)
-      ..setZones(['Lower back'])
-      ..setImpacts(['Cancelled plans'])
-      ..setPain(0);
-    expect(b.asksAboutPain, isFalse);
-    b.setPain(4);
-    expect(b.asksAboutPain, isTrue);
-    expect(b.zones, ['Lower back']);
-    b.setPain(0);
-    await b.save(failedMessage: 'x');
-    final data = dataOf(posted.single);
-    expect(data['source'], 'quick');
-    expect(data['worst'], 0);
-    expect(data['zones'], isNull);
-    expect(data['impacts'], isNull);
-    b.dispose();
-  });
+  test(
+    '0 is "no pain": where and what it stopped are not asked, and not '
+    'written, though her answers are kept if she goes back to a number',
+    () async {
+      await start();
+      final b = bloc()
+        ..setPain(5)
+        ..setZones(['Lower back'])
+        ..setImpacts(['Cancelled plans'])
+        ..setPain(0);
+      expect(b.asksAboutPain, isFalse);
+      b.setPain(4);
+      expect(b.asksAboutPain, isTrue);
+      expect(b.zones, ['Lower back']);
+      b.setPain(0);
+      await b.save(failedMessage: 'x');
+      final data = dataOf(posted.single);
+      expect(data['source'], 'quick');
+      expect(data['worst'], 0);
+      expect(data['zones'], isNull);
+      expect(data['impacts'], isNull);
+      b.dispose();
+    },
+  );
 
   test('taking bleeding off a day is said before it is saved', () async {
     onServer = [

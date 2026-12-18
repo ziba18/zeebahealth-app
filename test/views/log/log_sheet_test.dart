@@ -202,57 +202,61 @@ void main() {
     expect(more, [(RecordKind.appointment, yesterday)]);
   });
 
-  testWidgets('0 is "no pain": it does not ask where it is or what it stopped', (
-    tester,
-  ) async {
-    await start(tester);
-    await tester.ensureVisible(find.text('0').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('0').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Where is it? · Optional'), findsNothing);
-    expect(
-      find.text('Did it stop you doing anything? · Optional'),
-      findsNothing,
-    );
-    await tapAndWait(tester, 'Save');
-    expect(dataOf(posted.single)['worst'], 0);
-  });
+  testWidgets(
+    '0 is "no pain": it does not ask where it is or what it stopped',
+    (tester) async {
+      await start(tester);
+      await tester.ensureVisible(find.text('0').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('0').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Where is it? · Optional'), findsNothing);
+      expect(
+        find.text('Did it stop you doing anything? · Optional'),
+        findsNothing,
+      );
+      await tapAndWait(tester, 'Save');
+      expect(dataOf(posted.single)['worst'], 0);
+    },
+  );
 
-  testWidgets('a day whose bleeding is already saved: Save says nothing is new, '
-      'and taking the bleeding off says what Save will do', (tester) async {
-    await start(tester, const CaptureOptions(), [
-      {
-        'id': 'p1',
-        'kind': 'period_day',
-        'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
-        'created_at': 'now',
-      },
-    ]);
-    expect(
-      find.text('On your record for this day. Tap it to take it off.'),
-      findsOneWidget,
-    );
-    // Not "Choose a pain number, bleeding…": bleeding is already chosen.
-    expect(
-      find.text('Choose a pain number, bleeding, or write a note.'),
-      findsNothing,
-    );
-    expect(
-      find.text(
-        'Nothing new to save yet. Change the bleeding, or add a pain number or a note.',
-      ),
-      findsOneWidget,
-    );
-    await tester.ensureVisible(find.text('Bleeding').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Bleeding').last);
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Save will take the bleeding off this day.'),
-      findsOneWidget,
-    );
-  });
+  testWidgets(
+    'a day whose bleeding is already saved: Save says nothing is new, '
+    'and taking the bleeding off says what Save will do',
+    (tester) async {
+      await start(tester, const CaptureOptions(), [
+        {
+          'id': 'p1',
+          'kind': 'period_day',
+          'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
+          'created_at': 'now',
+        },
+      ]);
+      expect(
+        find.text('On your record for this day. Tap it to take it off.'),
+        findsOneWidget,
+      );
+      // Not "Choose a pain number, bleeding…": bleeding is already chosen.
+      expect(
+        find.text('Choose a pain number, bleeding, or write a note.'),
+        findsNothing,
+      );
+      expect(
+        find.text(
+          'Nothing new to save yet. Change the bleeding, or add a pain number or a note.',
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.text('Bleeding').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bleeding').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Save will take the bleeding off this day.'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('a day that is not today is named on the page', (tester) async {
     final yesterday = addDays(todayKey(), -1);

@@ -79,33 +79,37 @@ void main() {
         '',
       );
       expect(
-        (blankRecord(RecordKind.appointment, day: '2999-01-01')
-                as AppointmentData)
-            .date,
+        (blankRecord(
+          RecordKind.appointment,
+          day: '2999-01-01',
+        ) as AppointmentData).date,
         '',
       );
     });
 
-    test('an appointment is titled by her own name for it, else who she saw', () {
-      expect(
-        recordTitle(
-          RecordKind.appointment,
-          AppointmentData(date: '2026-09-21', who: 'Dr Patel', seenBy: 'GP'),
-        ),
-        'Dr Patel',
-      );
-      expect(
-        recordTitle(
-          RecordKind.appointment,
-          AppointmentData(date: '2026-09-21', seenBy: 'Gynaecology'),
-        ),
-        'Gynaecology',
-      );
-      expect(
-        recordTitle(RecordKind.appointment, AppointmentData(date: '')),
-        'Appointment',
-      );
-    });
+    test(
+      'an appointment is titled by her own name for it, else who she saw',
+      () {
+        expect(
+          recordTitle(
+            RecordKind.appointment,
+            AppointmentData(date: '2026-09-21', who: 'Dr Patel', seenBy: 'GP'),
+          ),
+          'Dr Patel',
+        );
+        expect(
+          recordTitle(
+            RecordKind.appointment,
+            AppointmentData(date: '2026-09-21', seenBy: 'Gynaecology'),
+          ),
+          'Gynaecology',
+        );
+        expect(
+          recordTitle(RecordKind.appointment, AppointmentData(date: '')),
+          'Appointment',
+        );
+      },
+    );
 
     test('signature ignores trailing spaces and a precision with no date', () {
       final a = MedicineData(name: 'Naproxen', dose: '');

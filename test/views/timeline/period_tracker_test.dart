@@ -282,28 +282,31 @@ void main() {
     });
   });
 
-  testWidgets('a tap on a calendar day opens the log page for that day; nothing '
-      'is marked or saved on the tracker itself', (tester) async {
-    final rb = await setUpTimeline(tester);
-    await _setTool(tester, true);
-    await pumpTimeline(tester, Routes.periodTracker);
-    final before = rb.records.periodDay.length;
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('day-2026-09-10')),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Tap a day to open its log page.'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('day-2026-09-10')));
-    await tester.pumpAndSettle();
-    // One way to log: no draft, no Save or Undo here.
-    expect(find.textContaining('Not saved yet'), findsNothing);
-    expect(find.text('Undo'), findsNothing);
-    expect(rb.records.periodDay.length, before);
-    expect(locator<CaptureBloc>().open, isTrue);
-    expect(locator<CaptureBloc>().options.date, '2026-09-10');
-  });
+  testWidgets(
+    'a tap on a calendar day opens the log page for that day; nothing '
+    'is marked or saved on the tracker itself',
+    (tester) async {
+      final rb = await setUpTimeline(tester);
+      await _setTool(tester, true);
+      await pumpTimeline(tester, Routes.periodTracker);
+      final before = rb.records.periodDay.length;
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('day-2026-09-10')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Tap a day to open its log page.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('day-2026-09-10')));
+      await tester.pumpAndSettle();
+      // One way to log: no draft, no Save or Undo here.
+      expect(find.textContaining('Not saved yet'), findsNothing);
+      expect(find.text('Undo'), findsNothing);
+      expect(rb.records.periodDay.length, before);
+      expect(locator<CaptureBloc>().open, isTrue);
+      expect(locator<CaptureBloc>().options.date, '2026-09-10');
+    },
+  );
 
   testWidgets('no wheel yet: one button, and it opens the log page for today', (
     tester,

@@ -128,9 +128,11 @@ class _MainShellViewState extends State<_MainShellView>
     String? day;
     if (widget.shell.currentIndex == 1) {
       final session = locator<TimelineSession>();
-      final path = GoRouter.of(
-        context,
-      ).routerDelegate.currentConfiguration.uri.path;
+      final path = GoRouter.of(context)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .path;
       if (path == Routes.timeline &&
           session.mode == TimelineMode.day &&
           session.query.trim().isEmpty) {

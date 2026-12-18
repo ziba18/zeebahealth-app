@@ -46,10 +46,8 @@ class RecordDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (_) => locator<RecordDetailBloc>(
-      param1: (kind: kind, id: id),
-      param2: day,
-    ),
+    create: (_) =>
+        locator<RecordDetailBloc>(param1: (kind: kind, id: id), param2: day),
     child: _RecordDetailView(backLabel: backLabel, onDone: onDone),
   );
 }
