@@ -34,6 +34,45 @@ import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
 import '../kit/kit.dart';
 
+/// A layer that fills the window, above the app, for the guides' spotlight and card.
+///
+/// flow_showcase measures what it points at in the window's coordinates and draws in its overlay's own. On a
+/// phone the two are the same. On a tablet or in a wide browser window the app is a 600-point column in the
+/// middle (material_app_child.dart) and the navigator's overlay is inside that column, so every spotlight sat
+/// (window width - 600) / 2 to the right of its target (seen in the web preview, 18 Dec 2026). An overlay that
+/// fills the window has the window's coordinates, so they agree again. It holds nothing and takes no touches
+/// while no guide is running.
+class TourLayer extends StatefulWidget {
+  const TourLayer({super.key});
+
+  static final _inside = GlobalKey(debugLabel: 'tour-layer');
+
+  /// A place inside the layer to show a guide from, or [fallback] where the layer is not mounted (a test of
+  /// one screen): then the guide goes in the nearest top overlay, as before.
+  static BuildContext contextOr(BuildContext fallback) =>
+      _inside.currentContext ?? fallback;
+
+  @override
+  State<TourLayer> createState() => _TourLayerState();
+}
+
+class _TourLayerState extends State<TourLayer> {
+  late final OverlayEntry _entry = OverlayEntry(
+    builder: (_) => SizedBox.shrink(key: TourLayer._inside),
+  );
+
+  @override
+  void dispose() {
+    _entry
+      ..remove()
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Overlay(initialEntries: [_entry]);
+}
+
 /// The screen a step's target lives on, as a route.
 String tourRoute(TourScreen screen) => switch (screen) {
   TourScreen.today => Routes.today,
@@ -100,8 +139,10 @@ class AppTour extends FlowShowcaseController {
       }
       _at = i;
       _removeWren();
-      super.jumpTo(context, i);
-      if (wren?.call(i) ?? false) _addWren(context, i);
+      // Drawn on the layer that fills the window, so the spotlight lands on its target (see [TourLayer]).
+      final layer = TourLayer.contextOr(context);
+      super.jumpTo(layer, i);
+      if (wren?.call(i) ?? false) _addWren(layer, i);
     } finally {
       _busy = false;
     }

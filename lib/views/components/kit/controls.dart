@@ -39,7 +39,8 @@ const _medium15 = TextStyle(
 enum ButtonVariant { primary, secondary, text, destructive, destructiveOutline }
 
 /// primary — 56, accent fill. One per screen/sheet.
-/// secondary — 48, soft accent tint, accent text.
+/// secondary — 48, accent text. Light: the page's white with a 1px outline (18 Dec 2026: on the neutral palette
+///   the tint is a pale grey, so the button looked switched off beside a disabled one). Dark: the soft accent tint.
 /// text — 48, accent text, no fill (links such as "Type instead", "Add more").
 /// destructive — 48 text-style button in error red ("Delete note" on a note, "Delete entry" on other records). Confirm with ConfirmCard.
 /// destructiveOutline — 48 outline in error red; ConfirmCard's confirm action (N21).
@@ -156,7 +157,13 @@ class Button extends StatelessWidget {
                 ? ZColors.accentPressed
                 : ZColors.accent,
           ButtonVariant.secondary =>
-            inactive ? ZColors.sunken : ZColors.accentTint,
+            inactive
+                ? ZColors.sunken
+                : ZTheme.dark
+                ? ZColors.accentTint
+                : pressed
+                ? ZColors.sunken
+                : ZColors.surface,
           ButtonVariant.destructiveOutline =>
             pressed ? ZColors.errorTint : const Color(0x00000000),
           _ => const Color(0x00000000),
@@ -184,6 +191,8 @@ class Button extends StatelessWidget {
               borderRadius: BorderRadius.circular(ZRadii.pill),
               border: v == ButtonVariant.destructiveOutline
                   ? Border.all(color: ZColors.error)
+                  : v == ButtonVariant.secondary && !inactive && !ZTheme.dark
+                  ? Border.all(color: ZColors.borderStrong)
                   : null,
               // A soft lift under the one main action.
               boxShadow: v == ButtonVariant.primary && !inactive
@@ -325,7 +334,8 @@ class AddButton extends StatelessWidget {
 /// RN Chip `accessibilityRole`.
 enum ChipRole { button, radio, checkbox }
 
-/// 44-tall pill. Outline borderStrong; selected = accentTint + 2px accent border + accent text.
+/// 44-tall pill. Outline borderStrong; selected = a solid accent fill with onAccent words (18 Dec 2026: the
+/// pale accentTint fill with a 2px ring read as "not chosen" beside the white ones once the palette went neutral).
 /// `ghost` is for the always-offered non-answers: "Not sure", "It varies", "Skip".
 class ZChip extends StatelessWidget {
   const ZChip({
@@ -351,7 +361,7 @@ class ZChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = selected
-        ? ZColors.accent
+        ? ZColors.onAccent
         : ghost
         ? ZColors.ink2
         : ZColors.ink;
@@ -371,16 +381,15 @@ class ZChip extends StatelessWidget {
         builder: (context, pressed, child) => DecoratedBox(
           decoration: BoxDecoration(
             color: selected
-                ? ZColors.accentTint
+                ? ZColors.accent
                 : pressed
                 ? ZColors.sunken
                 : null,
             borderRadius: BorderRadius.circular(ZRadii.pill),
-            // Selected border is 2px (padding trimmed by 1 below so the chip doesn't grow). Ghost answers keep
-            // the same outline as chips (a hairline read as disabled — review 1), told apart by ink2 text.
+            // The border is 1px chosen or not, so a chip never changes size. Ghost answers keep the same
+            // outline as chips (a hairline read as disabled — review 1), told apart by ink2 text.
             border: Border.all(
               color: selected ? ZColors.accent : ZColors.borderStrong,
-              width: selected ? 2 : 1,
             ),
           ),
           child: child,
@@ -392,12 +401,10 @@ class ZChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: _Size.chip),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: selected ? ZSpace.md - 1 : ZSpace.md,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: ZSpace.md),
               child: Center(
                 widthFactor: 1,
-                // Selected keeps weight 500 so neighbours never reflow (V25); tint + 2px ring mark it.
+                // Selected keeps weight 500 so neighbours never reflow (V25); the solid fill marks it.
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

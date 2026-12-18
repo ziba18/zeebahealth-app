@@ -211,7 +211,7 @@ void main() {
         Stack(
           children: [
             const TodayScreen(),
-            LogSheet(onMore: (_) {}),
+            LogSheet(onMore: (_, _) {}),
           ],
         ),
       );

@@ -154,12 +154,6 @@ class _ChartsScreenState extends State<ChartsScreen> {
       title: 'timeline.charts_title'.tr(),
       // Each chart card fades in by itself (FadeIn below): no second fade on top.
       rise: false,
-      subtitle: 'timeline.charts_dates'.tr(
-        namedArgs: {
-          'from': formatShortDate(m.from, YearMode.never),
-          'to': formatShortDate(m.to, YearMode.never),
-        },
-      ),
       left: const HeaderAvatar(),
       children: [
         // Owner, 14 Dec 2026: the "Highlights" dashboard first. Counts of her own entries, 12 weeks beside 12.
@@ -174,6 +168,16 @@ class _ChartsScreenState extends State<ChartsScreen> {
             padding: const EdgeInsets.only(bottom: ZSpace.lg),
             child: MyRecord(r: _r!, appointments: records.appointment),
           ),
+        // The switch, with its name over it and its dates under it, as on the Report page (18 Dec 2026). The
+        // dates were under the page title, above two blocks they do not belong to: "Last 12 weeks" and "My
+        // record" say their own.
+        Padding(
+          padding: const EdgeInsets.only(bottom: ZSpace.sm),
+          child: Txt(
+            'timeline.charts_range'.tr(),
+            variant: TxtVariant.groupLabel,
+          ),
+        ),
         TourTargetBox(
           target: TourTarget.chartsRange,
           child: SegmentedControl<PatternsRange>(
@@ -186,6 +190,18 @@ class _ChartsScreenState extends State<ChartsScreen> {
               _chosen = true;
               _range = r;
             }),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: ZSpace.sm),
+          child: Txt(
+            'timeline.charts_dates'.tr(
+              namedArgs: {
+                'from': formatShortDate(m.from, YearMode.never),
+                'to': formatShortDate(m.to, YearMode.never),
+              },
+            ),
+            variant: TxtVariant.caption,
           ),
         ),
         if (empty && periods.isEmpty)

@@ -15,6 +15,8 @@ List<String> get dataLines => [
   'profile.data_db'.tr(),
   serverLine,
   'profile.data_voice'.tr(),
-  if (chatEnabled) 'profile.data_chat'.tr(),
+  // Not in the design preview: chat is switched on there for reviewers, but no page leads to it, so the
+  // card named a provider for something she cannot find.
+  if (chatEnabled && !isPreview) 'profile.data_chat'.tr(),
   'profile.data_delete'.tr(),
 ];

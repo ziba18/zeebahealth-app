@@ -391,7 +391,10 @@ class FlowScreen extends StatelessWidget {
           resizeToAvoidBottomInset: true,
           body: Stack(
             children: [
-              if (!noGlow) GlowBackdrop(strength: glow),
+              // The drifting pink and peach glows belong to the dark palette only. The light look is a plain
+              // white page (owner, 23 Nov 2026; 18 Dec 2026: "I hate the colors we have"), and the rest of the
+              // app went white on 18 Dec while every first-run page still glowed pink.
+              if (!noGlow && ZTheme.dark) GlowBackdrop(strength: glow),
               Padding(
                 padding: EdgeInsets.only(top: insets.top),
                 child: Column(children: [?bar, content, footerBox]),

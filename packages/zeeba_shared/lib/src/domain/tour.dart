@@ -102,7 +102,7 @@ const tourSteps = <TourStep>[
   TourStep(
     TourTarget.tabDoctor,
     TourScreen.charts,
-    'Next stop: your doctor',
+    'Next stop: your report',
     'Your record becomes one clear page for your appointment.',
   ),
   TourStep(

@@ -20,6 +20,7 @@ import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
+import '../../../blocs/doctor_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
@@ -274,12 +275,20 @@ class _Glance extends StatelessWidget {
   Widget build(BuildContext context) {
     final reminders = context.watch<RemindersBloc>();
     final r = reminders.next;
-    return TodayGlance(
-      days: context.select((TodayBloc b) => b.days),
-      notes: context.select((TodayBloc b) => b.notes),
-      next: context.select((TodayBloc b) => b.nextAppt),
-      reminderTitle: r == null ? null : reminderTitle(r),
-      reminderWhen: r == null ? null : reminderNextLabel(r, reminders.now),
+    final days = context.select((TodayBloc b) => b.days);
+    final next = context.select((TodayBloc b) => b.nextAppt);
+    // "My report" shows the number the Report page itself shows, for the time span chosen there. Until 18 Dec
+    // 2026 this row counted every note she ever wrote, so Today said "57 notes" and the report it opens "32".
+    final doctor = locator<DoctorBloc>();
+    return ListenableBuilder(
+      listenable: doctor,
+      builder: (context, _) => TodayGlance(
+        days: days,
+        notes: doctor.doc.entries,
+        next: next,
+        reminderTitle: r == null ? null : reminderTitle(r),
+        reminderWhen: r == null ? null : reminderNextLabel(r, reminders.now),
+      ),
     );
   }
 }

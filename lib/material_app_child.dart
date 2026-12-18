@@ -16,6 +16,7 @@ import 'utils/locator.dart';
 import 'utils/platform/app_appearance.dart';
 import 'utils/platform/crash_guard.dart';
 import 'utils/platform/notifications.dart';
+import 'views/components/guide/tour_overlay.dart' show TourLayer;
 import 'views/components/kit/kit.dart';
 import 'views/components/shell/privacy_cover.dart';
 
@@ -112,7 +113,10 @@ class _MaterialAppChildState extends State<MaterialAppChild> {
                 data: _showcaseTheme,
                 child: Material(
                   type: MaterialType.transparency,
-                  child: Stack(children: [content, const ToastHost()]),
+                  // The guides' layer is last: it fills the window, over the column and its margins.
+                  child: Stack(
+                    children: [content, const ToastHost(), const TourLayer()],
+                  ),
                 ),
               ),
             ),

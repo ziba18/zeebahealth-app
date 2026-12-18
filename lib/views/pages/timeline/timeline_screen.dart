@@ -509,8 +509,10 @@ class _MonthView extends StatelessWidget {
                       swatch: Container(
                         width: 6,
                         height: 6,
+                        // The colour the calendar itself draws a note in (it was the button colour, so the
+                        // key showed a black dot for a raspberry one).
                         decoration: BoxDecoration(
-                          color: ZColors.accent,
+                          color: ZColors.data,
                           shape: BoxShape.circle,
                         ),
                       ),
