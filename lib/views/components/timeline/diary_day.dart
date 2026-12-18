@@ -116,14 +116,23 @@ class DiaryDay extends StatelessWidget {
               ),
             ),
           const SizedBox(height: ZSpace.md),
+          // One way to add to a day (18 Dec 2026): the log page, for this day. Pain, bleeding and a note are
+          // sections of that page, so the two sections below show what is on record and have no Add of their
+          // own. A medicine and an appointment are forms of their own: their sections keep Add.
+          Button(
+            variant: ButtonVariant.secondary,
+            icon: 'plus',
+            label: 'timeline.day_log'.tr(),
+            onPressed: () => capture.openCapture(
+              CaptureOptions(date: day, mode: CaptureMode.type),
+            ),
+          ),
+          const SizedBox(height: ZSpace.sm),
           _Section(
             icon: 'zap',
             title: 'timeline.diary_pain'.tr(),
             items: symptoms,
             onOpenItem: onOpenItem,
-            onAdd: () => capture.openCapture(
-              CaptureOptions(date: day, mode: CaptureMode.type),
-            ),
           ),
           _Section(
             icon: 'droplet',
@@ -131,10 +140,6 @@ class DiaryDay extends StatelessWidget {
             title: 'timeline.diary_bleeding'.tr(),
             items: bleeding,
             onOpenItem: onOpenItem,
-            addLabel: bleeding.isEmpty
-                ? null
-                : 'timeline.diary_edit_bleeding'.tr(),
-            onAdd: () => bloc.openBleeding(day),
           ),
           _Section(
             icon: 'pill',
@@ -209,7 +214,7 @@ class _Section extends StatelessWidget {
     required this.title,
     required this.items,
     required this.onOpenItem,
-    required this.onAdd,
+    this.onAdd,
     this.addLabel,
     this.clay = false,
   });
@@ -217,9 +222,10 @@ class _Section extends StatelessWidget {
   final String title;
   final List<FeedItem> items;
   final ValueChanged<FeedItem> onOpenItem;
-  final VoidCallback onAdd;
+  /// Null = no Add of its own (pain and bleeding are added on the log page, from the button above them).
+  final VoidCallback? onAdd;
 
-  /// "Add" unless the section says otherwise (bleeding is one entry a day: "Change").
+  /// "Add" unless the section says otherwise.
   final String? addLabel;
   final bool clay;
 
@@ -269,8 +275,9 @@ class _Section extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onAdd != null)
                 PressScale(
-                  onPressed: onAdd,
+                  onPressed: onAdd!,
                   haptic: PressHaptic.selection,
                   semanticsLabel:
                       addLabel ??

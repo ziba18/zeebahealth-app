@@ -17,8 +17,7 @@ class DaySheet extends StatefulWidget {
     required this.items,
     required this.onClose,
     required this.onOpenItem,
-    required this.onAddNote,
-    required this.onLogBleeding,
+    required this.onLog,
   });
 
   /// Date key, or null when closed.
@@ -26,8 +25,9 @@ class DaySheet extends StatefulWidget {
   final List<FeedItem> items;
   final VoidCallback onClose;
   final ValueChanged<FeedItem> onOpenItem;
-  final ValueChanged<String> onAddNote;
-  final ValueChanged<String> onLogBleeding;
+
+  /// Opens the log page for the day (pain, bleeding, a note).
+  final ValueChanged<String> onLog;
 
   @override
   State<DaySheet> createState() => _DaySheetState();
@@ -51,7 +51,6 @@ class _DaySheetState extends State<DaySheet> {
   Widget build(BuildContext context) {
     final key = widget.day ?? _shown;
     final future = key != null && key.compareTo(todayKey()) > 0;
-    final bleedingLogged = _items.any((i) => i is BleedingItem);
     return ZSheet(
       visible: widget.day != null,
       onClose: widget.onClose,
@@ -72,20 +71,13 @@ class _DaySheetState extends State<DaySheet> {
             ],
           if (key != null && !future) ...[
             const SizedBox(height: ZSpace.sm + ZSpace.xs),
+            // One button (18 Dec 2026): the log page for this day holds pain, bleeding and a note. It used to be
+            // two buttons here, a note and bleeding, each opening a sheet of its own.
             Button(
               variant: ButtonVariant.secondary,
-              icon: 'pencil',
-              label: 'timeline.day_add_note'.tr(),
-              onPressed: () => widget.onAddNote(key),
-            ),
-            const SizedBox(height: ZSpace.xs),
-            Button(
-              variant: ButtonVariant.secondary,
-              icon: 'droplet',
-              label: bleedingLogged
-                  ? 'timeline.day_edit_bleeding'.tr()
-                  : 'timeline.add_bleeding'.tr(),
-              onPressed: () => widget.onLogBleeding(key),
+              icon: 'plus',
+              label: 'timeline.day_log'.tr(),
+              onPressed: () => widget.onLog(key),
             ),
           ],
         ],

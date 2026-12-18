@@ -1167,13 +1167,14 @@
     "diary_add": "Add",
     "diary_add_a11y": "Add to {section}",
     "diary_edit_bleeding": "Change",
-    "diary_hint": "One page per day. Tap Add in any section.",
+    "diary_hint": "One page per day. Log this day to add pain, bleeding or a note.",
     "stat_recorded": "Days recorded",
     "stat_of_days": "of {total} days",
     "stat_pain_days": "Pain number",
     "stat_with_number": "days with one",
     "stat_bleeding": "Bleeding",
-    "stat_days": "days"
+    "stat_days": "days",
+    "day_log": "Log this day"
   },
   "today": {
     "title": "Today",

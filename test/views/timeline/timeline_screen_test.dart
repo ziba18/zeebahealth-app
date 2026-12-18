@@ -226,10 +226,12 @@ void main() {
           expect(find.text(section), findsOneWidget);
         }
         expect(find.textContaining('Sharp pain on the left.'), findsOneWidget);
-        // Three sections are empty and say so; each still offers Add.
+        // Three sections are empty and say so.
         expect(find.text('Nothing yet'), findsNWidgets(3));
-        // Four sections, plus the header's own Add.
-        expect(find.text('Add'), findsNWidgets(5));
+        // One way to add to the day (pain, bleeding, a note): the log page. Medicines and Appointments are
+        // forms of their own and keep their Add. The header has no Add: the + in the bar is on every tab.
+        expect(find.text('Log this day'), findsOneWidget);
+        expect(find.text('Add'), findsNWidgets(2));
         // Today is the last day: no going into the future.
         expect(find.bySemanticsLabel('Day after'), findsOneWidget);
         expect(find.text('Back to today'), findsNothing);
@@ -367,8 +369,10 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('day-2026-09-02')));
         await tester.pumpAndSettle();
         expect(find.text('Wed 2 Sep'), findsOneWidget);
-        expect(find.text('Add a note for this day'), findsOneWidget);
-        expect(find.text('Add bleeding'), findsWidgets);
+        // One button for the day, not one for a note and one for bleeding.
+        expect(find.text('Log this day'), findsOneWidget);
+        expect(find.text('Add a note for this day'), findsNothing);
+        expect(find.text('Add bleeding'), findsNothing);
         expect(
           find.textContaining('Sharp pain across my lower belly.'),
           findsOneWidget,
@@ -387,7 +391,7 @@ void main() {
       });
       locator<TimelineSession>().mode = TimelineMode.month;
       await pumpTimeline(tester, Routes.timeline);
-      expect(find.text('Add bleeding'), findsOneWidget);
+      expect(find.text('Add bleeding'), findsNothing);
       expect(find.text('Period tracker'), findsNothing);
     });
 

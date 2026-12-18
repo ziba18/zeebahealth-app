@@ -232,9 +232,6 @@ class TimelineBloc extends BaseBloc {
   /// Day sheet: the date key, or null when closed.
   String? day;
 
-  /// The "Add bleeding" sheet: null closed; otherwise the preset date ('' = today).
-  String? bleedingFor;
-
   /// The day the Diary's day page shows. Never in the future.
   String diaryDay = todayKey();
 
@@ -264,16 +261,6 @@ class TimelineBloc extends BaseBloc {
 
   void closeDay() {
     day = null;
-    notify();
-  }
-
-  void openBleeding([String? date]) {
-    bleedingFor = date ?? '';
-    notify();
-  }
-
-  void closeBleeding() {
-    bleedingFor = null;
     notify();
   }
 

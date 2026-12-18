@@ -175,19 +175,12 @@ class _TimelineViewState extends State<_TimelineView> {
           onOpen: (item) => _later(() => openTimelineItem(context, item)),
           later: _later,
         ),
-        const _BleedingHost(),
       ]);
     }
 
     return ScreenLarge(
       title: 'timeline.title'.tr(),
       left: const HeaderAvatar(),
-      right: emptyList
-          ? null
-          : AddButton(
-              label: 'timeline.add_note'.tr(),
-              onPressed: () => context.read<CaptureBloc>().openCapture(),
-            ),
       scrollController: _scroll,
       slivers: slivers,
       children: children,
@@ -522,30 +515,17 @@ class _MonthView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Button(
-                  variant: ButtonVariant.secondary,
-                  icon: 'droplet',
-                  label: 'timeline.add_bleeding'.tr(),
-                  onPressed: () => bloc.openBleeding(),
-                ),
-              ),
-              if (toolOn) ...[
-                const SizedBox(width: ZSpace.xs),
-                Expanded(
-                  child: Button(
-                    variant: ButtonVariant.secondary,
-                    icon: 'calendar',
-                    label: 'timeline.period_tracker'.tr(),
-                    onPressed: () => openPeriodTracker(context),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: ZSpace.lg),
+          // Adding is the + in the bar, or a tap on a day (18 Dec 2026): the "Add bleeding" button that sat
+          // here opened the same page as both.
+          if (toolOn) ...[
+            Button(
+              variant: ButtonVariant.secondary,
+              icon: 'calendar',
+              label: 'timeline.period_tracker'.tr(),
+              onPressed: () => openPeriodTracker(context),
+            ),
+            const SizedBox(height: ZSpace.lg),
+          ],
           ChipGroup.single(
             semanticsLabel: 'timeline.cal_show'.tr(),
             scroll: true,
@@ -744,44 +724,15 @@ class _DaySheetHost extends StatelessWidget {
         bloc.closeDay();
         onOpen(item);
       },
-      onAddNote: (d) {
+      // The log page for that day: pain, bleeding and a note in one place.
+      onLog: (d) {
         bloc.closeDay();
         later(
-          () =>
-              context.read<CaptureBloc>().openCapture(CaptureOptions(date: d)),
-        );
-      },
-      onLogBleeding: (d) {
-        bloc.closeDay();
-        later(() => bloc.openBleeding(d));
-      },
-    );
-  }
-}
-
-/// Bleeding is logged on the log page (components/log/log_sheet.dart, 18 Dec 2026), like everything else about a
-/// day. When Records asks to add bleeding for a day, that page opens for the day; this screen has no bleeding
-/// sheet of its own any more.
-class _BleedingHost extends StatelessWidget {
-  const _BleedingHost();
-
-  @override
-  Widget build(BuildContext context) {
-    final forDate = context.select((TimelineBloc b) => b.bleedingFor);
-    if (forDate != null) {
-      final bloc = context.read<TimelineBloc>();
-      final capture = context.read<CaptureBloc>();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (bloc.bleedingFor == null) return;
-        bloc.closeBleeding();
-        capture.openCapture(
-          CaptureOptions(
-            date: forDate.isEmpty ? null : forDate,
-            mode: CaptureMode.type,
+          () => context.read<CaptureBloc>().openCapture(
+            CaptureOptions(date: d, mode: CaptureMode.type),
           ),
         );
-      });
-    }
-    return const SizedBox.shrink();
+      },
+    );
   }
 }
