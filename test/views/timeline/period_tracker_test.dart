@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/capture_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/period_tracker_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
@@ -310,7 +311,7 @@ void main() {
     );
   });
 
-  testWidgets('the wheel\'s button opens Add bleeding for the chosen day', (
+  testWidgets('the wheel\'s button opens the log page for the chosen day', (
     tester,
   ) async {
     await setUpTimeline(tester);
@@ -331,7 +332,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(ctx.read<PeriodTrackerBloc>().sheetFor, '2026-09-24');
+    // The tracker has no bleeding sheet of its own: the one log page opens, for that day.
+    expect(ctx.read<PeriodTrackerBloc>().sheetFor, isNull);
+    expect(locator<CaptureBloc>().open, isTrue);
+    expect(locator<CaptureBloc>().options.date, '2026-09-24');
   });
 
   testWidgets('more than 40 days since her last period: the still ring, which '

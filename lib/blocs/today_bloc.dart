@@ -33,6 +33,10 @@ class TodayBloc extends BaseBloc {
 
   /// Today's notes, oldest first.
   List<Rec<SymptomData>> todays = const [];
+  /// Today's bleeding as her record holds it, and how heavy (null = not said). For Today's log card.
+  DayBleed bleedToday = DayBleed.none;
+  String? flowToday;
+
   bool loggedToday = false;
 
   /// One of today's entries is an 8 or worse (Wren and the line under it get warmer; never confetti).
@@ -94,7 +98,14 @@ class TodayBloc extends BaseBloc {
     final list = b.symptom.where((r) => r.data.date == today).toList()
       ..sort(compareNotesNewestFirst);
     todays = list.reversed.toList();
-    loggedToday = todays.isNotEmpty;
+    final bleedDay = b.periodDay
+        .where((r) => r.data.date == today)
+        .firstOrNull
+        ?.data;
+    bleedToday = dayBleedOf(bleedDay);
+    flowToday = dayFlowOf(bleedDay);
+    // A day with only bleeding on it is a logged day too.
+    loggedToday = todays.isNotEmpty || bleedToday != DayBleed.none;
     hardToday = todays.any((r) => (peakOf(r.data) ?? 0) >= hardDayFrom);
     firstRun = _records.loadedFor != null && days.isEmpty;
     away = days.isEmpty ? 0 : diffDays(days.last.date, today);

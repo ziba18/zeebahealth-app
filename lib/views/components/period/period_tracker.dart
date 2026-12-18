@@ -18,10 +18,10 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/period_tracker_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/platform/haptics.dart';
-import '../bleeding/log_bleeding_sheet.dart';
 import '../kit/kit.dart';
 import '../timeline/grouped_rows.dart';
 import '../timeline/month_calendar.dart';
@@ -494,16 +494,25 @@ class _History extends StatelessWidget {
   }
 }
 
+/// Bleeding is logged on the log page (components/log/log_sheet.dart, 18 Dec 2026). When the tracker asks to add
+/// bleeding for a day, that page opens for the day; the tracker has no bleeding sheet of its own any more.
 class _Sheet extends StatelessWidget {
   const _Sheet();
 
   @override
   Widget build(BuildContext context) {
     final day = context.select((PeriodTrackerBloc b) => b.sheetFor);
-    return LogBleedingSheet(
-      visible: day != null,
-      date: day,
-      onClose: context.read<PeriodTrackerBloc>().closeSheet,
-    );
+    if (day != null) {
+      final bloc = context.read<PeriodTrackerBloc>();
+      final capture = context.read<CaptureBloc>();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (bloc.sheetFor == null) return;
+        bloc.closeSheet();
+        capture.openCapture(
+          CaptureOptions(date: day, mode: CaptureMode.type),
+        );
+      });
+    }
+    return const SizedBox.shrink();
   }
 }

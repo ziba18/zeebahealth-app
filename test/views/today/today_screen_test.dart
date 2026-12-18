@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/capture_bloc.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/save_moment_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/dashboards/dash_tiles.dart';
+import 'package:zeebahealth/views/components/log/log_sheet.dart';
 import 'package:zeebahealth/views/pages/today/today_screen.dart';
 
 import '../../support/app_harness.dart';
@@ -61,7 +63,7 @@ void main() {
   );
 
   testWidgets(
-    'renders with the preview seed: greeting, check-in, record strip and report card',
+    'renders with the preview seed: greeting, today’s log, At a glance and the 7-day pain tile',
     (tester) async {
       reduceMotion(tester);
       tester.view.physicalSize = const Size(400 * 3, 900 * 3);
@@ -81,7 +83,7 @@ void main() {
       // No date line under the title (removed 9 Dec 2026 to keep the header small).
       expect(find.text(longDate(todayKey())), findsNothing);
       expect(find.text('Record'), findsNothing);
-      expect(find.text('Today’s check-in'), findsOneWidget);
+      expect(find.text('Today’s log'), findsOneWidget);
       // The "Prove" and "Reach" cards are gone (owner, 12 Dec 2026): a record summary and plain rows.
       expect(find.text('Prove'), findsNothing);
       expect(find.text('Reach'), findsNothing);
@@ -92,14 +94,20 @@ void main() {
       expect(find.text('Days recorded'), findsNothing);
       expect(find.text('For your doctor'), findsNothing);
       expect(find.text('My report'), findsOneWidget);
+      // The footer signposts; it does not lead with a disclaimer (owner, 24 Nov 2026).
       expect(
-        find.text(
-          'Zeeba Health can’t diagnose. If you feel very unwell, contact your GP, NHS 111 or 999.',
-        ),
+        find.text('If you feel very unwell, contact your GP, NHS 111 or 999.'),
         findsOneWidget,
       );
-      // Bleeding stays on Today for everyone (the topic chip).
-      expect(find.text('Bleeding'), findsOneWidget);
+      expect(find.textContaining('can’t diagnose'), findsNothing);
+      // Today's log card: what is on her record today, and ONE button into the log page (18 Dec 2026). The
+      // slider and the row of eight round buttons are gone.
+      expect(find.text('Done for today'), findsOneWidget);
+      expect(find.text('Add to today'), findsOneWidget);
+      expect(find.text('Log today'), findsNothing);
+      expect(find.text('Pain number'), findsNothing);
+      expect(find.text('Bowel or bladder'), findsNothing);
+      expect(find.text('Mood'), findsNothing);
       // Under "At a glance": the 7-day pain lines, from her own records (seed: 9 at most in both weeks).
       expect(find.byType(WeekLinesTile), findsOneWidget);
       expect(find.text('Pain over time'), findsOneWidget);
@@ -113,7 +121,7 @@ void main() {
   );
 
   testWidgets(
-    'renders empty (first run): one number is enough, the record starts with one entry',
+    'renders empty (first run): nothing logged yet, and one button to log today',
     (tester) async {
       reduceMotion(tester);
       await tester.runAsync(
@@ -139,12 +147,15 @@ void main() {
         find.text('Let’s start your record. One number is enough.'),
         findsOneWidget,
       );
-      expect(find.text('How’s your pain right now?'), findsOneWidget);
-      expect(find.text('Start here. One tap is a full entry.'), findsOneWidget);
+      // One card, one button: no slider on Today, no row of buttons.
+      expect(find.text('Nothing logged yet today.'), findsOneWidget);
+      expect(find.text('Log today'), findsOneWidget);
+      expect(find.text('Add to today'), findsNothing);
+      expect(find.text('How’s your pain right now?'), findsNothing);
+      expect(find.text('Choose a number first'), findsNothing);
       // No pain number in the last 7 days: the 7-day tile is not drawn at all (never an empty chart).
       expect(find.byType(DashTile), findsNothing);
       expect(find.text('Pain over time'), findsNothing);
-      expect(find.text('Choose a number first'), findsOneWidget);
       // Three circles side by side, each with a short caption (the full sentence is the spoken label).
       expect(find.text('Your record'), findsOneWidget);
       expect(find.text('My report'), findsOneWidget);
@@ -160,9 +171,12 @@ void main() {
   );
 
   testWidgets(
-    'the Rough day quick log saves a number with NO words, then shows Done for today',
+    '"Log today" opens the log page; one number saved there shows on Today as Done for today',
     (tester) async {
       reduceMotion(tester);
+      tester.view.physicalSize = const Size(400 * 3, 900 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
       final posted = <Map<String, dynamic>>[];
       await tester.runAsync(
         () => setUpTestApp(
@@ -191,20 +205,29 @@ void main() {
         locator<TourBloc>();
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
-      await pumpInApp(tester, const TodayScreen());
+      // Today with the log page over it, as in the tabs shell.
+      await pumpInApp(
+        tester,
+        Stack(children: [const TodayScreen(), LogSheet(onMore: (_) {})]),
+      );
+      expect(locator<CaptureBloc>().open, isFalse);
+
+      await tester.ensureVisible(find.text('Log today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log today'));
+      await tester.pumpAndSettle();
+      expect(locator<CaptureBloc>().open, isTrue);
+      expect(find.text('Something else'), findsOneWidget);
 
       // The large slider shows the digits under its track: one tap on a digit is a full entry.
       await tester.ensureVisible(find.text('6').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('6').last);
       await tester.pumpAndSettle();
-      expect(find.text('Save 6/10 to my record'), findsOneWidget);
-
-      await tester.ensureVisible(find.text('Save 6/10 to my record'));
-      await tester.pumpAndSettle();
       await tester.runAsync(() async {
-        await tester.tap(find.text('Save 6/10 to my record'));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await tester.tap(find.text('Save'));
+        // Long enough for the save moment to be handed over (it waits for the page to leave).
+        await Future<void>.delayed(const Duration(milliseconds: 700));
       });
       await tester.pumpAndSettle();
 
@@ -216,8 +239,10 @@ void main() {
       expect(data['worst'], 6);
       expect(data['score'], 6);
       expect(data['createdAt'], isNotNull);
+      expect(locator<CaptureBloc>().open, isFalse);
       expect(find.text('Pain 6/10 is on your record.'), findsOneWidget);
       expect(find.text('Done for today'), findsOneWidget);
+      expect(find.text('Add to today'), findsOneWidget);
       // The save moment was handed to the flight (it flies to the Doctor tab in the shell).
       expect(locator<SaveMomentBloc>().flight?.value, 6);
     },

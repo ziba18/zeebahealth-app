@@ -17,7 +17,6 @@ import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart' as web;
-import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/kit/kit.dart';
 import '../../components/timeline/day_sheet.dart';
 import '../../components/timeline/diary_day.dart';
@@ -760,17 +759,29 @@ class _DaySheetHost extends StatelessWidget {
   }
 }
 
+/// Bleeding is logged on the log page (components/log/log_sheet.dart, 18 Dec 2026), like everything else about a
+/// day. When Records asks to add bleeding for a day, that page opens for the day; this screen has no bleeding
+/// sheet of its own any more.
 class _BleedingHost extends StatelessWidget {
   const _BleedingHost();
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<TimelineBloc>();
     final forDate = context.select((TimelineBloc b) => b.bleedingFor);
-    return LogBleedingSheet(
-      visible: forDate != null,
-      date: forDate == null || forDate.isEmpty ? null : forDate,
-      onClose: bloc.closeBleeding,
-    );
+    if (forDate != null) {
+      final bloc = context.read<TimelineBloc>();
+      final capture = context.read<CaptureBloc>();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (bloc.bleedingFor == null) return;
+        bloc.closeBleeding();
+        capture.openCapture(
+          CaptureOptions(
+            date: forDate.isEmpty ? null : forDate,
+            mode: CaptureMode.type,
+          ),
+        );
+      });
+    }
+    return const SizedBox.shrink();
   }
 }

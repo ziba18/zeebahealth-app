@@ -1,7 +1,9 @@
 // Today — rebuilt 11 Nov 2026 around ONE obvious action ("Wren guides you" brief). Port of
 // rn_legacy/app/(tabs)/today/index.tsx (its _layout.tsx was only a header-less stack on the canvas).
 //   Wren greets her by name and says, in plain words, where today stands.
-//   RECORD  the check-in card: one number is a full entry; after it, a clear "Done for today".
+//   Today's log      ONE card (18 Dec 2026, owner: "I hate the … today log"): what is on her record for today and
+//                    one button that opens the log page (components/log/). The slider with its own Save and the
+//                    row of eight round buttons are gone: there is one way to add to a day.
 //   At a glance      ONE card (14 Dec 2026, owner: "summarise the Today page"): her record, her report, her next
 //                    appointment and her next reminder, a line each. It replaced the shortcut pills, the
 //                    three-number "Your record" card and the two "For your doctor" rows.
@@ -25,15 +27,12 @@ import '../../../blocs/today_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
-import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart';
-import '../../../utils/platform/quick_actions.dart';
-import '../../components/bleeding/log_bleeding_sheet.dart';
-import '../../components/capture/today_cards.dart';
 import '../../components/capture/today_summary.dart';
 import '../../components/dashboards/dash_tiles.dart';
 import '../../components/kit/kit.dart';
+import '../../components/log/today_log_card.dart';
 import '../../components/reminders/reminder_words.dart';
 
 /// "Wednesday 24 September": the date under the title, so "today" is never in doubt.
@@ -95,30 +94,9 @@ class _TodayView extends StatefulWidget {
 class _TodayViewState extends State<_TodayView> {
   final _scroll = ScrollController();
   Timer? _tourTimer;
-  late final TodayBloc _today = context.read<TodayBloc>();
-
-  @override
-  void initState() {
-    super.initState();
-    QuickActions.painRequested.addListener(_onPainRequested);
-    _today.addListener(_onPainRequested);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onPainRequested());
-  }
-
-  // The widget's "Pain" button: the slider, at the top, even when today already has an entry. Waits for her
-  // records, because until they load there is no telling whether today has one.
-  void _onPainRequested() {
-    if (!QuickActions.painRequested.value || !mounted) return;
-    if (_today.loadedFor == null) return;
-    QuickActions.painRequested.value = false;
-    if (_today.loggedToday && !_today.adding) _today.startAdding();
-    if (_scroll.hasClients) _scroll.jumpTo(0);
-  }
 
   @override
   void dispose() {
-    QuickActions.painRequested.removeListener(_onPainRequested);
-    _today.removeListener(_onPainRequested);
     _tourTimer?.cancel();
     _scroll.dispose();
     super.dispose();
@@ -156,8 +134,6 @@ class _TodayViewState extends State<_TodayView> {
     final loadedFor = context.select((TodayBloc b) => b.loadedFor);
     final loading = context.select((TodayBloc b) => b.recordsLoading);
     final canRetry = context.select((TodayBloc b) => b.userId != null);
-    final firstRun = context.select((TodayBloc b) => b.firstRun);
-    final bleeding = context.select((TodayBloc b) => b.bleeding);
     final focused = TickerMode.valuesOf(context).enabled;
     final wanted = context.select((TourBloc b) => b.wanted);
     final captureOpen = context.select((CaptureBloc b) => b.open);
@@ -167,7 +143,6 @@ class _TodayViewState extends State<_TodayView> {
           wanted &&
           loadedFor != null &&
           !captureOpen &&
-          !bleeding &&
           !celebrating,
     );
 
@@ -200,15 +175,9 @@ class _TodayViewState extends State<_TodayView> {
                   'today.checkin_heading'.tr(),
                   trailing: formatDay(todayKey()),
                 ),
-                CheckInCard(first: firstRun),
-                if (chatEnabled)
-                  Button(
-                    label: 'today.talk_instead'.tr(),
-                    variant: ButtonVariant.text,
-                    small: true,
-                    semanticsHint: 'today.talk_hint'.tr(),
-                    onPressed: () => context.pushNamed(RouteNames.chat),
-                  ),
+                // One way to log, here and in the real app. (The preview-only "Talk it through instead" button
+                // under this card was a second one that launch builds never had: chat is off.)
+                const TodayLogCard(),
               ],
             ),
           ),
@@ -239,7 +208,6 @@ class _TodayViewState extends State<_TodayView> {
             textAlign: TextAlign.center,
           ),
         ),
-        LogBleedingSheet(visible: bleeding, onClose: bloc.closeBleeding),
       ],
     );
   }

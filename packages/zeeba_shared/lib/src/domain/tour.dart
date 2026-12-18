@@ -59,14 +59,14 @@ const tourSteps = <TourStep>[
   TourStep(
     TourTarget.checkin,
     TourScreen.today,
-    'Start with one number',
-    'How strong is the pain today? One tap puts today on your record.',
+    'Start here',
+    'One button logs your day: pain, bleeding and a note, all on one page.',
   ),
   TourStep(
     TourTarget.noteMore,
     TourScreen.today,
-    'Anything else today?',
-    'Bleeding, mood, tiredness and more. Add only what matters to you.',
+    'The + is always here',
+    'On any tab, it opens the same page. Add only what matters to you.',
   ),
   TourStep(
     TourTarget.tabEvidence,

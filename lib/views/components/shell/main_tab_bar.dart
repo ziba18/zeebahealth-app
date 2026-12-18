@@ -254,7 +254,11 @@ class _MainTabBarState extends State<MainTabBar>
                                     left: 2 * tabW,
                                     width: tabW,
                                     child: Center(
-                                      child: _AddFab(onPressed: widget.onAdd!),
+                                      // The tour's second step points here: the same log page, from any tab.
+                                      child: TourTargetBox(
+                                        target: TourTarget.noteMore,
+                                        child: _AddFab(onPressed: widget.onAdd!),
+                                      ),
                                     ),
                                   ),
                               ],
