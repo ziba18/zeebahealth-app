@@ -96,7 +96,9 @@ void main() {
       buildFeed(
         Buckets(
           symptom: [_note('exact', '2026-09-10')],
-          appointment: [_appointment('around-september', '2026-09-01', 'month')],
+          appointment: [
+            _appointment('around-september', '2026-09-01', 'month'),
+          ],
         ),
       ),
       today,

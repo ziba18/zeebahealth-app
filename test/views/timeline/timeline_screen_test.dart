@@ -289,7 +289,10 @@ void main() {
         expect(find.text('September 2026'), findsNothing);
 
         const button = ValueKey('records-calendar');
-        expect(tester.widget<ZIconButton>(find.byKey(button)).label, 'Calendar');
+        expect(
+          tester.widget<ZIconButton>(find.byKey(button)).label,
+          'Calendar',
+        );
         await tester.tap(find.byKey(button));
         await tester.pumpAndSettle();
         expect(locator<TimelineSession>().mode, TimelineMode.month);
@@ -321,10 +324,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await _scrollTo(tester, find.text('Previous 30 days'));
       expect(tester.takeException(), isNull);
-      await tester.drag(
-        find.byType(Scrollable).first,
-        const Offset(0, 4000),
-      );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('records-calendar')));
       await tester.pumpAndSettle();
