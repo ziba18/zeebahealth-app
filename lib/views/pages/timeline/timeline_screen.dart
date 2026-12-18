@@ -1,12 +1,13 @@
 // Records tab: ONE list of everything she saved, newest first, and the calendar behind the button in the header.
 //
-// The list is a copy of the Records screen ChatGPT designed for Zeeba Health on 18 Dec 2026 (the owner: "in the
-// records, it's too many scattered long list. I want to have a feel, like a chat history from ChatGPT. Use the
-// chatgpt and the lovable for designing everything"): a grey search box, quiet labels by how long ago (Today,
-// Yesterday, Previous 7 days, Previous 30 days, then a month at a time) and one line per entry. No cards, no
-// row of filter chips, no day page with a section per kind: those were the scattered lists. A kind of entry is
-// found by typing its name in the search box ("appointment", "bleeding"); a day is opened from the calendar.
-// The picture is on the Miro board, section 9. State in TimelineBloc.
+// The list is a copy of ChatGPT's own list of chats (the owner, 18 Dec 2026: "in the records, it's too many
+// scattered long list. I want to have a feel, like a chat history from ChatGPT", and later that evening, of a
+// first version that had a label for each stretch of time and a time and a pain number at the end of each row:
+// "copied exactly like ChatGPT's UI for showing the text … exactly copy paste"). So: a grey search box, ONE small
+// label, then one plain line per entry, newest first. The measurements and what a row may hold are in
+// components/timeline/history_row.dart. No cards, no row of filter chips, no day page with a section per kind,
+// no label per week or month. A kind of entry is found by typing its name in the search box ("appointment",
+// "bleeding"), a day by typing it ("24 Sep") or from the calendar. State in TimelineBloc.
 //
 // RN's timeline/_layout.tsx "always comes back to the list" (pop to the list on a tab re-tap, on a tab switch,
 // and drop details when the tab loses focus) is covered by the tab shell: every tab press resets that tab's
@@ -138,7 +139,7 @@ class _TimelineViewState extends State<_TimelineView> {
     } else if (searching || !calendar) {
       slivers.addAll(const [
         SliverToBoxAdapter(child: _NoMatch()),
-        _GroupsSliver(),
+        _RowsSliver(),
       ]);
     } else {
       children.add(const _MonthView());
@@ -256,46 +257,29 @@ class _NoMatch extends StatelessWidget {
   }
 }
 
-/// One sliver item per group (lazily built).
-class _GroupsSliver extends StatelessWidget {
-  const _GroupsSliver();
+/// The list: one label, then one row per entry, newest first (rows are built as they scroll into view). No
+/// label for each stretch of time: ChatGPT's list of chats has one label ("Recents") over all of it.
+class _RowsSliver extends StatelessWidget {
+  const _RowsSliver();
 
   @override
   Widget build(BuildContext context) {
+    // The bloc's groups are in order, newest first (anything dated after today leads): the rows are those
+    // groups end to end.
     final groups = context.select((TimelineBloc b) => b.groups);
+    final items = [for (final g in groups) ...g.items];
+    if (items.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
     return SliverList.builder(
-      itemCount: groups.length,
+      itemCount: items.length + 1,
       itemBuilder: (context, i) {
-        final g = groups[i];
-        return _GroupBlock(key: ValueKey(g.key), group: g, first: i == 0);
+        if (i == 0) return HistoryLabel('timeline.newest_first'.tr());
+        final item = items[i - 1];
+        return HistoryRow(
+          key: ValueKey(item.key),
+          item: item,
+          onPressed: () => openTimelineItem(context, item),
+        );
       },
-    );
-  }
-}
-
-/// "Previous 7 days", then its rows. Under Today and Yesterday the label is the day, so the rows give the time.
-class _GroupBlock extends StatelessWidget {
-  const _GroupBlock({super.key, required this.group, required this.first});
-  final FeedGroup group;
-  final bool first;
-
-  @override
-  Widget build(BuildContext context) {
-    final g = group;
-    final dated = !recencyDayGroups.contains(g.key);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GroupLabel(g.label, first: first),
-        for (var j = 0; j < g.items.length; j++)
-          HistoryRow(
-            key: ValueKey(g.items[j].key),
-            item: g.items[j],
-            dated: dated,
-            last: j == g.items.length - 1,
-            onPressed: () => openTimelineItem(context, g.items[j]),
-          ),
-      ],
     );
   }
 }

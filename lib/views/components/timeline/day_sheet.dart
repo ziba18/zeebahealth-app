@@ -1,5 +1,5 @@
 // Calendar → tap a day: that day's entries as the same one-line rows as the Records list (the sheet title is
-// the day, so a row gives the time, not the date), then one button, "Log this day". The parent closes this sheet
+// the day), then one button, "Log this day". The parent closes this sheet
 // before navigating or opening another sheet (one sheet at a time).
 // Port of rn_legacy/components/zeeba/timeline/DaySheet.tsx.
 import 'package:easy_localization/easy_localization.dart';
@@ -64,8 +64,6 @@ class _DaySheetState extends State<DaySheet> {
             for (var i = 0; i < _items.length; i++)
               HistoryRow(
                 item: _items[i],
-                dated: false,
-                last: i == _items.length - 1,
                 onPressed: () => widget.onOpenItem(_items[i]),
               ),
           if (key != null && !future) ...[

@@ -51,6 +51,7 @@ class ZSheet extends StatefulWidget {
     this.header,
     this.footer,
     this.full = false,
+    this.page = false,
     this.scroll = true,
     this.closeLabel,
     this.scrollController,
@@ -78,6 +79,12 @@ class ZSheet extends StatefulWidget {
 
   /// Fill the screen height (capture sheet). Default: hug content up to the top inset.
   final bool full;
+
+  /// A whole page, not a sheet (the log page; owner, 18 Dec 2026: "why does a half page show up? I just want
+  /// to go to a whole new page like other apps do"). It fills the screen from the top edge, with square
+  /// corners, no grabber and nothing of the page under it showing, and it comes in from the side as the app's
+  /// other pages do. Nothing outside it closes it: the close control in its title row does, and Android's back.
+  final bool page;
 
   /// Set false when children manage their own scrolling.
   final bool scroll;
@@ -140,6 +147,7 @@ class _ZSheetState extends State<ZSheet> {
                 header: widget.header,
                 footer: widget.footer,
                 full: widget.full,
+                page: widget.page,
                 scroll: widget.scroll,
                 closeLabel: widget.closeLabel,
                 scrollController: widget.scrollController,
@@ -259,6 +267,7 @@ class _SheetFrame extends StatefulWidget {
     this.header,
     this.footer,
     this.full = false,
+    this.page = false,
     this.scroll = true,
     this.closeLabel,
     this.scrollController,
@@ -274,6 +283,7 @@ class _SheetFrame extends StatefulWidget {
   final Widget? header;
   final Widget? footer;
   final bool full;
+  final bool page;
   final bool scroll;
   final String? closeLabel;
   final ScrollController? scrollController;
@@ -431,7 +441,12 @@ class _SheetFrameState extends State<_SheetFrame>
     final ios = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     const doneBar = 44.0;
     final kbSpace = kb > 0 ? kb + (ios ? doneBar : 0) : 0.0;
-    final maxHeight = height - insets.top - ZSpace.xs - kbSpace;
+    final page = widget.page;
+    // A page reaches the top edge of the screen (its title row is moved down past the status bar); a sheet
+    // stops short of it.
+    final maxHeight = page
+        ? height - kbSpace
+        : height - insets.top - ZSpace.xs - kbSpace;
     final bottomPad = kb > 0
         ? ZSpace.sm
         : (insets.bottom > ZSpace.lg ? insets.bottom : ZSpace.lg);
@@ -439,25 +454,32 @@ class _SheetFrameState extends State<_SheetFrame>
 
     final grabberAndTitle = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onVerticalDragUpdate: _onDragUpdate,
-      onVerticalDragEnd: _onDragEnd,
-      onVerticalDragCancel: () => springTo(_drag, 0, ZSprings.settle),
+      // A page is not dragged away: it is closed with its close control.
+      onVerticalDragUpdate: page ? null : _onDragUpdate,
+      onVerticalDragEnd: page ? null : _onDragEnd,
+      onVerticalDragCancel: page
+          ? null
+          : () => springTo(_drag, 0, ZSprings.settle),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            height: 20,
-            child: Center(
-              child: Container(
-                width: 36,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: ZColors.borderStrong,
-                  borderRadius: BorderRadius.circular(ZRadii.pill),
+          if (page)
+            // No grabber on a page: room for the status bar, then the title row.
+            SizedBox(height: insets.top + ZSpace.xs)
+          else
+            SizedBox(
+              height: 20,
+              child: Center(
+                child: Container(
+                  width: 36,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: ZColors.borderStrong,
+                    borderRadius: BorderRadius.circular(ZRadii.pill),
+                  ),
                 ),
               ),
             ),
-          ),
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: widget.center != null
@@ -531,14 +553,16 @@ class _SheetFrameState extends State<_SheetFrame>
 
     final sheet = Container(
       width: double.infinity,
-      height: widget.full ? maxHeight : null,
+      height: widget.full || page ? maxHeight : null,
       constraints: BoxConstraints(maxHeight: maxHeight < 0 ? 0 : maxHeight),
       padding: EdgeInsets.only(bottom: widget.footer != null ? 0 : bottomPad),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: ZColors.canvas,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(ZRadii.sheet)),
-        boxShadow: ZShadows.sheet,
+        borderRadius: page
+            ? null
+            : BorderRadius.vertical(top: Radius.circular(ZRadii.sheet)),
+        boxShadow: page ? null : ZShadows.sheet,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -576,7 +600,7 @@ class _SheetFrameState extends State<_SheetFrame>
               ),
             ),
             Flexible(
-              fit: widget.full ? FlexFit.tight : FlexFit.loose,
+              fit: widget.full || page ? FlexFit.tight : FlexFit.loose,
               child: body,
             ),
             if (widget.footer != null)
@@ -615,17 +639,20 @@ class _SheetFrameState extends State<_SheetFrame>
                   ),
                   // On web a plain tap target, not a button: the Close pill is the keyboard/screen-reader way out,
                   // so the scrim is not a second "Close" Tab stop.
-                  child: Semantics(
-                    button: !kIsWeb,
-                    label: kIsWeb ? null : closeLabel,
-                    onTap: kIsWeb ? null : widget.onClose,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      excludeFromSemantics: true,
-                      onTap: widget.onClose,
-                      child: ColoredBox(color: ZColors.scrim),
-                    ),
-                  ),
+                  // A page has the page colour behind it, edge to edge, and a tap there does nothing.
+                  child: page
+                      ? ColoredBox(color: ZColors.canvas)
+                      : Semantics(
+                          button: !kIsWeb,
+                          label: kIsWeb ? null : closeLabel,
+                          onTap: kIsWeb ? null : widget.onClose,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            excludeFromSemantics: true,
+                            onTap: widget.onClose,
+                            child: ColoredBox(color: ZColors.scrim),
+                          ),
+                        ),
                 ),
               ),
               Positioned.fill(
@@ -641,11 +668,21 @@ class _SheetFrameState extends State<_SheetFrame>
                         animation: Listenable.merge([_progress, _drag]),
                         builder: (context, child) {
                           final p = _progress.value;
-                          final dy = _reduce
-                              ? _drag.value
-                              : (1 - p) * height + _drag.value;
+                          // A sheet comes up from the bottom edge. A page comes in from the side, as the
+                          // app's other pages do on a phone.
+                          final Offset offset;
+                          if (_reduce) {
+                            offset = Offset(0, _drag.value);
+                          } else if (page) {
+                            final w = mq.size.width < ZLayout.maxContentWidth
+                                ? mq.size.width
+                                : ZLayout.maxContentWidth;
+                            offset = Offset((1 - p) * w, 0);
+                          } else {
+                            offset = Offset(0, (1 - p) * height + _drag.value);
+                          }
                           final moved = Transform.translate(
-                            offset: Offset(0, dy),
+                            offset: offset,
                             child: child,
                           );
                           return _reduce

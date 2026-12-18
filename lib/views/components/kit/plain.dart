@@ -24,7 +24,6 @@ class GroupLabel extends StatelessWidget {
     super.key,
     this.first = false,
     this.form = false,
-    this.trailing,
   });
   final String text;
 
@@ -35,34 +34,19 @@ class GroupLabel extends StatelessWidget {
   /// picture of the Log page.
   final bool form;
 
-  /// Something small at the end of the label's line ("Clear" beside "Pain": Lovable's log page).
-  final Widget? trailing;
-
   @override
-  Widget build(BuildContext context) {
-    final label = Txt(
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(
+      top: first ? ZSpace.xs : ZSpace.xl,
+      bottom: ZSpace.xxs,
+    ),
+    child: Txt(
       text,
       variant: form ? TxtVariant.groupLabel : TxtVariant.eyebrow,
       color: ZColors.ink2,
       header: true,
-    );
-    final end = trailing;
-    return Padding(
-      padding: EdgeInsets.only(
-        top: first ? ZSpace.xs : ZSpace.xl,
-        bottom: ZSpace.xxs,
-      ),
-      child: end == null
-          ? label
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(child: label),
-                end,
-              ],
-            ),
-    );
-  }
+    ),
+  );
 }
 
 /// One row: her words (or a name) on one line at the start; a quiet value at the end; a chevron when it opens

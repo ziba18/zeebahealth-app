@@ -970,6 +970,8 @@
     "days_logged": "{n} days logged",
     "shows_these_days": "Shows these days",
     "run_top": "{range} · {n} days",
+    "run_days": "{n} days",
+    "newest_first": "Newest first",
     "appointment": "Appointment",
     "i_was_told": "They said: {told}",
     "appointment_a11y": "Appointment, {who}",

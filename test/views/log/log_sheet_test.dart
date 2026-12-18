@@ -93,6 +93,12 @@ void main() {
       expect(find.byKey(const ValueKey('log-day')), findsOneWidget);
       expect(find.text('Today'), findsOneWidget);
       expect(find.text('Close'), findsOneWidget);
+      // A whole page, not a sheet over the page she was on: it starts at the top edge of the screen (a sheet
+      // stops short of it and has a grabber first).
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('log-day'))).dy,
+        lessThan(20),
+      );
       expect(find.text('Log'), findsNothing);
       expect(find.text('Pain'), findsOneWidget);
       // No number until she chooses one.

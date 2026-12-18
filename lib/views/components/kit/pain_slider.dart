@@ -240,7 +240,7 @@ class _PainSliderState extends State<PainSlider>
         if (widget.label != null && widget.showLabel)
           FieldLabel(label: widget.label!, hint: widget.hint),
         if (widget.readout && _dots) _plainReadout(v),
-        if (widget.readout && _line) _lineReadout(v),
+        if (widget.readout && _line) _lineReadout(v, name),
         if (widget.readout && !_dots && !_line)
           Row(
             children: [
@@ -403,7 +403,8 @@ class _PainSliderState extends State<PainSlider>
             ),
           ),
         ),
-        if (widget.clearable && v != null)
+        // The `line` look has its "Clear" at the end of the number's line.
+        if (widget.clearable && v != null && !(_line && widget.readout))
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: PressSpring(
@@ -493,37 +494,67 @@ class _PainSliderState extends State<PainSlider>
 
   /// The `line` look's readout: her number as "7/10" at the start of the line, large, in the pain colour
   /// (ChatGPT's picture of the Log page; Lovable's `.pain-value`). Before she has chosen: "Not recorded"
-  /// (Lovable), never a default number.
-  Widget _lineReadout(int? v) => ExcludeSemantics(
-    child: SizedBox(
-      height: 56,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: v == null
-            ? Txt(
-                'kit.slider_unset'.tr(),
-                maxScale: 1.3,
-                style: ZFont.regular.copyWith(
-                  fontSize: 19,
-                  height: 24 / 19,
+  /// (Lovable), never a default number. With `clearable`, a quiet "Clear" sits at the end of the same line
+  /// (Lovable has it at the end of the part's name, one line up).
+  Widget _lineReadout(int? v, String name) => SizedBox(
+    height: 56,
+    child: Row(
+      children: [
+        Expanded(
+          child: ExcludeSemantics(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: v == null
+                  ? Txt(
+                      'kit.slider_unset'.tr(),
+                      maxScale: 1.3,
+                      style: ZFont.regular.copyWith(
+                        fontSize: 19,
+                        height: 24 / 19,
+                        color: ZColors.ink2,
+                      ),
+                    )
+                  : ScaleTransition(
+                      scale: _pop,
+                      alignment: Alignment.centerLeft,
+                      child: Txt(
+                        '$v/10',
+                        maxScale: 1.2,
+                        style: ZFont.medium.copyWith(
+                          fontSize: 44,
+                          height: 52 / 44,
+                          letterSpacing: -1.5,
+                          color: ZColors.data,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+        if (widget.clearable && v != null)
+          PressSpring(
+            scale: false,
+            onPressed: () => _set(null),
+            semanticsLabel: 'kit.clear_name'.tr(namedArgs: {'name': name}),
+            builder: (context, pressed, child) =>
+                Opacity(opacity: pressed ? 0.6 : 1, child: child),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: ZHeights.minHit,
+                minWidth: ZHeights.minHit,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                widthFactor: 1,
+                child: Txt(
+                  'kit.clear'.tr(),
+                  variant: TxtVariant.secondary,
                   color: ZColors.ink2,
                 ),
-              )
-            : ScaleTransition(
-                scale: _pop,
-                alignment: Alignment.centerLeft,
-                child: Txt(
-                  '$v/10',
-                  maxScale: 1.2,
-                  style: ZFont.medium.copyWith(
-                    fontSize: 44,
-                    height: 52 / 44,
-                    letterSpacing: -1.5,
-                    color: ZColors.data,
-                  ),
-                ),
               ),
-      ),
+            ),
+          ),
+      ],
     ),
   );
 

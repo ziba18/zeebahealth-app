@@ -2,6 +2,12 @@
 // reconstruct the whole thing"). Every way in opens it: the + in the bar, Today's button, a day in Records, the
 // period tracker, the home-screen widget. Mounted once in the tabs shell; it opens whenever CaptureBloc says so.
 //
+// IT IS A WHOLE PAGE. The owner, 18 Dec 2026, of the sheet it was until then: "when you want to log something,
+// why does a half page show up? I just want to go to a whole new page like other apps do … when they want to
+// log a new feature, they click on it, they go to a new form or a new page, not just a half page." So it fills
+// the screen, with nothing of the page under it showing, and comes in from the side (`ZSheet(page: true)`).
+// ChatGPT's picture of this page is a whole page too. The forms under "Something else" were pages already.
+//
 // One page for one day, top to bottom, one Save:
 //   Pain      one number; with it, where it is and what it stopped (both optional)
 //   Bleeding  Bleeding or Spotting; with Bleeding, how heavy (optional)
@@ -18,8 +24,8 @@
 //     Ours keeps the cross beside the word, the app's rule for every sheet (a cross alone is a guess).
 //   - Each part is a small grey name with its answer under it. No card, no icon tile: both.
 //   - Pain: the number large in the pain colour, one thin line with a white knob, the digits 0 to 10 under
-//     it, a word at each end: ChatGPT. "Not recorded" before she chooses, and "Clear" at the end of the
-//     part's name: Lovable. PainSliderLook.line.
+//     it, a word at each end: ChatGPT. "Not recorded" before she chooses, and a quiet "Clear" once she has
+//     (at the end of the number's line): Lovable. PainSliderLook.line.
 //   - "Where is it?" and "What it stopped": plain rows, the answer in grey at the end, a hairline under each:
 //     ChatGPT. They open under the row (Lovable opens a small window with a list of words): "where" is the
 //     body picture the owner approved on 23 Nov, and it needs the room.
@@ -235,6 +241,8 @@ class _LogPageState extends State<_LogPage> {
       visible: widget.visible,
       onClose: bloc.requestClose,
       full: true,
+      // A whole page, not a sheet that comes up over the page she was on.
+      page: true,
       // Read out, not shown: the row shows "Close" and the day (ChatGPT's picture).
       title: 'log.title'.tr(),
       center: confirmClose
@@ -288,37 +296,6 @@ class _DayChooser extends StatelessWidget {
   }
 }
 
-/// A quiet word at the end of a part's name ("Clear" beside "Pain"): Lovable's `.text-button`.
-class _TextLink extends StatelessWidget {
-  const _TextLink({
-    required this.label,
-    required this.semanticsLabel,
-    required this.onPressed,
-  });
-  final String label, semanticsLabel;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => PressSpring(
-    scale: false,
-    onPressed: onPressed,
-    semanticsLabel: semanticsLabel,
-    builder: (context, pressed, child) =>
-        Opacity(opacity: pressed ? 0.6 : 1, child: child),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: ZHeights.minHit,
-        minWidth: ZHeights.minHit,
-      ),
-      child: Align(
-        alignment: AlignmentDirectional.bottomEnd,
-        widthFactor: 1,
-        child: Txt(label, variant: TxtVariant.secondary, color: ZColors.ink2),
-      ),
-    ),
-  );
-}
-
 class _Pain extends StatelessWidget {
   const _Pain();
 
@@ -331,32 +308,18 @@ class _Pain extends StatelessWidget {
     final whereOpen = context.select((LogBloc b) => b.whereOpen);
     final stoppedOpen = context.select((LogBloc b) => b.stoppedOpen);
     final past = context.select((LogBloc b) => !b.isToday);
-    final name = 'log.pain_slider'.tr();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GroupLabel(
-          'log.pain'.tr(),
-          first: true,
-          form: true,
-          // "Clear" once there is a number: no number is an answer too. The line keeps its height when the
-          // word is not there, so nothing jumps as she chooses.
-          trailing: pain == null
-              ? const SizedBox(height: ZHeights.minHit)
-              : _TextLink(
-                  label: 'kit.clear'.tr(),
-                  semanticsLabel: 'kit.clear_name'.tr(
-                    namedArgs: {'name': name},
-                  ),
-                  onPressed: () => bloc.setPain(null),
-                ),
-        ),
+        GroupLabel('log.pain'.tr(), first: true, form: true),
         PainSlider(
           value: pain,
           onChanged: bloc.setPain,
-          label: name,
+          label: 'log.pain_slider'.tr(),
           showLabel: false,
           readout: true,
+          // "Clear" once there is a number: no number is an answer too.
+          clearable: true,
           look: PainSliderLook.line,
           minLabel: 'today.min_label'.tr(),
           maxLabel: 'today.max_label'.tr(),
