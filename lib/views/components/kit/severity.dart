@@ -7,7 +7,9 @@ import 'pain_slider.dart';
 import 'txt.dart';
 
 /// 0–10 "how strong" answer (Usually / At worst). Since 10 Nov 2026 it is the PainSlider (snaps to whole
-/// numbers, nothing pre-selected, Clear to un-answer), so every 0–10 in the app works the same way.
+/// numbers, nothing pre-selected, Clear to un-answer), so every 0–10 in the app works the same way. Since
+/// 18 Dec 2026 it also looks the same as the log page's: the dotted slider with the number above it (Juno's
+/// "How bad is it?"; see the note at the top of log/log_sheet.dart).
 class SeverityRow extends StatelessWidget {
   const SeverityRow({
     super.key,
@@ -38,6 +40,8 @@ class SeverityRow extends StatelessWidget {
     hint: hint,
     showLabel: showLabel,
     clearable: true,
+    readout: true,
+    look: PainSliderLook.dots,
   );
 }
 

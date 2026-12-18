@@ -1,5 +1,42 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-18, evening): no invented UI. Every screen is a copy of a real app's screen (owner's rule)
+The owner, 18 Dec, after seeing the first version of the log page: "i dont want to see any AI slop ui design.
+everything should be copied from a real app reference". That first version took its order from Clue and Flo but was
+drawn in our own style. It was rebuilt the same evening (pushed on `owner/ui-ux`; she has not said yes yet).
+- **The rule:** before drawing or restyling any part, open the real screen (her Juno recording, Miro section 6;
+  MyFitnessPal, Miro section 4; Flo's and Clue's App Store pictures), copy its layout, and write the source in the
+  file's top comment and on the Miro board beside ours. What is deliberately not copied is written down with the
+  reason. Another app's artwork, icons and wording are never copied: the layout is.
+- **The log page, part by part** (`log/log_sheet.dart`; the same list is its top comment):
+  - Each part is a grey rounded card with a white tile and its name (`_PartCard`): Juno's log pages 12 to 15.
+  - Pain: the number large over a dotted slider with a white knob (`PainSliderLook.dots` in
+    `kit/pain_slider.dart`): Juno "How bad is it?". Not copied: Juno's word for the number (the scale has words at
+    its two ends only) and its start at 5 (nothing is pre-selected).
+  - "Where is it?" and "What it stopped" are rows ending in "Add" that open in place (`_AskRow`,
+    `LogBloc.whereOpen` / `stoppedOpen`): Juno "When did it happen?". Nothing about them is asked until a number
+    above 0 is chosen, as before.
+  - Bleeding / Spotting and Light / Medium / Heavy are round tinted icons, the chosen one ringed with a tick badge
+    (`_RoundChoice`): Flo's "Log and track symptoms" App Store picture. Heaviness stays optional (Flo requires
+    it): a guess must not go into an evidence record.
+  - Note: a white box three lines tall in the card, a round mic button in the card's corner where voice works:
+    Juno "Anything else?".
+  - "Something else": grey rows with a white tile and a chevron (`_MoreRow`): Juno "Log a symptom", Clue's "What
+    do you want to track?".
+  - Still one page with one Save (Juno asks over four pages): her "no repetition" request; Clue and Flo also log
+    a day on one screen.
+- **The same card on Today and in Records:** `log/today_log_card.dart` and `_Section` in `timeline/diary_day.dart`
+  are grey cards with white rows inside (Juno's Pacing card and its "Today" with "+ Add").
+- **One slider everywhere:** `SeverityRow` (the saved note's "How strong" editor) uses the dotted look too. The
+  older look (`PainSliderLook.segments`: digits under the track, minus and plus buttons) is still in
+  `pain_slider.dart` and nothing uses it.
+- **Tests:** the dotted slider has no digits to tap: `tapPainNumber(tester, n)` in `test/support/app_harness.dart`
+  taps its track (key `pain-slider-track`).
+- Seen in the web preview (slider, body picture, rows, bleeding, note, Save). Not on a phone; the mic button does
+  not show in a browser.
+- For her: Miro section 8 part I (ours beside the real screens) and the Google Doc "Zeeba Health: the log page,
+  copied from real screens (18 Dec 2026, evening)" in the Drive folder "Zeeba UI references".
+
 ## NEWEST (2026-12-18): logging rebuilt as ONE log page; white look back, light only (pushed on `owner/ui-ux`; the owner has NOT approved it yet)
 The owner, 18 Dec, in her words: she hates how the app logs data and where features sit, "the bleeding log and today
 log"; "Reconstruct the whole thing"; and "fix the colorings and the branding. i hate the colors we have". She also
