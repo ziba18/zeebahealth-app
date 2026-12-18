@@ -239,10 +239,7 @@ void main() {
 
         // The day page: in its own section, with what she wrote.
         expect(find.text('Test or scan'), findsOneWidget);
-        expect(
-          find.text('Ultrasound · Nothing was found.'),
-          findsOneWidget,
-        );
+        expect(find.text('Ultrasound · Nothing was found.'), findsOneWidget);
         // An approximate date ("around June 2020") is not a day: that one is on the list only.
         expect(find.text('Procedure or surgery'), findsNothing);
 
