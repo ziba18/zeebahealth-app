@@ -296,13 +296,13 @@ class _TourOverlayState extends State<TourOverlay> {
         for (final s in tourSteps)
           FlowShowcaseStep(
             key: TourTargets.keyFor(s.target),
-            // Straight after her first note the check-in already reads "Done for today": say that, not
-            // "start with one number" (10 Dec 2026, seen on a phone).
+            // Straight after her first entry the card already reads "Done for today": say that, not
+            // "start here" (10 Dec 2026, seen on a phone).
             title: s.target == TourTarget.checkin && loggedToday
                 ? 'Today is on your record'
                 : s.title,
             content: s.target == TourTarget.checkin && loggedToday
-                ? 'Each day starts here. One tap on a pain number is a full entry, and you can add more any time.'
+                ? 'Each day starts here. This button opens one page for pain, bleeding and a note, and you can add more any time.'
                 : s.text,
           ),
       ],

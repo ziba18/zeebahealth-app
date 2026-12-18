@@ -1,5 +1,41 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-18): logging rebuilt as ONE log page; white look back, light only (pushed on `owner/ui-ux`; the owner has NOT approved it yet)
+The owner, 18 Dec, in her words: she hates how the app logs data and where features sit, "the bleeding log and today
+log"; "Reconstruct the whole thing"; and "fix the colorings and the branding. i hate the colors we have". She also
+asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for her is Miro section 8.
+- **One log page** (`lib/views/components/log/log_sheet.dart`, `lib/blocs/log_bloc.dart`): a day pill, then Pain (0 to
+  10, then where and what it stopped), Bleeding (Bleeding / Spotting, then how heavy), Note (typed or spoken),
+  "Something else" (a medicine, an appointment, a test or scan: each its own form). One Save; nothing is required.
+  The first and last day of a period are worked out from the days around it (`planBleedingDay` in shared
+  `period/periods.dart`): she is never asked. It writes the same `symptom` and `period_day` records as before:
+  **no new kind of data**.
+- **Every way in opens that page**, through `CaptureBloc.openCapture(CaptureOptions(date:))`: Today's card, the + on
+  every tab, Records (the day view's "Log this day", the calendar's day sheet), the period tracker's button, the
+  home-screen widget's buttons, the chat's "My period". **Never add a second way to log.**
+- **Today** is the greeting, "Today's log" (`log/today_log_card.dart`: what is on record today as pills, one button),
+  At a glance and the 7-day tile. The slider with its own Save, the row of round buttons and the preview-only "Talk
+  it through instead" are gone. The footer signposts only (no "can't diagnose" lead-in; owner, 24 Nov).
+- **Deleted:** the Add list behind the + (`add_sheet`), the two-step note sheet (`capture_sheet`, `follow_up`,
+  `noted_card`, `mic_button`, `capture_sheet_bloc`), the bleeding sheet (`log_bleeding_sheet`, `log_bleeding_bloc`),
+  Today's check-in card (`today_cards`, `dash`, `today_charts`) and their tests. `TodayBloc` only works out what
+  Today shows.
+- **Colours:** `ZPalette.light` is the ChatGPT-neutral look she approved on 23 Nov (white page, near-black ink and
+  buttons, grey fills). Colour is for data only: `ZColors.data` / `dataDeep` (pain), `clay` (bleeding), `saved`,
+  `error`. The developer's Clay palette is kept as `ZPalette.clayTheme`, unused. **Light only:**
+  `AppAppearance.darkModeEnabled` is false (owner, 20 Nov: dark is "ugly and annoying") and Profile's Appearance row
+  is hidden. Splash colours are white. The dashboards keep their approved burgundy and raspberry.
+- **Web preview:** closing any sheet threw in a debug web build ("setState() or markNeedsBuild() called during
+  build", a red page); `kit/sheet.dart` now tells its owner after the frame. GitHub Pages lets the browser keep
+  `main.dart.js` for 10 minutes: after a deploy the preview can run the old build that long.
+- **Hers to decide (asked on Miro, section 8 G):** more symptom sections on the log page (tiredness, bowel, bladder,
+  mood: `SymptomData` has the fields and the report prints them, but no screen fills them; asking for them is new
+  health data, so consent wording, privacy page, DPIA and `CONSENT_VERSION` come first); her set-up goals no longer
+  change anything; tests and scans have no section in the Records tab.
+- **Not updated:** `integration_test/` still walks the old logging (not run on GitHub; rewrite before relying on
+  it). The Android widget and iOS widget buttons were not tried on a phone after this change.
+- Checked: GitHub's tests, and by hand plus three test agents in the web preview. Not on a phone.
+
 ## NEWEST (2026-12-15, evening): period tracker redesign + "How to use"; dark dashboard colours; Google login refused by the server (uncommitted on `new-version`)
 - **Period tracker** (patterns from Clue, logged days only, still no predictions): the first card is the wheel, the
   last period and one button; then the calendar, three fact tiles and **"Cycle by cycle"** (`cycle_strips.dart`): one
