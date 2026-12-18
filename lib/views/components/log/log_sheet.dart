@@ -519,9 +519,8 @@ class _Pain extends StatelessWidget {
                   _AskRow(
                     icon: 'activity',
                     label: 'log.stopped_label'.tr(),
-                    value: [
-                      for (final v in impacts) impactLabel(v, past),
-                    ].join(', '),
+                    value: [for (final v in impacts) impactLabel(v, past)]
+                        .join(', '),
                     open: stoppedOpen,
                     onPressed: bloc.toggleStopped,
                   ),
@@ -757,9 +756,8 @@ class _Bleeding extends StatelessWidget {
                     selected: flow == logFlows[i],
                     drops: i + 1,
                     dropSize: 16,
-                    onPressed: () => bloc.setFlow(
-                      flow == logFlows[i] ? null : logFlows[i],
-                    ),
+                    onPressed: () =>
+                        bloc.setFlow(flow == logFlows[i] ? null : logFlows[i]),
                   ),
               ],
             ),
