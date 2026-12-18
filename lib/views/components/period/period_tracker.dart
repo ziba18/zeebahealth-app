@@ -508,9 +508,7 @@ class _Sheet extends StatelessWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (bloc.sheetFor == null) return;
         bloc.closeSheet();
-        capture.openCapture(
-          CaptureOptions(date: day, mode: CaptureMode.type),
-        );
+        capture.openCapture(CaptureOptions(date: day, mode: CaptureMode.type));
       });
     }
     return const SizedBox.shrink();

@@ -208,7 +208,12 @@ void main() {
       // Today with the log page over it, as in the tabs shell.
       await pumpInApp(
         tester,
-        Stack(children: [const TodayScreen(), LogSheet(onMore: (_) {})]),
+        Stack(
+          children: [
+            const TodayScreen(),
+            LogSheet(onMore: (_) {}),
+          ],
+        ),
       );
       expect(locator<CaptureBloc>().open, isFalse);
 

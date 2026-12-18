@@ -139,11 +139,7 @@ class _TodayViewState extends State<_TodayView> {
     final captureOpen = context.select((CaptureBloc b) => b.open);
     final celebrating = context.select((MilestonesBloc b) => b.celebrating);
     _syncTour(
-      focused &&
-          wanted &&
-          loadedFor != null &&
-          !captureOpen &&
-          !celebrating,
+      focused && wanted && loadedFor != null && !captureOpen && !celebrating,
     );
 
     return ScreenLarge(

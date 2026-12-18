@@ -257,7 +257,9 @@ class _MainTabBarState extends State<MainTabBar>
                                       // The tour's second step points here: the same log page, from any tab.
                                       child: TourTargetBox(
                                         target: TourTarget.noteMore,
-                                        child: _AddFab(onPressed: widget.onAdd!),
+                                        child: _AddFab(
+                                          onPressed: widget.onAdd!,
+                                        ),
                                       ),
                                     ),
                                   ),

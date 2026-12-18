@@ -65,7 +65,8 @@ class TodayLogCard extends StatelessWidget {
               spacing: ZSpace.xs,
               runSpacing: ZSpace.xs,
               children: [
-                if (bleed != DayBleed.none) _BleedPill(bleed: bleed, flow: flow),
+                if (bleed != DayBleed.none)
+                  _BleedPill(bleed: bleed, flow: flow),
                 for (final r in shown) _EntryPill(r, key: ValueKey(r.id)),
               ],
             ),
@@ -193,11 +194,7 @@ class _EntryPill extends StatelessWidget {
             if (n != null)
               SeverityTag(value: n.round(), suffix: '/10')
             else
-              ZIcon(
-                quick ? 'zap' : 'pencil',
-                size: 16,
-                color: ZColors.accent,
-              ),
+              ZIcon(quick ? 'zap' : 'pencil', size: 16, color: ZColors.accent),
             Txt(
               n != null
                   ? (time.isNotEmpty ? time : 'today.entry_today'.tr())

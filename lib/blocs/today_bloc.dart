@@ -33,6 +33,7 @@ class TodayBloc extends BaseBloc {
 
   /// Today's notes, oldest first.
   List<Rec<SymptomData>> todays = const [];
+
   /// Today's bleeding as her record holds it, and how heavy (null = not said). For Today's log card.
   DayBleed bleedToday = DayBleed.none;
   String? flowToday;
