@@ -8,21 +8,21 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/main_shell_bloc.dart';
 import '../../../blocs/save_moment_bloc.dart';
 import '../../../blocs/tour_bloc.dart';
+import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/quick_actions.dart';
-import '../../components/add/add_sheet.dart';
-import '../../components/bleeding/log_bleeding_sheet.dart';
-import '../../components/capture/capture_sheet.dart';
 import '../../components/capture/save_flight.dart';
 import '../../components/guide/milestone_host.dart';
 import '../../components/guide/tour_overlay.dart';
 import '../../components/kit/kit.dart';
+import '../../components/log/log_sheet.dart';
 import '../../components/shell/main_tab_bar.dart';
 
 /// The tabs scaffold: Today · Evidence · For my doctor (Profile is reached from the avatar), plus the
@@ -81,22 +81,16 @@ class _MainShellViewState extends State<_MainShellView>
     WidgetsBinding.instance.addPostFrameCallback((_) => _onQuickAction());
   }
 
-  // A button on the home-screen widget: land on Today, then start that entry. Pain is Today's own slider.
+  // A button on the home-screen widget: land on Today, then open the log page. Pain, Note and Bleeding are three
+  // sections of that one page, so all three buttons open it.
   void _onQuickAction() {
     final action = QuickActions.pending.value;
     if (action == null || !mounted) return;
     QuickActions.pending.value = null;
     widget.shell.goBranch(0, initialLocation: true);
-    switch (action) {
-      case QuickAction.pain:
-        QuickActions.painRequested.value = true;
-      case QuickAction.note:
-        context.read<CaptureBloc>().openCapture(
-          const CaptureOptions(mode: CaptureMode.type),
-        );
-      case QuickAction.bleeding:
-        setState(() => _bleeding = true);
-    }
+    context.read<CaptureBloc>().openCapture(
+      const CaptureOptions(mode: CaptureMode.type),
+    );
   }
 
   @override
@@ -126,17 +120,22 @@ class _MainShellViewState extends State<_MainShellView>
     widget.shell.goBranch(i, initialLocation: true);
   }
 
-  bool _bleeding = false;
+  // The + in the bar: the log page, for today. There is one way to add to a day, and this is it.
+  void _openAdd() => context.read<CaptureBloc>().openCapture(
+    const CaptureOptions(mode: CaptureMode.type),
+  );
 
-  // The + in the bar: one sheet for everything she can add. A record form opened from it goes back to the tab
-  // she was on.
-  void _openAdd() {
+  // "Something else" on the log page: a medicine, an appointment or a result has a form of its own. It goes
+  // back to the tab she was on.
+  void _openRecordForm(RecordKind kind) {
     const titles = ['Today', 'Records', 'Charts', 'For my doctor'];
     final current = widget.shell.currentIndex;
-    showAddSheet(
-      context,
-      onBleeding: () => setState(() => _bleeding = true),
-      from: current < _visibleTabs ? titles[current] : 'Profile',
+    GoRouter.of(context).pushNamed(
+      RouteNames.recordDetail,
+      pathParameters: {'kind': kindInfo[kind]!.slug, 'id': 'new'},
+      queryParameters: {
+        'from': current < _visibleTabs ? titles[current] : 'Profile',
+      },
     );
   }
 
@@ -206,17 +205,12 @@ class _MainShellViewState extends State<_MainShellView>
           ),
           // ───────────────────────────────── OVERLAY SLOT ─────────────────────────────────
           // Overlays that sit above every tab, in this order (RN app/(tabs)/_layout.tsx):
-          //   CaptureSheet()   — components/capture/capture_sheet.dart
+          //   LogSheet()       — components/log/log_sheet.dart: the one log page, opened by CaptureBloc
           //   SaveFlight()     — the save moment (a chip flies to the Doctor tab)
           //   MilestoneHost()  — milestones of the record
           //   TourOverlay()    — the guided tour through every tab (flow_showcase; targets from kit/tour_target.dart)
           // ────────────────────────────────────────────────────────────────────────────────
-          const CaptureSheet(),
-          // Bleeding chosen in Add (the + in the bar), on whichever tab she is.
-          LogBleedingSheet(
-            visible: _bleeding,
-            onClose: () => setState(() => _bleeding = false),
-          ),
+          LogSheet(onMore: _openRecordForm),
           const SaveFlight(),
           const MilestoneHost(),
           const TourOverlay(),

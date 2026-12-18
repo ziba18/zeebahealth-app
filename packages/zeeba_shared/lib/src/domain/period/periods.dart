@@ -160,6 +160,125 @@ PeriodEdit planPeriodEdit(
   return PeriodEdit(save: save, remove: remove);
 }
 
+/// What she says about ONE day on the log page: nothing, spotting, or bleeding.
+enum DayBleed { none, spotting, bleeding }
+
+/// What her record holds for a day now.
+DayBleed dayBleedOf(PeriodDayData? d) => d == null
+    ? DayBleed.none
+    : bleedingStatus(d) == 'spotting'
+    ? DayBleed.spotting
+    : DayBleed.bleeding;
+
+/// How heavy she said a day was, or null when she did not say ('None' and '' are "not said"; spotting has no
+/// flow).
+String? dayFlowOf(PeriodDayData? d) {
+  if (d == null || bleedingStatus(d) == 'spotting') return null;
+  final f = d.flow;
+  return f == null || f.isEmpty || f == 'None' ? null : f;
+}
+
+/// Turns "this day is: nothing, spotting, or bleeding (this heavy)" into the records to write. She is never
+/// asked whether her period started or is still going: as in [planPeriodEdit], the first bleeding day of a run
+/// of logged days is "started" and the ones after it "still going", and nothing is ever marked "ended" for her.
+/// A day already on her record keeps its note. The days beside it are only corrected where her change made
+/// their status untrue (the day after a new first day is no longer "started").
+PeriodEdit planBleedingDay(
+  List<Rec<PeriodDayData>> existing,
+  String date,
+  DayBleed want, {
+  String? flow,
+}) {
+  final after = <String, PeriodDayData>{};
+  for (final r in existing) {
+    // A day logged twice keeps its first record, as everywhere else.
+    after.putIfAbsent(r.data.date, () => r.data.copy());
+  }
+  final old = after[date];
+  final was = dayBleedOf(old);
+  final wantFlow = want == DayBleed.bleeding && flow != null && flow.isNotEmpty
+      ? flow
+      : null;
+  if (want == was &&
+      (want != DayBleed.bleeding || dayFlowOf(old) == wantFlow)) {
+    return const PeriodEdit(save: [], remove: []);
+  }
+
+  final changed = <String>{};
+  if (want == DayBleed.none) {
+    after.remove(date);
+  } else {
+    final day = old ?? PeriodDayData(date: date, note: '');
+    if (want == DayBleed.spotting) {
+      day
+        ..status = 'spotting'
+        ..isStart = false
+        ..isEnd = false
+        ..flow = null;
+    } else {
+      // A day that was already a bleeding day keeps its status. A new one is "still going" until the pass
+      // below finds that it opens its run.
+      if (was != DayBleed.bleeding) {
+        day
+          ..status = 'ongoing'
+          ..isStart = false
+          ..isEnd = false;
+      }
+      day.flow = wantFlow;
+    }
+    after[date] = day;
+    changed.add(date);
+  }
+
+  // Re-read "started" / "still going" in the run (or the two runs) beside the day she changed.
+  final dates = after.keys.toList()..sort();
+  final near = {addDays(date, -1), date, addDays(date, 1)};
+  var run = <String>[];
+  void settle() {
+    if (run.isEmpty || !run.any(near.contains)) return;
+    final first = run.indexWhere(
+      (d) => bleedingStatus(after[d]!) != 'spotting',
+    );
+    for (var i = 0; i < run.length; i++) {
+      final day = after[run[i]]!;
+      final now = bleedingStatus(day);
+      if (now == 'spotting') continue;
+      var status = now;
+      if (i == first) {
+        if (status != 'ended') status = 'started';
+      } else if (status == 'started') {
+        status = 'ongoing';
+      }
+      if (status == 'ended' && i < run.length - 1) {
+        status = i == first ? 'started' : 'ongoing';
+      }
+      if (status == now) continue;
+      day
+        ..status = status
+        ..isStart = status == 'started'
+        ..isEnd = status == 'ended';
+      changed.add(run[i]);
+    }
+  }
+
+  for (final d in dates) {
+    if (run.isNotEmpty && addDays(run.last, 1) != d) {
+      settle();
+      run = <String>[];
+    }
+    run.add(d);
+  }
+  settle();
+
+  return PeriodEdit(
+    save: [
+      for (final d in dates)
+        if (changed.contains(d)) after[d]!,
+    ],
+    remove: want == DayBleed.none ? [date] : const <String>[],
+  );
+}
+
 /// One cycle as she logged it: from the first day of a period to the day before the next one started, or to
 /// today for the one she is in. Day 1 is the day the period started. Only days that have happened, and only
 /// what she entered on them: nothing is filled in, averaged or expected.

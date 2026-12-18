@@ -1,0 +1,202 @@
+// The log page on screen: one page for a day (pain, bleeding, a note), one Save, and no question about whether
+// bleeding "started" or "ended".
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/capture_bloc.dart';
+import 'package:zeebahealth/blocs/milestones_bloc.dart';
+import 'package:zeebahealth/blocs/records_bloc.dart';
+import 'package:zeebahealth/blocs/tour_bloc.dart';
+import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/views/components/log/log_sheet.dart';
+
+import '../../support/app_harness.dart';
+import '../../support/fakes.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
+  tearDown(disposeTestStorage);
+
+  late List<Map<String, dynamic>> posted;
+  late List<RecordKind> more;
+
+  Future<void> start(
+    WidgetTester tester, [
+    CaptureOptions options = const CaptureOptions(),
+  ]) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    tester.view.physicalSize = const Size(400 * 3, 900 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    posted = [];
+    more = [];
+    await tester.runAsync(
+      () => setUpTestApp(
+        adapter: ScriptedAdapter((o) {
+          if (o.method == 'POST' && o.path == '/records') {
+            final body = (o.data as Map).cast<String, dynamic>();
+            posted.add(body);
+            return Reply(201, {
+              'id': 'n${posted.length}',
+              'kind': body['kind'],
+              'data': body['data'],
+              'created_at': 'now',
+            });
+          }
+          return const Reply(200, {'records': [], 'next_cursor': null});
+        }),
+      ),
+    );
+    await tester.runAsync(() => locator<RecordsBloc>().load('u1'));
+    // App-wide blocs that write Hive (milestones, tour) are created on the real clock (else tearDown hangs).
+    await tester.runAsync(() async {
+      locator<MilestonesBloc>();
+      locator<TourBloc>();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await pumpInApp(tester, LogSheet(onMore: more.add));
+    locator<CaptureBloc>().openCapture(options);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapAndWait(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).last);
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.text(text).last);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+  }
+
+  Map<String, dynamic> dataOf(Map<String, dynamic> body) =>
+      (body['data'] as Map).cast<String, dynamic>();
+
+  testWidgets(
+    'one page for the day: pain, bleeding and a note, then one Save writes them all',
+    (tester) async {
+      await start(tester);
+      expect(find.text('Log'), findsOneWidget);
+      expect(find.text('Pain'), findsOneWidget);
+      // The section's name and its first answer.
+      expect(find.text('Bleeding'), findsNWidgets(2));
+      expect(find.text('Spotting'), findsOneWidget);
+      expect(find.text('Note'), findsOneWidget);
+      expect(find.text('Something else'), findsOneWidget);
+      // Save is off, and says what it is waiting for.
+      expect(
+        find.text('Choose a pain number, bleeding, or write a note.'),
+        findsOneWidget,
+      );
+      // She is never asked whether bleeding started, is still going or ended.
+      expect(find.text('What’s happening?'), findsNothing);
+      expect(find.text('Still going'), findsNothing);
+      expect(find.text('Ended'), findsNothing);
+      // The follow-ups wait for an answer.
+      expect(find.text('Where is it? · Optional'), findsNothing);
+      expect(find.text('How heavy? · Optional'), findsNothing);
+
+      await tester.ensureVisible(find.text('6').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('6').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Where is it? · Optional'), findsOneWidget);
+      expect(
+        find.text('Did it stop you doing anything? · Optional'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Choose a pain number, bleeding, or write a note.'),
+        findsNothing,
+      );
+
+      await tester.ensureVisible(find.text('Spotting'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spotting'));
+      await tester.pumpAndSettle();
+      // Spotting is not a flow.
+      expect(find.text('How heavy? · Optional'), findsNothing);
+      await tester.tap(find.text('Bleeding').last);
+      await tester.pumpAndSettle();
+      expect(find.text('How heavy? · Optional'), findsOneWidget);
+      await tester.ensureVisible(find.text('Heavy'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Heavy'));
+      await tester.pumpAndSettle();
+
+      await tapAndWait(tester, 'Save');
+
+      expect(posted.map((p) => p['kind']), ['period_day', 'symptom']);
+      final day = dataOf(posted.first);
+      expect(day['date'], todayKey());
+      expect(day['status'], 'started');
+      expect(day['flow'], 'Heavy');
+      final entry = dataOf(posted.last);
+      expect(entry['source'], 'quick');
+      expect(entry['worst'], 6);
+      expect(locator<CaptureBloc>().open, isFalse);
+    },
+  );
+
+  testWidgets('her words alone are a note', (tester) async {
+    await start(tester);
+    await tester.enterText(find.byType(EditableText), 'Cramps all evening');
+    await tester.pumpAndSettle();
+    await tapAndWait(tester, 'Save');
+
+    expect(posted.single['kind'], 'symptom');
+    final data = dataOf(posted.single);
+    expect(data['words'], 'Cramps all evening');
+    expect(data['source'], 'typed');
+    expect(data['date'], todayKey());
+  });
+
+  testWidgets(
+    '"Something else" saves what she entered first, then hands over to the longer form',
+    (tester) async {
+      await start(tester);
+      await tester.ensureVisible(find.text('4').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('4').last);
+      await tester.pumpAndSettle();
+      await tapAndWait(tester, 'An appointment');
+
+      expect(posted.single['kind'], 'symptom');
+      expect(dataOf(posted.single)['worst'], 4);
+      expect(more, [RecordKind.appointment]);
+      expect(locator<CaptureBloc>().open, isFalse);
+    },
+  );
+
+  testWidgets(
+    '"Something else" with nothing entered just opens the longer form',
+    (tester) async {
+      await start(tester);
+      await tapAndWait(tester, 'A medicine or treatment');
+
+      expect(posted, isEmpty);
+      expect(more, [RecordKind.medicine]);
+      expect(locator<CaptureBloc>().open, isFalse);
+    },
+  );
+
+  testWidgets('a day that is not today is named on the page', (tester) async {
+    final yesterday = addDays(todayKey(), -1);
+    await start(tester, CaptureOptions(date: yesterday));
+    expect(find.text('Yesterday'), findsOneWidget);
+    await tester.ensureVisible(find.text('3').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3').last);
+    await tester.pumpAndSettle();
+    await tapAndWait(tester, 'Save');
+    expect(dataOf(posted.single)['date'], yesterday);
+  });
+}
