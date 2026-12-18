@@ -193,8 +193,11 @@ class _BleedRow extends StatelessWidget {
   Widget build(BuildContext context) => TileRow(
     key: const ValueKey('today-bleeding'),
     picture: ClayIconName.drop,
-    name: (bleed == DayBleed.spotting ? 'log.today_spotting' : 'log.today_bleeding')
-        .tr(),
+    name:
+        (bleed == DayBleed.spotting
+                ? 'log.today_spotting'
+                : 'log.today_bleeding')
+            .tr(),
     caption: bleed == DayBleed.spotting ? null : flow,
     onPressed: onPressed,
     semanticsHint: 'timeline.opens_bleeding_day'.tr(),

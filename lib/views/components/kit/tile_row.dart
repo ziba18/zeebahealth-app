@@ -112,9 +112,7 @@ class TileRow extends StatelessWidget {
     final on = ticked == true;
     final line = caption;
     final end = value;
-    final spoken =
-        semanticsLabel ??
-        [name, ?end, ?line].join('. ');
+    final spoken = semanticsLabel ?? [name, ?end, ?line].join('. ');
     return Padding(
       padding: const EdgeInsets.only(bottom: ZSpace.xs),
       child: PressSpring(
