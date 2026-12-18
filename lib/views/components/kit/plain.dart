@@ -1,9 +1,14 @@
-// The plain list: a quiet grey label, then one-line rows with a hairline between them and a chevron at the end.
+// The plain list: a quiet grey label, then one-line rows.
 //
-// Copied from the screens ChatGPT designed for Zeeba Health on 18 Dec 2026 (the owner: "use the chatgpt and the
-// lovable for designing everything"; chat "Records UI Mockup" in her ChatGPT, three pictures: Records, Home,
-// Log). Records, Home and the Log page all use this one label and this one row. Do not restyle them from
-// imagination: open those pictures (Miro board, section 9), then change this file.
+// Copied from the pages ChatGPT and Lovable designed for Zeeba Health on 18 Dec 2026 (the owner: "use the
+// chatgpt and the lovable for designing everything"). ChatGPT: the chat "Records UI Mockup" in her account,
+// three pictures (Records, Home, Log). Lovable: the project "Zeeba Health pages", `src/styles.css`. Both draw
+// two kinds of row, and this file has both:
+//   - a HISTORY row (Lovable `.history-row`, and ChatGPT's own chat history): words at the start, quiet text at
+//     the end, no line under it and no arrow. `PlainRow(divider: false, chevron: false)`.
+//   - a LIST row (Lovable `.plain-row`, ChatGPT's "For your doctor" rows): a hairline under it and an arrow at
+//     the end when it opens something. The default.
+// Do not restyle them from imagination: open those two sources (Miro board, section 9), then change this file.
 import 'package:flutter/widgets.dart';
 
 import '../../../styles/tokens.dart';
@@ -11,7 +16,8 @@ import 'icon.dart';
 import 'press_spring.dart';
 import 'txt.dart';
 
-/// The label over a group of rows ("Today", "Previous 7 days", "For your doctor"): 15 semibold, grey.
+/// The label over a group of rows ("Today", "Previous 7 days", "For your doctor"): small, semibold, grey, as
+/// the labels of a chat history are.
 class GroupLabel extends StatelessWidget {
   const GroupLabel(this.text, {super.key, this.first = false});
   final String text;
@@ -27,7 +33,7 @@ class GroupLabel extends StatelessWidget {
     ),
     child: Txt(
       text,
-      variant: TxtVariant.groupLabel,
+      variant: TxtVariant.eyebrow,
       color: ZColors.ink2,
       header: true,
     ),
@@ -44,6 +50,8 @@ class PlainRow extends StatelessWidget {
     this.trailing,
     this.onPressed,
     this.last = false,
+    this.divider = true,
+    this.chevron = true,
     this.semanticsLabel,
     this.semanticsHint,
   });
@@ -59,6 +67,12 @@ class PlainRow extends StatelessWidget {
 
   /// The last row of a group: no hairline under it.
   final bool last;
+
+  /// A hairline under the row. False for a history row.
+  final bool divider;
+
+  /// An arrow at the end of a row that opens something. False for a history row.
+  final bool chevron;
   final String? semanticsLabel;
   final String? semanticsHint;
 
@@ -79,7 +93,7 @@ class PlainRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 48),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: last
+          border: last || !divider
               ? null
               : Border(bottom: BorderSide(color: ZColors.hairline)),
         ),
@@ -99,7 +113,7 @@ class PlainRow extends StatelessWidget {
                   child: end,
                 ),
               ],
-              if (onPressed != null) ...[
+              if (onPressed != null && chevron) ...[
                 const SizedBox(width: ZSpace.xs),
                 ZIcon('chevron-right', size: 18, color: ZColors.ink3),
               ],

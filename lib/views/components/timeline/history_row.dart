@@ -1,10 +1,11 @@
 // One line of the Records list (and of a day opened from the calendar): what was recorded at the start, its
 // day and its pain number at the end.
 //
-// Copied from the Records screen ChatGPT designed on 18 Dec 2026 after the owner said of the old list of cards
-// "it's too many scattered long list. I want to have a feel, like a chat history from ChatGPT": her words on
-// one line that cuts off, quiet grey "Tue 22 Sep · pain" and the number in the data colour, a chevron. Under
-// "Today" and "Yesterday" the day is the label over the rows, so the row gives the time instead.
+// Copied from the Records page ChatGPT and Lovable each designed on 18 Dec 2026 after the owner said of the old
+// list of cards "it's too many scattered long list. I want to have a feel, like a chat history from ChatGPT":
+// her words on one line that cuts off, then quiet grey text and the number in the data colour. No box, no line
+// and no arrow, as in a chat history (Lovable `.history-row`). Under "Today" and "Yesterday" the day is the
+// label over the rows, so the row gives the time instead.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
@@ -136,6 +137,8 @@ class HistoryRow extends StatelessWidget {
     return PlainRow(
       title: l.title,
       last: last,
+      divider: false,
+      chevron: false,
       onPressed: onPressed,
       semanticsLabel: [
         if (l.kind != l.title) l.kind,
@@ -175,7 +178,7 @@ class HistoryRow extends StatelessWidget {
                         ],
                       ],
                     ),
-                    variant: TxtVariant.secondary,
+                    variant: TxtVariant.caption,
                     color: ZColors.ink2,
                     maxLines: 1,
                     maxScale: 1.4,
