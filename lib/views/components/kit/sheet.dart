@@ -463,39 +463,42 @@ class _SheetFrameState extends State<_SheetFrame>
             child: widget.center != null
                 ? _centredRow(closeLabel)
                 : Padding(
-              padding: const EdgeInsets.only(
-                left: ZLayout.gutter,
-                right: ZSpace.sm,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
+                    padding: const EdgeInsets.only(
+                      left: ZLayout.gutter,
+                      right: ZSpace.sm,
+                    ),
                     child: Row(
                       children: [
-                        if (widget.titleIcon != null) ...[
-                          ZIcon(
-                            widget.titleIcon!.name,
-                            size: 20,
-                            color: widget.titleIcon!.color ?? ZColors.ink,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              if (widget.titleIcon != null) ...[
+                                ZIcon(
+                                  widget.titleIcon!.name,
+                                  size: 20,
+                                  color: widget.titleIcon!.color ?? ZColors.ink,
+                                ),
+                                const SizedBox(width: ZSpace.xs),
+                              ],
+                              if (widget.title != null)
+                                Flexible(
+                                  child: Txt(
+                                    widget.title!,
+                                    variant: TxtVariant.title,
+                                    header: true,
+                                  ),
+                                ),
+                            ],
                           ),
-                          const SizedBox(width: ZSpace.xs),
-                        ],
-                        if (widget.title != null)
-                          Flexible(
-                            child: Txt(
-                              widget.title!,
-                              variant: TxtVariant.title,
-                              header: true,
-                            ),
-                          ),
+                        ),
+                        const SizedBox(width: ZSpace.sm),
+                        _CloseButton(
+                          label: closeLabel,
+                          onPressed: widget.onClose,
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: ZSpace.sm),
-                  _CloseButton(label: closeLabel, onPressed: widget.onClose),
-                ],
-              ),
-            ),
           ),
         ],
       ),

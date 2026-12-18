@@ -160,8 +160,7 @@ class _PainSliderState extends State<PainSlider>
 
   bool get _dots => widget.look == PainSliderLook.dots;
   bool get _line => widget.look == PainSliderLook.line;
-  _Dims get _d =>
-      _dots ? _dotDims : (_line ? _lineDims : _dims[widget.size]!);
+  _Dims get _d => _dots ? _dotDims : (_line ? _lineDims : _dims[widget.size]!);
 
   @override
   void initState() {

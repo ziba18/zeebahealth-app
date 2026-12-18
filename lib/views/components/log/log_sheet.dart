@@ -345,7 +345,9 @@ class _Pain extends StatelessWidget {
               ? const SizedBox(height: ZHeights.minHit)
               : _TextLink(
                   label: 'kit.clear'.tr(),
-                  semanticsLabel: 'kit.clear_name'.tr(namedArgs: {'name': name}),
+                  semanticsLabel: 'kit.clear_name'.tr(
+                    namedArgs: {'name': name},
+                  ),
                   onPressed: () => bloc.setPain(null),
                 ),
         ),
