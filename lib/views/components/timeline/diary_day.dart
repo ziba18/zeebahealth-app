@@ -136,6 +136,7 @@ class DiaryDay extends StatelessWidget {
           const SizedBox(height: ZSpace.sm),
           _Section(
             icon: 'zap',
+            iconColor: ZColors.data,
             title: 'timeline.diary_pain'.tr(),
             items: symptoms,
             onOpenItem: onOpenItem,
@@ -229,8 +230,12 @@ class _Section extends StatelessWidget {
     required this.onOpenItem,
     this.onAdd,
     this.clay = false,
+    this.iconColor,
   });
   final String icon;
+
+  /// The icon's colour when it is not the bleeding colour or ink (the pain colour on the pain section).
+  final Color? iconColor;
   final String title;
   final List<FeedItem> items;
   final ValueChanged<FeedItem> onOpenItem;
@@ -242,10 +247,13 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = clay ? ZColors.clay : ZColors.accent;
+    final tint = iconColor ?? (clay ? ZColors.clay : ZColors.accent);
+    // A grey card with a white tile, the day's entries as white rows inside it: the same card as on the log
+    // page (Juno's cards; see the note at the top of log_sheet.dart).
     return Padding(
       padding: const EdgeInsets.only(bottom: ZSpace.sm),
       child: ZCard(
+        tone: CardTone.sunken,
         padding: const EdgeInsets.all(ZSpace.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,14 +261,14 @@ class _Section extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: clay ? ZColors.clayTint : ZColors.accentTint,
+                    color: ZColors.surface,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: ZIcon(icon, size: 18, color: tint),
+                  child: ZIcon(icon, size: 20, color: tint),
                 ),
                 const SizedBox(width: ZSpace.sm),
                 // An empty section is one short row: its name, "Nothing yet" under it, and Add at the end
@@ -308,7 +316,7 @@ class _Section extends StatelessWidget {
                           ),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: ZColors.accentTint,
+                            color: ZColors.surface,
                             borderRadius: BorderRadius.circular(ZRadii.pill),
                           ),
                           child: Txt(

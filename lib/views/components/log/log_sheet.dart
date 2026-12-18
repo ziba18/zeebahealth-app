@@ -811,7 +811,9 @@ class _Note extends StatelessWidget {
           value: words,
           onChanged: bloc.setWords,
           multiline: true,
-          minHeight: 88,
+          // A box to write in (three lines), as on Juno's "Anything else?"; it grows to 200.
+          minLines: 3,
+          minHeight: 56,
           maxHeight: 200,
           look: CaptureBoxLook.typed,
           placeholder: 'log.note_placeholder'.tr(),

@@ -33,8 +33,10 @@ class TodayLogCard extends StatelessWidget {
     void open() => context.read<CaptureBloc>().openCapture(
       const CaptureOptions(mode: CaptureMode.type),
     );
+    // A grey card with the main button inside it, as Juno's "How's your energy?" card on its Pacing tab (the
+    // owner's recording of Juno, Miro section 6): the same card as the log page it opens.
     return ZCard(
-      tone: CardTone.hero,
+      tone: CardTone.sunken,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -184,7 +186,7 @@ class _EntryPill extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.only(left: 8, right: ZSpace.xs),
         decoration: BoxDecoration(
-          color: ZColors.sunken,
+          color: ZColors.surface,
           borderRadius: BorderRadius.circular(ZRadii.pill),
         ),
         child: Row(

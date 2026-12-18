@@ -28,6 +28,7 @@ class CaptureTextBox extends StatefulWidget {
     this.look = CaptureBoxLook.outline,
     this.multiline = false,
     this.minHeight = 52,
+    this.minLines = 1,
     this.maxHeight,
     this.enabled = true,
     this.autofocus = false,
@@ -48,6 +49,9 @@ class CaptureTextBox extends StatefulWidget {
   final CaptureBoxLook look;
   final bool multiline;
   final double minHeight;
+
+  /// Lines the box is tall before she types (multiline only). More than 1 gives a box to write in, not a line.
+  final int minLines;
 
   /// Bounded box that scrolls inside, so the caret and the last line stay visible above the keyboard.
   final double? maxHeight;
@@ -123,7 +127,7 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
         readOnly: !w.enabled,
         autofocus: w.autofocus,
         maxLines: w.multiline ? null : 1,
-        minLines: 1,
+        minLines: w.multiline ? w.minLines : 1,
         keyboardType: w.multiline
             ? TextInputType.multiline
             : TextInputType.text,
