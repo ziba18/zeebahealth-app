@@ -268,8 +268,9 @@ class _RowsSliver extends StatelessWidget {
     // groups end to end.
     final groups = context.select((TimelineBloc b) => b.groups);
     final items = [for (final g in groups) ...g.items];
-    if (items.isEmpty)
+    if (items.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
     return SliverList.builder(
       itemCount: items.length + 1,
       itemBuilder: (context, i) {
