@@ -475,21 +475,21 @@ class _SettingsGroup extends StatelessWidget {
         // light only (owner, 20 Nov 2026).
         if (AppAppearance.darkModeEnabled)
           ValueListenableBuilder<AppearanceMode>(
-          valueListenable: AppAppearance.instance.mode,
-          builder: (context, mode, _) {
-            final value = 'profile.appearance_${mode.name}'.tr();
-            return GroupRow(
-              icon: ZTheme.dark ? 'moon' : 'sun',
-              label: 'profile.appearance'.tr(),
-              value: value,
-              chevron: false,
-              onPressed: AppAppearance.instance.cycle,
-              semanticsLabel: 'profile.appearance_a11y'.tr(
-                namedArgs: {'value': value},
-              ),
-            );
-          },
-        ),
+            valueListenable: AppAppearance.instance.mode,
+            builder: (context, mode, _) {
+              final value = 'profile.appearance_${mode.name}'.tr();
+              return GroupRow(
+                icon: ZTheme.dark ? 'moon' : 'sun',
+                label: 'profile.appearance'.tr(),
+                value: value,
+                chevron: false,
+                onPressed: AppAppearance.instance.cycle,
+                semanticsLabel: 'profile.appearance_a11y'.tr(
+                  namedArgs: {'value': value},
+                ),
+              );
+            },
+          ),
         GroupRow(
           icon: 'play',
           label: 'profile.show_around'.tr(),
