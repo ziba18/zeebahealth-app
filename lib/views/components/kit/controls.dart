@@ -938,12 +938,18 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.options,
     required this.value,
     required this.onChanged,
+    this.onCleared,
     this.semanticsLabel,
   });
 
   final List<SegmentOption<T>> options;
   final T value;
   final ValueChanged<T> onChanged;
+
+  /// When given, the control holds an optional answer (bleeding on the log page): [value] may match no
+  /// segment, and a tap on the chosen segment takes the answer off again. The segments are then read out as
+  /// ticked or not, not as tabs.
+  final VoidCallback? onCleared;
   final String? semanticsLabel;
 
   @override
@@ -967,7 +973,7 @@ class SegmentedControl<T> extends StatelessWidget {
         // then hides it too. Around the padding it could reach the platform empty ("a TabBar cannot be empty").
         child: Semantics(
           label: semanticsLabel,
-          role: SemanticsRole.tabBar,
+          role: onCleared == null ? SemanticsRole.tabBar : null,
           container: true,
           child: Row(
             children: [
@@ -979,6 +985,7 @@ class SegmentedControl<T> extends StatelessWidget {
                     narrow: narrow,
                     tiny: tiny,
                     onChanged: onChanged,
+                    onCleared: onCleared,
                   ),
                 ),
             ],
@@ -996,22 +1003,29 @@ class _Segment<T> extends StatelessWidget {
     required this.narrow,
     required this.tiny,
     required this.onChanged,
+    this.onCleared,
   });
   final SegmentOption<T> option;
   final bool selected, narrow, tiny;
   final ValueChanged<T> onChanged;
+  final VoidCallback? onCleared;
 
   @override
   Widget build(BuildContext context) {
+    final clear = onCleared;
     return PressSpring(
-      role: SemanticsRole.tab,
+      role: clear == null ? SemanticsRole.tab : null,
       scale: false,
       semanticsLabel: option.label,
-      selected: selected,
+      selected: clear == null ? selected : null,
+      checked: clear == null ? null : selected,
       onPressed: () {
         if (!selected) {
           KitHaptics.selection();
           onChanged(option.value);
+        } else if (clear != null) {
+          KitHaptics.selection();
+          clear();
         }
       },
       // Pill like every other control (V9); the white thumb gets a hairline + the one micro-shadow.
@@ -1101,6 +1115,68 @@ class DatePill extends StatelessWidget {
             const SizedBox(width: ZSpace.xxs),
             ZIcon('chevron-down', size: 20, color: ZColors.ink),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---- DayTitle -----------------------------------------------------------------------------
+
+/// "Today ⌄" as the title of a page-like sheet: the day in semibold with a small arrow; a tap opens the day
+/// chooser (the caller owns it). ChatGPT's picture of the Log page, 18 Dec 2026 (Miro board, section 9).
+/// `value` is a date key.
+class DayTitle extends StatelessWidget {
+  const DayTitle({
+    super.key,
+    required this.value,
+    required this.onPressed,
+    this.open = false,
+  });
+  final String value;
+  final VoidCallback onPressed;
+
+  /// The day chooser is showing: the arrow points up.
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = kitFormatRelativeDay(
+      value,
+      today: 'kit.today'.tr(),
+      yesterday: 'kit.yesterday'.tr(),
+    );
+    return PressSpring(
+      onPressed: onPressed,
+      scale: false,
+      semanticsLabel: 'kit.date_pill_a11y'.tr(namedArgs: {'text': text}),
+      builder: (context, pressed, child) =>
+          Opacity(opacity: pressed ? 0.6 : 1, child: child),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _Size.text),
+        // A long day name on a narrow phone shrinks to fit: it never runs under the close control.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Txt(
+                text,
+                maxScale: 1.4,
+                style: ZFont.semibold.copyWith(
+                  fontSize: 17,
+                  height: 22 / 17,
+                  color: ZColors.ink,
+                ),
+              ),
+              const SizedBox(width: ZSpace.xxs),
+              ZIcon(
+                open ? 'chevron-up' : 'chevron-down',
+                size: 18,
+                color: ZColors.ink,
+              ),
+            ],
+          ),
         ),
       ),
     );

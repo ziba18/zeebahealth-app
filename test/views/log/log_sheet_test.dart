@@ -89,8 +89,15 @@ void main() {
     'one page for the day: pain, bleeding and a note, then one Save writes them all',
     (tester) async {
       await start(tester);
-      expect(find.text('Log'), findsOneWidget);
+      // The title row is the day, with "Close" before it; the page's name is read out, not shown.
+      expect(find.byKey(const ValueKey('log-day')), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
+      expect(find.text('Log'), findsNothing);
       expect(find.text('Pain'), findsOneWidget);
+      // No number until she chooses one.
+      expect(find.text('Not recorded'), findsOneWidget);
+      expect(find.text('Clear'), findsNothing);
       // The section's name and its first answer.
       expect(find.text('Bleeding'), findsNWidgets(2));
       expect(find.text('Spotting'), findsOneWidget);
@@ -112,10 +119,11 @@ void main() {
 
       await tapPainNumber(tester, 6);
       expect(find.text('6/10'), findsOneWidget);
+      expect(find.text('Not recorded'), findsNothing);
+      expect(find.text('Clear'), findsOneWidget);
       // Two rows under the number, each closed until she taps it.
       expect(find.text('Where is it?'), findsOneWidget);
       expect(find.text('What it stopped'), findsOneWidget);
-      expect(find.text('Add'), findsNWidgets(2));
       expect(find.text('Did it stop you doing anything?'), findsNothing);
       await tester.tap(find.text('What it stopped'));
       await tester.pumpAndSettle();
@@ -175,7 +183,7 @@ void main() {
     (tester) async {
       await start(tester);
       await tapPainNumber(tester, 4);
-      await tapAndWait(tester, 'An appointment');
+      await tapAndWait(tester, 'Appointment');
 
       expect(posted.single['kind'], 'symptom');
       expect(dataOf(posted.single)['worst'], 4);
@@ -188,7 +196,7 @@ void main() {
     '"Something else" with nothing entered just opens the longer form',
     (tester) async {
       await start(tester);
-      await tapAndWait(tester, 'A medicine or treatment');
+      await tapAndWait(tester, 'Medicine or treatment');
 
       expect(posted, isEmpty);
       expect(more, [(RecordKind.medicine, todayKey())]);
@@ -201,7 +209,7 @@ void main() {
   ) async {
     final yesterday = addDays(todayKey(), -1);
     await start(tester, CaptureOptions(date: yesterday));
-    await tapAndWait(tester, 'An appointment');
+    await tapAndWait(tester, 'Appointment');
     expect(more, [(RecordKind.appointment, yesterday)]);
   });
 

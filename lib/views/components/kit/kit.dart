@@ -13,6 +13,7 @@ export 'controls.dart'
         ChipOption,
         ChipRole,
         DatePill,
+        DayTitle,
         SegmentOption,
         SegmentedControl,
         ZChip,

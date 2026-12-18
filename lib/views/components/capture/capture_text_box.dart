@@ -14,6 +14,10 @@ enum CaptureBoxLook {
 
   /// Soft accent fill, no border (her transcript on the Speak step).
   transcript,
+
+  /// Grey box, no border, an ink 2px ring when focused: the note box of the plain pages (ChatGPT's picture of
+  /// the Log page and Lovable's `.note-input`, 18 Dec 2026).
+  plain,
 }
 
 class CaptureTextBox extends StatefulWidget {
@@ -114,6 +118,11 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
         ZColors.accentTint,
         border(ZColors.accentTint, 0),
         border(ZColors.accentTint, 0),
+      ),
+      CaptureBoxLook.plain => (
+        ZColors.sunken,
+        border(ZColors.sunken, 0),
+        border(ZColors.ink, 2),
       ),
     };
     return Semantics(

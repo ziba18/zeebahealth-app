@@ -19,25 +19,50 @@ import 'txt.dart';
 /// The label over a group of rows ("Today", "Previous 7 days", "For your doctor"): small, semibold, grey, as
 /// the labels of a chat history are.
 class GroupLabel extends StatelessWidget {
-  const GroupLabel(this.text, {super.key, this.first = false});
+  const GroupLabel(
+    this.text, {
+    super.key,
+    this.first = false,
+    this.form = false,
+    this.trailing,
+  });
   final String text;
 
   /// The first label on a page sits closer to what is above it.
   final bool first;
 
+  /// The name of a part of a form ("Pain", "Bleeding", "Note" on the log page): one size up, as in ChatGPT's
+  /// picture of the Log page.
+  final bool form;
+
+  /// Something small at the end of the label's line ("Clear" beside "Pain": Lovable's log page).
+  final Widget? trailing;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(
-      top: first ? ZSpace.xs : ZSpace.xl,
-      bottom: ZSpace.xxs,
-    ),
-    child: Txt(
+  Widget build(BuildContext context) {
+    final label = Txt(
       text,
-      variant: TxtVariant.eyebrow,
+      variant: form ? TxtVariant.groupLabel : TxtVariant.eyebrow,
       color: ZColors.ink2,
       header: true,
-    ),
-  );
+    );
+    final end = trailing;
+    return Padding(
+      padding: EdgeInsets.only(
+        top: first ? ZSpace.xs : ZSpace.xl,
+        bottom: ZSpace.xxs,
+      ),
+      child: end == null
+          ? label
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(child: label),
+                end,
+              ],
+            ),
+    );
+  }
 }
 
 /// One row: her words (or a name) on one line at the start; a quiet value at the end; a chevron when it opens
@@ -52,6 +77,7 @@ class PlainRow extends StatelessWidget {
     this.last = false,
     this.divider = true,
     this.chevron = true,
+    this.expanded,
     this.semanticsLabel,
     this.semanticsHint,
   });
@@ -73,6 +99,10 @@ class PlainRow extends StatelessWidget {
 
   /// An arrow at the end of a row that opens something. False for a history row.
   final bool chevron;
+
+  /// For a row that opens its answer under itself: true while it is open, and the arrow then points down
+  /// (Lovable's rows under "Something else"). Null for a row that goes to another page.
+  final bool? expanded;
   final String? semanticsLabel;
   final String? semanticsHint;
 
@@ -115,7 +145,11 @@ class PlainRow extends StatelessWidget {
               ],
               if (onPressed != null && chevron) ...[
                 const SizedBox(width: ZSpace.xs),
-                ZIcon('chevron-right', size: 18, color: ZColors.ink3),
+                ZIcon(
+                  expanded == true ? 'chevron-down' : 'chevron-right',
+                  size: 18,
+                  color: ZColors.ink3,
+                ),
               ],
             ],
           ),

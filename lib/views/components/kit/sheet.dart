@@ -47,6 +47,7 @@ class ZSheet extends StatefulWidget {
     required this.onClose,
     required this.child,
     this.title,
+    this.center,
     this.header,
     this.footer,
     this.full = false,
@@ -64,6 +65,10 @@ class ZSheet extends StatefulWidget {
 
   /// Sheet title (title 22/28).
   final String? title;
+
+  /// A page-like title row (the log page): this control sits in the middle of the row and the close control
+  /// moves to the start, as plain words. The [title] is then read out by a screen reader, not shown.
+  final Widget? center;
 
   /// Sticky content under the title row (e.g. a DatePill or progress label). Doesn't scroll.
   final Widget? header;
@@ -131,6 +136,7 @@ class _ZSheetState extends State<ZSheet> {
                 onClose: widget.onClose,
                 onHidden: _hidden,
                 title: widget.title,
+                center: widget.center,
                 header: widget.header,
                 footer: widget.footer,
                 full: widget.full,
@@ -249,6 +255,7 @@ class _SheetFrame extends StatefulWidget {
     required this.onHidden,
     required this.child,
     this.title,
+    this.center,
     this.header,
     this.footer,
     this.full = false,
@@ -263,6 +270,7 @@ class _SheetFrame extends StatefulWidget {
   final VoidCallback onHidden;
   final Widget child;
   final String? title;
+  final Widget? center;
   final Widget? header;
   final Widget? footer;
   final bool full;
@@ -377,6 +385,41 @@ class _SheetFrameState extends State<_SheetFrame>
     super.dispose();
   }
 
+  /// The title row of a page-like sheet: the close control at the start, as plain words, and the sheet's own
+  /// control in the middle (ChatGPT's picture of the Log page, "Close · Today"; Lovable's `.sheet-header`).
+  Widget _centredRow(String closeLabel) {
+    final title = widget.title;
+    final middle = title == null
+        ? widget.center!
+        : Semantics(
+            container: true,
+            header: true,
+            label: title,
+            child: widget.center,
+          );
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.only(left: ZLayout.gutter - ZSpace.sm),
+            child: _CloseButton(
+              label: closeLabel,
+              onPressed: widget.onClose,
+              plain: true,
+            ),
+          ),
+        ),
+        // The same room is kept on both sides, so the control is in the middle of the sheet.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 104),
+          child: middle,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -417,7 +460,9 @@ class _SheetFrameState extends State<_SheetFrame>
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
+            child: widget.center != null
+                ? _centredRow(closeLabel)
+                : Padding(
               padding: const EdgeInsets.only(
                 left: ZLayout.gutter,
                 right: ZSpace.sm,
@@ -662,15 +707,55 @@ class _SheetFrameState extends State<_SheetFrame>
 
 /// The cross AND the word: a cross alone is a guess for someone new to phones.
 class _CloseButton extends StatelessWidget {
-  const _CloseButton({required this.label, required this.onPressed});
+  const _CloseButton({
+    required this.label,
+    required this.onPressed,
+    this.plain = false,
+  });
   final String label;
   final VoidCallback onPressed;
+
+  /// No grey pill behind it: the cross and the word as plain text, at the start of a page-like sheet whose
+  /// title sits in the middle (ChatGPT's and Lovable's "Close").
+  final bool plain;
 
   @override
   Widget build(BuildContext context) {
     final word = label.toLowerCase().startsWith('close')
         ? 'kit.close'.tr()
         : label;
+    if (plain) {
+      return PressSpring(
+        scale: false,
+        onPressed: onPressed,
+        semanticsLabel: label,
+        builder: (context, pressed, child) =>
+            Opacity(opacity: pressed ? 0.6 : 1, child: child),
+        child: SizedBox(
+          height: 48,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ZIcon('x', size: 18, color: ZColors.ink),
+                const SizedBox(width: 4),
+                Txt(
+                  word,
+                  maxScale: 1.4,
+                  style: TextStyle(
+                    fontSize: 17,
+                    height: 22 / 17,
+                    fontWeight: FontWeight.w400,
+                    color: ZColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return PressSpring(
       scale: false,
       onPressed: onPressed,

@@ -34,7 +34,12 @@ enum PainSliderSize { regular, large }
 /// slider on Juno's "How bad is it?" and "How's your energy?" pages (her own recording of Juno 3.15.1, Miro
 /// section 6): one rounded track with a dot at each whole number, filled up to a white thumb, and the number
 /// read large above it as "6/10". Still nothing pre-selected, still whole numbers, still tap or drag.
-enum PainSliderLook { segments, dots }
+/// `line` (18 Dec 2026, late evening; owner: "use the chatgpt and the lovable for designing everything"): the
+/// slider in ChatGPT's picture of the Log page (her chat "Records UI Mockup"; Miro board, section 9, picture D)
+/// and in Lovable's `.pain-slider`: one thin line filled in the pain colour up to a white thumb, a tick and its
+/// digit under each whole number, the number read large at the start of the line as "7/10" in the pain colour,
+/// "Not recorded" before she chooses. Still nothing pre-selected, still whole numbers, still tap or drag.
+enum PainSliderLook { segments, dots, line }
 
 class _Dims {
   const _Dims(this.thumb, this.track, this.hit, this.num, this.digits);
@@ -48,6 +53,9 @@ const _dims = {
 
 /// The `dots` look: a 40 pt white thumb on a 32 pt track, no digits under it.
 const _dotDims = _Dims(40, 32, 48, 0, 0);
+
+/// The `line` look: a 26 pt white thumb on an 8 pt line, the ticks and digits in the 22 pt under it.
+const _lineDims = _Dims(26, 8, 44, 0, 22);
 
 /// The gap between two segments of the track.
 const _gap = 3.0;
@@ -151,7 +159,9 @@ class _PainSliderState extends State<PainSlider>
   int? _live; // the latest value we reported (the parent may not have rebuilt yet mid-drag)
 
   bool get _dots => widget.look == PainSliderLook.dots;
-  _Dims get _d => _dots ? _dotDims : _dims[widget.size]!;
+  bool get _line => widget.look == PainSliderLook.line;
+  _Dims get _d =>
+      _dots ? _dotDims : (_line ? _lineDims : _dims[widget.size]!);
 
   @override
   void initState() {
@@ -231,7 +241,8 @@ class _PainSliderState extends State<PainSlider>
         if (widget.label != null && widget.showLabel)
           FieldLabel(label: widget.label!, hint: widget.hint),
         if (widget.readout && _dots) _plainReadout(v),
-        if (widget.readout && !_dots)
+        if (widget.readout && _line) _lineReadout(v),
+        if (widget.readout && !_dots && !_line)
           Row(
             children: [
               _StepButton(
@@ -364,7 +375,9 @@ class _PainSliderState extends State<PainSlider>
                       onHorizontalDragCancel: () => _dragging.value = false,
                       child: _width <= 0
                           ? const SizedBox.expand()
-                          : (_dots ? _dotTrack(d, v) : _track(d, v)),
+                          : (_dots
+                                ? _dotTrack(d, v)
+                                : (_line ? _lineTrack(d, v) : _track(d, v))),
                     );
                   },
                 ),
@@ -478,6 +491,111 @@ class _PainSliderState extends State<PainSlider>
       ),
     ),
   );
+
+  /// The `line` look's readout: her number as "7/10" at the start of the line, large, in the pain colour
+  /// (ChatGPT's picture of the Log page; Lovable's `.pain-value`). Before she has chosen: "Not recorded"
+  /// (Lovable), never a default number.
+  Widget _lineReadout(int? v) => ExcludeSemantics(
+    child: SizedBox(
+      height: 56,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: v == null
+            ? Txt(
+                'kit.slider_unset'.tr(),
+                maxScale: 1.3,
+                style: ZFont.regular.copyWith(
+                  fontSize: 19,
+                  height: 24 / 19,
+                  color: ZColors.ink2,
+                ),
+              )
+            : ScaleTransition(
+                scale: _pop,
+                alignment: Alignment.centerLeft,
+                child: Txt(
+                  '$v/10',
+                  maxScale: 1.2,
+                  style: ZFont.medium.copyWith(
+                    fontSize: 44,
+                    height: 52 / 44,
+                    letterSpacing: -1.5,
+                    color: ZColors.data,
+                  ),
+                ),
+              ),
+      ),
+    ),
+  );
+
+  /// The `line` look's track: one thin rounded line, filled in the pain colour up to a white thumb, and under
+  /// it a tick and its digit for each whole number. Tapping a digit works: it is part of the track's hit area.
+  Widget _lineTrack(_Dims d, int? v) {
+    final usable = (_width - d.thumb) < 1 ? 1.0 : _width - d.thumb;
+    double xOf(int n) => d.thumb / 2 + (n / 10) * usable;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _LineTrackPainter(dims: d, value: v, width: _width),
+            ),
+          ),
+        ),
+        for (var n = 0; n <= 10; n++)
+          Positioned(
+            top: d.hit,
+            left: xOf(n) - 14,
+            width: 28,
+            child: Center(
+              child: Txt(
+                '$n',
+                maxScale: 1.2,
+                style: ZFont.regular.copyWith(
+                  fontSize: 13,
+                  height: 16 / 13,
+                  color: ZColors.ink2,
+                ),
+              ),
+            ),
+          ),
+        if (v != null)
+          Positioned(
+            top: (d.hit - d.thumb) / 2 - 4,
+            left: xOf(v) - d.thumb / 2,
+            width: d.thumb,
+            height: d.thumb,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_pop, _dragging]),
+              builder: (context, child) => Transform.scale(
+                scale: _pop.value * (_dragging.value ? 1.1 : 1),
+                child: child,
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: ZColors.white,
+                  border: Border.all(color: ZColors.hairline),
+                  boxShadow: const [
+                    BoxShadow(
+                      offset: Offset(0, 1),
+                      blurRadius: 2,
+                      color: Color(0x2E000000),
+                    ),
+                    BoxShadow(
+                      offset: Offset(0, 3),
+                      blurRadius: 8,
+                      color: Color(0x1F000000),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   /// The `dots` look's track: one rounded track, a dot at each whole number, filled in her number's step of the
   /// pain ramp up to a white thumb.
@@ -688,5 +806,56 @@ class _DotTrackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DotTrackPainter old) =>
+      old.value != value || old.width != width || old.dims != dims;
+}
+
+class _LineTrackPainter extends CustomPainter {
+  _LineTrackPainter({
+    required this.dims,
+    required this.value,
+    required this.width,
+  });
+  final _Dims dims;
+  final int? value;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final d = dims;
+    final usable = (width - d.thumb) < 1 ? 1.0 : width - d.thumb;
+    double xOf(int n) => d.thumb / 2 + (n / 10) * usable;
+    // The line sits a little above the middle of the touch area, so the ticks have room under it.
+    final top = (d.hit - d.track) / 2 - 4;
+    final r = Radius.circular(d.track / 2);
+    final start = xOf(0) - d.track / 2;
+    final end = xOf(10) + d.track / 2;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTRB(start, top, end, top + d.track), r),
+      Paint()..color = ZColors.hairline,
+    );
+    final v = value;
+    if (v != null) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(start, top, xOf(v) + d.track / 2, top + d.track),
+          r,
+        ),
+        Paint()..color = ZColors.data,
+      );
+    }
+    final tick = Paint()
+      ..color = ZColors.borderStrong
+      ..strokeWidth = 1;
+    for (var n = 0; n <= 10; n++) {
+      canvas.drawLine(
+        Offset(xOf(n), d.hit - 9),
+        Offset(xOf(n), d.hit - 4),
+        tick,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LineTrackPainter old) =>
       old.value != value || old.width != width || old.dims != dims;
 }
