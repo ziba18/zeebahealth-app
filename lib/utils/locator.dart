@@ -13,7 +13,6 @@ import '../blocs/about_bloc.dart';
 import '../blocs/focus_bloc.dart';
 import '../blocs/milestones_bloc.dart';
 import '../blocs/chat_bloc.dart';
-import '../blocs/log_bleeding_bloc.dart';
 import '../blocs/main_shell_bloc.dart';
 import '../blocs/period_tool_bloc.dart';
 import '../blocs/records_bloc.dart';
@@ -113,9 +112,6 @@ class GetItLocator {
     registerTimelineBlocs(locator);
     registerDoctorBlocs(locator);
     registerProfileBlocs(locator);
-    locator.registerFactory<LogBleedingBloc>(
-      () => LogBleedingBloc(locator(), locator<RecordsBloc>()),
-    );
     locator.registerFactory<MainShellBloc>(
       () =>
           MainShellBloc(locator(), locator<RecordsBloc>(), locator<UserBloc>()),

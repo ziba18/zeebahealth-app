@@ -21,7 +21,6 @@ import '../../../styles/tokens.dart';
 import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/haptics.dart';
-import '../../components/bleeding/log_bleeding_sheet.dart';
 import '../../components/chat/attach_sheet.dart';
 import '../../components/chat/chat_drawer.dart';
 import '../../components/chat/composer.dart';
@@ -338,7 +337,8 @@ class _Starters extends StatelessWidget {
                           Haptics.selection();
                           final bloc = context.read<ChatScreenBloc>();
                           if (label == 'My period') {
-                            bloc.setBleeding(true);
+                            // Bleeding is logged on the log page, like everything else about a day.
+                            bloc.openFullNote();
                             return;
                           }
                           bloc.chip(label);
@@ -597,7 +597,6 @@ class _Panels extends StatelessWidget {
     final bloc = context.read<ChatScreenBloc>();
     final drawer = context.select((ChatScreenBloc b) => b.drawerOpen);
     final attach = context.select((ChatScreenBloc b) => b.attachOpen);
-    final bleeding = context.select((ChatScreenBloc b) => b.bleedingOpen);
     final room = context.select((ChatScreenBloc b) => b.room);
     return Stack(
       children: [
@@ -612,13 +611,9 @@ class _Panels extends StatelessWidget {
           room: room,
           onPicked: bloc.addAttachments,
           onError: bloc.setAttachError,
-          onLogBleeding: () => bloc.setBleeding(true),
+          onLogBleeding: bloc.openFullNote,
           onFullNote: bloc.openFullNote,
           pickers: pickers,
-        ),
-        LogBleedingSheet(
-          visible: bleeding,
-          onClose: () => bloc.setBleeding(false),
         ),
       ],
     );

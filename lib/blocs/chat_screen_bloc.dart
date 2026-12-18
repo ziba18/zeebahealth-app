@@ -38,7 +38,6 @@ class ChatScreenBloc extends BaseBloc {
   String placeholder = defaultPlaceholder;
   bool drawerOpen = false;
   bool attachOpen = false;
-  bool bleedingOpen = false;
 
   /// Shown above the composer when a pick failed ('' = none).
   String attachError = '';
@@ -129,11 +128,6 @@ class ChatScreenBloc extends BaseBloc {
 
   void setAttach(bool open) {
     attachOpen = open;
-    notify();
-  }
-
-  void setBleeding(bool open) {
-    bleedingOpen = open;
     notify();
   }
 

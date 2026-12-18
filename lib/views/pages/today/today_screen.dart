@@ -225,11 +225,8 @@ class _Greeting extends StatelessWidget {
     final hardToday = context.select((TodayBloc b) => b.hardToday);
     final away = context.select((TodayBloc b) => b.away);
     final days = context.select((TodayBloc b) => b.days.length);
-    final choosing = context.select((TodayBloc b) => b.value != null);
 
-    final mood = choosing
-        ? WrenMood.listening
-        : loggedToday
+    final mood = loggedToday
         ? (hardToday ? WrenMood.comfort : WrenMood.happy)
         : hour >= 22 || hour < 5
         ? WrenMood.sleepy

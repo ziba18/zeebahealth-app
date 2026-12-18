@@ -8,13 +8,15 @@ import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/bleeding_day_bloc.dart';
-import '../../../blocs/log_bleeding_bloc.dart' show bleedingFlows;
 import '../../../styles/tokens.dart';
 import '../../../utils/platform/haptics.dart';
 import '../kit/kit.dart';
 import 'timeline_nav.dart';
 
 String _err(String key) => key.isEmpty ? '' : 'timeline.$key'.tr();
+
+/// How heavy, as a saved bleeding day holds it.
+const _flows = <String>['None', 'Light', 'Medium', 'Heavy'];
 
 class BleedingDetail extends StatefulWidget {
   const BleedingDetail({super.key, required this.from});
@@ -153,7 +155,7 @@ class _BleedingDetailState extends State<BleedingDetail> {
             FieldLabel(label: 'timeline.flow'.tr(), optional: true),
             ChipGroup.single(
               semanticsLabel: 'timeline.flow'.tr(),
-              options: ChipOption.list(bleedingFlows),
+              options: ChipOption.list(_flows),
               value: flow,
               allowDeselect: true,
               onChanged: bloc.setFlow,

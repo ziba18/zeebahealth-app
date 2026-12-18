@@ -1,16 +1,15 @@
-// "How strong" editor — shared by the capture follow-up, the noted card and Timeline's entry detail. Port of
+// "How strong" editor, used by the saved note's page (Timeline's entry detail). Port of
 // rn_legacy/components/zeeba/capture/StrengthEditor.tsx. Two SeverityRows (Usually / At worst), nothing
 // pre-selected, plus "It varies" / "Not sure" as real answers. Picking a number clears the text answer and vice
 // versa.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../blocs/capture_sheet_bloc.dart' show StrengthValue;
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
 
-export '../../../blocs/capture_sheet_bloc.dart'
-    show StrengthValue, withStrength;
+/// "How strong" as this editor hands it over.
+typedef StrengthValue = ({num? typical, num? worst, String? strengthText});
 
 /// Answer VALUES (saved as `strengthText`), shown as they are.
 const _textAnswers = ['It varies', 'Not sure'];

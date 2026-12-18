@@ -413,7 +413,9 @@ class _Note extends StatelessWidget {
               value: words,
               onChanged: bloc.setWords,
               multiline: true,
-              minHeight: 96,
+              // One line until she writes more (it grows to 200). A taller minimum only left an empty band
+              // under the field's outline.
+              minHeight: 56,
               maxHeight: 200,
               look: CaptureBoxLook.typed,
               placeholder: 'log.note_placeholder'.tr(),
