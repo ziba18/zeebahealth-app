@@ -215,7 +215,6 @@ class _Section extends StatelessWidget {
     required this.items,
     required this.onOpenItem,
     this.onAdd,
-    this.addLabel,
     this.clay = false,
   });
   final String icon;
@@ -226,8 +225,6 @@ class _Section extends StatelessWidget {
   /// Null = no Add of its own (pain and bleeding are added on the log page, from the button above them).
   final VoidCallback? onAdd;
 
-  /// "Add" unless the section says otherwise.
-  final String? addLabel;
   final bool clay;
 
   @override
@@ -280,11 +277,9 @@ class _Section extends StatelessWidget {
                   PressScale(
                     onPressed: onAdd!,
                     haptic: PressHaptic.selection,
-                    semanticsLabel:
-                        addLabel ??
-                        'timeline.diary_add_a11y'.tr(
-                          namedArgs: {'section': title},
-                        ),
+                    semanticsLabel: 'timeline.diary_add_a11y'.tr(
+                      namedArgs: {'section': title},
+                    ),
                     // 44 high to tap; the pill drawn inside is 36, like the rows on Today.
                     child: SizedBox(
                       height: 44,
@@ -304,7 +299,7 @@ class _Section extends StatelessWidget {
                             borderRadius: BorderRadius.circular(ZRadii.pill),
                           ),
                           child: Txt(
-                            addLabel ?? 'timeline.diary_add'.tr(),
+                            'timeline.diary_add'.tr(),
                             variant: TxtVariant.secondary,
                             color: ZColors.accent,
                             style: const TextStyle(fontWeight: FontWeight.w600),

@@ -324,7 +324,13 @@ class _SheetFrameState extends State<_SheetFrame>
     FocusManager.instance.primaryFocus?.unfocus();
     if (kIsWeb) {
       _progress.value = 0;
-      widget.onHidden();
+      // After this frame, never now: _close runs from didUpdateWidget, which is during build, and onHidden makes
+      // the owner rebuild (or pops a route). Asking for that mid-build throws in a debug build ("setState() or
+      // markNeedsBuild() called during build") and left a red error page over the app every time a sheet was
+      // closed in the web preview (found 18 Dec 2026).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !widget.visible) widget.onHidden();
+      });
       return;
     }
     var done = false;
