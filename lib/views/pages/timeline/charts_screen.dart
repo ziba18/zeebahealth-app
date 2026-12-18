@@ -1,6 +1,5 @@
-// /timeline/charts?from=<screen title>: every chart of her record on one page (8 Dec 2026). Reached from
-// "All charts" on Today and from Evidence → Overview. Before this, "All charts" only switched to the Evidence
-// tab, which reopens on whichever view she last used (often Notes or the Calendar), so no charts appeared.
+// The Charts tab: every chart of her record on one page (8 Dec 2026), and since 18 Dec 2026 the only place
+// charts are: the Records tab's "Summary" view drew three of these same cards and is gone.
 //
 // Everything here is a count or a number she entered herself, over the last 4 or 12 weeks. No trend, no
 // comparison between things, no verdict, no "normal", no prediction.

@@ -1,20 +1,18 @@
-// Page bloc for the Evidence tab (rn_legacy/app/(tabs)/timeline/index.tsx): Overview (dashboard + charts) ·
-// Notes (filterable feed grouped by week) · Calendar (month + DaySheet).
-// The feed, the list groups, the calendar marks and the patterns model are derived from RecordsBloc and cached
-// here until the records (or the filter / month / range) change; never rebuilt on every frame.
+// Page bloc for the Records tab: Day (one day, a section per kind of entry) · Month (calendar + DaySheet) ·
+// All (filterable feed grouped by week, with search). Charts are not here: they are the Charts tab.
+// The feed, the list groups and the calendar marks are derived from RecordsBloc and cached here until the
+// records (or the filter / month) change; never rebuilt on every frame.
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import 'period_tool_bloc.dart';
 import 'records_bloc.dart';
 import 'user_bloc.dart';
 
-/// Timeline view choices remembered for the session (not persisted): Overview/Notes/Calendar and the filter.
-/// Port of the zustand store in rn_legacy/components/zeeba/timeline/session.ts: one instance for the app's
-/// life (a GetIt lazy singleton), read by each new TimelineBloc.
+/// Records view choices remembered for the session (not persisted): Day / Month / All and the filter.
+/// One instance for the app's life (a GetIt lazy singleton), read by each new TimelineBloc.
 class TimelineSession {
   TimelineMode mode = defaultTimelineMode;
   TimelineFilter filter = defaultTimelineFilter;
-  FocusWeek? focusWeek;
 
   /// What she typed in the search box over the All list ('' = no search).
   String query = '';
@@ -90,13 +88,10 @@ class TimelineBloc extends BaseBloc {
 
   TimelineMode get mode => _session.mode;
   TimelineFilter get filter => _session.filter;
-  FocusWeek? get focusWeek => _session.focusWeek;
 
   void setMode(TimelineMode m) {
     if (m == _session.mode) return;
     _session.mode = m;
-    // RN's Overview keeps its range in the component, so it starts at 4 weeks each time it is shown.
-    if (m != TimelineMode.patterns) range = PatternsRange.w4;
     notify();
   }
 
@@ -114,32 +109,6 @@ class TimelineBloc extends BaseBloc {
     if (q == _session.query) return;
     _session.query = q;
     _groups = null;
-    notify();
-  }
-
-  void setFocusWeek(FocusWeek? w) {
-    _session.focusWeek = w;
-    notify();
-  }
-
-  /// Overview card → the Notes list filtered to what it counts.
-  void openFiltered(TimelineFilter f) {
-    _session.filter = f;
-    _session.query = '';
-    _session.mode = TimelineMode.list;
-    _groups = null;
-    range = PatternsRange.w4;
-    notify();
-  }
-
-  /// Overview week bar → the Notes list (Symptoms), scrolled to that week.
-  void openWeek(FocusWeek w) {
-    _session.filter = TimelineFilter.symptoms;
-    _session.focusWeek = w;
-    _session.query = '';
-    _session.mode = TimelineMode.list;
-    _groups = null;
-    range = PatternsRange.w4;
     notify();
   }
 
@@ -162,9 +131,6 @@ class TimelineBloc extends BaseBloc {
   List<FeedGroup>? _groups;
   List<TimelineFilter>? _options;
   Map<String, DayMark>? _marks;
-  PatternsModel? _patterns;
-  PatternsRange? _patternsRange;
-  String? _patternsToday;
 
   Buckets get _b => _records.records;
 
@@ -187,7 +153,6 @@ class TimelineBloc extends BaseBloc {
     _groups = null;
     _options = null;
     _marks = null;
-    _patterns = null;
   }
 
   void _check() {
@@ -390,42 +355,6 @@ class TimelineBloc extends BaseBloc {
       spottingDays: spottingDays,
     );
   }
-
-  // ---- overview (patterns) -----------------------------------------------------------------------
-
-  PatternsRange range = PatternsRange.w4;
-
-  void setRange(PatternsRange r) {
-    if (r == range) return;
-    range = r;
-    notify();
-  }
-
-  PatternsModel get patterns {
-    _check();
-    final today = todayKey();
-    if (_patterns == null ||
-        _patternsRange != range ||
-        _patternsToday != today) {
-      _patternsRange = range;
-      _patternsToday = today;
-      _patterns = buildPatterns(SummaryInput.fromBuckets(_b), today, range);
-    }
-    return _patterns!;
-  }
-
-  /// Her records as numbers, for the drawn charts on Overview (same dates as [patterns]).
-  ChartsModel get charts {
-    final m = patterns;
-    if (!identical(_chartsFor, m)) {
-      _chartsFor = m;
-      _charts = buildCharts(m, _b.periodDay.map((r) => r.data));
-    }
-    return _charts!;
-  }
-
-  PatternsModel? _chartsFor;
-  ChartsModel? _charts;
 
   /// Retry is offered only when there is a signed-in user to load for.
   bool get canRetry => (_user.user?.id ?? '').isNotEmpty;

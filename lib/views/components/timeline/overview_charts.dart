@@ -1,4 +1,4 @@
-// Three drawn charts on Evidence → Overview (7 Dec 2026), from her records turned into numbers
+// Drawn charts for the Charts tab (7 Dec 2026), from her records turned into numbers
 // (shared domain/records/charts.dart):
 //   1. BleedingLineCard — her bleeding level day by day, with a dashed reference line;
 //   2. PainBarsCard     — the strongest pain number she gave each week;

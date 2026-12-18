@@ -1,4 +1,4 @@
-// Her records as numbers, for the three charts on Evidence → Overview (7 Dec 2026):
+// Her records as numbers, for the drawn charts on the Charts tab (7 Dec 2026):
 //   1. a line of her bleeding level day by day, against a fixed reference line;
 //   2. a bar per week for the strongest pain number she gave;
 //   3. a pie of her days by pain number.

@@ -194,7 +194,7 @@ void main() {
       expect(tester.takeException(), isNull);
       // Narrow: the strip drops to the last 7 days.
       expect(find.text('Last 7 days'), findsOneWidget);
-      await _mode(tester, 'Summary');
+      await _mode(tester, 'Day');
       expect(tester.takeException(), isNull);
       await _mode(tester, 'Month');
       expect(tester.takeException(), isNull);
@@ -334,56 +334,17 @@ void main() {
     );
   });
 
-  group('Overview', () {
-    testWidgets('counts for 4 weeks, then 12 weeks', (tester) async {
-      await setUpTimeline(tester);
-      locator<TimelineSession>().mode = TimelineMode.patterns;
-      await pumpTimeline(tester, Routes.timeline);
-      // Overview is the default view.
-      expect(find.textContaining('of the last 28 days.'), findsOneWidget);
-      expect(find.text('Days with symptoms, by week'), findsOneWidget);
-      await tester.tap(find.text('Last 12 weeks'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('of the last 84 days.'), findsOneWidget);
-      expect(find.textContaining('of the last 28 days.'), findsNothing);
-    });
-
-    testWidgets('a card opens Notes filtered to what it counts', (
-      tester,
-    ) async {
-      await setUpTimeline(tester);
-      locator<TimelineSession>().mode = TimelineMode.patterns;
-      await pumpTimeline(tester, Routes.timeline);
-      await _scrollTo(tester, find.text('Where you felt it'));
-      await tester.tap(find.text('Where you felt it'));
-      await tester.pumpAndSettle();
-      expect(locator<TimelineSession>().mode, TimelineMode.list);
-      expect(locator<TimelineSession>().filter, TimelineFilter.symptoms);
-      expect(
-        find
-            .byType(EntryCard)
-            .evaluate()
-            .every((e) => (e.widget as EntryCard).item is SymptomItem),
-        isTrue,
-      );
-    });
-
+  group('Views', () {
     testWidgets(
-      'too early: under 7 days of notes, Wren says when charts appear',
+      'three views and no page of charts: charts are the Charts tab only',
       (tester) async {
-        await setUpTimeline(
-          tester,
-          records: Buckets(
-            symptom: [note('n1', '2026-09-20', 'A dull ache.', worst: 4)],
-          ),
-        );
-        locator<TimelineSession>().mode = TimelineMode.patterns;
+        await setUpTimeline(tester);
         await pumpTimeline(tester, Routes.timeline);
-        expect(
-          find.text('Charts appear after 7 days of notes.'),
-          findsOneWidget,
-        );
-        expect(find.text('So far: notes on 1 day.'), findsOneWidget);
+        expect(find.text('Day'), findsOneWidget);
+        expect(find.text('Month'), findsOneWidget);
+        expect(find.text('All'), findsWidgets);
+        expect(find.text('Summary'), findsNothing);
+        expect(find.text('Days with symptoms, by week'), findsNothing);
       },
     );
   });

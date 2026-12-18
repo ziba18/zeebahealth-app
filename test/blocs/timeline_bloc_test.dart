@@ -59,41 +59,6 @@ void main() {
     expect(b.groups, isEmpty);
   });
 
-  test(
-    'overview week bar opens Notes on Symptoms with the week to scroll to',
-    () {
-      final records = seeded();
-      final b = TimelineBloc(
-        dm,
-        records,
-        UserBloc(dm),
-        PeriodToolBloc(dm, records),
-        TimelineSession(),
-      );
-      expect(b.mode, TimelineMode.day);
-      b.openWeek((from: '2026-09-11', to: '2026-09-17'));
-      expect(b.mode, TimelineMode.list);
-      expect(b.filter, TimelineFilter.symptoms);
-      expect(b.focusWeek, isNotNull);
-    },
-  );
-
-  test('patterns: 4 and 12 weeks', () {
-    final records = seeded();
-    final b = TimelineBloc(
-      dm,
-      records,
-      UserBloc(dm),
-      PeriodToolBloc(dm, records),
-      TimelineSession(),
-    );
-    expect(b.patterns.totalDays, 28);
-    expect(b.patterns.weeks, hasLength(4));
-    b.setRange(PatternsRange.w12);
-    expect(b.patterns.totalDays, 84);
-    expect(b.patterns.weeks, hasLength(12));
-  });
-
   test('calendar marks: bleeding, none-flow, notes and worst', () {
     final records = seeded();
     records.records = records.records.withKind(RecordKind.periodDay, [

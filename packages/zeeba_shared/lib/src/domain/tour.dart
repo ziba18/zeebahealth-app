@@ -71,14 +71,14 @@ const tourSteps = <TourStep>[
   TourStep(
     TourTarget.tabEvidence,
     TourScreen.today,
-    'Next stop: your evidence',
-    'Every note you save gathers here. Come and see.',
+    'Next stop: your records',
+    'Everything you save gathers here. Come and see.',
   ),
   TourStep(
     TourTarget.evidenceViews,
     TourScreen.evidence,
     'Three ways to look',
-    'Overview for charts, Notes for every entry, Calendar for the month.',
+    'Day for one day, Month for the calendar, All for every entry.',
   ),
   TourStep(
     TourTarget.tabCharts,

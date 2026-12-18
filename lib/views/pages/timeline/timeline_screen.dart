@@ -22,7 +22,6 @@ import '../../components/timeline/day_sheet.dart';
 import '../../components/timeline/diary_day.dart';
 import '../../components/timeline/entry_card.dart';
 import '../../components/timeline/month_calendar.dart';
-import '../../components/timeline/patterns_view.dart';
 import '../../components/timeline/recent_strip.dart';
 import '../../components/timeline/search_field.dart';
 import '../../components/timeline/timeline_nav.dart';
@@ -93,10 +92,7 @@ class _TimelineViewState extends State<_TimelineView> {
     final query = context.select((TimelineBloc b) => b.query);
     final searching = query.trim().isNotEmpty && !feedEmpty;
     final emptyList =
-        (mode == TimelineMode.list || mode == TimelineMode.patterns) &&
-        feedEmpty &&
-        !waiting &&
-        !failed;
+        mode == TimelineMode.list && feedEmpty && !waiting && !failed;
 
     final children = <Widget>[
       if (loadError.isNotEmpty)
@@ -127,14 +123,11 @@ class _TimelineViewState extends State<_TimelineView> {
           child: SegmentedControl<TimelineMode>(
             semanticsLabel: 'timeline.view_label'.tr(),
             options: [
-              // One family of names, smallest span first (9 Dec 2026): Day · Month · All · Summary.
+              // One family of names, smallest span first: Day · Month · All. Charts are the Charts tab
+              // (18 Dec 2026: a fourth view, "Summary", showed the same charts here as well).
               SegmentOption(TimelineMode.day, 'timeline.mode_day'.tr()),
               SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
               SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
-              SegmentOption(
-                TimelineMode.patterns,
-                'timeline.mode_overview'.tr(),
-              ),
             ],
             value: mode,
             onChanged: bloc.setMode,
@@ -163,8 +156,6 @@ class _TimelineViewState extends State<_TimelineView> {
       );
     } else if (mode == TimelineMode.list) {
       slivers.addAll(_listSlivers(context));
-    } else if (mode == TimelineMode.patterns) {
-      children.add(const PatternsView());
     } else {
       children.add(const _MonthView());
     }
@@ -191,7 +182,7 @@ class _TimelineViewState extends State<_TimelineView> {
 
   List<Widget> _listSlivers(BuildContext context) => [
     const SliverToBoxAdapter(child: _Filters()),
-    _GroupsSliver(scroll: _scroll),
+    const _GroupsSliver(),
   ];
 }
 
@@ -312,89 +303,9 @@ class _Filters extends StatelessWidget {
   }
 }
 
-/// One sliver item per week group (lazily built). A tapped Overview week bar scrolls to its group.
-class _GroupsSliver extends StatefulWidget {
-  const _GroupsSliver({required this.scroll});
-  final ScrollController scroll;
-
-  @override
-  State<_GroupsSliver> createState() => _GroupsSliverState();
-}
-
-class _GroupsSliverState extends State<_GroupsSliver> {
-  final Map<String, GlobalKey> _keys = {};
-  late final TimelineBloc _bloc = context.read<TimelineBloc>();
-
-  @override
-  void initState() {
-    super.initState();
-    _bloc.addListener(_maybeFocus);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeFocus());
-  }
-
-  @override
-  void dispose() {
-    _bloc.removeListener(_maybeFocus);
-    super.dispose();
-  }
-
-  /// The tapped bar is a rolling 7 days; the list groups by calendar week (Monday). Aim at the oldest week group
-  /// that starts inside the range, else the group the range's first day falls in. No match: drop the request.
-  String? _target(FocusWeek w, List<FeedGroup> groups) {
-    final lo = 'w:${w.from}', hi = 'w:${w.to}';
-    for (final g in groups.reversed) {
-      if (g.key.compareTo(lo) >= 0 && g.key.compareTo(hi) <= 0) return g.key;
-    }
-    final monday = 'w:${mondayOf(w.from)}';
-    return groups.any((g) => g.key == monday) ? monday : null;
-  }
-
-  bool _busy = false;
-
-  void _maybeFocus() {
-    final w = _bloc.focusWeek;
-    if (w == null || _busy || _bloc.mode != TimelineMode.list) return;
-    final target = _target(w, _bloc.groups);
-    if (target == null) {
-      _bloc.setFocusWeek(null);
-      return;
-    }
-    _busy = true;
-    _seek(target, 0);
-  }
-
-  // The group may not be built yet (the list is lazy): step down a screen at a time until it is, then align it.
-  void _seek(String key, int tries) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final ctx = _keys[key]?.currentContext;
-      final c = widget.scroll;
-      if (ctx != null) {
-        Scrollable.ensureVisible(ctx);
-        if (c.hasClients) {
-          c.jumpTo((c.offset - ZSpace.md).clamp(0, c.position.maxScrollExtent));
-        }
-        _done();
-      } else if (c.hasClients &&
-          tries < 40 &&
-          c.offset < c.position.maxScrollExtent) {
-        c.jumpTo(
-          (c.offset + c.position.viewportDimension).clamp(
-            0,
-            c.position.maxScrollExtent,
-          ),
-        );
-        _seek(key, tries + 1);
-      } else {
-        _done();
-      }
-    });
-  }
-
-  void _done() {
-    _busy = false;
-    _bloc.setFocusWeek(null);
-  }
+/// One sliver item per week group (lazily built).
+class _GroupsSliver extends StatelessWidget {
+  const _GroupsSliver();
 
   @override
   Widget build(BuildContext context) {
@@ -403,11 +314,7 @@ class _GroupsSliverState extends State<_GroupsSliver> {
       itemCount: groups.length,
       itemBuilder: (context, i) {
         final g = groups[i];
-        return _GroupBlock(
-          key: _keys.putIfAbsent(g.key, GlobalKey.new),
-          group: g,
-          first: i == 0,
-        );
+        return _GroupBlock(key: ValueKey(g.key), group: g, first: i == 0);
       },
     );
   }

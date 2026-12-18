@@ -1,4 +1,4 @@
-// Shared setup for the Evidence (timeline) and period tracker tests: the real blocs on preview data (today pinned
+// Shared setup for the Records (timeline) and period tracker tests: the real blocs on preview data (today pinned
 // to 24 Sep 2026), a small GoRouter holding the timeline pages, and reduced motion so nothing loops.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +8,6 @@ import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/router/go_router.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
-import 'package:zeebahealth/views/components/timeline/patterns_view.dart';
 import 'package:zeebahealth/views/pages/timeline/bleeding_day_screen.dart';
 import 'package:zeebahealth/views/pages/timeline/entry_screen.dart';
 import 'package:zeebahealth/views/pages/timeline/period_screen.dart';
@@ -23,7 +22,6 @@ Future<RecordsBloc> setUpTimeline(
   Buckets? records,
 }) async {
   await tester.runAsync(() => setUpTestApp(preview: true));
-  resetPatternsMotion();
   final rb = locator<RecordsBloc>();
   await tester.runAsync(() => rb.load('u1'));
   if (records != null) {
