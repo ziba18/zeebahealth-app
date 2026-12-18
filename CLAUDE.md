@@ -1,5 +1,65 @@
 # Zeeba Health — Claude Code Project Notes
 
+## NEWEST (2026-12-18, late evening): ChatGPT and Lovable design the pages, Claude copies; Records is one list like a chat history (pushed on `owner/ui-ux`; the owner has NOT seen it yet)
+The owner, 18 Dec, with Records → All on her screen: "the pages still look like shitty ai", then "in the records,
+it's too many scattered long list. i want to have a feel, like a chat history from chatgpt. use the chatgpt and the
+lovable for designing everything. your design sucks".
+- **The rule for the signed-in pages:** Claude does not design or restyle a page. ChatGPT (her account) and Lovable
+  (her workspace) design it; the app is built from their picture and their code, part by part, with the source in
+  the file's top comment and on the Miro board. Nothing from Claude's own taste in between. Where the two differ,
+  write down which one was followed and why.
+- **The two sources (both made on 18 Dec):**
+  - ChatGPT: the chat "Records UI Mockup" in her account. Three phone pictures: Records, Home, Log. Each was asked
+    for as "exactly like the chat history list of the ChatGPT iOS app in light mode".
+  - Lovable: project "Zeeba Health pages" (id `bc2ed4fd-961d-4183-8c76-ddaaa7c5b6c2`, workspace "Ziba's Lovable",
+    not published): a clickable phone-size version of Home, Log, Records, one entry, Charts, Report and Profile.
+    Its sizes and colours are in `src/styles.css`; read the files through the Lovable connector
+    (`read_source_code_file`, ref = `latest_commit_sha` from `get_project`). Its preview needs her Lovable sign-in,
+    which the browser on this Mac does not have. **The free credits ran out on that first build
+    ("out_of_credits"): no more Lovable messages until they renew. Never buy credits and never upgrade.**
+  - Both draw the same look: white page, black text, quiet grey `5D5D5D`, fills `F4F4F4`, hairlines `E5E5E5`, one
+    black pill button, raspberry `C4245A` for pain numbers only, a flat tab bar with a round black +.
+- **Records, built** (`lib/views/pages/timeline/timeline_screen.dart`):
+  - ONE list of everything she saved, newest first, grouped by how long ago: Coming up (dated after today), Today,
+    Yesterday, Previous 7 days, Previous 30 days, then a month at a time ("August"; "December 2025" in another
+    year). An approximate date keeps its own month or year and is never put on a made-up day
+    (`groupFeedByRecency` in shared `timeline/feed.dart`; tests in `test/shared/records_recency_test.dart`).
+  - One line per entry (`HistoryRow` in `timeline/history_row.dart`): her words (or where the pain was, for a
+    number saved without words), then quiet grey "Tue 22 Sep · pain" and the number in the data colour. Under
+    Today and Yesterday the row gives the time, not the day. A run of bleeding days is one line ("Period",
+    "18–23 Sep · 6 days") where the period began. No box, no line under a row, no arrow: Lovable's
+    `.history-row` and ChatGPT's own chat history. (ChatGPT's picture has hairlines and arrows; Lovable's page
+    and the real chat history do not, and she asked for the feel of the real one.)
+  - A grey search box first. The calendar is behind ONE button in the header, which becomes a list button on
+    the calendar. Words in the search box show the matches over the calendar too.
+  - **Gone:** the cards (`EntryCard` is still in `entry_card.dart`, on no page; its helpers are used), the row of
+    filter chips, the 14-day strip (`recent_strip.dart` deleted), the Day · Month · All switch and the day page
+    with a section per kind (`diary_day.dart` deleted). `TimelineMode` is `list | month`; `TimelineSession` has no
+    filter and no diary day. A kind of entry is found by typing its name in the search box ("appointment",
+    "bleeding", "medicine"). `TimelineFilter` and `filterFeed` stay in the shared package, used by no page.
+  - The calendar's day sheet shows the same rows (`day_sheet.dart`).
+  - The + in the bar always opens the log page for today. Another day is logged from the calendar ("Log this
+    day").
+  - The first-run tour's Records step points at the calendar button ("One list, newest first").
+- **Kit:** `kit/plain.dart` has `GroupLabel` (the small grey label) and `PlainRow`: a history row with
+  `divider: false, chevron: false`, or a list row with a hairline and an arrow (Lovable's `.plain-row`). Build the
+  next pages from these two; do not make another row.
+- **Designed, NOT built:** Home (ChatGPT's picture; Lovable `src/routes/index.tsx`): greeting and date, "Today"
+  rows, one black "Log today" pill, "Pain, last 7 days" bars, "For your doctor" rows. The Log page (ChatGPT's
+  picture; Lovable `src/components/health/log-sheet.tsx`): Close · Today, the pain number large, the slider, plain
+  rows, two segmented choices for bleeding, a grey note box, "Something else" rows, one black Save. The entry
+  page, Charts, Report and Profile are in Lovable only. Today has owner-approved parts (At a glance, her 7-day
+  tile, the clay icons): show her the picture before replacing them.
+- **Left alone on purpose:** the tab bar. Both sources draw a flat bar with a round +, but the glass capsule is from
+  the owner-approved 9 Nov design and the hexagon + is hers (8 Dec): ask her, do not change it. Also her
+  dashboards, onboarding and Wren.
+- **Checked:** GitHub checks green (analysis clean; 421 tests passed, 2 skipped). By hand in the web preview: the
+  list, scrolling back to old months, search by a kind's name, the calendar button and back, a day sheet with a
+  row, opening a note from it. Not on a phone. Large text: one test (200% text at 320 wide), not a real device.
+- **For her:** Miro section 9 (ChatGPT's three pictures beside the new Records page, what was copied, what is
+  next). Preview: https://ziba18.github.io/zeebahealth-app/ → Records.
+- `new-version` was not touched: the developer builds the phone app from it, and she has not approved this look.
+
 ## NEWEST (2026-12-18, evening): no invented UI. Every screen is a copy of a real app's screen (owner's rule)
 The owner, 18 Dec, after seeing the first version of the log page: "i dont want to see any AI slop ui design.
 everything should be copied from a real app reference". That first version took its order from Clue and Flo but was
@@ -25,8 +85,9 @@ drawn in our own style. It was rebuilt the same evening (pushed on `owner/ui-ux`
     do you want to track?".
   - Still one page with one Save (Juno asks over four pages): her "no repetition" request; Clue and Flo also log
     a day on one screen.
-- **The same card on Today and in Records:** `log/today_log_card.dart` and `_Section` in `timeline/diary_day.dart`
-  are grey cards with white rows inside (Juno's Pacing card and its "Today" with "+ Add").
+- **The same card on Today:** `log/today_log_card.dart` is a grey card with white rows inside (Juno's Pacing card
+  and its "Today" with "+ Add"). Records had it too (`diary_day.dart`) until later that evening: see the entry
+  above.
 - **One slider everywhere:** `SeverityRow` (the saved note's "How strong" editor) uses the dotted look too. The
   older look (`PainSliderLook.segments`: digits under the track, minus and plus buttons) is still in
   `pain_slider.dart` and nothing uses it.
@@ -48,7 +109,7 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
   `period/periods.dart`): she is never asked. It writes the same `symptom` and `period_day` records as before:
   **no new kind of data**.
 - **Every way in opens that page**, through `CaptureBloc.openCapture(CaptureOptions(date:))`: Today's card, the + on
-  every tab, Records (the day view's "Log this day", the calendar's day sheet, a saved bleeding card), the period
+  every tab, Records (the calendar's day sheet, a saved bleeding row), the period
   tracker (its calendar, its wheel's "Log this day", "Log today"), the home-screen widget's buttons, the chat's "My
   period". **Never add a second way to log.**
 - **Bleeding has one editor.** The old "Bleeding" page is deleted (`bleeding_day_screen`, `bleeding_detail`,
@@ -61,12 +122,12 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
 - **The log page's small rules:** 0 means no pain, so "where" and "what it stopped" are asked, and saved, only above
   0; unticking saved bleeding says "Save will take the bleeding off this day"; a day whose bleeding is already saved
   says "Nothing new to save yet"; one saved message ("Saved to your record." / "Saved for {day}.").
-- **The + follows the day on screen:** in Records' Day view it logs for the day shown (`TimelineSession.diaryDay`),
-  elsewhere for today. A medicine, appointment or health-history form opened from a day (the log page's "Something
-  else", a day section's "Add") starts on that day (`?date=` on `recordDetail`, `blankRecord(kind, day:)`).
-- **Records has three views: Day, Month, All.** The fourth, "Summary", drew the Charts tab's charts a second time
-  (`patterns_view.dart`, deleted). Charts are the Charts tab only; its 4 / 12 weeks switch has "How far back" over
-  it and its dates under it.
+- **The + logs for today** (since the late evening of 18 Dec; before that it followed the day shown in Records' Day
+  view, which is gone). A medicine, appointment or health-history form opened from the log page's "Something else"
+  starts on the day the log page was for (`?date=` on `recordDetail`, `blankRecord(kind, day:)`).
+- **Records is one list and a calendar** (see the entry above; that morning it had three views, Day, Month, All).
+  The older fourth view, "Summary", drew the Charts tab's charts a second time (`patterns_view.dart`, deleted).
+  Charts are the Charts tab only; its 4 / 12 weeks switch has "How far back" over it and its dates under it.
 - **Today** is the greeting, "Today's log" (`log/today_log_card.dart`: what is on record today as pills, one button),
   At a glance and the 7-day tile. The slider with its own Save, the row of round buttons and the preview-only "Talk
   it through instead" are gone. The footer signposts only (no "can't diagnose" lead-in; owner, 24 Nov).
