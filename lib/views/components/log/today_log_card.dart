@@ -1,12 +1,22 @@
-// Today's log card: what is on her record for today, and ONE button that opens the log page (18 Dec 2026).
-// It replaces the check-in card (a slider with its own Save, then a row of eight round buttons): there is one
-// way to add to a day now, the log page (log_sheet.dart), and this card is its front door on Today.
+// Today's log: what is on her record for today, and the way into the log pages.
 //
-//   Nothing today   "Nothing logged yet today." and the main button, "Log today".
-//   Something       the tick and "Done for today", today's bleeding and entries as pills (an entry opens when
-//                   tapped), and a quieter "Add to today". It never nags for more.
+// THIS PART IS A COPY OF JUNO'S "TODAY" LISTS, NOT A DESIGN (owner, 18 Dec 2026, of the card it replaces, a
+// grey box with a green tick and a row of pills: "It doesn't look like any of the real apps that I told you
+// to copy … make it exactly like the apps I told you"). Seen in Juno 3.16.1 on her Mac that night (its
+// Symptoms tab and its Home) and in Juno's own App Store pictures (the "Today" lists of its Medication and
+// Pacing tabs). Sizes are the Mac measurements divided by 0.77:
+//   - the heading with a small grey pill "+ Add" at its end (32 high): Juno's "Today  + Add" and
+//     "Today's tasks  + Add";
+//   - nothing today: a small picture in the middle (about 72 across), one grey line under it, then a grey pill
+//     40 high, "+ Log today": Juno's "No symptoms logged" and "+ Log a symptom";
+//   - something today: ONE CARD FOR EACH THING, the same card row as the log pages' first page (kit/tile_row.dart):
+//     a white tile with a picture, the name, a quiet line with the time, and what Juno puts at the end of a
+//     row. Juno's Medication row reads "name / 1 tablet · Taken 6:10 PM".
+// Not copied: Juno's flower (its artwork; ours is one of our own pictures) and its wording. Juno's rows end in
+// a circle to tick because they are things to do; ours are already saved, so a row ends in her pain number
+// and an arrow, and opens what was saved.
 //
-// Reads TodayBloc; opens the log page through CaptureBloc.
+// Reads TodayBloc; opens the log pages through CaptureBloc. Still ONE way to add to a day.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +26,7 @@ import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/today_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
+import '../timeline/history_row.dart' show titleFromWords;
 import '../timeline/timeline_nav.dart' show openEntry;
 
 class TodayLogCard extends StatelessWidget {
@@ -33,182 +44,188 @@ class TodayLogCard extends StatelessWidget {
     void open() => context.read<CaptureBloc>().openCapture(
       const CaptureOptions(mode: CaptureMode.type),
     );
-    // A grey card with the main button inside it, as Juno's "How's your energy?" card on its Pacing tab (the
-    // owner's recording of Juno, Miro section 6): the same card as the log page it opens.
-    return ZCard(
-      tone: CardTone.sunken,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!logged)
-            Txt('log.today_empty'.tr(), variant: TxtVariant.secondary)
-          else ...[
-            Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: ZSpace.xxs, bottom: ZSpace.xxs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Txt(
+                  'today.checkin_heading'.tr(),
+                  variant: TxtVariant.headline,
+                  header: true,
+                ),
+              ),
+              // The tour's first step points at the one thing to do on Today: this pill once today has
+              // something, the wider pill under the picture before that.
+              TourTargetBox(
+                target: logged ? TourTarget.checkin : null,
+                child: _GreyPill(
+                  key: const ValueKey('today-add'),
+                  label: 'log.add'.tr(),
+                  spoken: 'log.today_add'.tr(),
+                  onPressed: open,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!logged)
+          Padding(
+            padding: const EdgeInsets.only(top: ZSpace.xs, bottom: ZSpace.xs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const _DoneTick(),
-                const SizedBox(width: ZSpace.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Txt(
-                        'today.done_title'.tr(),
-                        variant: TxtVariant.headline,
-                      ),
-                      Txt('today.done_sub'.tr(), variant: TxtVariant.secondary),
-                    ],
+                const ExcludeSemantics(
+                  child: ClayIcon(ClayIconName.sun, size: 72),
+                ),
+                const SizedBox(height: ZSpace.sm),
+                Txt(
+                  'log.today_empty'.tr(),
+                  textAlign: TextAlign.center,
+                  style: ZFont.regular.copyWith(
+                    fontSize: 17,
+                    height: 22 / 17,
+                    color: ZColors.ink2,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TourTargetBox(
+                  target: TourTarget.checkin,
+                  child: _GreyPill(
+                    key: const ValueKey('today-log'),
+                    label: 'log.today_log'.tr(),
+                    onPressed: open,
+                    large: true,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: ZSpace.md),
-            Wrap(
-              spacing: ZSpace.xs,
-              runSpacing: ZSpace.xs,
-              children: [
-                if (bleed != DayBleed.none)
-                  _BleedPill(bleed: bleed, flow: flow),
-                for (final r in shown) _EntryPill(r, key: ValueKey(r.id)),
-              ],
-            ),
-          ],
-          const SizedBox(height: ZSpace.md),
-          // The tour's first step points here: the one thing to do on Today.
-          TourTargetBox(
-            target: TourTarget.checkin,
-            child: Button(
-              label: (logged ? 'log.today_add' : 'log.today_log').tr(),
-              variant: logged ? ButtonVariant.secondary : ButtonVariant.primary,
-              onPressed: open,
-            ),
-          ),
+          )
+        else ...[
+          if (bleed != DayBleed.none)
+            _BleedRow(bleed: bleed, flow: flow, onPressed: open),
+          for (final r in shown) _EntryRow(r, key: ValueKey(r.id)),
         ],
-      ),
+      ],
     );
   }
 }
 
-/// The tick that pops in when today is on the record.
-class _DoneTick extends StatelessWidget {
-  const _DoneTick();
+/// Juno's small grey pill with a plus: "+ Add" beside a heading (32 high), and the wider "+ Log a symptom"
+/// under the picture of an empty list (40 high, [large]).
+class _GreyPill extends StatelessWidget {
+  const _GreyPill({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.spoken,
+    this.large = false,
+  });
+  final String label;
+  final VoidCallback onPressed;
+
+  /// What a screen reader says, when the short label alone would not tell her ("Add to today").
+  final String? spoken;
+  final bool large;
 
   @override
-  Widget build(BuildContext context) => Pop(
-    from: 0.6,
-    child: Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: ZColors.savedTint,
-        shape: BoxShape.circle,
+  Widget build(BuildContext context) => PressSpring(
+    onPressed: onPressed,
+    to: 0.96,
+    semanticsLabel: spoken ?? label,
+    builder: (context, pressed, child) => ConstrainedBox(
+      // A finger needs 44 even where the pill is 32.
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Center(
+        widthFactor: 1,
+        child: Container(
+          constraints: BoxConstraints(minHeight: large ? 40 : 32),
+          padding: EdgeInsets.symmetric(horizontal: large ? 18 : 12),
+          decoration: BoxDecoration(
+            color: pressed ? ZColors.hairline : ZColors.sunken,
+            borderRadius: BorderRadius.circular(ZRadii.pill),
+          ),
+          child: child,
+        ),
       ),
-      child: ZIcon('check', size: 22, color: ZColors.saved, strokeWidth: 2.6),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ZIcon(
+          'plus',
+          size: large ? 16 : 14,
+          color: ZColors.ink,
+          strokeWidth: 2,
+        ),
+        SizedBox(width: large ? 8 : 5),
+        Txt(
+          label,
+          maxLines: 1,
+          maxScale: 1.3,
+          style: ZFont.semibold.copyWith(
+            fontSize: large ? 16 : 14,
+            height: large ? 21 / 16 : 19 / 14,
+            color: ZColors.ink,
+          ),
+        ),
+      ],
     ),
   );
 }
 
-/// Today's bleeding, in the bleeding colour. Tapping it opens the log page, where it can be changed.
-class _BleedPill extends StatelessWidget {
-  const _BleedPill({required this.bleed, required this.flow});
+/// Today's bleeding. Tapping it opens the log pages, where it can be changed.
+class _BleedRow extends StatelessWidget {
+  const _BleedRow({
+    required this.bleed,
+    required this.flow,
+    required this.onPressed,
+  });
   final DayBleed bleed;
   final String? flow;
+  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    final f = flow;
-    final label = bleed == DayBleed.spotting
-        ? 'log.today_spotting'.tr()
-        : f != null
-        ? 'log.today_bleeding_flow'.tr(namedArgs: {'flow': f})
-        : 'log.today_bleeding'.tr();
-    return PressScale(
-      onPressed: () => context.read<CaptureBloc>().openCapture(
-        const CaptureOptions(mode: CaptureMode.type),
-      ),
-      haptic: PressHaptic.selection,
-      semanticsLabel: label,
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
-        decoration: BoxDecoration(
-          color: ZColors.clayTint,
-          borderRadius: BorderRadius.circular(ZRadii.pill),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            ZIcon('droplet', size: 16, color: ZColors.clay),
-            Txt(
-              label,
-              variant: TxtVariant.secondary,
-              color: ZColors.ink,
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TileRow(
+    key: const ValueKey('today-bleeding'),
+    picture: ClayIconName.drop,
+    name: (bleed == DayBleed.spotting ? 'log.today_spotting' : 'log.today_bleeding')
+        .tr(),
+    caption: bleed == DayBleed.spotting ? null : flow,
+    onPressed: onPressed,
+    semanticsHint: 'timeline.opens_bleeding_day'.tr(),
+  );
 }
 
-/// One of today's entries: its pain number (or "Note") and the time. Opens the entry.
-class _EntryPill extends StatelessWidget {
-  const _EntryPill(this.r, {super.key});
+/// One of today's entries: "Pain" with her number at the end, or "Note"; the time and her first words under
+/// it. Opens the entry.
+class _EntryRow extends StatelessWidget {
+  const _EntryRow(this.r, {super.key});
   final Rec<SymptomData> r;
 
   @override
   Widget build(BuildContext context) {
-    final n = worstOf(r.data) ?? typicalOf(r.data);
-    final time = formatTimeOfDay(noteWrittenAt(r));
-    final quick = r.data.source == 'quick';
-    final label = joinFacts([
-      n != null
-          ? '${jsNum(n)}/10'
-          : quick
-          ? 'today.entry_rough'.tr()
-          : 'today.entry_note'.tr(),
-      time,
+    final s = r.data;
+    final n = worstOf(s) ?? typicalOf(s);
+    final words = firstLine(s);
+    final zones = (s.zones ?? const <String>[]).join(', ');
+    final line = joinFacts([
+      formatTimeOfDay(noteWrittenAt(r)),
+      words.isNotEmpty ? titleFromWords(curly(words)) : zones,
     ]);
-    return PressScale(
+    return TileRow(
+      picture: n != null ? ClayIconName.bolt : ClayIconName.pencil,
+      name: (n != null ? 'log.pain' : 'log.note').tr(),
+      caption: line.isEmpty ? null : line,
+      captionLines: 1,
+      value: n != null ? '${jsNum(n)}/10' : null,
+      valueColor: ZColors.data,
       onPressed: () => openEntry(context, r.id, from: 'Today'),
-      haptic: PressHaptic.selection,
-      semanticsLabel: 'today.entry_label'.tr(
-        namedArgs: {
-          'kind': (quick ? 'today.entry_kind_pain' : 'today.entry_kind_note')
-              .tr(),
-          'label': label,
-        },
-      ),
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.only(left: 8, right: ZSpace.xs),
-        decoration: BoxDecoration(
-          color: ZColors.surface,
-          borderRadius: BorderRadius.circular(ZRadii.pill),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            if (n != null)
-              SeverityTag(value: n.round(), suffix: '/10')
-            else
-              ZIcon(quick ? 'zap' : 'pencil', size: 16, color: ZColors.accent),
-            Txt(
-              n != null
-                  ? (time.isNotEmpty ? time : 'today.entry_today'.tr())
-                  : label,
-              variant: TxtVariant.secondary,
-              color: ZColors.ink,
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
-            ZIcon('chevron-right', size: 14, color: ZColors.ink3),
-          ],
-        ),
-      ),
+      semanticsHint: 'timeline.opens_note'.tr(),
     );
   }
 }

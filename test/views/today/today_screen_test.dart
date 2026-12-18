@@ -100,11 +100,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('can’t diagnose'), findsNothing);
-      // Today's log card: what is on her record today, and ONE button into the log page (18 Dec 2026). The
-      // slider and the row of eight round buttons are gone.
-      expect(find.text('Done for today'), findsOneWidget);
-      expect(find.text('Add to today'), findsOneWidget);
+      // Today's log (18 Dec 2026), after Juno's "Today" list: "+ Add" beside the heading and one card row for
+      // each thing on her record today (the seed has one pain number, 9). The slider, the row of eight round
+      // buttons, the green "Done for today" tick and the pills are gone.
+      expect(find.byKey(const ValueKey('today-add')), findsOneWidget);
+      expect(find.bySemanticsLabel('Add to today'), findsOneWidget);
+      expect(find.text('Pain'), findsOneWidget);
+      expect(find.text('9/10'), findsOneWidget);
+      expect(find.text('Done for today'), findsNothing);
       expect(find.text('Log today'), findsNothing);
+      expect(find.text('Nothing logged yet today.'), findsNothing);
       expect(find.text('Pain number'), findsNothing);
       expect(find.text('Bowel or bladder'), findsNothing);
       expect(find.text('Mood'), findsNothing);
@@ -147,10 +152,11 @@ void main() {
         find.text('Let’s start your record. One number is enough.'),
         findsOneWidget,
       );
-      // One card, one button: no slider on Today, no row of buttons.
+      // Nothing today, as Juno's empty "Today": a picture, one grey line and one grey pill (and "+ Add" beside
+      // the heading). No slider on Today, no row of buttons.
       expect(find.text('Nothing logged yet today.'), findsOneWidget);
       expect(find.text('Log today'), findsOneWidget);
-      expect(find.text('Add to today'), findsNothing);
+      expect(find.byKey(const ValueKey('today-add')), findsOneWidget);
       expect(find.text('How’s your pain right now?'), findsNothing);
       expect(find.text('Choose a number first'), findsNothing);
       // No pain number in the last 7 days: the 7-day tile is not drawn at all (never an empty chart).
@@ -165,13 +171,14 @@ void main() {
         find.bySemanticsLabel(RegExp('Your record starts with one entry')),
         findsOneWidget,
       );
-      expect(find.text('Add'), findsOneWidget);
+      // "Add" twice: beside "Today's log", and on the appointment row of At a glance.
+      expect(find.text('Add'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     },
   );
 
   testWidgets(
-    '"Log today" opens the log page; one number saved there shows on Today as Done for today',
+    '"Log today" opens the log pages; one number saved there shows on Today as a row',
     (tester) async {
       reduceMotion(tester);
       tester.view.physicalSize = const Size(400 * 3, 900 * 3);
@@ -251,8 +258,11 @@ void main() {
       expect(data['createdAt'], isNotNull);
       expect(locator<CaptureBloc>().open, isFalse);
       expect(find.text('Saved to your record.'), findsOneWidget);
-      expect(find.text('Done for today'), findsOneWidget);
-      expect(find.text('Add to today'), findsOneWidget);
+      // Today now has a row for it, and the wide "Log today" pill has made way for "+ Add".
+      expect(find.text('Pain'), findsOneWidget);
+      expect(find.text('6/10'), findsOneWidget);
+      expect(find.text('Log today'), findsNothing);
+      expect(find.byKey(const ValueKey('today-add')), findsOneWidget);
       // The save moment was handed to the flight (it flies to the Doctor tab in the shell).
       expect(locator<SaveMomentBloc>().flight?.value, 6);
     },

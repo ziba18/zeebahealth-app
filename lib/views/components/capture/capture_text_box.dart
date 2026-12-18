@@ -174,6 +174,8 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
           ),
           filled: true,
           fillColor: fill,
+          // A mouse over the box must not grey it (a white box on a grey card would vanish into the card).
+          hoverColor: const Color(0x00000000),
           isDense: true,
           constraints: BoxConstraints(
             minHeight: w.minHeight,

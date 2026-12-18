@@ -1,9 +1,10 @@
 // Today — rebuilt 11 Nov 2026 around ONE obvious action ("Wren guides you" brief). Port of
 // rn_legacy/app/(tabs)/today/index.tsx (its _layout.tsx was only a header-less stack on the canvas).
 //   Wren greets her by name and says, in plain words, where today stands.
-//   Today's log      ONE card (18 Dec 2026, owner: "I hate the … today log"): what is on her record for today and
-//                    one button that opens the log page (components/log/). The slider with its own Save and the
-//                    row of eight round buttons are gone: there is one way to add to a day.
+//   Today's log      (18 Dec 2026, owner: "I hate the … today log") what is on her record for today, one card
+//                    row for each thing, and "+ Add", which opens the log pages (components/log/): a copy of
+//                    Juno's "Today" lists. The slider with its own Save and the row of eight round buttons
+//                    are gone: there is one way to add to a day.
 //   At a glance      ONE card (14 Dec 2026, owner: "summarise the Today page"): her record, her report, her next
 //                    appointment and her next reminder, a line each. It replaced the shortcut pills, the
 //                    three-number "Your record" card and the two "For your doctor" rows.
@@ -166,12 +167,7 @@ class _TodayViewState extends State<_TodayView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // The same plain heading as the sections below (12 Dec 2026: the card's own "RECORD" label
-                // and icon are gone, with the Prove and Reach ones).
-                TodayHeading(
-                  'today.checkin_heading'.tr(),
-                  trailing: formatDay(todayKey()),
-                ),
+                // Today's log draws its own heading, with "+ Add" at its end (Juno's "Today  + Add").
                 // One way to log, here and in the real app. (The preview-only "Talk it through instead" button
                 // under this card was a second one that launch builds never had: chat is off.)
                 const TodayLogCard(),

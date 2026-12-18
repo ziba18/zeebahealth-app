@@ -87,6 +87,7 @@ export 'severity.dart' show SeverityRow, SeverityTag;
 export 'sheet.dart'
     show RoundIconButton, ZSheet, ZSheetTitleIcon, reduceMotionOf, showZSheet;
 export 'skeleton.dart' show SkeletonCards;
+export 'tile_row.dart' show ClayTile, TickCircle, TileRow;
 export 'toast.dart' show ToastHost, dismissToast, showToast;
 export 'tour_target.dart' show TourTarget, TourTargetBox, TourTargets;
 export 'txt.dart' show Quote, Txt, TxtVariant, curly, txtStyle;

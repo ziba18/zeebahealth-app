@@ -671,26 +671,6 @@ class _BigPill extends StatelessWidget {
   }
 }
 
-/// The white tile with a picture in it, at the start of a card.
-class _Tile extends StatelessWidget {
-  const _Tile(this.picture, {this.size = 44, this.radius = 10});
-  final ClayIconName picture;
-  final double size;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: ZColors.surface,
-      borderRadius: BorderRadius.circular(radius),
-    ),
-    child: ClayIcon(picture, size: size * 0.74),
-  );
-}
-
 /// The small grey label in capitals over a group of cards (Juno's "SYMPTOMS"). A screen reader reads the
 /// words as written, not letter by letter.
 class _CapsLabel extends StatelessWidget {
@@ -712,125 +692,6 @@ class _CapsLabel extends StatelessWidget {
         color: ZColors.ink2,
       ),
     ),
-  );
-}
-
-/// One card of the first page: a white tile with a picture, the name, and at the end a circle to tick (or an
-/// arrow, for a card that opens a form of its own).
-class _PickRow extends StatelessWidget {
-  const _PickRow({
-    super.key,
-    required this.picture,
-    required this.name,
-    required this.onPressed,
-    this.ticked,
-    this.caption,
-    this.captionStrong = false,
-  });
-  final ClayIconName picture;
-  final String name;
-  final VoidCallback onPressed;
-
-  /// Null: the card opens a form of its own.
-  final bool? ticked;
-
-  /// A quiet line under the name (bleeding already on her record for the day).
-  final String? caption;
-
-  /// The caption says what Save will do: it is in ink, and read out when it appears.
-  final bool captionStrong;
-
-  @override
-  Widget build(BuildContext context) {
-    final on = ticked == true;
-    final line = caption;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: ZSpace.xs),
-      child: PressSpring(
-        onPressed: () {
-          KitHaptics.selection();
-          onPressed();
-        },
-        to: 0.985,
-        semanticsLabel: line == null ? name : '$name. $line',
-        checked: ticked,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 76),
-          // With the 2 pt ring, the tile sits 10 from the card's edge.
-          padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
-          decoration: BoxDecoration(
-            color: ZColors.sunken,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: on ? ZColors.ink : const Color(0x00000000),
-              width: 2,
-            ),
-          ),
-          child: Row(
-            children: [
-              _Tile(picture, size: 56, radius: 13),
-              const SizedBox(width: ZSpace.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Txt(
-                      name,
-                      maxScale: 1.4,
-                      style: ZFont.semibold.copyWith(
-                        fontSize: 18,
-                        height: 24 / 18,
-                        color: ZColors.ink,
-                      ),
-                    ),
-                    if (line != null)
-                      Semantics(
-                        liveRegion: captionStrong,
-                        child: Txt(
-                          line,
-                          maxScale: 1.4,
-                          style: ZFont.regular.copyWith(
-                            fontSize: 14,
-                            height: 19 / 14,
-                            color: captionStrong ? ZColors.ink : ZColors.ink2,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: ZSpace.sm),
-              if (ticked == null)
-                ZIcon('chevron-right', size: 20, color: ZColors.ink3)
-              else
-                _TickCircle(on: on),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The circle at the end of a card: an outline, or filled with a tick.
-class _TickCircle extends StatelessWidget {
-  const _TickCircle({required this.on});
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 24,
-    height: 24,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: on ? ZColors.ink : null,
-      border: on ? null : Border.all(color: ZColors.borderStrong, width: 2),
-    ),
-    child: on
-        ? ZIcon('check', size: 15, color: ZColors.onAccent, strokeWidth: 2.4)
-        : null,
   );
 }
 
@@ -867,7 +728,7 @@ class _Card extends StatelessWidget {
           children: [
             Row(
               children: [
-                _Tile(picture),
+                ClayTile(picture),
                 const SizedBox(width: ZSpace.sm),
                 Expanded(
                   child: Txt(
@@ -1070,14 +931,14 @@ class _PickPage extends StatelessWidget {
       title: title,
       children: [
         _CapsLabel(_longDay(date), key: const ValueKey('log-date')),
-        _PickRow(
+        TileRow(
           key: const ValueKey('log-pick-pain'),
           picture: ClayIconName.bolt,
           name: 'log.pain'.tr(),
           ticked: pain,
           onPressed: bloc.togglePain,
         ),
-        _PickRow(
+        TileRow(
           key: const ValueKey('log-pick-bleeding'),
           picture: ClayIconName.drop,
           name: 'log.bleeding'.tr(),
@@ -1095,7 +956,7 @@ class _PickPage extends StatelessWidget {
           captionStrong: removes,
           onPressed: bloc.toggleBleed,
         ),
-        _PickRow(
+        TileRow(
           key: const ValueKey('log-pick-note'),
           picture: ClayIconName.pencil,
           name: 'log.note'.tr(),
@@ -1106,17 +967,17 @@ class _PickPage extends StatelessWidget {
         // The longer forms. They are records of their own (a medicine, an appointment, a result), not part
         // of a day's entry, so each opens its own page.
         _CapsLabel('log.more'.tr()),
-        _PickRow(
+        TileRow(
           picture: ClayIconName.pill,
           name: 'log.more_medicine'.tr(),
           onPressed: () => onMore(RecordKind.medicine),
         ),
-        _PickRow(
+        TileRow(
           picture: ClayIconName.calendar,
           name: 'log.more_appointment'.tr(),
           onPressed: () => onMore(RecordKind.appointment),
         ),
-        _PickRow(
+        TileRow(
           picture: ClayIconName.doctor,
           name: 'log.more_history'.tr(),
           onPressed: () => onMore(RecordKind.history),
@@ -1530,9 +1391,12 @@ class _DiscardSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Juno's sheet is airy: the tile sits 64 under the close button's row, and the two pills 83 under
+          // the grey line (measured in the app, 18 Dec 2026).
+          const SizedBox(height: 52),
           Container(
-            width: 62,
-            height: 62,
+            width: 64,
+            height: 64,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: ZColors.sunken,
@@ -1540,7 +1404,7 @@ class _DiscardSheet extends StatelessWidget {
             ),
             child: ZIcon('x', size: 24, color: ZColors.error, strokeWidth: 2.2),
           ),
-          const SizedBox(height: ZSpace.md),
+          const SizedBox(height: ZSpace.lg),
           Txt(
             'log.discard_title'.tr(),
             header: true,
@@ -1553,7 +1417,7 @@ class _DiscardSheet extends StatelessWidget {
               color: ZColors.ink,
             ),
           ),
-          const SizedBox(height: ZSpace.xs),
+          const SizedBox(height: ZSpace.sm),
           Txt(
             // When Save would take bleeding off the day, say what leaving does to it.
             (removes ? 'log.discard_keeps_bleeding' : 'log.discard_text').tr(),
@@ -1565,7 +1429,7 @@ class _DiscardSheet extends StatelessWidget {
               color: ZColors.ink2,
             ),
           ),
-          const SizedBox(height: ZSpace.xl),
+          const SizedBox(height: 56),
           Row(
             children: [
               Expanded(
