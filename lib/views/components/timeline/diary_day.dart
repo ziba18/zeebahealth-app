@@ -222,6 +222,7 @@ class _Section extends StatelessWidget {
   final String title;
   final List<FeedItem> items;
   final ValueChanged<FeedItem> onOpenItem;
+
   /// Null = no Add of its own (pain and bleeding are added on the log page, from the button above them).
   final VoidCallback? onAdd;
 
@@ -276,42 +277,42 @@ class _Section extends StatelessWidget {
                   ),
                 ),
                 if (onAdd != null)
-                PressScale(
-                  onPressed: onAdd!,
-                  haptic: PressHaptic.selection,
-                  semanticsLabel:
-                      addLabel ??
-                      'timeline.diary_add_a11y'.tr(
-                        namedArgs: {'section': title},
-                      ),
-                  // 44 high to tap; the pill drawn inside is 36, like the rows on Today.
-                  child: SizedBox(
-                    height: 44,
-                    child: Center(
-                      widthFactor: 1,
-                      child: Container(
-                        constraints: const BoxConstraints(
-                          minHeight: 36,
-                          minWidth: 64,
+                  PressScale(
+                    onPressed: onAdd!,
+                    haptic: PressHaptic.selection,
+                    semanticsLabel:
+                        addLabel ??
+                        'timeline.diary_add_a11y'.tr(
+                          namedArgs: {'section': title},
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: ZSpace.md,
-                        ),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: ZColors.accentTint,
-                          borderRadius: BorderRadius.circular(ZRadii.pill),
-                        ),
-                        child: Txt(
-                          addLabel ?? 'timeline.diary_add'.tr(),
-                          variant: TxtVariant.secondary,
-                          color: ZColors.accent,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                    // 44 high to tap; the pill drawn inside is 36, like the rows on Today.
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        widthFactor: 1,
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minHeight: 36,
+                            minWidth: 64,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ZSpace.md,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: ZColors.accentTint,
+                            borderRadius: BorderRadius.circular(ZRadii.pill),
+                          ),
+                          child: Txt(
+                            addLabel ?? 'timeline.diary_add'.tr(),
+                            variant: TxtVariant.secondary,
+                            color: ZColors.accent,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
             if (items.isNotEmpty)
