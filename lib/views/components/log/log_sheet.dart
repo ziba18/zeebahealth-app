@@ -58,6 +58,7 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+// ignore: deprecated_member_use (cupertino_ui is not a direct dependency yet; same widget as the kit uses)
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
