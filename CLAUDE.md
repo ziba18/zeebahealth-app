@@ -28,10 +28,17 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
 - **Web preview:** closing any sheet threw in a debug web build ("setState() or markNeedsBuild() called during
   build", a red page); `kit/sheet.dart` now tells its owner after the frame. GitHub Pages lets the browser keep
   `main.dart.js` for 10 minutes: after a deploy the preview can run the old build that long.
+- **Health history is on the Records tab** (a test, a scan, a procedure, what a doctor told her): `HistoryItem` in
+  shared `timeline/feed.dart`, so the list, its search and the day page show it; the list has a "Health history"
+  filter and the day page a fifth section with Add. An approximate date groups by month or year and is never put
+  on a day. Before, it could be added from the log page and then showed only in Profile and the report.
+- **Profile → "Where your notes are kept" says London** (database and server), to match the app's own privacy page
+  (`legal.py`); it still said Ireland and the United States. **Not changed:** the consent screen's "kept in the EU"
+  (consent wording: needs a new `CONSENT_VERSION`, the server and the privacy page in the same change).
 - **Hers to decide (asked on Miro, section 8 G):** more symptom sections on the log page (tiredness, bowel, bladder,
   mood: `SymptomData` has the fields and the report prints them, but no screen fills them; asking for them is new
   health data, so consent wording, privacy page, DPIA and `CONSENT_VERSION` come first); her set-up goals no longer
-  change anything; tests and scans have no section in the Records tab.
+  change anything; Profile's "My records" lists the same treatments, appointments and health history as Records.
 - **Not updated:** `integration_test/` still walks the old logging (not run on GitHub; rewrite before relying on
   it). The Android widget and iOS widget buttons were not tried on a phone after this change.
 - Checked: GitHub's tests, and by hand plus three test agents in the web preview. Not on a phone.

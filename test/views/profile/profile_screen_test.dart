@@ -60,7 +60,9 @@ void main() {
       expect(find.text('2'), findsOneWidget);
       expect(find.text('None'), findsNWidgets(2));
       expect(
-        find.text('Your notes are stored in a database in Ireland (EU).'),
+        find.text(
+          'Your records are stored in a database in London, in the United Kingdom.',
+        ),
         findsOneWidget,
       );
       // Friends is off for launch.

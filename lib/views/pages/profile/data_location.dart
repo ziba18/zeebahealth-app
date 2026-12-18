@@ -1,10 +1,10 @@
-// "Where your notes are kept" (Profile). Port of rn_legacy/constants/dataLocation.ts, word for word (strings in
-// assets/locale/en-uk.json `profile`, `data_*`). Wording from Safety's where-your-data-is.md; every line is backed by
-// evidence there. The server line lives in one place so it changes in one place if the API moves.
+// "Where your notes are kept" (Profile). Strings in assets/locale/en-uk.json `profile`, `data_*`. The server line
+// lives in one place so it changes in one place if the API moves.
 //
-// NOTE (Flutter port, 1 Dec 2026): CLAUDE.md (24 Nov 2026) says the database is now Supabase `eu-west-2` (London)
-// and the server is Google Cloud Run `europe-west2` (London), while these lines (carried over unchanged from RN)
-// still say Ireland (EU) and the United States. The copy is the owner's to change: flagged, not edited.
+// 18 Dec 2026: the two location lines now say London, to match the app's own privacy page
+// (backend/app/routers/legal.py: database at Supabase in London, server on Google Cloud Run in London, since the
+// move of 24 Nov 2026). Until then they still said Ireland (EU) and the United States, carried over from the old
+// app. If the database or the server moves, change these lines and the privacy page in the same change.
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../utils/config.dart';
