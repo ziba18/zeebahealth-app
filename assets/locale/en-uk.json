@@ -232,6 +232,7 @@
     "map_label": "Body map, front and back. {marked} You can also pick from the list below.",
     "map_marked": "Marked: {list}.",
     "map_nothing": "Nothing marked yet.",
+    "map_loading": "Loading the picture…",
     "usually": "Usually",
     "at_worst": "At worst",
     "usually_hint": "How strong it is most of the time",

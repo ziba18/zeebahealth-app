@@ -10,6 +10,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../styles/tokens.dart';
 import '../../../utils/platform/haptics.dart';
 
 class BodyMap extends StatelessWidget {
@@ -68,6 +69,23 @@ class BodyMap extends StatelessWidget {
                             fit: BoxFit.contain,
                             cacheWidth: (width * dpr).round(),
                             gaplessPlayback: true,
+                            // In a browser the picture is fetched when first shown, and on a slow connection
+                            // that left an empty space for ten seconds (seen in the web preview, 18 Dec
+                            // 2026). Say what is happening. On a phone the picture is in the app.
+                            frameBuilder: (context, child, frame, sync) =>
+                                frame != null || sync
+                                ? child
+                                : Center(
+                                    child: Text(
+                                      'capture.map_loading'.tr(),
+                                      textAlign: TextAlign.center,
+                                      style: ZFont.regular.copyWith(
+                                        fontSize: 15,
+                                        height: 20 / 15,
+                                        color: ZColors.ink2,
+                                      ),
+                                    ),
+                                  ),
                           ),
                         ),
                         for (final r in bodyRegions)

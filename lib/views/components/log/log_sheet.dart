@@ -131,6 +131,15 @@ class _LogPageState extends State<_LogPage> {
   /// page under it together: the page must not go back a step as well.
   bool _smallJustClosed = false;
 
+  /// The body picture was asked for.
+  bool _pictureAsked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _warmBodyPicture();
+  }
+
   @override
   void didUpdateWidget(_LogPage old) {
     super.didUpdateWidget(old);
@@ -138,6 +147,30 @@ class _LogPageState extends State<_LogPage> {
     if (old.visible && !widget.visible) {
       context.read<LogBloc>().cancelDictation();
     }
+    if (!old.visible && widget.visible) _warmBodyPicture();
+  }
+
+  /// Fetch the body picture while she is on the first pages, at the size "Where is it?" draws it, so that
+  /// sheet does not open on an empty space. (Seen in the web preview on a slow connection, 18 Dec 2026: the
+  /// picture came ten seconds after the sheet. On a phone the picture is in the app and this costs nothing.)
+  void _warmBodyPicture() {
+    if (_pictureAsked || !widget.visible) return;
+    _pictureAsked = true;
+    final mq = MediaQuery.of(context);
+    final column = mq.size.width < ZLayout.maxContentWidth
+        ? mq.size.width
+        : ZLayout.maxContentWidth;
+    final width = (column - 2 * ZLayout.gutter).clamp(0.0, 420.0);
+    if (width <= 0) return;
+    precacheImage(
+      ResizeImage.resizeIfNeeded(
+        (width * mq.devicePixelRatio).round(),
+        null,
+        const AssetImage(bodyImage),
+      ),
+      context,
+      onError: (_, _) {},
+    );
   }
 
   /// True when it saved (the pages are closing).
