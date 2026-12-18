@@ -471,8 +471,10 @@ class _SettingsGroup extends StatelessWidget {
             detail: 'profile.friends_detail'.tr(),
             onPressed: () => context.pushNamed(RouteNames.friends),
           ),
-        // Light, dark, or whatever the phone is set to. One tap moves to the next.
-        ValueListenableBuilder<AppearanceMode>(
+        // Light, dark, or whatever the phone is set to. One tap moves to the next. Not offered while the app is
+        // light only (owner, 20 Nov 2026).
+        if (AppAppearance.darkModeEnabled)
+          ValueListenableBuilder<AppearanceMode>(
           valueListenable: AppAppearance.instance.mode,
           builder: (context, mode, _) {
             final value = 'profile.appearance_${mode.name}'.tr();

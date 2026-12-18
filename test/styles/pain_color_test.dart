@@ -35,7 +35,7 @@ void main() {
       expect(CyclePhaseColors.of('period'), ZColors.clay);
       expect(CyclePhaseColors.of('follicular'), ZColors.teal);
       expect(CyclePhaseColors.of('ovulation'), ZColors.gold);
-      expect(CyclePhaseColors.of('luteal'), ZColors.accent);
+      expect(CyclePhaseColors.of('luteal'), ZColors.dataDeep);
       // Not a phase (a day past the textbook 28): the neutral track, never a phase colour.
       expect(CyclePhaseColors.of(null), ZColors.chartTrack);
       expect(CyclePhaseColors.quiet('nonsense'), ZColors.chartTrack);

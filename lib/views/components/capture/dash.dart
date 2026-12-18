@@ -221,7 +221,7 @@ class _GaugePainter extends CustomPainter {
         math.pi,
         math.pi * frac,
         false,
-        paint..color = ZColors.accent,
+        paint..color = ZColors.data,
       );
     }
     canvas.restore();
@@ -256,7 +256,7 @@ class MiniBars extends StatelessWidget {
                     child: Container(
                       height: v != null ? 10 + (v / 10) * 26 : 6,
                       decoration: BoxDecoration(
-                        color: v != null ? ZColors.accent : ZColors.chartTrack,
+                        color: v != null ? ZColors.data : ZColors.chartTrack,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),

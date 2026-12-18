@@ -1,5 +1,10 @@
-// Light or dark (7 Dec 2026). The app follows the phone's appearance setting unless she picks one in
-// Profile → Settings → Appearance; the choice lives on this phone only (pref `zeeba.appearance`).
+// Light only (owner, 20 Nov 2026: "keep everything in light mode for now. the dark mode is so ugly and
+// annoying"). While [AppAppearance.darkModeEnabled] is false the app is light whatever the phone is set to and
+// whatever was chosen before, and Profile does not offer the choice. The developer's side had switched dark back
+// on on 7 Dec 2026 (following the phone); it was switched off again on 18 Dec 2026.
+//
+// The machinery below is kept for the day she asks for a dark look: the app then follows the phone's appearance
+// setting unless she picks one in Profile → Settings → Appearance (pref `zeeba.appearance`, this phone only).
 //
 // Colours are read when a widget builds (styles/tokens.dart: ZTheme, ZColors, ZType), so a change of palette
 // refreshes the screen in place: every widget is asked to build again and every painted thing to paint again.
@@ -16,6 +21,14 @@ enum AppearanceMode { system, light, dark }
 class AppAppearance with WidgetsBindingObserver {
   AppAppearance._();
   static final AppAppearance instance = AppAppearance._();
+
+  /// Off = light only (see the top of this file). Not a setting she can reach: it changes when the owner asks for
+  /// a dark look. Tests turn it on to exercise the switch.
+  static bool darkModeEnabled = false;
+
+  /// What the home-screen widget is told: her choice, or plain light while dark is off.
+  AppearanceMode get shown =>
+      darkModeEnabled ? mode.value : AppearanceMode.light;
 
   /// Her choice. Listen to redraw a control that shows it.
   final ValueNotifier<AppearanceMode> mode = ValueNotifier(
@@ -64,13 +77,15 @@ class AppAppearance with WidgetsBindingObserver {
   @override
   void didChangePlatformBrightness() => _apply();
 
-  bool get _wantsDark => switch (mode.value) {
-    AppearanceMode.light => false,
-    AppearanceMode.dark => true,
-    AppearanceMode.system =>
-      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-          Brightness.dark,
-  };
+  bool get _wantsDark => !darkModeEnabled
+      ? false
+      : switch (mode.value) {
+          AppearanceMode.light => false,
+          AppearanceMode.dark => true,
+          AppearanceMode.system =>
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark,
+        };
 
   void _apply({bool refresh = true}) {
     final changed = ZTheme.apply(dark: _wantsDark);
@@ -113,6 +128,7 @@ class AppAppearance with WidgetsBindingObserver {
   /// Tests: back to light, following the phone, saving nothing.
   @visibleForTesting
   void reset() {
+    darkModeEnabled = false;
     _data = null;
     mode.value = AppearanceMode.system;
     ZTheme.apply(dark: false);

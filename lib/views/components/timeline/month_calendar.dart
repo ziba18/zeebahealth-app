@@ -387,7 +387,7 @@ class _DayPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(c.dx, 4 + disc + ZSpace.xxs + 2.5),
         2.5,
-        Paint()..color = ZColors.accent,
+        Paint()..color = ZColors.data,
       );
     }
   }

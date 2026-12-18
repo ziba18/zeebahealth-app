@@ -176,7 +176,7 @@ class Button extends StatelessWidget {
           opacity: opacity,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              // The one main action carries the accent gradient.
+              // The one main action: flat ink in the light palette (both ends of the gradient are the same).
               color: v == ButtonVariant.primary && !inactive ? null : bg,
               gradient: v == ButtonVariant.primary && !inactive
                   ? (pressed ? ZGradients.accentPressed : ZGradients.accent)
@@ -191,12 +191,12 @@ class Button extends StatelessWidget {
                       BoxShadow(
                         offset: Offset(0, 1),
                         blurRadius: 2,
-                        color: Color(0x1F7A1B38),
+                        color: Color(0x14000000),
                       ),
                       BoxShadow(
                         offset: Offset(0, 8),
                         blurRadius: 20,
-                        color: Color(0x477A1B38),
+                        color: Color(0x24000000),
                       ),
                     ]
                   : null,

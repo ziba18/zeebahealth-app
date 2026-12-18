@@ -853,7 +853,7 @@ class _WheelPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
     canvas.drawCircle(t, bubble, Paint()..color = ZColors.white);
-    const ink = Color(0xFF3A0F1E); // on white in both themes
+    const ink = Color(0xFF0D0D0D); // on white in both themes
     void write(String words, double fontSize, double dy) {
       final text = TextPainter(
         text: TextSpan(

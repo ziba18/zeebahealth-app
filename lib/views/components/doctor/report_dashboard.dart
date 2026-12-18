@@ -127,7 +127,7 @@ class _Meter extends StatelessWidget {
                 heightFactor: 1,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: ZColors.accent,
+                    color: ZColors.data,
                     borderRadius: BorderRadius.all(Radius.circular(3)),
                   ),
                 ),
@@ -173,7 +173,7 @@ class _QuoteRow extends StatelessWidget {
               opacity: 0.5,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: ZColors.accent,
+                  color: ZColors.data,
                   borderRadius: BorderRadius.all(Radius.circular(2)),
                 ),
                 child: SizedBox(width: 3),

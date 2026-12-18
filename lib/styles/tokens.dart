@@ -1,23 +1,25 @@
 // Design tokens: port of rn_legacy/constants/zeebaUI.ts.
-// Light = "Bloom" (7 Dec 2026, asked for by the owner through the developer; NOT yet seen or approved by her):
-// lilac-white page, white cards with a soft tinted shadow, aubergine ink, a violet accent with a gradient main
-// button. Before it: "ChatGPT neutral" (23 Nov 2026, owner-approved), in git history. Data colours unchanged.
-// Light and dark (dark added 7 Dec 2026 at the developer's request; the owner said "keep everything in light
-// mode for now" on 20 Nov 2026 and has not seen it). The app follows the phone's appearance setting.
+// Light = "ChatGPT neutral", the look the owner approved herself on 23 Nov 2026: white page, near-black ink, grey
+// fills, hairline borders, one black main button. Colour is kept for DATA only (the pain scale, bleeding, saved,
+// errors, her charts). It was put back on 18 Dec 2026, after she said of the colours then in the app: "i hate the
+// colors we have". Between 7 and 18 Dec the developer's side had replaced it three times ("Bloom" violet, cream
+// and burgundy, then "Clay"); none of the three had been seen or approved by her. "Clay" is kept below as
+// [ZPalette.clay] so it can be compared, not used.
+// Light mode only (owner, 20 Nov 2026: "keep everything in light mode for now. the dark mode is so ugly and
+// annoying"). The dark palette stays in this file for a later redesign; utils/platform/app_appearance.dart keeps
+// it switched off (`darkModeEnabled`).
 import 'package:flutter/painting.dart';
 import 'package:zeeba_shared/zeeba_shared.dart' show CycleParam, severityStep;
 
 // One severityStep for the app (shared domain, used by the doctor document too).
 export 'package:zeeba_shared/zeeba_shared.dart' show severityStep;
 
-/// One set of colours. The app has two: [ZPalette.light] and [ZPalette.dark].
+/// One set of colours. The app shows [ZPalette.light]; [ZPalette.dark] is kept for later and switched off.
 ///
-/// "Bloom" (7 Dec 2026): a lilac-white page, white cards, aubergine ink and a violet accent; at night a deep
-/// aubergine page, raised plum cards, soft-white ink and a light violet accent that carries DARK text (so both a
-/// filled button and an accent-coloured link stay readable). Colour for DATA keeps its meaning in both (the pain
-/// scale, bleeding, saved, errors) and the doctor's report keeps its own ink-on-white colours (shared
-/// DocColors). Contrast, both palettes: ink and ink2 on canvas and on cards above 7:1; onAccent on accent and on
-/// accent2 above 5:1; accent as text on cards above 5.9:1.
+/// Light is neutral: white, near-black and greys, so the only colour on a screen is HER DATA (the pain scale,
+/// bleeding, saved, errors, the charts) and the pictures (Wren, the photographs, the clay icons). The doctor's
+/// report keeps its own ink-on-white colours (shared DocColors). Contrast, both palettes: ink and ink2 on canvas
+/// and on cards above 4.5:1 (ink above 7:1); onAccent on accent and on accent2 above 4.5:1.
 class ZPalette {
   const ZPalette({
     required this.canvas,
@@ -53,6 +55,8 @@ class ZPalette {
     required this.tealTint,
     required this.gold,
     required this.goldTint,
+    required this.data,
+    required this.dataDeep,
   });
   final Color canvas;
   final Color surface;
@@ -91,13 +95,61 @@ class ZPalette {
   final Color gold;
   final Color goldTint;
 
-  // Light = "Clay" (14 Dec 2026): taken from the clay icons the owner approved (the "Record ready / Charts ready /
+  /// HER data when a chart has one series (a line, a row of bars, a counted number): the raspberry of the pain
+  /// scale and of the dashboards. [dataDeep] is the burgundy beside it. Never a button, a link or a tab: those
+  /// are ink ([accent]).
+  final Color data;
+  final Color dataDeep;
+
+  // Light = "ChatGPT neutral" (owner-approved, 23 Nov 2026; put back 18 Dec 2026). The chrome values are the ones
+  // this file had on 1 Dec 2026 (commit c5d7861). The data colours (bleeding, saved, error, the two supporting
+  // chart colours) are today's and untouched, so every chart and calendar keeps its meaning.
+  // Contrast: ink on white 19:1, ink2 on white 6.7:1, white on the main button 19:1, outline on white 3.2:1.
+  static const light = ZPalette(
+    canvas: Color(0xFFFFFFFF),
+    surface: Color(0xFFFFFFFF),
+    raised: Color(0xFFFFFFFF),
+    sunken: Color(0xFFF4F4F4),
+    hairline: Color(0xFFE5E5E5),
+    cardBorder: Color(0x1A000000),
+    borderStrong: Color(0xFF8F8F8F),
+    ink: Color(0xFF0D0D0D),
+    ink2: Color(0xFF5D5D5D),
+    ink3: Color(0xFF5D5D5D),
+    accent: Color(0xFF0D0D0D),
+    accent2: Color(0xFF0D0D0D),
+    accentPressed: Color(0xFF3A3A3A),
+    accentTint: Color(0xFFF4F4F4),
+    onAccent: Color(0xFFFFFFFF),
+    glow: Color(0x00000000),
+    clay: Color(0xFFC4572E),
+    clayTint: Color(0xFFFAE5DA),
+    onClay: Color(0xFFFFFFFF),
+    saved: Color(0xFF2E7566),
+    savedTint: Color(0xFFDFF0EA),
+    error: Color(0xFFC4161C),
+    errorTint: Color(0xFFFCE3E3),
+    chartTrack: Color(0xFFECECEC),
+    white: Color(0xFFFFFFFF),
+    scrim: Color(0x4D000000),
+    tabBar: Color(0xF0FFFFFF),
+    tabBarTranslucent: Color(0xB8FFFFFF),
+    glassEdge: Color(0x1A000000),
+    teal: Color(0xFF3F7C8C),
+    tealTint: Color(0xFFE0EEF1),
+    gold: Color(0xFFA8732A),
+    goldTint: Color(0xFFF6EAD3),
+    data: Color(0xFFC4245A),
+    dataDeep: Color(0xFF7A1F3A),
+  );
+
+  // "Clay" (14 Dec 2026, the developer's side; NOT approved by the owner, and not used since 18 Dec 2026): taken from the clay icons the owner approved (the "Record ready / Charts ready /
   // Report ready" card). The burgundy and raspberry are the icons' own materials (clay_icon.dart `burg`, `rasp`),
   // so the main button runs burgundy → raspberry like the microphone; the page is the blush the card sat on; the
   // ink is the card's deep maroon. Before it: the cream-and-burgundy of 8 Dec, in git history. Data colours
-  // (pain ramp, bleeding, saved, errors) are unchanged. NOT yet seen by the owner on a phone.
+  // (pain ramp, bleeding, saved, errors) are unchanged. Kept only so the two can be compared.
   // Contrast: ink on canvas 15:1, ink2 on canvas 7.3:1, white on accent 10:1, white on accent2 5.6:1.
-  static const light = ZPalette(
+  static const clay = ZPalette(
     canvas: Color(0xFFFDF2EF),
     surface: Color(0xFFFFFFFF),
     raised: Color(0xFFFFFFFF),
@@ -131,6 +183,8 @@ class ZPalette {
     tealTint: Color(0xFFE0EEF1),
     gold: Color(0xFFA8732A),
     goldTint: Color(0xFFF6EAD3),
+    data: Color(0xFFC4245A),
+    dataDeep: Color(0xFF7A1F3A),
   );
 
   static const dark = ZPalette(
@@ -167,11 +221,13 @@ class ZPalette {
     tealTint: Color(0xFF1B323A),
     gold: Color(0xFFE5B96B),
     goldTint: Color(0xFF3A2C14),
+    data: Color(0xFFF4A3B5),
+    dataDeep: Color(0xFFF4A3B5),
   );
 }
 
-/// Which palette is showing. Set by [ZTheme.apply] (utils/platform/app_appearance.dart follows the phone's
-/// setting); every `ZColors.x` and `ZType.x` reads it when a widget builds, so NOTHING that uses them may be
+/// Which palette is showing. Set by [ZTheme.apply] (utils/platform/app_appearance.dart; light only while its
+/// `darkModeEnabled` is false); every `ZColors.x` and `ZType.x` reads it when a widget builds, so NOTHING that uses them may be
 /// `const` or kept in a `final` across builds.
 abstract final class ZTheme {
   static ZPalette _palette = ZPalette.light;
@@ -224,9 +280,12 @@ class ZColors {
   static Color get tealTint => ZTheme.palette.tealTint;
   static Color get gold => ZTheme.palette.gold;
   static Color get goldTint => ZTheme.palette.goldTint;
+  static Color get data => ZTheme.palette.data;
+  static Color get dataDeep => ZTheme.palette.dataDeep;
 }
 
-/// Gradients: the main button and small highlights. Text on them is `ZColors.onAccent`.
+/// The main button's fill. In the light palette both ends are the same ink, so it is one flat black button (the
+/// approved look); the dark palette keeps its two-colour run. Text on it is `ZColors.onAccent`.
 class ZGradients {
   static LinearGradient get accent => LinearGradient(
     begin: Alignment.centerLeft,
@@ -265,7 +324,8 @@ const severityFg = [
 /// One colour for each of the four textbook cycle phases (9 Dec 2026), so the cycle ring, the wheel and the
 /// calendar's Cycle layer read the same. All four are colours the palette already had: clay (the bleeding
 /// colour) for the period, the two supporting colours for the middle phases, the burgundy for the last. They are
-/// always shown with the phase's name; an id that is not a phase gets the neutral track.
+/// always shown with the phase's name; an id that is not a phase gets the neutral track. The last phase is a DATA
+/// colour ([ZColors.dataDeep]), not the button colour.
 abstract final class CyclePhaseColors {
   static const ids = ['period', 'follicular', 'ovulation', 'luteal'];
 
@@ -273,7 +333,7 @@ abstract final class CyclePhaseColors {
     'period' => ZColors.clay,
     'follicular' => ZColors.teal,
     'ovulation' => ZColors.gold,
-    'luteal' => ZColors.accent,
+    'luteal' => ZColors.dataDeep,
     _ => ZColors.chartTrack,
   };
 

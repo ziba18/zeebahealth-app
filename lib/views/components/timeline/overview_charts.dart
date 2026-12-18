@@ -905,7 +905,7 @@ class _PainLinePainter extends CustomPainter {
         ),
       );
     final line = Paint()
-      ..color = ZColors.accent
+      ..color = ZColors.data
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round
@@ -934,8 +934,8 @@ class _PainLinePainter extends CustomPainter {
               Offset(0, plot.top),
               Offset(0, plot.bottom),
               [
-                ZColors.accent.withValues(alpha: 0.26),
-                ZColors.accent.withValues(alpha: 0),
+                ZColors.data.withValues(alpha: 0.26),
+                ZColors.data.withValues(alpha: 0),
               ],
             ),
         );
@@ -995,7 +995,7 @@ class CountBarsCard extends StatelessWidget {
     if (rows.isEmpty) {
       return _ChartCard(title: title, sentence: sentence, a11y: sentence);
     }
-    final fill = color ?? ZColors.accent;
+    final fill = color ?? ZColors.data;
     String words(CountRow r) => '${r.label}: ${_dayCount(r.count)}';
     return _ChartCard(
       title: title,

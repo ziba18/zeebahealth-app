@@ -22,7 +22,8 @@ import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
 
 /// The data colours of the dashboards (the constants at the top of dashboards.py). Burgundy and raspberry are the
-/// palette's own accents; the rest are only used here.
+/// palette's DATA colours (`ZColors.dataDeep`, `ZColors.data`), so the tiles stay as the owner approved them
+/// whatever colour the buttons are; the rest are only used here.
 ///
 /// The light set is the approved drawing. The dark set (15 Dec 2026) says the same things on a dark card: what is
 /// now is bright and what was before is dim, and more pain is LIGHTER, because the burgundy end of the light
@@ -30,12 +31,12 @@ import '../kit/kit.dart';
 abstract final class DashColors {
   static Color _pick(int light, int dark) => Color(ZTheme.dark ? dark : light);
 
-  static Color get burgundy => ZColors.accent;
+  static Color get burgundy => ZColors.dataDeep;
 
   /// Words on a [burgundy] column.
-  static Color get onBurgundy => ZColors.onAccent;
+  static Color get onBurgundy => ZTheme.dark ? ZColors.onAccent : ZColors.white;
   static Color get raspberry =>
-      ZTheme.dark ? const Color(0xFFF58AA5) : ZColors.accent2;
+      ZTheme.dark ? const Color(0xFFF58AA5) : ZColors.data;
 
   /// "The same length of time before": columns, lines and bars.
   static Color get before => _pick(0xFFE3CFCB, 0xFF6B5059);

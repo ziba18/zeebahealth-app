@@ -148,7 +148,7 @@ class HomeWidget {
         entries: [
           for (final e in {
             'entries': jsonEncode([for (final e in entries) e.toJson()]),
-            'theme': AppAppearance.instance.mode.value.name,
+            'theme': AppAppearance.instance.shown.name,
             'w_heading': words.heading,
             'w_empty': words.empty,
             'w_today': words.today,

@@ -29,7 +29,7 @@ String _days(int n) =>
 
 /// Pain is one colour here and its height carries the number: the five-step ramp's deep end is near-black on
 /// the dark card, and its pale end vanishes on the white one.
-Color get _pain => ZTheme.dark ? ZColors.accent : ZColors.accent2;
+Color get _pain => ZColors.data;
 Color get _empty => ZTheme.dark ? const Color(0xFF45303A) : ZColors.chartTrack;
 
 class CycleStrips extends StatefulWidget {
@@ -385,7 +385,7 @@ class CycleFacts extends StatelessWidget {
               label: 'period.start_to_start'.tr(),
               value: spanText(gaps),
               share: 1,
-              color: ZColors.accent,
+              color: ZColors.data,
             ),
           ],
         ],

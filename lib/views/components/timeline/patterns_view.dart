@@ -138,7 +138,7 @@ class _PatternsViewState extends State<PatternsView> {
                     WidgetSpan(
                       alignment: PlaceholderAlignment.baseline,
                       baseline: TextBaseline.alphabetic,
-                      child: count(m.noteDays, color: ZColors.accent),
+                      child: count(m.noteDays, color: ZColors.data),
                     ),
                     TextSpan(
                       text: 'timeline.statement_b'.tr(
@@ -526,7 +526,7 @@ class _WeeksCard extends StatelessWidget {
                                           .clamp(4, _barArea),
                                   color: m.weeks[wi].noteDays == 0
                                       ? ZColors.chartTrack
-                                      : ZColors.accent,
+                                      : ZColors.data,
                                   strength:
                                       m.weeks[wi].noteDays == 0 ||
                                           m.weeks[wi].peak == null
@@ -628,7 +628,7 @@ class _Legend extends StatelessWidget {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: ZColors.accent,
+            color: ZColors.data,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -822,7 +822,7 @@ class _GrowFillState extends State<_GrowFill>
         child: Container(
           height: 8,
           decoration: BoxDecoration(
-            color: ZColors.accent,
+            color: ZColors.data,
             borderRadius: BorderRadius.circular(4),
           ),
         ),

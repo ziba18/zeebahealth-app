@@ -68,6 +68,8 @@ void main() {
     'switching to dark recolours the screen in place and keeps what she typed',
     (tester) async {
       _created = 0;
+      // The switch itself, for the day the owner asks for a dark look. In the app it is off (next test).
+      AppAppearance.darkModeEnabled = true;
       AppAppearance.instance.init();
       await tester.pumpWidget(
         const MaterialApp(home: Scaffold(body: _Field())),
@@ -116,6 +118,42 @@ void main() {
       expect(find.text('half a note'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'light only (owner, 20 Nov 2026): a dark phone or an old choice of dark still gets the light palette',
+    (tester) async {
+      expect(AppAppearance.darkModeEnabled, isFalse);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      AppAppearance.instance.init();
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: _Field())),
+      );
+      expect(ZTheme.dark, isFalse);
+      expect(ZTheme.palette, same(ZPalette.light));
+
+      AppAppearance.instance.setMode(AppearanceMode.dark);
+      await tester.pump();
+      expect(ZTheme.dark, isFalse);
+      expect(ZTheme.palette, same(ZPalette.light));
+      // The home-screen widget is told the same.
+      expect(AppAppearance.instance.shown, AppearanceMode.light);
+    },
+  );
+
+  test('the light page is white with near-black ink, and colour is left for her data', () {
+    const p = ZPalette.light;
+    expect(p.canvas, const Color(0xFFFFFFFF));
+    expect(p.surface, const Color(0xFFFFFFFF));
+    expect(p.ink, const Color(0xFF0D0D0D));
+    // The main button and every link are ink, not a colour.
+    expect(p.accent, p.ink);
+    expect(p.accent2, p.ink);
+    // Her data keeps its colours.
+    expect(p.data, const Color(0xFFC4245A));
+    expect(p.dataDeep, const Color(0xFF7A1F3A));
+    expect(_ratio(p.data, p.surface), greaterThan(4.5));
+  });
 
   test('one tap moves to the next choice', () {
     TestWidgetsFlutterBinding.ensureInitialized();

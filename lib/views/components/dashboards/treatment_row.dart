@@ -52,7 +52,12 @@ class TreatmentRow extends StatelessWidget {
     final kind = joinFacts([(m.category ?? '').trim(), (m.dose ?? '').trim()]);
     final started = treatmentStarted(m);
     final helped = treatmentHelped(m);
-    final badge = [ZColors.accent, ZColors.accent2, ZColors.ink][index % 3];
+    // Data colours (burgundy, raspberry), not the button colour.
+    final badge = [
+      ZColors.dataDeep,
+      ZTheme.dark ? ZColors.accent2 : ZColors.data,
+      ZColors.ink,
+    ][index % 3];
     final small = ZFont.regular.copyWith(
       fontSize: 13,
       height: 17 / 13,

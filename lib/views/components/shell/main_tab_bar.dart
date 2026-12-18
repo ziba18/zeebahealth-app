@@ -145,7 +145,7 @@ class _MainTabBarState extends State<MainTabBar>
                             BoxShadow(
                               offset: Offset(0, 10),
                               blurRadius: 28,
-                              color: Color(0x297A1E3B),
+                              color: Color(0x1A000000),
                             ),
                           ],
                         ),
@@ -204,7 +204,7 @@ class _MainTabBarState extends State<MainTabBar>
                                           BoxShadow(
                                             offset: Offset(0, 2),
                                             blurRadius: 8,
-                                            color: Color(0x1F7A1B38),
+                                            color: Color(0x14000000),
                                           ),
                                         ],
                                       ),
@@ -302,7 +302,7 @@ class _AddFab extends StatelessWidget {
           BoxShadow(
             offset: Offset(0, 4),
             blurRadius: 12,
-            color: Color(0x4D7A1B38),
+            color: Color(0x33000000),
           ),
         ],
       ),
