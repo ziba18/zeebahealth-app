@@ -416,50 +416,47 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a day whose bleeding is already saved: it shows ticked, it can be changed, '
-    'and taking it off says what Save will do',
-    (tester) async {
-      await start(tester, const CaptureOptions(), [
-        {
-          'id': 'p1',
-          'kind': 'period_day',
-          'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
-          'created_at': 'now',
-        },
-      ]);
-      expect(
-        find.text('On your record for this day. Tap it to take it off.'),
-        findsOneWidget,
-      );
-      // Not "Log bleeding": it is logged already. She can change how heavy it was.
-      expect(onButton('Change bleeding'), findsOneWidget);
-      await primary(tester);
-      expect(find.text('How heavy is it?'), findsOneWidget);
-      expect(find.text('On your record for this day.'), findsOneWidget);
-      await primary(tester);
-      await primary(tester);
-      // Nothing was changed: the last page's button says so.
-      expect(onButton('Nothing new to save'), findsOneWidget);
-      await tapKey(tester, 'log-back');
-      await tapKey(tester, 'log-back');
-      await tapKey(tester, 'log-back');
+  testWidgets('a day whose bleeding is already saved: it shows ticked, it can be changed, '
+      'and taking it off says what Save will do', (tester) async {
+    await start(tester, const CaptureOptions(), [
+      {
+        'id': 'p1',
+        'kind': 'period_day',
+        'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
+        'created_at': 'now',
+      },
+    ]);
+    expect(
+      find.text('On your record for this day. Tap it to take it off.'),
+      findsOneWidget,
+    );
+    // Not "Log bleeding": it is logged already. She can change how heavy it was.
+    expect(onButton('Change bleeding'), findsOneWidget);
+    await primary(tester);
+    expect(find.text('How heavy is it?'), findsOneWidget);
+    expect(find.text('On your record for this day.'), findsOneWidget);
+    await primary(tester);
+    await primary(tester);
+    // Nothing was changed: the last page's button says so.
+    expect(onButton('Nothing new to save'), findsOneWidget);
+    await tapKey(tester, 'log-back');
+    await tapKey(tester, 'log-back');
+    await tapKey(tester, 'log-back');
 
-      await tick(tester, 'bleeding');
-      expect(
-        find.text('Save will take the bleeding off this day.'),
-        findsOneWidget,
-      );
-      // Nothing more to ask: the button saves from here.
-      expect(onButton('Save'), findsOneWidget);
-      // Leaving now says what happens to the bleeding.
-      await tapKey(tester, 'log-close');
-      expect(
-        find.text('Nothing changes: the bleeding stays on this day.'),
-        findsOneWidget,
-      );
-    },
-  );
+    await tick(tester, 'bleeding');
+    expect(
+      find.text('Save will take the bleeding off this day.'),
+      findsOneWidget,
+    );
+    // Nothing more to ask: the button saves from here.
+    expect(onButton('Save'), findsOneWidget);
+    // Leaving now says what happens to the bleeding.
+    await tapKey(tester, 'log-close');
+    expect(
+      find.text('Nothing changes: the bleeding stays on this day.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a day that is not today is named on the pages', (tester) async {
     final yesterday = addDays(todayKey(), -1);

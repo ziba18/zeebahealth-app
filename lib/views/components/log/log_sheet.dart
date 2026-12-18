@@ -1338,9 +1338,8 @@ class _MorePage extends StatelessWidget {
                   key: const ValueKey('log-stopped'),
                   icon: 'activity',
                   label: 'log.stopped_label'.tr(),
-                  value: [
-                    for (final v in impacts) impactLabel(v, past),
-                  ].join(', '),
+                  value: [for (final v in impacts) impactLabel(v, past)]
+                      .join(', '),
                   onPressed: bloc.toggleStopped,
                 ),
               ],

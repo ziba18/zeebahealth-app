@@ -590,77 +590,81 @@ class _SheetFrameState extends State<_SheetFrame>
             ),
           )
         : Container(
-      width: double.infinity,
-      height: widget.full || page ? maxHeight : null,
-      constraints: BoxConstraints(maxHeight: maxHeight < 0 ? 0 : maxHeight),
-      padding: EdgeInsets.only(bottom: widget.footer != null ? 0 : bottomPad),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: ZColors.canvas,
-        borderRadius: page
-            ? null
-            : BorderRadius.vertical(top: Radius.circular(ZRadii.sheet)),
-        boxShadow: page ? null : ZShadows.sheet,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            grabberAndTitle,
-            if (widget.header != null)
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: ZLayout.gutter,
-                  right: ZLayout.gutter,
-                  bottom: ZSpace.sm,
-                ),
-                child: widget.header,
-              ),
-            SizedBox(
-              height: 0,
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                maxHeight: 1,
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: _scrolled,
-                  builder: (context, s, child) => AnimatedOpacity(
-                    opacity: s ? 1 : 0,
-                    duration: const Duration(milliseconds: 370),
-                    child: child,
+            width: double.infinity,
+            height: widget.full || page ? maxHeight : null,
+            constraints: BoxConstraints(
+              maxHeight: maxHeight < 0 ? 0 : maxHeight,
+            ),
+            padding: EdgeInsets.only(
+              bottom: widget.footer != null ? 0 : bottomPad,
+            ),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: ZColors.canvas,
+              borderRadius: page
+                  ? null
+                  : BorderRadius.vertical(top: Radius.circular(ZRadii.sheet)),
+              boxShadow: page ? null : ZShadows.sheet,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  grabberAndTitle,
+                  if (widget.header != null)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: ZLayout.gutter,
+                        right: ZLayout.gutter,
+                        bottom: ZSpace.sm,
+                      ),
+                      child: widget.header,
+                    ),
+                  SizedBox(
+                    height: 0,
+                    child: OverflowBox(
+                      alignment: Alignment.topCenter,
+                      maxHeight: 1,
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _scrolled,
+                        builder: (context, s, child) => AnimatedOpacity(
+                          opacity: s ? 1 : 0,
+                          duration: const Duration(milliseconds: 370),
+                          child: child,
+                        ),
+                        child: ColoredBox(
+                          color: ZColors.hairline,
+                          child: SizedBox(height: 1, width: double.infinity),
+                        ),
+                      ),
+                    ),
                   ),
-                  child: ColoredBox(
-                    color: ZColors.hairline,
-                    child: SizedBox(height: 1, width: double.infinity),
+                  Flexible(
+                    fit: widget.full || page ? FlexFit.tight : FlexFit.loose,
+                    child: body,
                   ),
-                ),
+                  if (widget.footer != null)
+                    Container(
+                      padding: EdgeInsets.fromLTRB(
+                        ZLayout.gutter,
+                        ZSpace.sm,
+                        ZLayout.gutter,
+                        bottomPad,
+                      ),
+                      decoration: BoxDecoration(
+                        color: ZColors.canvas,
+                        border: widget.roundClose
+                            ? null
+                            : Border(top: BorderSide(color: ZColors.hairline)),
+                      ),
+                      child: widget.footer,
+                    ),
+                ],
               ),
             ),
-            Flexible(
-              fit: widget.full || page ? FlexFit.tight : FlexFit.loose,
-              child: body,
-            ),
-            if (widget.footer != null)
-              Container(
-                padding: EdgeInsets.fromLTRB(
-                  ZLayout.gutter,
-                  ZSpace.sm,
-                  ZLayout.gutter,
-                  bottomPad,
-                ),
-                decoration: BoxDecoration(
-                  color: ZColors.canvas,
-                  border: widget.roundClose
-                      ? null
-                      : Border(top: BorderSide(color: ZColors.hairline)),
-                ),
-                child: widget.footer,
-              ),
-          ],
-        ),
-      ),
-    );
+          );
 
     return IgnorePointer(
       // While closing (native fade), nothing inside takes touches.

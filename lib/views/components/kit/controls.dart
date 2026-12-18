@@ -1067,9 +1067,7 @@ class _Segment<T> extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 1),
           child: Center(
-            child: fit
-                ? FittedBox(fit: BoxFit.scaleDown, child: words)
-                : words,
+            child: fit ? FittedBox(fit: BoxFit.scaleDown, child: words) : words,
           ),
         ),
       ),

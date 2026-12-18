@@ -421,27 +421,30 @@ void main() {
     b.dispose();
   });
 
-  test('a note alone has nothing to rate: three pages, and it needs words', () async {
-    await start();
-    final b = bloc()..toggleNote();
-    expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
-    b.next();
-    expect(b.step, LogStep.when);
-    expect(b.asksHowLong, isTrue);
-    // "How long" by itself is not an entry.
-    b.setHowLong('Since Tuesday');
-    b.next();
-    expect(b.step, LogStep.more);
-    expect(b.dirty, isFalse);
-    expect(b.canContinue, isFalse);
-    b.setWords('Tired all day');
-    expect(b.canContinue, isTrue);
-    await b.save(failedMessage: 'x');
-    final data = dataOf(posted.single);
-    expect(data['words'], 'Tired all day');
-    expect(data['duration'], 'Since Tuesday');
-    b.dispose();
-  });
+  test(
+    'a note alone has nothing to rate: three pages, and it needs words',
+    () async {
+      await start();
+      final b = bloc()..toggleNote();
+      expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
+      b.next();
+      expect(b.step, LogStep.when);
+      expect(b.asksHowLong, isTrue);
+      // "How long" by itself is not an entry.
+      b.setHowLong('Since Tuesday');
+      b.next();
+      expect(b.step, LogStep.more);
+      expect(b.dirty, isFalse);
+      expect(b.canContinue, isFalse);
+      b.setWords('Tired all day');
+      expect(b.canContinue, isTrue);
+      await b.save(failedMessage: 'x');
+      final data = dataOf(posted.single);
+      expect(data['words'], 'Tired all day');
+      expect(data['duration'], 'Since Tuesday');
+      b.dispose();
+    },
+  );
 
   test('"How long" is saved on the entry, in her words', () async {
     await start();
@@ -573,23 +576,26 @@ void main() {
     b.dispose();
   });
 
-  test('the small sheets are put away together, and by a move to another page', () async {
-    await start();
-    final b = bloc(const CaptureOptions(start: LogStart.pain))..setPain(6);
-    b
-      ..next()
-      ..toggleChoosingDate();
-    expect(b.smallSheetOpen, isTrue);
-    b.closeSmallSheets();
-    expect(b.smallSheetOpen, isFalse);
-    b.toggleHowLong();
-    expect(b.howLongOpen, isTrue);
-    b.next();
-    expect(b.step, LogStep.more);
-    expect(b.smallSheetOpen, isFalse);
-    b.toggleWhere();
-    b.back();
-    expect(b.whereOpen, isFalse);
-    b.dispose();
-  });
+  test(
+    'the small sheets are put away together, and by a move to another page',
+    () async {
+      await start();
+      final b = bloc(const CaptureOptions(start: LogStart.pain))..setPain(6);
+      b
+        ..next()
+        ..toggleChoosingDate();
+      expect(b.smallSheetOpen, isTrue);
+      b.closeSmallSheets();
+      expect(b.smallSheetOpen, isFalse);
+      b.toggleHowLong();
+      expect(b.howLongOpen, isTrue);
+      b.next();
+      expect(b.step, LogStep.more);
+      expect(b.smallSheetOpen, isFalse);
+      b.toggleWhere();
+      b.back();
+      expect(b.whereOpen, isFalse);
+      b.dispose();
+    },
+  );
 }
