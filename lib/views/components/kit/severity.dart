@@ -8,8 +8,8 @@ import 'txt.dart';
 
 /// 0–10 "how strong" answer (Usually / At worst). Since 10 Nov 2026 it is the PainSlider (snaps to whole
 /// numbers, nothing pre-selected, Clear to un-answer), so every 0–10 in the app works the same way. Since
-/// 18 Dec 2026 it also looks the same as the log page's: the thin line with the number above it, from
-/// ChatGPT's picture of the Log page (see the note at the top of log/log_sheet.dart).
+/// 18 Dec 2026 it also looks the same as the log pages': the pill with a dot at each number and a white knob,
+/// copied from Juno's "How bad is it?" (see the note at the top of log/log_sheet.dart).
 class SeverityRow extends StatelessWidget {
   const SeverityRow({
     super.key,
@@ -41,7 +41,7 @@ class SeverityRow extends StatelessWidget {
     showLabel: showLabel,
     clearable: true,
     readout: true,
-    look: PainSliderLook.line,
+    look: PainSliderLook.dots,
   );
 }
 

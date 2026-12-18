@@ -84,7 +84,8 @@ export 'pain_slider.dart' show PainSlider, PainSliderLook, PainSliderSize;
 export 'plain.dart' show GroupLabel, PlainRow;
 export 'press_spring.dart' show PressSpring, ZSprings, springTo;
 export 'severity.dart' show SeverityRow, SeverityTag;
-export 'sheet.dart' show ZSheet, ZSheetTitleIcon, reduceMotionOf, showZSheet;
+export 'sheet.dart'
+    show RoundIconButton, ZSheet, ZSheetTitleIcon, reduceMotionOf, showZSheet;
 export 'skeleton.dart' show SkeletonCards;
 export 'toast.dart' show ToastHost, dismissToast, showToast;
 export 'tour_target.dart' show TourTarget, TourTargetBox, TourTargets;

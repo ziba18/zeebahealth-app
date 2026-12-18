@@ -81,15 +81,23 @@ class _MainShellViewState extends State<_MainShellView>
     WidgetsBinding.instance.addPostFrameCallback((_) => _onQuickAction());
   }
 
-  // A button on the home-screen widget: land on Today, then open the log page. Pain, Note and Bleeding are three
-  // sections of that one page, so all three buttons open it.
+  // A button on the home-screen widget: land on Today, then open the log pages on what the button said (Pain:
+  // the number; Bleeding: how heavy; Note: the box to write in). Back from there is the first page, "what to
+  // log", so nothing else is out of reach.
   void _onQuickAction() {
     final action = QuickActions.pending.value;
     if (action == null || !mounted) return;
     QuickActions.pending.value = null;
     widget.shell.goBranch(0, initialLocation: true);
     context.read<CaptureBloc>().openCapture(
-      const CaptureOptions(mode: CaptureMode.type),
+      CaptureOptions(
+        mode: CaptureMode.type,
+        start: switch (action) {
+          QuickAction.pain => LogStart.pain,
+          QuickAction.bleeding => LogStart.bleeding,
+          QuickAction.note => LogStart.note,
+        },
+      ),
     );
   }
 
@@ -120,8 +128,9 @@ class _MainShellViewState extends State<_MainShellView>
     widget.shell.goBranch(i, initialLocation: true);
   }
 
-  // The + in the bar: the log page, for today. There is one way to add to a day, and this is it. Another day is
-  // logged from that day itself: the calendar in Records, "Log this day".
+  // The + in the bar: the log pages, for today. There is one way to add to a day, and this is it. Another day is
+  // logged from that day itself (the calendar in Records, "Log this day"), or by changing the day on the log's
+  // "when" page.
   void _openAdd() => context.read<CaptureBloc>().openCapture(
     const CaptureOptions(mode: CaptureMode.type),
   );

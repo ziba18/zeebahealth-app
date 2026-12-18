@@ -1,5 +1,6 @@
-// The log page's logic: one page for a day, one Save. What it writes must be what the older screens wrote (the
+// The log pages' logic: one entry for a day, one Save. What it writes must be what the older screens wrote (the
 // quick number, the note, one period day per date), so her charts and report read old and new entries alike.
+// And the pages themselves: what to log, how strong, when, anything to add.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/capture_bloc.dart';
@@ -371,6 +372,224 @@ void main() {
     final data = dataOf(posted.single);
     expect(data['words'], 'Woke at 3am');
     expect(data['tag'], 'Tired');
+    b.dispose();
+  });
+
+  // ---- the pages ------------------------------------------------------------------------------
+
+  test('the pages: what to log, how strong, when, anything to add', () async {
+    await start();
+    final b = bloc();
+    expect(b.step, LogStep.pick);
+    // Nothing ticked yet: the count is the full four, and the button is off.
+    expect(b.steps, LogStep.values);
+    expect(b.anyPicked, isFalse);
+    expect(b.canContinue, isFalse);
+    b.next();
+    expect(b.step, LogStep.pick);
+
+    b.togglePain();
+    expect(b.canContinue, isTrue);
+    b.next();
+    expect(b.step, LogStep.rate);
+    expect(b.stepNumber, 2);
+    expect(b.forward, isTrue);
+    // She said she is logging pain: the page waits for a number.
+    expect(b.canContinue, isFalse);
+    b.next();
+    expect(b.step, LogStep.rate);
+    b.setPain(5);
+    b.next();
+    expect(b.step, LogStep.when);
+    b.next();
+    expect(b.step, LogStep.more);
+    expect(b.isLastStep, isTrue);
+    expect(b.stepNumber, 4);
+    expect(b.canContinue, isTrue);
+
+    expect(b.back(), isTrue);
+    expect(b.step, LogStep.when);
+    expect(b.forward, isFalse);
+    b
+      ..back()
+      ..back();
+    expect(b.step, LogStep.pick);
+    // There is no page before the first.
+    expect(b.back(), isFalse);
+    // What she chose is still there.
+    expect(b.pain, 5);
+    b.dispose();
+  });
+
+  test('a note alone has nothing to rate: three pages, and it needs words', () async {
+    await start();
+    final b = bloc()..toggleNote();
+    expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
+    b.next();
+    expect(b.step, LogStep.when);
+    expect(b.asksHowLong, isTrue);
+    // "How long" by itself is not an entry.
+    b.setHowLong('Since Tuesday');
+    b.next();
+    expect(b.step, LogStep.more);
+    expect(b.dirty, isFalse);
+    expect(b.canContinue, isFalse);
+    b.setWords('Tired all day');
+    expect(b.canContinue, isTrue);
+    await b.save(failedMessage: 'x');
+    final data = dataOf(posted.single);
+    expect(data['words'], 'Tired all day');
+    expect(data['duration'], 'Since Tuesday');
+    b.dispose();
+  });
+
+  test('"How long" is saved on the entry, in her words', () async {
+    await start();
+    final b = bloc()
+      ..togglePain()
+      ..setPain(4)
+      ..setHowLong(' Three days ');
+    await b.save(failedMessage: 'x');
+    final data = dataOf(posted.single);
+    expect(data['worst'], 4);
+    expect(data['duration'], 'Three days');
+    // More than a number alone, so it is written as a note, not as the quick entry.
+    expect(data['source'], 'typed');
+    b.dispose();
+  });
+
+  test('unticking pain or the note takes what she entered with it', () async {
+    await start();
+    final b = bloc()
+      ..togglePain()
+      ..next()
+      ..setPain(7)
+      ..back()
+      ..togglePain();
+    expect(b.pickPain, isFalse);
+    expect(b.pain, isNull);
+    expect(b.dirty, isFalse);
+
+    b
+      ..toggleNote()
+      ..setWords('Something');
+    expect(b.pickNote, isTrue);
+    b.toggleNote();
+    expect(b.pickNote, isFalse);
+    expect(b.words, '');
+    expect(b.dirty, isFalse);
+    b.dispose();
+  });
+
+  test('the bleeding card has one answer: spotting, or how heavy', () async {
+    await start();
+    final b = bloc()..toggleBleed();
+    expect(b.pickBleed, isTrue);
+    expect(b.bleed, DayBleed.bleeding);
+    // How heavy is optional.
+    expect(b.heaviness, isNull);
+    expect(b.dirty, isTrue);
+    b.setHeaviness('Heavy');
+    expect(b.flow, 'Heavy');
+    expect(b.heaviness, 'Heavy');
+    b.setHeaviness(logBleedSpotting);
+    expect(b.bleed, DayBleed.spotting);
+    expect(b.flow, isNull);
+    // A tap on the chosen answer takes it off: bleeding, heaviness not said.
+    b.setHeaviness(null);
+    expect(b.bleed, DayBleed.bleeding);
+    expect(b.flow, isNull);
+    b.toggleBleed();
+    expect(b.pickBleed, isFalse);
+    expect(b.dirty, isFalse);
+    b.dispose();
+  });
+
+  test(
+    'a day with saved bleeding shows it ticked; unticked, the first page saves',
+    () async {
+      onServer = [
+        {
+          'id': 'p1',
+          'kind': 'period_day',
+          'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
+          'created_at': 'now',
+        },
+      ];
+      await start();
+      final b = bloc();
+      expect(b.pickBleed, isTrue);
+      expect(b.bleedingAsSaved, isTrue);
+      // Ticked, so the button is on (she can change how heavy), but nothing is new yet.
+      expect(b.canContinue, isTrue);
+      expect(b.dirty, isFalse);
+
+      b.toggleBleed();
+      expect(b.removesBleeding, isTrue);
+      expect(b.onlyRemovesBleeding, isTrue);
+      expect(b.canContinue, isTrue);
+      // With pain ticked as well there is more to ask: the pages go on.
+      b.togglePain();
+      expect(b.onlyRemovesBleeding, isFalse);
+      b.togglePain();
+
+      // Ticked again: what her record holds for the day is back.
+      b.toggleBleed();
+      expect(b.bleed, DayBleed.bleeding);
+      expect(b.flow, 'Light');
+      expect(b.bleedingAsSaved, isTrue);
+      b.dispose();
+    },
+  );
+
+  test('a button that says what to log opens on that page', () async {
+    await start();
+    var b = bloc(const CaptureOptions(start: LogStart.pain));
+    expect(b.step, LogStep.rate);
+    expect(b.pickPain, isTrue);
+    expect(b.stepNumber, 2);
+    // Nothing is entered yet, so closing does not ask.
+    expect(b.dirty, isFalse);
+    expect(b.back(), isTrue);
+    expect(b.step, LogStep.pick);
+    b.dispose();
+
+    b = bloc(const CaptureOptions(start: LogStart.bleeding));
+    expect(b.step, LogStep.rate);
+    expect(b.bleed, DayBleed.bleeding);
+    expect(b.dirty, isTrue);
+    b.dispose();
+
+    b = bloc(const CaptureOptions(start: LogStart.note));
+    expect(b.step, LogStep.more);
+    expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
+    expect(b.pickNote, isTrue);
+    b.dispose();
+
+    // Words she came with: the note's page, with them in the box.
+    b = bloc(const CaptureOptions(words: 'Woke at 3am'));
+    expect(b.step, LogStep.more);
+    expect(b.pickNote, isTrue);
+    b.dispose();
+  });
+
+  test('the small sheets are put away together, and by a move to another page', () async {
+    await start();
+    final b = bloc(const CaptureOptions(start: LogStart.pain))..setPain(6);
+    b
+      ..next()
+      ..toggleChoosingDate();
+    expect(b.smallSheetOpen, isTrue);
+    b.closeSmallSheets();
+    expect(b.smallSheetOpen, isFalse);
+    b.toggleHowLong();
+    expect(b.howLongOpen, isTrue);
+    b.next();
+    expect(b.step, LogStep.more);
+    expect(b.smallSheetOpen, isFalse);
+    b.toggleWhere();
+    b.back();
+    expect(b.whereOpen, isFalse);
     b.dispose();
   });
 }

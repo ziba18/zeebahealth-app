@@ -222,13 +222,21 @@ void main() {
       await tester.tap(find.text('Log today'));
       await tester.pumpAndSettle();
       expect(locator<CaptureBloc>().open, isTrue);
-      expect(find.text('Something else'), findsOneWidget);
-
-      // One tap on the slider's track is a full entry.
+      // The log pages: tick Pain, then the number, then Save on the last page.
+      final next = find.byKey(const ValueKey('log-primary'));
+      await tester.tap(find.byKey(const ValueKey('log-pick-pain')));
+      await tester.pumpAndSettle();
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      // One tap on the slider's line is a full entry.
       await tapPainNumber(tester, 6);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      await tester.tap(next);
+      await tester.pumpAndSettle();
       await tester.runAsync(() async {
-        await tester.tap(find.text('Save'));
-        // Long enough for the save moment to be handed over (it waits for the page to leave).
+        await tester.tap(next);
+        // Long enough for the save moment to be handed over (it waits for the pages to leave).
         await Future<void>.delayed(const Duration(milliseconds: 700));
       });
       await tester.pumpAndSettle();

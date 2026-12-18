@@ -940,11 +940,21 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.onChanged,
     this.onCleared,
     this.semanticsLabel,
+    this.tall = false,
+    this.trackColor,
   });
 
   final List<SegmentOption<T>> options;
   final T value;
   final ValueChanged<T> onChanged;
+
+  /// 48 high, not 40: the size of Juno's "Front | Back" control, for the main answer of a card on the log
+  /// pages. A word too long for its segment is then drawn smaller, never cut short.
+  final bool tall;
+
+  /// The colour of the track. Default: the grey fill. On a grey card it has to be a step darker to be seen
+  /// (Juno's own tracks on its grey cards are).
+  final Color? trackColor;
 
   /// When given, the control holds an optional answer (bleeding on the log page): [value] may match no
   /// segment, and a tap on the chosen segment takes the answer off again. The segments are then read out as
@@ -963,10 +973,10 @@ class SegmentedControl<T> extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Container(
-        height: _Size.segmented,
+        height: tall ? 48 : _Size.segmented,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: ZColors.sunken,
+          color: trackColor ?? ZColors.sunken,
           borderRadius: BorderRadius.circular(ZRadii.pill),
         ),
         // The tab-bar node covers only the segments: a clip that hides them all (a sheet edge, a scroll edge)
@@ -984,6 +994,7 @@ class SegmentedControl<T> extends StatelessWidget {
                     selected: o.value == value,
                     narrow: narrow,
                     tiny: tiny,
+                    fit: tall,
                     onChanged: onChanged,
                     onCleared: onCleared,
                   ),
@@ -1003,16 +1014,30 @@ class _Segment<T> extends StatelessWidget {
     required this.narrow,
     required this.tiny,
     required this.onChanged,
+    this.fit = false,
     this.onCleared,
   });
   final SegmentOption<T> option;
   final bool selected, narrow, tiny;
+
+  /// Draw a word that is too long for the segment smaller (not cut short).
+  final bool fit;
   final ValueChanged<T> onChanged;
   final VoidCallback? onCleared;
 
   @override
   Widget build(BuildContext context) {
     final clear = onCleared;
+    final Widget words = Txt(
+      option.label,
+      maxLines: 1,
+      maxScale: 1.6,
+      style: ZFont.medium.copyWith(
+        fontSize: narrow ? (tiny ? 10.5 : 12) : 16,
+        height: narrow ? null : 21 / 16,
+        color: selected ? ZColors.ink : ZColors.ink2,
+      ),
+    );
     return PressSpring(
       role: clear == null ? SemanticsRole.tab : null,
       scale: false,
@@ -1042,16 +1067,9 @@ class _Segment<T> extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 1),
           child: Center(
-            child: Txt(
-              option.label,
-              maxLines: 1,
-              maxScale: 1.6,
-              style: ZFont.medium.copyWith(
-                fontSize: narrow ? (tiny ? 10.5 : 12) : 16,
-                height: narrow ? null : 21 / 16,
-                color: selected ? ZColors.ink : ZColors.ink2,
-              ),
-            ),
+            child: fit
+                ? FittedBox(fit: BoxFit.scaleDown, child: words)
+                : words,
           ),
         ),
       ),

@@ -1,4 +1,4 @@
-// One opening of the log page (GetIt factory with the frozen CaptureOptions; LogSheet makes a fresh one each time
+// One opening of the log pages (GetIt factory with the frozen CaptureOptions; LogSheet makes a fresh one each time
 // it opens). The ONE place a day's entry is made, whichever button she came from (18 Dec 2026, owner: "I hate the
 // bleeding log and today log … reconstruct the whole thing"). Before it: a slider on Today, a five-step note
 // sheet, a bleeding sheet with a status question, and an Add sheet of eight tiles that led to them.
@@ -6,8 +6,12 @@
 //   Pain      one number, 0 to 10. With it: where it is, and what it stopped (both optional).
 //   Bleeding  bleeding or spotting, and how heavy. She is never asked "started / still going / ended": that is
 //             worked out from the days beside it (shared planBleedingDay), as Flo and Clue do.
-//   Note      her own words, typed or spoken.
+//   Note      her own words, typed or spoken. With it or with pain: how long it has been going on (optional).
 //   One Save.
+//
+// The pages are Juno's (see the note at the top of views/components/log/log_sheet.dart): what to log, how
+// strong, which day, anything to add ([LogStep]). She ticks what she is logging on the first page; a page that
+// has nothing to ask about what she ticked is left out, and the count ("2 of 4") says how many there are.
 //
 // What Save writes is what the older screens wrote, so her charts and her report read old and new entries alike:
 //   - a number alone is the quick entry (`source: 'quick'`, `worst`, no words), as Today's slider wrote it;
@@ -32,6 +36,21 @@ const logFlows = <String>['Light', 'Medium', 'Heavy'];
 /// The two answers of the bleeding question, as chip values.
 const logBleedBleeding = 'bleeding';
 const logBleedSpotting = 'spotting';
+
+/// The pages of the log, in order.
+enum LogStep {
+  /// What to log: pain, bleeding, a note; or one of the longer forms.
+  pick,
+
+  /// How strong the pain is; how heavy the bleeding.
+  rate,
+
+  /// Which day; how long it has been going on.
+  when,
+
+  /// Where it is, what it stopped, her own words. Save is here.
+  more,
+}
 
 /// What a successful save did (the view fires the haptic and shows the toast).
 typedef LogSaved = ({
@@ -78,6 +97,7 @@ class LogBloc extends BaseBloc {
     _readDay();
     bleed = _savedBleed;
     flow = _savedFlow;
+    _startWhereAsked();
     // "Speak": start recording as soon as the page opens. After this build (starting notifies listeners).
     if (options.startRecording) {
       scheduleMicrotask(() {
@@ -104,6 +124,173 @@ class LogBloc extends BaseBloc {
 
   bool get isToday => date == todayKey();
 
+  // ---- the pages ------------------------------------------------------------------------------
+
+  /// The page showing.
+  LogStep step = LogStep.pick;
+
+  /// The last move was to a later page (it comes in from the right) or back to an earlier one.
+  bool forward = true;
+
+  /// She ticked Pain on the first page.
+  bool pickPain = false;
+
+  /// She ticked Note on the first page.
+  bool _pickNote = false;
+
+  /// The pages of this log, fixed when she leaves the first page (so the count does not change under her).
+  List<LogStep>? _route;
+
+  /// Bleeding is ticked: this day has bleeding or spotting, saved before or chosen now.
+  bool get pickBleed => bleed != DayBleed.none;
+
+  /// Note is ticked: she asked for one, or there are words already.
+  bool get pickNote => _pickNote || words.trim().isNotEmpty;
+
+  bool get anyPicked => pickPain || pickBleed || pickNote;
+
+  List<LogStep> get _stepsNow => [
+    LogStep.pick,
+    // Nothing to rate for a note alone. (With nothing ticked yet, the count is the full four.)
+    if (pickPain || pickBleed || !pickNote) LogStep.rate,
+    LogStep.when,
+    LogStep.more,
+  ];
+
+  /// The pages of this log.
+  List<LogStep> get steps =>
+      step == LogStep.pick ? _stepsNow : (_route ?? _stepsNow);
+
+  /// "2" of "2 of 4".
+  int get stepNumber => steps.indexOf(step) + 1;
+
+  bool get isLastStep => step == LogStep.more;
+
+  /// All she is doing is taking this day's saved bleeding off: there is nothing more to ask, so the first
+  /// page's button saves.
+  bool get onlyRemovesBleeding => removesBleeding && !pickPain && !pickNote;
+
+  /// The button at the bottom of the page is on.
+  bool get canContinue => switch (step) {
+    LogStep.pick => onlyRemovesBleeding ? canSave : anyPicked,
+    // A number is asked for once she has said she is logging pain; how heavy the bleeding is stays optional.
+    LogStep.rate => !pickPain || pain != null,
+    LogStep.when => true,
+    LogStep.more => canSave,
+  };
+
+  /// One of the small sheets is up (the day, how long, where, what it stopped).
+  bool get smallSheetOpen =>
+      choosingDate || whereOpen || stoppedOpen || howLongOpen;
+
+  void _closeSmallSheets() {
+    choosingDate = false;
+    whereOpen = false;
+    stoppedOpen = false;
+    howLongOpen = false;
+  }
+
+  /// Puts away whichever small sheet is up.
+  void closeSmallSheets() {
+    if (!smallSheetOpen) return;
+    _closeSmallSheets();
+    notify();
+  }
+
+  /// To the next page.
+  void next() {
+    if (!canContinue || isLastStep || saving) return;
+    final route = steps;
+    final i = route.indexOf(step);
+    if (i < 0 || i + 1 >= route.length) return;
+    if (step == LogStep.pick) _route = route;
+    step = route[i + 1];
+    forward = true;
+    _closeSmallSheets();
+    notify();
+  }
+
+  /// To the page before. False on the first page (there is none).
+  bool back() {
+    if (saving) return true;
+    final route = steps;
+    final i = route.indexOf(step);
+    if (i <= 0) return false;
+    if (recording) unawaited(_dictation.stop());
+    step = route[i - 1];
+    forward = false;
+    _closeSmallSheets();
+    notify();
+    return true;
+  }
+
+  void togglePain() {
+    pickPain = !pickPain;
+    // Unticked: the number goes with it (where it is and what it stopped are only saved with a number).
+    if (!pickPain) pain = null;
+    notify();
+  }
+
+  /// Ticked: bleeding on this day (what her record holds for the day, if it holds any). Unticked: none, which
+  /// takes saved bleeding off the day when she saves.
+  void toggleBleed() {
+    if (pickBleed) {
+      bleed = DayBleed.none;
+      flow = null;
+    } else if (_savedBleed != DayBleed.none) {
+      bleed = _savedBleed;
+      flow = _savedFlow;
+    } else {
+      bleed = DayBleed.bleeding;
+      flow = null;
+    }
+    _bleedTouched = true;
+    notify();
+  }
+
+  /// Unticked: her words go with it.
+  void toggleNote() {
+    if (pickNote) {
+      if (recording) unawaited(_dictation.cancel());
+      _pickNote = false;
+      words = '';
+      usedVoice = false;
+    } else {
+      _pickNote = true;
+    }
+    notify();
+  }
+
+  /// Opens on the page the button she pressed was about ([CaptureOptions.start]), or on the note when she
+  /// came with words or to speak.
+  void _startWhereAsked() {
+    void open(LogStep at) {
+      _route = _stepsNow;
+      step = at;
+    }
+
+    switch (options.start) {
+      case LogStart.pain:
+        pickPain = true;
+        open(LogStep.rate);
+      case LogStart.bleeding:
+        // A day that already has bleeding opens on the first page, where it can be taken off as well.
+        if (_savedBleed == DayBleed.none) {
+          bleed = DayBleed.bleeding;
+          _bleedTouched = true;
+          open(LogStep.rate);
+        }
+      case LogStart.note:
+        _pickNote = true;
+        open(LogStep.more);
+      case null:
+        if (words.trim().isNotEmpty || options.startRecording) {
+          _pickNote = true;
+          open(LogStep.more);
+        }
+    }
+  }
+
   // ---- pain -----------------------------------------------------------------------------------
 
   /// The number she chose; null = she gave none.
@@ -116,6 +303,13 @@ class LogBloc extends BaseBloc {
 
   /// The answers to "Did it stop you doing anything?" are open.
   bool stoppedOpen = false;
+
+  /// "How long": her words for how long it has been going on ("Since Tuesday"); '' = not said. Saved on the
+  /// entry (`duration`), as the saved note's "How long" is.
+  String howLong = '';
+
+  /// The "How long" box is open.
+  bool howLongOpen = false;
 
   // ---- bleeding -------------------------------------------------------------------------------
 
@@ -147,6 +341,9 @@ class LogBloc extends BaseBloc {
   /// This day already had bleeding on her record when the page opened (so clearing it removes that).
   bool get hadBleeding => _savedBleed != DayBleed.none;
 
+  /// The day's bleeding is on her record and she has not changed it: there is nothing new about it to save.
+  bool get bleedingAsSaved => hadBleeding && !bleedingChanged;
+
   /// Save would take this day's bleeding off her record.
   bool get removesBleeding => hadBleeding && bleed == DayBleed.none;
 
@@ -174,6 +371,11 @@ class LogBloc extends BaseBloc {
   bool get asksAboutPain => (pain ?? 0) > 0;
   List<String> get _zonesToSave => asksAboutPain ? zones : const [];
   List<String> get _impactsToSave => asksAboutPain ? impacts : const [];
+
+  /// "How long" is asked about pain or a note, and saved on that entry. By itself it is not an entry: a note
+  /// needs words, and pain needs a number.
+  bool get asksHowLong => pickPain || pickNote;
+  String get _howLongToSave => asksHowLong ? howLong.trim() : '';
 
   /// There is something to write as an entry: a number, where, what it stopped, or words.
   bool get hasEntry =>
@@ -325,6 +527,16 @@ class LogBloc extends BaseBloc {
     notify();
   }
 
+  void toggleHowLong() {
+    howLongOpen = !howLongOpen;
+    notify();
+  }
+
+  void setHowLong(String next) {
+    howLong = next;
+    notify();
+  }
+
   /// [value] is [logBleedBleeding], [logBleedSpotting], or null for neither.
   void setBleed(String? value) {
     bleed = switch (value) {
@@ -344,6 +556,26 @@ class LogBloc extends BaseBloc {
     notify();
   }
 
+  /// The one answer of the bleeding card: [logBleedSpotting], one of [logFlows], or null for bleeding whose
+  /// heaviness she has not said.
+  String? get heaviness => switch (bleed) {
+    DayBleed.spotting => logBleedSpotting,
+    DayBleed.bleeding => flow,
+    DayBleed.none => null,
+  };
+
+  void setHeaviness(String? value) {
+    if (value == logBleedSpotting) {
+      bleed = DayBleed.spotting;
+      flow = null;
+    } else {
+      bleed = DayBleed.bleeding;
+      flow = value;
+    }
+    _bleedTouched = true;
+    notify();
+  }
+
   void setWords(String next) {
     words = next;
     notify();
@@ -356,7 +588,8 @@ class LogBloc extends BaseBloc {
     _capture.closeCapture();
   }
 
-  /// X, back, scrim, swipe. With something entered: ask "Keep this?" first; X on that card = keep editing.
+  /// The close button, and the phone's Back on the first page. With something entered: ask first (the small
+  /// "Leave without saving?" sheet); asked again while that is up = keep editing.
   void requestClose() {
     if (saving) return;
     if (confirmClose) {
@@ -387,7 +620,12 @@ class LogBloc extends BaseBloc {
     final n = pain;
     final zones = _zonesToSave;
     final impacts = _impactsToSave;
-    if (n != null && text.isEmpty && zones.isEmpty && impacts.isEmpty) {
+    final long = _howLongToSave;
+    if (n != null &&
+        text.isEmpty &&
+        zones.isEmpty &&
+        impacts.isEmpty &&
+        long.isEmpty) {
       // One number is a complete entry: exactly what Today's slider wrote.
       return SymptomData(
         date: date,
@@ -409,6 +647,7 @@ class LogBloc extends BaseBloc {
       zones: zones,
       worst: n,
       impacts: impacts,
+      duration: long,
     );
     // Only empty fields, only from words she actually used ("8 out of 10", "since Tuesday").
     final p = prefillFrom(text);
@@ -416,7 +655,8 @@ class LogBloc extends BaseBloc {
     final filled = draft.copyWith(
       zones: !a.where && p.zones != null ? p.zones : null,
       when: p.when,
-      duration: p.duration,
+      // What she typed under "How long" stands; her words fill it only when she left it empty.
+      duration: long.isEmpty ? p.duration : null,
       tried: p.tried,
       impacts: !a.impact && p.impacts != null ? p.impacts : null,
       worst: !a.strength && p.worst != null ? p.worst : null,

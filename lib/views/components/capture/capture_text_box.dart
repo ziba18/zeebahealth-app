@@ -18,6 +18,10 @@ enum CaptureBoxLook {
   /// Grey box, no border, an ink 2px ring when focused: the note box of the plain pages (ChatGPT's picture of
   /// the Log page and Lovable's `.note-input`, 18 Dec 2026).
   plain,
+
+  /// White box with small corners and no border, for a box that sits inside a grey card: the note box of
+  /// Juno's "Anything else?" page (18 Dec 2026). A thin ink ring when focused.
+  card,
 }
 
 class CaptureTextBox extends StatefulWidget {
@@ -98,7 +102,9 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
   Widget build(BuildContext context) {
     final w = widget;
     OutlineInputBorder border(Color c, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(ZRadii.input),
+      borderRadius: BorderRadius.circular(
+        w.look == CaptureBoxLook.card ? 10 : ZRadii.input,
+      ),
       borderSide: width == 0
           ? BorderSide.none
           : BorderSide(color: c, width: width),
@@ -123,6 +129,11 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
         ZColors.sunken,
         border(ZColors.sunken, 0),
         border(ZColors.ink, 2),
+      ),
+      CaptureBoxLook.card => (
+        ZColors.surface,
+        border(ZColors.surface, 0),
+        border(ZColors.ink, 1.5),
       ),
     };
     return Semantics(

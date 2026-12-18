@@ -30,10 +30,14 @@ enum PainSliderSize { regular, large }
 
 /// How the track is drawn.
 /// `segments` (15 Dec 2026): eleven segments with the digits under them, minus and plus beside the readout.
-/// `dots` (18 Dec 2026, the log page; owner: "everything should be copied from a real app reference"): after the
-/// slider on Juno's "How bad is it?" and "How's your energy?" pages (her own recording of Juno 3.15.1, Miro
-/// section 6): one rounded track with a dot at each whole number, filled up to a white thumb, and the number
-/// read large above it as "6/10". Still nothing pre-selected, still whole numbers, still tap or drag.
+/// `dots` (18 Dec 2026; owner: "make it exactly like the apps I told you"): the slider of Juno's "How bad is
+/// it?" page, measured in the app itself that night (Juno 3.16.1; it runs on a Mac at 77% of its phone size,
+/// so every size here is the Mac measurement divided by 0.77). One pill-shaped track 44 high with a white dot
+/// at each whole number, a larger one at the even numbers; a pale fill from the left end to a white round
+/// knob; two centred lines over it. Juno's first line is a word for the number ("Moderate") in a colour and
+/// its second is "5/10"; ours is the number itself in the pain colour, then how to answer, because the scale
+/// has words at its two ends only (they are under the track). Juno starts at 5; ours starts with nothing
+/// chosen. Still whole numbers, still tap or drag.
 /// `line` (18 Dec 2026, late evening; owner: "use the chatgpt and the lovable for designing everything"): the
 /// slider in ChatGPT's picture of the Log page (her chat "Records UI Mockup"; Miro board, section 9, picture D)
 /// and in Lovable's `.pain-slider`: one thin line filled in the pain colour up to a white thumb, a tick and its
@@ -51,8 +55,11 @@ const _dims = {
   PainSliderSize.large: _Dims(46, 18, 58, 19, 20),
 };
 
-/// The `dots` look: a 40 pt white thumb on a 32 pt track, no digits under it.
-const _dotDims = _Dims(40, 32, 48, 0, 0);
+/// The `dots` look: a 44 pt track in a 48 pt touch area, no digits under it. The first number is half the
+/// track's height in from its left end and the last one as far from its right end (`thumb` here is that
+/// measure, the track's height); the white knob itself is [_dotKnob] across.
+const _dotDims = _Dims(44, 44, 48, 0, 0);
+const _dotKnob = 38.0;
 
 /// The `line` look: a 26 pt white thumb on an 8 pt line, the ticks and digits in the 22 pt under it.
 const _lineDims = _Dims(26, 8, 44, 0, 22);
@@ -440,54 +447,39 @@ class _PainSliderState extends State<PainSlider>
     );
   }
 
-  /// The `dots` look's readout: her number as "6/10", large and centred, the "/10" in the quieter ink (Juno's
-  /// "How's your energy?" card). Before she has chosen: the range and how to answer, never a default number.
+  /// The `dots` look's readout: two centred lines, as over Juno's track. The first is her number as "6/10"
+  /// in the pain colour ("0 to 10" before she has chosen: never a default number); the second says how to
+  /// answer.
   Widget _plainReadout(int? v) => ExcludeSemantics(
-    child: SizedBox(
-      height: 64,
-      child: Center(
-        child: v == null
-            ? FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Txt(
-                      'kit.slider_range'.tr(),
-                      style: ZFont.roundedBold.copyWith(
-                        fontSize: 28,
-                        height: 34 / 28,
-                        color: ZColors.ink3,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Txt(
-                      'kit.slider_hint_dots'.tr(),
-                      variant: TxtVariant.caption,
-                    ),
-                  ],
-                ),
-              )
-            : ScaleTransition(
-                scale: _pop,
-                child: Txt.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: '$v'),
-                      TextSpan(
-                        text: '/10',
-                        style: TextStyle(color: ZColors.ink3),
-                      ),
-                    ],
-                  ),
-                  maxScale: 1.2,
-                  style: ZFont.roundedBold.copyWith(
-                    fontSize: 36,
-                    height: 42 / 36,
-                    color: ZColors.ink,
-                  ),
-                ),
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ScaleTransition(
+            scale: _pop,
+            child: Txt(
+              v == null ? 'kit.slider_range'.tr() : '$v/10',
+              maxScale: 1.3,
+              textAlign: TextAlign.center,
+              style: ZFont.roundedBold.copyWith(
+                fontSize: 20,
+                height: 26 / 20,
+                color: v == null ? ZColors.ink2 : ZColors.data,
               ),
+            ),
+          ),
+          Txt(
+            'kit.slider_hint_dots'.tr(),
+            maxScale: 1.3,
+            textAlign: TextAlign.center,
+            style: ZFont.medium.copyWith(
+              fontSize: 14,
+              height: 18 / 14,
+              color: ZColors.ink2,
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -627,8 +619,7 @@ class _PainSliderState extends State<PainSlider>
     );
   }
 
-  /// The `dots` look's track: one rounded track, a dot at each whole number, filled in her number's step of the
-  /// pain ramp up to a white thumb.
+  /// The `dots` look's track: one pill, a dot at each whole number, a pale fill up to a white knob.
   Widget _dotTrack(_Dims d, int? v) {
     final usable = (_width - d.thumb) < 1 ? 1.0 : _width - d.thumb;
     double xOf(int n) => d.thumb / 2 + (n / 10) * usable;
@@ -644,10 +635,10 @@ class _PainSliderState extends State<PainSlider>
         ),
         if (v != null)
           Positioned(
-            top: (d.hit - d.thumb) / 2,
-            left: xOf(v) - d.thumb / 2,
-            width: d.thumb,
-            height: d.thumb,
+            top: (d.hit - _dotKnob) / 2,
+            left: xOf(v) - _dotKnob / 2,
+            width: _dotKnob,
+            height: _dotKnob,
             child: AnimatedBuilder(
               animation: Listenable.merge([_pop, _dragging]),
               builder: (context, child) => Transform.scale(
@@ -658,17 +649,16 @@ class _PainSliderState extends State<PainSlider>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: ZColors.white,
-                  border: Border.all(color: ZColors.hairline),
                   boxShadow: const [
                     BoxShadow(
                       offset: Offset(0, 1),
                       blurRadius: 2,
-                      color: Color(0x2E000000),
+                      color: Color(0x29000000),
                     ),
                     BoxShadow(
-                      offset: Offset(0, 4),
-                      blurRadius: 10,
-                      color: Color(0x1F000000),
+                      offset: Offset(0, 3),
+                      blurRadius: 8,
+                      color: Color(0x1A000000),
                     ),
                   ],
                 ),
@@ -812,25 +802,35 @@ class _DotTrackPainter extends CustomPainter {
     final usable = (width - d.thumb) < 1 ? 1.0 : width - d.thumb;
     double xOf(int n) => d.thumb / 2 + (n / 10) * usable;
     final top = (d.hit - d.track) / 2;
-    final r = Radius.circular(d.track / 2);
-    final v = value;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(0, top, width, d.track), r),
-      Paint()..color = ZColors.hairline,
+    final pill = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, top, width, d.track),
+      Radius.circular(d.track / 2),
     );
-    if (v != null) {
-      // Filled to the far side of the thumb, so the colour never stops short of it.
-      var end = xOf(v) + d.thumb / 2;
-      if (end > width) end = width;
-      if (end < d.track) end = d.track;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(0, top, end, d.track), r),
-        Paint()..color = severityRamp[severityStep(v)],
+    canvas.drawRRect(pill, Paint()..color = ZColors.hairline);
+    final v = value;
+    if (v != null && v > 0) {
+      // A pale fill from the left end to the middle of the knob, a little stronger for a higher number.
+      canvas.save();
+      canvas.clipRRect(pill);
+      canvas.drawRect(
+        Rect.fromLTWH(0, top, xOf(v), d.track),
+        Paint()
+          ..color = Color.lerp(
+            const Color(0xFFF8DCE3),
+            const Color(0xFFEDAABB),
+            v / 10,
+          )!,
       );
+      canvas.restore();
     }
+    // A dot at each whole number: larger at the even ones.
     final dot = Paint()..color = ZColors.white;
     for (var n = 0; n <= 10; n++) {
-      canvas.drawCircle(Offset(xOf(n), top + d.track / 2), 2, dot);
+      canvas.drawCircle(
+        Offset(xOf(n), top + d.track / 2),
+        n.isEven ? 3 : 1.5,
+        dot,
+      );
     }
   }
 

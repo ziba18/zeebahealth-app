@@ -7,6 +7,11 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 enum CaptureMode { speak, type }
 
+/// What she came to log, when the button she pressed already says it (the period tracker's "Log this day", a
+/// button on the home-screen widget). The log pages then open with that row ticked, on the page that asks
+/// about it, in place of the first page. Back still goes to the first page.
+enum LogStart { pain, bleeding, note }
+
 class CaptureOptions {
   /// Date key the note is about (YYYY-MM-DD). Defaults to todayKey().
   final String? date;
@@ -23,12 +28,16 @@ class CaptureOptions {
   /// Sam's words to start from (Today chat → "Save as a note"). She can still edit them.
   final String? words;
 
+  /// See [LogStart]. Null: the first page, "what to log".
+  final LogStart? start;
+
   const CaptureOptions({
     this.date,
     this.tag,
     this.mode,
     this.startRecording = false,
     this.words,
+    this.start,
   });
 }
 

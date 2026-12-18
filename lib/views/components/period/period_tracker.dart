@@ -401,8 +401,10 @@ class _History extends StatelessWidget {
   }
 }
 
-/// Bleeding is logged on the log page (components/log/log_sheet.dart, 18 Dec 2026). When the tracker asks to add
-/// bleeding for a day, that page opens for the day; the tracker has no bleeding sheet of its own any more.
+/// Bleeding is logged on the log pages (components/log/log_sheet.dart, 18 Dec 2026). When the tracker asks to add
+/// bleeding for a day, they open for that day with Bleeding already ticked, on "how heavy" (a day that has
+/// bleeding opens on the first page, where it can be taken off too); the tracker has no bleeding sheet of its
+/// own any more.
 class _Sheet extends StatelessWidget {
   const _Sheet();
 
@@ -415,7 +417,13 @@ class _Sheet extends StatelessWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (bloc.sheetFor == null) return;
         bloc.closeSheet();
-        capture.openCapture(CaptureOptions(date: day, mode: CaptureMode.type));
+        capture.openCapture(
+          CaptureOptions(
+            date: day,
+            mode: CaptureMode.type,
+            start: LogStart.bleeding,
+          ),
+        );
       });
     }
     return const SizedBox.shrink();

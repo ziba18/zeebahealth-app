@@ -52,6 +52,8 @@ class ZSheet extends StatefulWidget {
     this.footer,
     this.full = false,
     this.page = false,
+    this.bare = false,
+    this.roundClose = false,
     this.scroll = true,
     this.closeLabel,
     this.scrollController,
@@ -80,11 +82,21 @@ class ZSheet extends StatefulWidget {
   /// Fill the screen height (capture sheet). Default: hug content up to the top inset.
   final bool full;
 
-  /// A whole page, not a sheet (the log page; owner, 18 Dec 2026: "why does a half page show up? I just want
+  /// A whole page, not a sheet (the log pages; owner, 18 Dec 2026: "why does a half page show up? I just want
   /// to go to a whole new page like other apps do"). It fills the screen from the top edge, with square
-  /// corners, no grabber and nothing of the page under it showing, and it comes in from the side as the app's
-  /// other pages do. Nothing outside it closes it: the close control in its title row does, and Android's back.
+  /// corners, no grabber and nothing of the page under it showing. It comes UP from the bottom edge and covers
+  /// the tab bar, as Juno's "Log a symptom" does (seen in the app itself, 18 Dec 2026). Nothing outside it
+  /// closes it: the close control in its title row does, and Android's back.
   final bool page;
+
+  /// With [page]: the child draws the whole page itself, its own title row and its own pinned button
+  /// included (the log pages copy Juno's, which have a round back button, the title, "2 of 4" and a round
+  /// close). No title row, no padding and no footer are added here; [onClose] is then Android's back only.
+  final bool bare;
+
+  /// The small sheets of the log pages, as Juno draws its own ("Log date", "Body location", 18 Dec 2026): a
+  /// round grey button with a cross in place of the "Close" pill, and no line over the footer's button.
+  final bool roundClose;
 
   /// Set false when children manage their own scrolling.
   final bool scroll;
@@ -148,6 +160,8 @@ class _ZSheetState extends State<ZSheet> {
                 footer: widget.footer,
                 full: widget.full,
                 page: widget.page,
+                bare: widget.bare,
+                roundClose: widget.roundClose,
                 scroll: widget.scroll,
                 closeLabel: widget.closeLabel,
                 scrollController: widget.scrollController,
@@ -268,6 +282,8 @@ class _SheetFrame extends StatefulWidget {
     this.footer,
     this.full = false,
     this.page = false,
+    this.bare = false,
+    this.roundClose = false,
     this.scroll = true,
     this.closeLabel,
     this.scrollController,
@@ -284,6 +300,8 @@ class _SheetFrame extends StatefulWidget {
   final Widget? footer;
   final bool full;
   final bool page;
+  final bool bare;
+  final bool roundClose;
   final bool scroll;
   final String? closeLabel;
   final ScrollController? scrollController;
@@ -514,10 +532,20 @@ class _SheetFrameState extends State<_SheetFrame>
                           ),
                         ),
                         const SizedBox(width: ZSpace.sm),
-                        _CloseButton(
-                          label: closeLabel,
-                          onPressed: widget.onClose,
-                        ),
+                        if (widget.roundClose)
+                          Padding(
+                            padding: const EdgeInsets.only(right: ZSpace.xxs),
+                            child: RoundIconButton(
+                              icon: 'x',
+                              label: closeLabel,
+                              onPressed: widget.onClose,
+                            ),
+                          )
+                        else
+                          _CloseButton(
+                            label: closeLabel,
+                            onPressed: widget.onClose,
+                          ),
                       ],
                     ),
                   ),
@@ -551,7 +579,17 @@ class _SheetFrameState extends State<_SheetFrame>
             child: widget.child,
           );
 
-    final sheet = Container(
+    final sheet = page && widget.bare
+        ? Container(
+            width: double.infinity,
+            height: maxHeight < 0 ? 0 : maxHeight,
+            color: ZColors.canvas,
+            child: Material(
+              type: MaterialType.transparency,
+              child: widget.child,
+            ),
+          )
+        : Container(
       width: double.infinity,
       height: widget.full || page ? maxHeight : null,
       constraints: BoxConstraints(maxHeight: maxHeight < 0 ? 0 : maxHeight),
@@ -613,7 +651,9 @@ class _SheetFrameState extends State<_SheetFrame>
                 ),
                 decoration: BoxDecoration(
                   color: ZColors.canvas,
-                  border: Border(top: BorderSide(color: ZColors.hairline)),
+                  border: widget.roundClose
+                      ? null
+                      : Border(top: BorderSide(color: ZColors.hairline)),
                 ),
                 child: widget.footer,
               ),
@@ -639,9 +679,15 @@ class _SheetFrameState extends State<_SheetFrame>
                   ),
                   // On web a plain tap target, not a button: the Close pill is the keyboard/screen-reader way out,
                   // so the scrim is not a second "Close" Tab stop.
-                  // A page has the page colour behind it, edge to edge, and a tap there does nothing.
+                  // A page has the page colour beside it where the window is wider than the page (a tablet,
+                  // a browser), and a tap there does nothing. On a phone the page covers the screen by
+                  // itself, and the page it rises over stays in view until it is covered (Juno).
                   child: page
-                      ? ColoredBox(color: ZColors.canvas)
+                      ? ColoredBox(
+                          color: mq.size.width > ZLayout.maxContentWidth
+                              ? ZColors.canvas
+                              : const Color(0x00000000),
+                        )
                       : Semantics(
                           button: !kIsWeb,
                           label: kIsWeb ? null : closeLabel,
@@ -668,19 +714,11 @@ class _SheetFrameState extends State<_SheetFrame>
                         animation: Listenable.merge([_progress, _drag]),
                         builder: (context, child) {
                           final p = _progress.value;
-                          // A sheet comes up from the bottom edge. A page comes in from the side, as the
-                          // app's other pages do on a phone.
-                          final Offset offset;
-                          if (_reduce) {
-                            offset = Offset(0, _drag.value);
-                          } else if (page) {
-                            final w = mq.size.width < ZLayout.maxContentWidth
-                                ? mq.size.width
-                                : ZLayout.maxContentWidth;
-                            offset = Offset((1 - p) * w, 0);
-                          } else {
-                            offset = Offset(0, (1 - p) * height + _drag.value);
-                          }
+                          // A sheet and a page both come up from the bottom edge (a page as a cover over
+                          // the whole screen: Juno's "Log a symptom").
+                          final offset = _reduce
+                              ? Offset(0, _drag.value)
+                              : Offset(0, (1 - p) * height + _drag.value);
                           final moved = Transform.translate(
                             offset: offset,
                             child: child,
@@ -743,6 +781,49 @@ class _SheetFrameState extends State<_SheetFrame>
       ),
     );
   }
+}
+
+/// A round grey button with one line icon: the back and close buttons of the log pages and of their small
+/// sheets. Copied from Juno's (seen in the app, 18 Dec 2026): a 44 pt circle in the light grey fill, the icon
+/// in the middle. A screen reader reads [label].
+class RoundIconButton extends StatelessWidget {
+  const RoundIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.fill,
+    this.iconColor,
+    this.size = 44,
+    this.iconSize = 20,
+  });
+  final IconName icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Default: the grey fill (white, for a button that sits on a grey card).
+  final Color? fill;
+  final Color? iconColor;
+  final double size;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) => PressSpring(
+    onPressed: onPressed,
+    to: 0.94,
+    semanticsLabel: label,
+    builder: (context, pressed, child) => Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: pressed ? ZColors.hairline : (fill ?? ZColors.sunken),
+      ),
+      child: child,
+    ),
+    child: ZIcon(icon, size: iconSize, color: iconColor ?? ZColors.ink),
+  );
 }
 
 /// The cross AND the word: a cross alone is a guess for someone new to phones.

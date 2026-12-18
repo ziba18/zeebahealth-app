@@ -104,14 +104,14 @@ Widget _app(Widget child) => MultiProvider(
 );
 
 /// Sets the 0 to 10 slider on the page to [n] with one tap on its line, as a finger would. For the slider with
-/// the thin line (PainSliderLook.line: the log page and a saved note's "How strong"). Its thumb is 26 wide, so
-/// 0 sits 13 in from the line's left edge and 10 sits 13 in from its right edge. The tap is on the line itself,
-/// in the upper part of the touch area; the digits are under it.
+/// a dot at each number (PainSliderLook.dots: the log pages and a saved note's "How strong"). Its knob keeps
+/// inside the pill-shaped line, which is 44 high, so 0 sits 22 in from the line's left edge and 10 sits 22 in
+/// from its right edge. The tap is in the middle of the line's height.
 Future<void> tapPainNumber(WidgetTester tester, int n) async {
   final track = find.byKey(const ValueKey('pain-slider-track')).last;
   await tester.ensureVisible(track);
   await tester.pumpAndSettle();
   final r = tester.getRect(track);
-  await tester.tapAt(Offset(r.left + 13 + (r.width - 26) * n / 10, r.top + 18));
+  await tester.tapAt(Offset(r.left + 22 + (r.width - 44) * n / 10, r.top + 24));
   await tester.pumpAndSettle();
 }

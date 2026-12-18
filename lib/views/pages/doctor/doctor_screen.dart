@@ -58,8 +58,10 @@ class DoctorSectionHeader extends StatelessWidget {
   );
 }
 
-void _openCapture(BuildContext context) =>
-    context.read<CaptureBloc>().openCapture();
+// "Add a note": the log pages, on the box to write in.
+void _openCapture(BuildContext context) => context
+    .read<CaptureBloc>()
+    .openCapture(const CaptureOptions(start: LogStart.note));
 
 class _DoctorView extends StatelessWidget {
   const _DoctorView();

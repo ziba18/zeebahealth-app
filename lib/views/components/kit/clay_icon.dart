@@ -26,6 +26,11 @@ enum ClayIconName {
   doctor,
   moon,
   sun,
+
+  /// Pain, bleeding and a medicine: the pictures in the white tiles of the log pages (18 Dec 2026).
+  bolt,
+  drop,
+  pill,
 }
 
 // Each material as [highlight, lit side, local colour, shadow side].
@@ -186,6 +191,76 @@ String _art(ClayIconName name) {
       teal = _t['teal']!;
   final wood = _t['wood']!, moon = _t['moon']!;
   switch (name) {
+    // A lightning bolt in the pain colour.
+    case ClayIconName.bolt:
+      return _shadow(rx: 15, y: 92) +
+          _g(
+            _vol(
+                  'z',
+                  'M58 8L25 52Q22 57 28 57H44.5L37.5 87Q37 92.5 41 88.5L75 47Q78 42 72 42H56L63 12Q63.5 5.5 58 8Z',
+                  'rasp',
+                  rim: 6,
+                  puff: 5,
+                  children:
+                      _sheen(40, 34, 13, 20, rot: -34) +
+                      _ao(64, 72, 22, 24, o: 0.55),
+                ) +
+                _spec('M38.5 47L52.5 26.5', w: 3, o: 0.8) +
+                _circle(36.6, 51, 1.7, {'fill': '#FFFFFF', 'opacity': 0.8}),
+            {'transform': 'rotate(4 50 50)'},
+          );
+
+    // A drop in the bleeding colour.
+    case ClayIconName.drop:
+      return _shadow(rx: 19, y: 92.5) +
+          _vol(
+            'd',
+            'M50 9C50 9 21 43 21 62.5C21 79.5 34 91 50 91C66 91 79 79.5 79 62.5C79 43 50 9 50 9Z',
+            'peach',
+            rim: 7,
+            children:
+                _sheen(38, 52, 13, 20, rot: -26) +
+                _ao(72, 82, 30, 26, o: 0.6) +
+                _sheen(62, 70, 9, 6, rot: 30, o: 0.35),
+          ) +
+          _spec('M31 66C30.5 58 34 50.5 38.5 44.5', w: 3.4) +
+          _circle(32.4, 72.6, 1.9, {'fill': '#FFFFFF', 'opacity': 0.8});
+
+    // A two-part capsule, lying at an angle.
+    case ClayIconName.pill:
+      return _shadow(rx: 24, y: 90) +
+          _g(
+            _vol(
+                  'a',
+                  'M34 34H50V66H34A16 16 0 0 1 34 34Z',
+                  'bone',
+                  g: 'y',
+                  rim: 0,
+                  children: _path('M18 34H50V41H18Z', {
+                    'fill': '#FFFFFF',
+                    'opacity': 0.5,
+                  }),
+                ) +
+                _vol(
+                  'b',
+                  'M50 34H66A16 16 0 0 1 66 66H50Z',
+                  'teal',
+                  g: 'y',
+                  children: _path('M50 34H82V41H50Z', {
+                    'fill': '#FFFFFF',
+                    'opacity': 0.28,
+                  }),
+                ) +
+                _path('M50 34.6V65.4', {
+                  'stroke': teal[3],
+                  'stroke-opacity': 0.55,
+                  'stroke-width': 1.4,
+                }) +
+                _spec('M30 41.5H44', w: 2.6, o: 0.9) +
+                _spec('M55 41.5H64', w: 2.4, o: 0.6),
+            {'transform': 'rotate(-38 50 50)'},
+          );
+
     // A chunky studio microphone, tipped in its cradle.
     case ClayIconName.record:
       final grille = [21, 29, 37]
