@@ -142,13 +142,13 @@ void main() {
       find.text('In a textbook 28-day cycle, day 1 falls in the period.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Edit this day'));
+    await tester.tap(find.text('Log this day'));
     expect(logged, ['2026-12-01']);
 
     await tester.tapAt(box.center + const Offset(radius, 4));
     await tester.pumpAndSettle();
     expect(find.text('Day 8'), findsOneWidget);
-    await tester.tap(find.text('Add bleeding'));
+    await tester.tap(find.text('Log this day'));
     expect(logged.last, '2026-12-08');
 
     // A drag down the side of the ring passes through each day in turn, and the page stays where it is.
@@ -167,7 +167,7 @@ void main() {
 
     // Day 15 has not come yet (today is day 12): nothing to put on her record.
     logged.clear();
-    await tester.tap(find.text('Add bleeding'));
+    await tester.tap(find.text('Log this day'));
     expect(logged, isEmpty);
 
     // A drag that starts in the middle is not a scrub: the page scrolls instead.

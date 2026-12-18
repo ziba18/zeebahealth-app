@@ -11,8 +11,25 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
   `period/periods.dart`): she is never asked. It writes the same `symptom` and `period_day` records as before:
   **no new kind of data**.
 - **Every way in opens that page**, through `CaptureBloc.openCapture(CaptureOptions(date:))`: Today's card, the + on
-  every tab, Records (the day view's "Log this day", the calendar's day sheet), the period tracker's button, the
-  home-screen widget's buttons, the chat's "My period". **Never add a second way to log.**
+  every tab, Records (the day view's "Log this day", the calendar's day sheet, a saved bleeding card), the period
+  tracker (its calendar, its wheel's "Log this day", "Log today"), the home-screen widget's buttons, the chat's "My
+  period". **Never add a second way to log.**
+- **Bleeding has one editor.** The old "Bleeding" page is deleted (`bleeding_day_screen`, `bleeding_detail`,
+  `bleeding_day_bloc`, route `bleeding/:date`): a saved bleeding day opens the log page (`openLogDay` in
+  `timeline_nav.dart`). The **period tracker writes nothing itself**: its one-tap "My period started today", its
+  mark-then-Save calendar and their draft are gone; a tap on a day opens the log page (`PeriodTrackerBloc.openDay`).
+  The price: filling in several past days is one day at a time. If she wants a fast way back, shared
+  `planPeriodEdit` is still there. A bleeding record's old `note` (from the deleted page) is still shown in the
+  period's rows and cannot be edited; taking the bleeding off that day removes it, and the log page says so first.
+- **The log page's small rules:** 0 means no pain, so "where" and "what it stopped" are asked, and saved, only above
+  0; unticking saved bleeding says "Save will take the bleeding off this day"; a day whose bleeding is already saved
+  says "Nothing new to save yet"; one saved message ("Saved to your record." / "Saved for {day}.").
+- **The + follows the day on screen:** in Records' Day view it logs for the day shown (`TimelineSession.diaryDay`),
+  elsewhere for today. A medicine, appointment or health-history form opened from a day (the log page's "Something
+  else", a day section's "Add") starts on that day (`?date=` on `recordDetail`, `blankRecord(kind, day:)`).
+- **Records has three views: Day, Month, All.** The fourth, "Summary", drew the Charts tab's charts a second time
+  (`patterns_view.dart`, deleted). Charts are the Charts tab only; its 4 / 12 weeks switch has "How far back" over
+  it and its dates under it.
 - **Today** is the greeting, "Today's log" (`log/today_log_card.dart`: what is on record today as pills, one button),
   At a glance and the 7-day tile. The slider with its own Save, the row of round buttons and the preview-only "Talk
   it through instead" are gone. The footer signposts only (no "can't diagnose" lead-in; owner, 24 Nov).
@@ -25,6 +42,13 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
   `error`. The developer's Clay palette is kept as `ZPalette.clayTheme`, unused. **Light only:**
   `AppAppearance.darkModeEnabled` is false (owner, 20 Nov: dark is "ugly and annoying") and Profile's Appearance row
   is hidden. Splash colours are white. The dashboards keep their approved burgundy and raspberry.
+  On the neutral palette a **selected chip is a solid ink fill** and a **secondary button is white with an outline**
+  (`kit/controls.dart`; the grey tint read as switched off). The first-run pages' pink and peach glows are drawn in
+  the dark palette only (`onboarding/scaffold.dart`).
+- **Guides on a wide screen:** `TourLayer` (`guide/tour_overlay.dart`, mounted in `material_app_child.dart`) is an
+  overlay that fills the window. flow_showcase draws window coordinates inside its overlay, and the navigator's
+  overlay is the 600-point column, so every spotlight sat (width - 600) / 2 to the right on a tablet or in a browser.
+- **Today's "My report" row** shows `DoctorBloc.doc.entries`, the Report page's own count (it counted every note).
 - **Web preview:** closing any sheet threw in a debug web build ("setState() or markNeedsBuild() called during
   build", a red page); `kit/sheet.dart` now tells its owner after the frame. GitHub Pages lets the browser keep
   `main.dart.js` for 10 minutes: after a deploy the preview can run the old build that long.
@@ -39,9 +63,15 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
   mood: `SymptomData` has the fields and the report prints them, but no screen fills them; asking for them is new
   health data, so consent wording, privacy page, DPIA and `CONSENT_VERSION` come first); her set-up goals no longer
   change anything; Profile's "My records" lists the same treatments, appointments and health history as Records.
+- **Found by the test agents, not changed (hers or the developer's):** one dry day splits a period in two
+  (`loggedPeriods` joins consecutive days only: a clinical rule, not invented here); saving a past appointment moves
+  the report to "Since last visit"; Charts has two month-by-month pain charts with different bands; "My details"
+  still asks usual cycle and period length, which nothing uses; the onboarding's own wording and its "2 of 5"
+  counter; `#/intro` cannot be reached. The preview hides "Delete account" on purpose (it must not call the server).
 - **Not updated:** `integration_test/` still walks the old logging (not run on GitHub; rewrite before relying on
   it). The Android widget and iOS widget buttons were not tried on a phone after this change.
-- Checked: GitHub's tests, and by hand plus three test agents in the web preview. Not on a phone.
+- Checked: GitHub's tests, and by hand plus three test agents in the web preview (their reports: the Google Doc
+  in the Drive folder "Zeeba UI references", 18 Dec). Not on a phone.
 
 ## NEWEST (2026-12-15, evening): period tracker redesign + "How to use"; dark dashboard colours; Google login refused by the server (uncommitted on `new-version`)
 - **Period tracker** (patterns from Clue, logged days only, still no predictions): the first card is the wheel, the
