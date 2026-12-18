@@ -48,7 +48,13 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
 - **Guides on a wide screen:** `TourLayer` (`guide/tour_overlay.dart`, mounted in `material_app_child.dart`) is an
   overlay that fills the window. flow_showcase draws window coordinates inside its overlay, and the navigator's
   overlay is the 600-point column, so every spotlight sat (width - 600) / 2 to the right on a tablet or in a browser.
+  **In a browser** the package's spotlight had no hole when its target lay wholly inside the window (it cuts the hole
+  with `Path.combine`), so on the web `_Shade` in the same file draws the dimmed screen itself, with an even-odd hole,
+  and the package's own dimming is switched off (`_ownShade`). Phones draw the package's picture, as before.
 - **Today's "My report" row** shows `DoctorBloc.doc.entries`, the Report page's own count (it counted every note).
+- **Charts' first card** says "Pain or a note" (it counts days with a pain number or a note; a day with bleeding
+  alone is under Bleeding), and the weekly chart is "Days with pain or a note, week by week". In "My record" a
+  visit still to come reads "Coming up" where it read "No outcome entered".
 - **Web preview:** closing any sheet threw in a debug web build ("setState() or markNeedsBuild() called during
   build", a red page); `kit/sheet.dart` now tells its owner after the frame. GitHub Pages lets the browser keep
   `main.dart.js` for 10 minutes: after a deploy the preview can run the old build that long.
@@ -63,11 +69,23 @@ asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for he
   mood: `SymptomData` has the fields and the report prints them, but no screen fills them; asking for them is new
   health data, so consent wording, privacy page, DPIA and `CONSENT_VERSION` come first); her set-up goals no longer
   change anything; Profile's "My records" lists the same treatments, appointments and health history as Records.
+- **Two rules for what a period is (found by a test agent, NOT changed: needs her answer, then one shared rule):**
+  the app's pages (tracker, Charts, Records' period card, the CSV) count a spotting day next to a period as part
+  of it (`loggedPeriods` / `bleedingRuns`, the rule ported from the old app and pinned by the shared package's
+  golden tests, which GitHub does not run on this branch); the report does not (`_periodRuns` in shared
+  `summary.dart`: spotting is listed apart, and a spotting day in the middle splits the period). With spotting on
+  the day before a period, the tracker says it started a day earlier than the report, and the length and the gap
+  differ by a day. The tracker still says "These dates are already in the report for your doctor."
 - **Found by the test agents, not changed (hers or the developer's):** one dry day splits a period in two
   (`loggedPeriods` joins consecutive days only: a clinical rule, not invented here); saving a past appointment moves
   the report to "Since last visit"; Charts has two month-by-month pain charts with different bands; "My details"
   still asks usual cycle and period length, which nothing uses; the onboarding's own wording and its "2 of 5"
   counter; `#/intro` cannot be reached. The preview hides "Delete account" on purpose (it must not call the server).
+  Also: the report quotes five notes and only counts the rest, so a new note can be "in your report" without its
+  words; Today's "73 days recorded", Charts' "On record for 168 days" and the tracker's "6 periods logged" against
+  the report's "Periods logged 4" each count something different under a similar name; the preview's sample data
+  holds "Day off work or study", a value the app never offers (`impactOptions` has "Missed work or study"), so
+  Sam's report lists both.
 - **Not updated:** `integration_test/` still walks the old logging (not run on GitHub; rewrite before relying on
   it). The Android widget and iOS widget buttons were not tried on a phone after this change.
 - Checked: GitHub's tests, and by hand plus three test agents in the web preview (their reports: the Google Doc
