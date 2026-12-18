@@ -1,3 +1,6 @@
+// NOT ON A PAGE since 18 Dec 2026: the Records list and the calendar's day sheet use `HistoryRow`
+// (history_row.dart), one line per entry. The helpers below (`timeOfNote`, `runSummary`) are still used.
+//
 // One Timeline entry (symptom note, bleeding day or run of days, appointment, medicine, health history). Every card opens
 // something: its own detail screen. Hierarchy (review 1, V11): a quiet caption top line (glyph + date), then the
 // content (Sam's words in the serif, or a title), then facts led by the worst score as a SeverityTag (ramp colour

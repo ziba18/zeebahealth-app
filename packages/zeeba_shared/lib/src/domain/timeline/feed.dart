@@ -270,6 +270,49 @@ List<FeedGroup> groupFeed(List<ListItem> feed) {
   return groups;
 }
 
+/// The Records list (18 Dec 2026, owner: "I want to have a feel, like a chat history from ChatGPT"): grouped by
+/// how long ago, the way a chat history is. Today, Yesterday, Previous 7 days, Previous 30 days, then a month at
+/// a time ("August"; "August 2025" in another year). An approximate date keeps its own month or year
+/// ("April 2019", "2019") and never lands on a made-up day. Anything dated after today is "Coming up".
+(String, String) _recencyGroupOf(ListItem item, String today) {
+  final p = parseKey(item.date);
+  if (item.precision == 'year') return ('y:${p.y}', '${p.y}');
+  final sameYear = p.y == parseKey(today).y;
+  final month = (
+    'm:${toKey(p.y, p.m0, 1)}',
+    sameYear ? monthNames[p.m0] : '${monthNames[p.m0]} ${p.y}',
+  );
+  if (item.precision == 'month') return month;
+  final ago = diffDays(item.date, today);
+  if (ago < 0) return ('next', 'Coming up');
+  if (ago == 0) return ('today', 'Today');
+  if (ago == 1) return ('yesterday', 'Yesterday');
+  if (ago <= 7) return ('7', 'Previous 7 days');
+  if (ago <= 30) return ('30', 'Previous 30 days');
+  return month;
+}
+
+/// Group keys whose label already says the day, so a row under them does not repeat it.
+const recencyDayGroups = {'today', 'yesterday'};
+
+/// Groups in feed order (feed must already be sorted newest first), by how long ago: see [_recencyGroupOf].
+/// [today] is a date key; it defaults to the app's today.
+List<FeedGroup> groupFeedByRecency(List<ListItem> feed, [String? today]) {
+  final now = today ?? todayKey();
+  final groups = <FeedGroup>[];
+  final byKey = <String, FeedGroup>{};
+  for (final item in feed) {
+    final (key, label) = _recencyGroupOf(item, now);
+    final group = byKey.putIfAbsent(key, () {
+      final g = FeedGroup(key, label);
+      groups.add(g);
+      return g;
+    });
+    group.items.add(item);
+  }
+  return groups;
+}
+
 /// Items that belong on one calendar day (DaySheet). Approximate-date records never do.
 List<FeedItem> itemsOnDay(List<FeedItem> feed, String day) =>
     feed.where((i) => i.precision == 'exact' && i.date == day).toList();

@@ -20,7 +20,7 @@ void main() {
     ..records = sampleBuckets()
     ..loadedFor = 'u1';
 
-  test('feed and groups are cached until the records or the filter change', () {
+  test('feed and groups are cached until the records or the search change', () {
     final records = seeded();
     final session = TimelineSession();
     final b = TimelineBloc(
@@ -32,15 +32,24 @@ void main() {
     );
     final feed = b.feed;
     expect(identical(feed, b.feed), isTrue);
-    expect(b.groups.first.label, 'This week');
+    // Today is Thu 24 Sep 2026: the list is grouped by how long ago, newest first.
+    expect(b.groups.first.label, 'Today');
+    expect(b.groups.map((g) => g.label).take(4), [
+      'Today',
+      'Yesterday',
+      'Previous 7 days',
+      'Previous 30 days',
+    ]);
     final groups = b.groups;
-    b.setFilter(TimelineFilter.appointments);
+    expect(identical(groups, b.groups), isTrue);
+
+    // A kind of entry is found by its name.
+    b.setQuery('appointment');
     expect(identical(groups, b.groups), isFalse);
-    expect(
-      b.groups.expand((g) => g.items).every((i) => i is AppointmentItem),
-      isTrue,
-    );
-    // The choice is kept for the session (a new bloc reads it).
+    final found = b.groups.expand((g) => g.items).toList();
+    expect(found, isNotEmpty);
+    expect(found.every((i) => i is AppointmentItem), isTrue);
+    // The search is kept for the session (a new bloc reads it).
     expect(
       TimelineBloc(
         dm,
@@ -48,8 +57,8 @@ void main() {
         UserBloc(dm),
         PeriodToolBloc(dm, records),
         session,
-      ).filter,
-      TimelineFilter.appointments,
+      ).query,
+      'appointment',
     );
     records.records = records.records.withKind(
       RecordKind.appointment,
@@ -57,6 +66,24 @@ void main() {
     );
     records.notify();
     expect(b.groups, isEmpty);
+  });
+
+  test('the header button goes to the calendar and back to the list', () {
+    final records = seeded();
+    final session = TimelineSession();
+    final b = TimelineBloc(
+      dm,
+      records,
+      UserBloc(dm),
+      PeriodToolBloc(dm, records),
+      session,
+    );
+    expect(b.mode, TimelineMode.list);
+    b.toggleCalendar();
+    expect(b.mode, TimelineMode.month);
+    expect(session.mode, TimelineMode.month);
+    b.toggleCalendar();
+    expect(b.mode, TimelineMode.list);
   });
 
   test('calendar marks: bleeding, none-flow, notes and worst', () {

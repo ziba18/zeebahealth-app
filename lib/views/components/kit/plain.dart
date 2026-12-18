@@ -1,0 +1,137 @@
+// The plain list: a quiet grey label, then one-line rows with a hairline between them and a chevron at the end.
+//
+// Copied from the screens ChatGPT designed for Zeeba Health on 18 Dec 2026 (the owner: "use the chatgpt and the
+// lovable for designing everything"; chat "Records UI Mockup" in her ChatGPT, three pictures: Records, Home,
+// Log). Records, Home and the Log page all use this one label and this one row. Do not restyle them from
+// imagination: open those pictures (Miro board, section 9), then change this file.
+import 'package:flutter/widgets.dart';
+
+import '../../../styles/tokens.dart';
+import 'icon.dart';
+import 'press_spring.dart';
+import 'txt.dart';
+
+/// The label over a group of rows ("Today", "Previous 7 days", "For your doctor"): 15 semibold, grey.
+class GroupLabel extends StatelessWidget {
+  const GroupLabel(this.text, {super.key, this.first = false});
+  final String text;
+
+  /// The first label on a page sits closer to what is above it.
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(
+      top: first ? ZSpace.xs : ZSpace.xl,
+      bottom: ZSpace.xxs,
+    ),
+    child: Txt(
+      text,
+      variant: TxtVariant.groupLabel,
+      color: ZColors.ink2,
+      header: true,
+    ),
+  );
+}
+
+/// One row: her words (or a name) on one line at the start; a quiet value at the end; a chevron when it opens
+/// something. Rows in a group are separated by a hairline; the last one has none.
+class PlainRow extends StatelessWidget {
+  const PlainRow({
+    super.key,
+    required this.title,
+    this.value,
+    this.trailing,
+    this.onPressed,
+    this.last = false,
+    this.semanticsLabel,
+    this.semanticsHint,
+  });
+
+  final String title;
+
+  /// Quiet text at the end of the row (a day, a time, an answer).
+  final String? value;
+
+  /// In place of [value] when the end of the row is more than grey text (the pain number in its colour).
+  final Widget? trailing;
+  final VoidCallback? onPressed;
+
+  /// The last row of a group: no hairline under it.
+  final bool last;
+  final String? semanticsLabel;
+  final String? semanticsHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final end =
+        trailing ??
+        ((value ?? '').isEmpty
+            ? null
+            : Txt(
+                value!,
+                variant: TxtVariant.secondary,
+                color: ZColors.ink2,
+                maxLines: 1,
+                maxScale: 1.4,
+              ));
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: last
+              ? null
+              : Border(bottom: BorderSide(color: ZColors.hairline)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: ZSpace.sm),
+          child: Row(
+            children: [
+              Expanded(child: Txt(title, maxLines: 1)),
+              if (end != null) ...[
+                const SizedBox(width: ZSpace.sm),
+                // The end of the row never takes more than half the screen: her words keep room, on a small
+                // phone with large text too.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.5,
+                  ),
+                  child: end,
+                ),
+              ],
+              if (onPressed != null) ...[
+                const SizedBox(width: ZSpace.xs),
+                ZIcon('chevron-right', size: 18, color: ZColors.ink3),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    final label =
+        semanticsLabel ??
+        [title, value ?? ''].where((t) => t.isNotEmpty).join(', ');
+    if (onPressed == null) {
+      return Semantics(
+        container: true,
+        label: label,
+        excludeSemantics: true,
+        child: row,
+      );
+    }
+    return PressSpring(
+      onPressed: onPressed,
+      scale: false,
+      semanticsLabel: label,
+      semanticsHint: semanticsHint,
+      builder: (context, pressed, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: pressed ? ZColors.sunken : null,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: child,
+      ),
+      child: row,
+    );
+  }
+}

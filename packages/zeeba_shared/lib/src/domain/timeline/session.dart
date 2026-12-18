@@ -1,10 +1,14 @@
-// Records tab: the view and the filter she chose, remembered for the session (not persisted).
-// Three views (18 Dec 2026): one day, the month, every entry. The fourth, "Summary", was a page of charts and
-// is gone: the Charts tab has every one of them, and the same chart in two places was a repetition.
+// Records tab: the view she chose, remembered for the session (not persisted).
+// Two views (18 Dec 2026, evening): the list, which is the page, and the calendar behind one button in the
+// header. The owner: "it's too many scattered long list. I want to have a feel, like a chat history from
+// ChatGPT." The day page (a section per kind of entry) and the row of filter chips went with that: a day is
+// opened from the calendar, and the search box finds a kind of entry by its name ("appointment", "bleeding").
 
-/// `day` is the day page (one day, a section per kind of entry): the default since 8 Dec 2026.
-enum TimelineMode { day, list, month }
+/// `list` is the Records page: every entry, newest first, grouped by how long ago.
+enum TimelineMode { list, month }
 
+/// Kinds and areas of entry. The Records page no longer shows these as chips (18 Dec 2026: the search box finds a
+/// kind by its name); the type and `filterFeed` stay as tested logic that no page uses now.
 enum TimelineFilter {
   all('All'),
   symptoms('Symptoms'),
@@ -35,5 +39,5 @@ const timelineFilters = [
 /// Area chips only appear once a note belongs to them (no dead chips); the rest are always there.
 const areaFilters = [TimelineFilter.bowelOrBladder, TimelineFilter.tiredness];
 
-const defaultTimelineMode = TimelineMode.day;
+const defaultTimelineMode = TimelineMode.list;
 const defaultTimelineFilter = TimelineFilter.all;

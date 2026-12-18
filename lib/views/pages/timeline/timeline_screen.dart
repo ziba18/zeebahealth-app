@@ -1,5 +1,12 @@
-// Evidence tab: Overview (dashboard + charts) · Notes (filterable feed grouped by week) · Calendar (month +
-// DaySheet). Port of rn_legacy/app/(tabs)/timeline/index.tsx; state in TimelineBloc.
+// Records tab: ONE list of everything she saved, newest first, and the calendar behind the button in the header.
+//
+// The list is a copy of the Records screen ChatGPT designed for Zeeba Health on 18 Dec 2026 (the owner: "in the
+// records, it's too many scattered long list. I want to have a feel, like a chat history from ChatGPT. Use the
+// chatgpt and the lovable for designing everything"): a grey search box, quiet labels by how long ago (Today,
+// Yesterday, Previous 7 days, Previous 30 days, then a month at a time) and one line per entry. No cards, no
+// row of filter chips, no day page with a section per kind: those were the scattered lists. A kind of entry is
+// found by typing its name in the search box ("appointment", "bleeding"); a day is opened from the calendar.
+// The picture is on the Miro board, section 9. State in TimelineBloc.
 //
 // RN's timeline/_layout.tsx "always comes back to the list" (pop to the list on a tab re-tap, on a tab switch,
 // and drop details when the tab loses focus) is covered by the tab shell: every tab press resets that tab's
@@ -19,10 +26,8 @@ import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart' as web;
 import '../../components/kit/kit.dart';
 import '../../components/timeline/day_sheet.dart';
-import '../../components/timeline/diary_day.dart';
-import '../../components/timeline/entry_card.dart';
+import '../../components/timeline/history_row.dart';
 import '../../components/timeline/month_calendar.dart';
-import '../../components/timeline/recent_strip.dart';
 import '../../components/timeline/search_field.dart';
 import '../../components/timeline/timeline_nav.dart';
 
@@ -87,12 +92,10 @@ class _TimelineViewState extends State<_TimelineView> {
     final loadError = context.select((TimelineBloc b) => b.loadError);
     final canRetry = context.select((TimelineBloc b) => b.canRetry);
     final feedEmpty = context.select((TimelineBloc b) => b.feed.isEmpty);
-    // A quiet glyph, not a filled disc (V16). Hidden while the empty List shows its own "Go to Today" button, so
-    // there is only one primary for one action.
     final query = context.select((TimelineBloc b) => b.query);
     final searching = query.trim().isNotEmpty && !feedEmpty;
-    final emptyList =
-        mode == TimelineMode.list && feedEmpty && !waiting && !failed;
+    final calendar = mode == TimelineMode.month;
+    final emptyList = !calendar && feedEmpty && !waiting && !failed;
 
     final children = <Widget>[
       if (loadError.isNotEmpty)
@@ -103,34 +106,18 @@ class _TimelineViewState extends State<_TimelineView> {
             onRetry: canRetry ? bloc.retry : null,
           ),
         ),
-      // Search sits at the top of Records in every view (15 Dec 2026: under "All" only, nobody found it, because
-      // Records opens on Day). A date or any words from a record; while there are words in it the results
-      // replace the view below, and clearing it brings the view back.
+      // Search is the first thing on the page, as in a chat history. A date or any words from a record; while
+      // there are words in it the results replace what is below (the calendar too), and clearing it brings
+      // that back.
       if (!waiting && !failed && !feedEmpty)
         Padding(
           key: const ValueKey('records-search'),
-          padding: const EdgeInsets.only(bottom: ZSpace.sm),
+          padding: const EdgeInsets.only(bottom: ZSpace.xs),
           child: SearchField(
             value: query,
             onChanged: bloc.setQuery,
             label: 'timeline.search_label'.tr(),
             placeholder: 'timeline.search_placeholder'.tr(),
-          ),
-        ),
-      if (!searching)
-        TourTargetBox(
-          target: TourTarget.evidenceViews,
-          child: SegmentedControl<TimelineMode>(
-            semanticsLabel: 'timeline.view_label'.tr(),
-            options: [
-              // One family of names, smallest span first: Day · Month · All. Charts are the Charts tab
-              // (18 Dec 2026: a fourth view, "Summary", showed the same charts here as well).
-              SegmentOption(TimelineMode.day, 'timeline.mode_day'.tr()),
-              SegmentOption(TimelineMode.month, 'timeline.mode_calendar'.tr()),
-              SegmentOption(TimelineMode.list, 'timeline.mode_notes'.tr()),
-            ],
-            value: mode,
-            onChanged: bloc.setMode,
           ),
         ),
     ];
@@ -148,14 +135,11 @@ class _TimelineViewState extends State<_TimelineView> {
       slivers.add(
         const SliverFillRemaining(hasScrollBody: false, child: NothingYet()),
       );
-    } else if (searching) {
-      slivers.addAll(_listSlivers(context));
-    } else if (mode == TimelineMode.day) {
-      children.add(
-        DiaryDay(onOpenItem: (item) => openTimelineItem(context, item)),
-      );
-    } else if (mode == TimelineMode.list) {
-      slivers.addAll(_listSlivers(context));
+    } else if (searching || !calendar) {
+      slivers.addAll(const [
+        SliverToBoxAdapter(child: _NoMatch()),
+        _GroupsSliver(),
+      ]);
     } else {
       children.add(const _MonthView());
     }
@@ -174,16 +158,26 @@ class _TimelineViewState extends State<_TimelineView> {
     return ScreenLarge(
       title: 'timeline.title'.tr(),
       left: const HeaderAvatar(),
+      // One button, two faces: the calendar from the list, the list from the calendar. The first-run tour
+      // points at it (it is there before she has saved anything; the search box is not).
+      right: waiting || failed
+          ? null
+          : TourTargetBox(
+              target: TourTarget.evidenceViews,
+              child: ZIconButton(
+                key: const ValueKey('records-calendar'),
+                icon: calendar ? 'list' : 'calendar',
+                label: calendar
+                    ? 'timeline.show_list'.tr()
+                    : 'timeline.show_calendar'.tr(),
+                onPressed: bloc.toggleCalendar,
+              ),
+            ),
       scrollController: _scroll,
       slivers: slivers,
       children: children,
     );
   }
-
-  List<Widget> _listSlivers(BuildContext context) => [
-    const SliverToBoxAdapter(child: _Filters()),
-    const _GroupsSliver(),
-  ];
 }
 
 // ---- Empty ----------------------------------------------------------------------------------------
@@ -229,81 +223,40 @@ class NothingYet extends StatelessWidget {
 
 // ---- List -----------------------------------------------------------------------------------------
 
-class _Filters extends StatelessWidget {
-  const _Filters();
+/// A search that finds nothing says so, with one line on what can be typed.
+class _NoMatch extends StatelessWidget {
+  const _NoMatch();
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<TimelineBloc>();
-    final options = context.select((TimelineBloc b) => b.filterOptions);
-    final filter = context.select((TimelineBloc b) => b.filter);
     final groupsEmpty = context.select((TimelineBloc b) => b.groups.isEmpty);
-    final symptoms = context.select((TimelineBloc b) => b.symptoms);
     final query = context.select((TimelineBloc b) => b.query);
-    final searching = query.trim().isNotEmpty;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Filters lead so the chips never move when the strip comes and goes.
-        Padding(
-          padding: const EdgeInsets.only(top: ZSpace.md),
-          // One row that scrolls sideways: wrapped, the seven filters took three rows before any record showed.
-          child: ChipGroup.single(
-            scroll: true,
-            bleed: true,
-            semanticsLabel: 'timeline.show'.tr(),
-            options: [
-              for (final f in options) ChipOption(f.name, label: f.label),
-            ],
-            value: filter.name,
-            onChanged: (v) {
-              if (v != null) bloc.setFilter(TimelineFilter.values.byName(v));
-            },
-          ),
-        ),
-        // The strip counts symptom notes, so it only shows where those are on the list.
-        if (!searching &&
-            (filter == TimelineFilter.all || filter == TimelineFilter.symptoms))
-          RecentStrip(symptoms: symptoms),
-        if (groupsEmpty && searching)
-          Padding(
-            padding: const EdgeInsets.only(top: ZSpace.xxxl),
-            child: Semantics(
-              liveRegion: true,
-              child: Column(
-                children: [
-                  Txt(
-                    'timeline.search_none'.tr(
-                      namedArgs: {'query': query.trim()},
-                    ),
-                    variant: TxtVariant.headline,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: ZSpace.xxs),
-                  Txt(
-                    'timeline.search_none_hint'.tr(),
-                    variant: TxtVariant.secondary,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+    if (!groupsEmpty || query.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: ZSpace.xxxl),
+      child: Semantics(
+        liveRegion: true,
+        child: Column(
+          children: [
+            Txt(
+              'timeline.search_none'.tr(namedArgs: {'query': query.trim()}),
+              variant: TxtVariant.headline,
+              textAlign: TextAlign.center,
             ),
-          )
-        else if (groupsEmpty && filter != TimelineFilter.all)
-          Padding(
-            padding: const EdgeInsets.only(top: ZSpace.xxxl),
-            child: Txt(
-              emptyFilterText[filter] ?? '',
+            const SizedBox(height: ZSpace.xxs),
+            Txt(
+              'timeline.search_none_hint'.tr(),
               variant: TxtVariant.secondary,
               textAlign: TextAlign.center,
             ),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// One sliver item per week group (lazily built).
+/// One sliver item per group (lazily built).
 class _GroupsSliver extends StatelessWidget {
   const _GroupsSliver();
 
@@ -320,6 +273,7 @@ class _GroupsSliver extends StatelessWidget {
   }
 }
 
+/// "Previous 7 days", then its rows. Under Today and Yesterday the label is the day, so the rows give the time.
 class _GroupBlock extends StatelessWidget {
   const _GroupBlock({super.key, required this.group, required this.first});
   final FeedGroup group;
@@ -328,60 +282,20 @@ class _GroupBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = group;
-    final notes = g.key.startsWith('w:')
-        ? g.items.whereType<SymptomItem>().length
-        : 0;
-    // Week header: quieter than the card titles it groups. 32 above (24 under the filters for the first), 8 below,
-    // 12 between cards.
-    return Padding(
-      padding: EdgeInsets.only(top: first ? ZSpace.xl : ZSpace.xxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: ZSpace.sm),
-            child: Row(
-              children: [
-                Flexible(
-                  flex: 3,
-                  child: Txt(
-                    g.label,
-                    variant: TxtVariant.section,
-                    header: true,
-                  ),
-                ),
-                const SizedBox(width: ZSpace.sm),
-                // Hairline rule runs out from the label so each week reads as its own block.
-                Expanded(
-                  child: SizedBox(
-                    height: 1,
-                    child: ColoredBox(color: ZColors.hairline),
-                  ),
-                ),
-                if (notes > 0) ...[
-                  const SizedBox(width: ZSpace.sm),
-                  Txt(
-                    notesLabel(notes),
-                    variant: TxtVariant.caption,
-                    maxScale: 1.4,
-                  ),
-                ],
-              ],
-            ),
+    final dated = !recencyDayGroups.contains(g.key);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GroupLabel(g.label, first: first),
+        for (var j = 0; j < g.items.length; j++)
+          HistoryRow(
+            key: ValueKey(g.items[j].key),
+            item: g.items[j],
+            dated: dated,
+            last: j == g.items.length - 1,
+            onPressed: () => openTimelineItem(context, g.items[j]),
           ),
-          for (var j = 0; j < g.items.length; j++) ...[
-            if (j > 0) const SizedBox(height: ZSpace.sm),
-            FadeIn(
-              key: ValueKey(g.items[j].key),
-              index: first ? j : 0,
-              child: EntryCard(
-                item: g.items[j],
-                onPressed: () => openTimelineItem(context, g.items[j]),
-              ),
-            ),
-          ],
-        ],
-      ),
+      ],
     );
   }
 }

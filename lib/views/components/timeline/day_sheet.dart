@@ -1,5 +1,5 @@
-// Calendar → tap a day: that day's entries (no per-card date — the sheet title is the day), then "Add a note for
-// this day" and "Add bleeding" ("Edit bleeding" when the day is already logged). The parent closes this sheet
+// Calendar → tap a day: that day's entries as the same one-line rows as the Records list (the sheet title is
+// the day, so a row gives the time, not the date), then one button, "Log this day". The parent closes this sheet
 // before navigating or opening another sheet (one sheet at a time).
 // Port of rn_legacy/components/zeeba/timeline/DaySheet.tsx.
 import 'package:easy_localization/easy_localization.dart';
@@ -8,7 +8,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
-import 'entry_card.dart';
+import 'history_row.dart';
 
 class DaySheet extends StatefulWidget {
   const DaySheet({
@@ -61,14 +61,13 @@ class _DaySheetState extends State<DaySheet> {
           if (_items.isEmpty)
             Txt('timeline.day_nothing'.tr(), variant: TxtVariant.secondary)
           else
-            for (var i = 0; i < _items.length; i++) ...[
-              if (i > 0) const SizedBox(height: ZSpace.sm),
-              EntryCard(
+            for (var i = 0; i < _items.length; i++)
+              HistoryRow(
                 item: _items[i],
-                hideDate: true,
+                dated: false,
+                last: i == _items.length - 1,
                 onPressed: () => widget.onOpenItem(_items[i]),
               ),
-            ],
           if (key != null && !future) ...[
             const SizedBox(height: ZSpace.sm + ZSpace.xs),
             // One button (18 Dec 2026): the log page for this day holds pain, bleeding and a note. It used to be

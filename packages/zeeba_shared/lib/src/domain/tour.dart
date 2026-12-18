@@ -77,8 +77,8 @@ const tourSteps = <TourStep>[
   TourStep(
     TourTarget.evidenceViews,
     TourScreen.evidence,
-    'Three ways to look',
-    'Day for one day, Month for the calendar, All for every entry.',
+    'One list, newest first',
+    'Everything you save lines up here. This button shows it on a calendar.',
   ),
   TourStep(
     TourTarget.tabCharts,

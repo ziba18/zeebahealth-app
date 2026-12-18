@@ -1,24 +1,19 @@
-// Page bloc for the Records tab: Day (one day, a section per kind of entry) · Month (calendar + DaySheet) ·
-// All (filterable feed grouped by week, with search). Charts are not here: they are the Charts tab.
+// Page bloc for the Records tab: the list (every entry, newest first, grouped by how long ago, with search)
+// and the calendar (month + DaySheet) behind the header button. Charts are not here: they are the Charts tab.
 // The feed, the list groups and the calendar marks are derived from RecordsBloc and cached here until the
-// records (or the filter / month) change; never rebuilt on every frame.
+// records (or the search / month) change; never rebuilt on every frame.
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import 'period_tool_bloc.dart';
 import 'records_bloc.dart';
 import 'user_bloc.dart';
 
-/// Records view choices remembered for the session (not persisted): Day / Month / All and the filter.
+/// Records view choices remembered for the session (not persisted): the list or the calendar, and the search.
 /// One instance for the app's life (a GetIt lazy singleton), read by each new TimelineBloc.
 class TimelineSession {
   TimelineMode mode = defaultTimelineMode;
-  TimelineFilter filter = defaultTimelineFilter;
 
-  /// The day the Day view shows; null = today. Kept here, not in the page bloc, so the + in the tab bar can
-  /// add to the day she is looking at.
-  String? diaryDay;
-
-  /// What she typed in the search box over the All list ('' = no search).
+  /// What she typed in the search box ('' = no search).
   String query = '';
 }
 
@@ -91,7 +86,6 @@ class TimelineBloc extends BaseBloc {
   // ---- session choices -------------------------------------------------------------------------
 
   TimelineMode get mode => _session.mode;
-  TimelineFilter get filter => _session.filter;
 
   void setMode(TimelineMode m) {
     if (m == _session.mode) return;
@@ -99,14 +93,12 @@ class TimelineBloc extends BaseBloc {
     notify();
   }
 
-  void setFilter(TimelineFilter f) {
-    if (f == _session.filter) return;
-    _session.filter = f;
-    _groups = null;
-    notify();
-  }
+  /// The header button: the calendar, and back to the list.
+  void toggleCalendar() => setMode(
+    mode == TimelineMode.month ? TimelineMode.list : TimelineMode.month,
+  );
 
-  /// The search over the All list: a date ("24 Sep", "24/09") or words from a record.
+  /// The search over the list: a date ("24 Sep", "24/09") or words from a record.
   String get query => _session.query;
 
   void setQuery(String q) {
@@ -133,7 +125,7 @@ class TimelineBloc extends BaseBloc {
   Buckets? _src;
   List<FeedItem>? _feed;
   List<FeedGroup>? _groups;
-  List<TimelineFilter>? _options;
+  String? _groupsDay;
   Map<String, DayMark>? _marks;
 
   Buckets get _b => _records.records;
@@ -155,7 +147,6 @@ class TimelineBloc extends BaseBloc {
     _src = _b;
     _feed = null;
     _groups = null;
-    _options = null;
     _marks = null;
   }
 
@@ -178,19 +169,17 @@ class TimelineBloc extends BaseBloc {
     );
   }
 
-  /// Filter chips: area chips only appear once a note belongs to them (no dead chips).
-  List<TimelineFilter> get filterOptions {
-    _check();
-    return _options ??= timelineFilters
-        .where((f) => !areaFilters.contains(f) || feed.any((i) => inArea(i, f)))
-        .toList();
-  }
-
-  /// The Notes list: the filtered feed, runs of bleeding days merged, grouped by week (or month / year).
+  /// The list: the feed (narrowed by the search), runs of bleeding days merged, grouped by how long ago
+  /// (Today, Yesterday, Previous 7 days, Previous 30 days, then a month at a time). Rebuilt when the day changes,
+  /// so a page left open overnight does not keep yesterday under "Today".
   List<FeedGroup> get groups {
     _check();
-    return _groups ??= groupFeed(
-      mergeBleedingRuns(searchFeed(filterFeed(feed, filter), query)),
+    final today = todayKey();
+    if (_groupsDay != today) _groups = null;
+    _groupsDay = today;
+    return _groups ??= groupFeedByRecency(
+      mergeBleedingRuns(searchFeed(feed, query)),
+      today,
     );
   }
 
@@ -201,25 +190,6 @@ class TimelineBloc extends BaseBloc {
 
   /// Day sheet: the date key, or null when closed.
   String? day;
-
-  /// The day the Day view shows. Never in the future.
-  String get diaryDay {
-    final today = todayKey();
-    final d = _session.diaryDay;
-    return d == null || d.compareTo(today) > 0 ? today : d;
-  }
-
-  bool get diaryIsToday => diaryDay.compareTo(todayKey()) >= 0;
-
-  void shiftDiaryDay(int n) => setDiaryDay(addDays(diaryDay, n));
-
-  void setDiaryDay(String key) {
-    // Today is kept as "no day chosen", so a page left open overnight shows the new day.
-    final next = key.compareTo(todayKey()) >= 0 ? null : key;
-    if (next == _session.diaryDay) return;
-    _session.diaryDay = next;
-    notify();
-  }
 
   void shiftMonth(int n) {
     final t = month0 + n;

@@ -1,6 +1,8 @@
-// The search box over Records → All (14 Dec 2026, owner's Miro note: "search by date or text").
-// A soft pill with a magnifier, her words, and a clear button once there is something to clear. Controlled
-// like the onboarding Field (`value` + `onChanged`): it keeps its own controller in step with `value`.
+// The search box at the top of Records (14 Dec 2026, owner's Miro note: "search by date or text").
+// Its look is the search box of the Records screen ChatGPT designed on 18 Dec 2026: a light grey box with soft
+// corners, a magnifier and the word "Search", no outline until she is typing in it. A clear button once there
+// is something to clear. Controlled like the onboarding Field (`value` + `onChanged`): it keeps its own
+// controller in step with `value`.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,14 +72,15 @@ class _SearchFieldState extends State<SearchField> {
     final style = ZFont.regular.copyWith(fontSize: 17, color: ZColors.ink);
     return AnimatedContainer(
       duration: ZMotion.fast,
-      constraints: const BoxConstraints(minHeight: 48),
-      padding: const EdgeInsets.only(left: ZSpace.md),
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.only(left: ZSpace.sm),
       decoration: BoxDecoration(
-        color: ZColors.surface,
-        borderRadius: BorderRadius.circular(ZRadii.pill),
+        color: ZColors.sunken,
+        borderRadius: BorderRadius.circular(12),
+        // The outline only shows while she is typing in it: focus must be visible (WCAG 2.4.7).
         border: Border.all(
           width: 1.5,
-          color: _focus.hasFocus ? ZColors.accent : ZColors.hairline,
+          color: _focus.hasFocus ? ZColors.accent : ZColors.sunken,
         ),
       ),
       child: Row(
@@ -119,14 +122,14 @@ class _SearchFieldState extends State<SearchField> {
               haptic: PressHaptic.selection,
               semanticsLabel: 'timeline.search_clear'.tr(),
               child: SizedBox(
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 44,
                 child: Center(
                   child: Container(
-                    width: 24,
-                    height: 24,
+                    width: 22,
+                    height: 22,
                     decoration: BoxDecoration(
-                      color: ZColors.sunken,
+                      color: ZColors.hairline,
                       shape: BoxShape.circle,
                     ),
                     child: Center(
