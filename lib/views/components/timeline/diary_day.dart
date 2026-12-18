@@ -55,6 +55,10 @@ class DiaryDay extends StatelessWidget {
       for (final i in items)
         if (i is AppointmentItem) i,
     ];
+    final history = [
+      for (final i in items)
+        if (i is HistoryItem) i,
+    ];
 
     return Padding(
       padding: const EdgeInsets.only(top: ZSpace.lg),
@@ -118,7 +122,8 @@ class DiaryDay extends StatelessWidget {
           const SizedBox(height: ZSpace.md),
           // One way to add to a day (18 Dec 2026): the log page, for this day. Pain, bleeding and a note are
           // sections of that page, so the two sections below show what is on record and have no Add of their
-          // own. A medicine and an appointment are forms of their own: their sections keep Add.
+          // own. A medicine, an appointment and health history (a test, a scan, what a doctor said) are forms
+          // of their own: their sections keep Add. Every kind of record has its section here.
           Button(
             variant: ButtonVariant.secondary,
             icon: 'plus',
@@ -154,6 +159,13 @@ class DiaryDay extends StatelessWidget {
             items: appointments,
             onOpenItem: onOpenItem,
             onAdd: () => record(RecordKind.appointment),
+          ),
+          _Section(
+            icon: 'file-text',
+            title: 'timeline.diary_history'.tr(),
+            items: history,
+            onOpenItem: onOpenItem,
+            onAdd: () => record(RecordKind.history),
           ),
           if (items.isEmpty)
             Padding(

@@ -126,6 +126,7 @@ void main() {
       for (final (chip, text) in [
         ('Appointments', 'No appointments yet.'),
         ('Treatments', 'No treatments yet.'),
+        ('Health history', 'No health history yet.'),
         ('Bleeding', 'No bleeding logged yet.'),
       ]) {
         // The filters are one row that scrolls sideways.
@@ -202,6 +203,69 @@ void main() {
 
   group('Diary day', () {
     testWidgets(
+      'health history (a test, a scan, what a doctor said) is on its day and on the list',
+      (tester) async {
+        await setUpTimeline(
+          tester,
+          records: Buckets(
+            symptom: [
+              note('n1', '2026-09-24', 'Sharp pain on the left.', worst: 7),
+            ],
+            history: [
+              Rec<HistoryData>(
+                id: 'h1',
+                data: HistoryData(
+                  type: 'Test or scan',
+                  date: '2026-09-24',
+                  done: 'Ultrasound',
+                  result: 'Nothing was found.',
+                ),
+                createdAt: '2026-09-24T10:00:00.000Z',
+              ),
+              Rec<HistoryData>(
+                id: 'h2',
+                data: HistoryData(
+                  type: 'Procedure or surgery',
+                  date: '2020-06-01',
+                  datePrecision: 'month',
+                  done: 'A procedure for the fibroids',
+                ),
+                createdAt: '2026-09-01T10:00:00.000Z',
+              ),
+            ],
+          ),
+        );
+        await pumpTimeline(tester, Routes.timeline);
+
+        // The day page: in its own section, with what she wrote.
+        expect(find.text('Test or scan'), findsOneWidget);
+        expect(
+          find.text('Ultrasound · Nothing was found.'),
+          findsOneWidget,
+        );
+        // An approximate date ("around June 2020") is not a day: that one is on the list only.
+        expect(find.text('Procedure or surgery'), findsNothing);
+
+        await _mode(tester, 'All');
+        await tester.ensureVisible(find.text('Health history'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Health history'));
+        await tester.pumpAndSettle();
+        final cards = find.byType(EntryCard).evaluate().toList();
+        expect(cards.length, 2);
+        expect(
+          cards.every((e) => (e.widget as EntryCard).item is HistoryItem),
+          isTrue,
+        );
+        expect(find.text('Procedure or surgery'), findsOneWidget);
+
+        await tester.tap(find.text('Test or scan'));
+        await tester.pumpAndSettle();
+        expect(find.text('RECORD history h1'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'opens on today with a section per kind, and the arrows move a day at a time',
       (tester) async {
         await setUpTimeline(
@@ -222,16 +286,18 @@ void main() {
           'Bleeding',
           'Medicines',
           'Appointments',
+          'Health history',
         ]) {
           expect(find.text(section), findsOneWidget);
         }
         expect(find.textContaining('Sharp pain on the left.'), findsOneWidget);
-        // Three sections are empty and say so.
-        expect(find.text('Nothing yet'), findsNWidgets(3));
-        // One way to add to the day (pain, bleeding, a note): the log page. Medicines and Appointments are
-        // forms of their own and keep their Add. The header has no Add: the + in the bar is on every tab.
+        // Four sections are empty and say so.
+        expect(find.text('Nothing yet'), findsNWidgets(4));
+        // One way to add to the day (pain, bleeding, a note): the log page. Medicines, Appointments and Health
+        // history are forms of their own and keep their Add. The header has no Add: the + in the bar is on
+        // every tab.
         expect(find.text('Log this day'), findsOneWidget);
-        expect(find.text('Add'), findsNWidgets(2));
+        expect(find.text('Add'), findsNWidgets(3));
         // Today is the last day: no going into the future.
         expect(find.bySemanticsLabel('Day after'), findsOneWidget);
         expect(find.text('Back to today'), findsNothing);

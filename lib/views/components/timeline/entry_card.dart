@@ -1,4 +1,4 @@
-// One Timeline entry (symptom note, bleeding day or run of days, appointment, medicine). Every card opens
+// One Timeline entry (symptom note, bleeding day or run of days, appointment, medicine, health history). Every card opens
 // something: its own detail screen. Hierarchy (review 1, V11): a quiet caption top line (glyph + date), then the
 // content (Sam's words in the serif, or a title), then facts led by the worst score as a SeverityTag (ramp colour
 // + digit, never colour alone). Port of rn_legacy/components/zeeba/timeline/EntryCard.tsx.
@@ -142,6 +142,7 @@ class EntryCard extends StatelessWidget {
       BleedingRunItem() => _run(it),
       AppointmentItem() => _appointment(it),
       MedicineItem() => _medicine(it),
+      HistoryItem() => _history(it),
     };
   }
 
@@ -331,6 +332,37 @@ class EntryCard extends StatelessWidget {
         ),
         Txt(name, variant: TxtVariant.headline),
         FactLine(parts: [dates, helped]),
+      ]),
+    );
+  }
+
+  // Health history: the kind she chose is the title ("Test or scan"), then what was done and what she was told
+  // (the first two things she wrote, in her words).
+  Widget _history(HistoryItem item) {
+    final h = item.rec.data;
+    final when = formatRecordDate(h.date, item.precision);
+    final title = recordTitle(RecordKind.history, h);
+    final said = [h.done, h.told, h.result]
+        .map((t) => t.trim().split('\n').first)
+        .where((t) => t.isNotEmpty)
+        .take(2)
+        .join(' · ');
+    return PressableCard(
+      onPressed: onPressed,
+      semanticsLabel: _join([
+        'timeline.history_a11y'.tr(namedArgs: {'what': title}),
+        hideDate ? '' : when,
+        said,
+      ]),
+      semanticsHint: 'timeline.opens_history'.tr(),
+      child: _Stack([
+        GlyphLine(
+          icon: 'file-text',
+          text: hideDate ? 'timeline.history'.tr() : when,
+        ),
+        Txt(title, variant: TxtVariant.headline),
+        if (said.isNotEmpty)
+          Txt(said, variant: TxtVariant.secondary, maxLines: 2),
       ]),
     );
   }

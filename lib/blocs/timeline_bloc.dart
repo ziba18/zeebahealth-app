@@ -204,6 +204,7 @@ class TimelineBloc extends BaseBloc {
         periodDay: _b.periodDay,
         appointment: _b.appointment,
         medicine: _b.medicine,
+        history: _b.history,
       ),
     );
   }

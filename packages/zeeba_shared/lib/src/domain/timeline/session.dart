@@ -11,6 +11,7 @@ enum TimelineFilter {
   bleeding('Bleeding'),
   appointments('Appointments'),
   treatments('Treatments'),
+  history('Health history'),
   bowelOrBladder('Bowel or bladder'),
   tiredness('Tiredness');
 
@@ -28,6 +29,7 @@ const timelineFilters = [
   TimelineFilter.tiredness,
   TimelineFilter.appointments,
   TimelineFilter.treatments,
+  TimelineFilter.history,
 ];
 
 /// Area chips only appear once a note belongs to them (no dead chips); the rest are always there.

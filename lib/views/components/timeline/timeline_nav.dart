@@ -46,7 +46,7 @@ void openPeriod(
   queryParameters: _q(from),
 );
 
-/// 'appointments' | 'medicines'.
+/// 'appointments' | 'medicines' | 'history'.
 void openRecord(
   BuildContext context,
   String kind,

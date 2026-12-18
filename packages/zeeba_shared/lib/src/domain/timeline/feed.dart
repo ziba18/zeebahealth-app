@@ -25,7 +25,8 @@ sealed class ListItem {
   });
 }
 
-/// A single record in the feed. `kind` mirrors the RN discriminator: 'symptom' | 'bleeding' | 'appointment' | 'medicine'.
+/// A single record in the feed. `kind` mirrors the RN discriminator: 'symptom' | 'bleeding' | 'appointment' | 'medicine',
+/// plus 'history' (18 Dec 2026: a test, a scan or what a doctor told her is on the Records tab like the rest).
 sealed class FeedItem extends ListItem {
   const FeedItem({
     required super.key,
@@ -93,6 +94,22 @@ class MedicineItem extends FeedItem {
   String get kind => 'medicine';
 }
 
+/// Health history: a test or scan, a procedure, an emergency visit, something a doctor told her. Often an
+/// approximate date ("Around June 2015"), so it groups by month or year like an old appointment.
+class HistoryItem extends FeedItem {
+  @override
+  final Rec<HistoryData> rec;
+  HistoryItem(this.rec)
+    : super(
+        key: 'h-${rec.id}',
+        date: rec.data.date,
+        precision: rec.data.datePrecision,
+        sort: rec.createdAt,
+      );
+  @override
+  String get kind => 'history';
+}
+
 /// List-only: consecutive bleeding days shown as one card ("Period · 21–26 Aug"). `date` = the
 /// FIRST day, so the run sits under the week it started in (N13), not the week it ended.
 class BleedingRunItem extends ListItem {
@@ -117,6 +134,7 @@ List<FeedItem> buildFeed(Buckets src) {
     ...src.periodDay.map(BleedingItem.new),
     ...src.appointment.map(AppointmentItem.new),
     ...src.medicine.map(MedicineItem.new),
+    ...src.history.map(HistoryItem.new),
   ].where((i) => i.date.isNotEmpty);
   // Newest first; same day: later first (notes by `noteSortTime`, the same order as Today's latest note).
   return stableSorted(items, (a, b) {
@@ -130,6 +148,7 @@ const _filterKind = <TimelineFilter, String>{
   TimelineFilter.bleeding: 'bleeding',
   TimelineFilter.appointments: 'appointment',
   TimelineFilter.treatments: 'medicine',
+  TimelineFilter.history: 'history',
 };
 
 /// Bleeding runs: consecutive logged days → [oldest … newest]. Single days stay single.
@@ -212,6 +231,7 @@ const emptyFilterText = <TimelineFilter, String>{
   TimelineFilter.bleeding: 'No bleeding logged yet.',
   TimelineFilter.appointments: 'No appointments yet.',
   TimelineFilter.treatments: 'No treatments yet.',
+  TimelineFilter.history: 'No health history yet.',
   TimelineFilter.bowelOrBladder: 'No notes about this yet.',
   TimelineFilter.tiredness: 'No notes mention feeling tired yet.',
 };
@@ -329,6 +349,7 @@ String searchText(FeedItem item) {
     BleedingItem() => ' bleeding period',
     AppointmentItem() => ' appointment',
     MedicineItem() => ' medicine treatment',
+    HistoryItem() => ' health history',
   });
   _collect(item.rec.data.toJson(), out);
   return out.toString().toLowerCase();

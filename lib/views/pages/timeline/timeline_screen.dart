@@ -53,6 +53,8 @@ void openTimelineItem(BuildContext context, ListItem item) {
       openRecord(context, 'appointments', rec.id);
     case MedicineItem(:final rec):
       openRecord(context, 'medicines', rec.id);
+    case HistoryItem(:final rec):
+      openRecord(context, 'history', rec.id);
   }
 }
 
