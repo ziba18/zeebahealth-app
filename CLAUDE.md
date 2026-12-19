@@ -149,8 +149,11 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     "several"). A segmented control's track is a step darker on a grey card. Juno's small grey "+" pill is
     `GreyPill` in the kit (Today's "+ Add", Medicine & appointments' "+ Medicine", the "+ Add" of Profile's
     three lists and, with `plus: false`, the report tab's "Change" / "Done"). The older tinted `AddButton`
-    is deleted. Profile's section headings are words alone (each had a small icon). Still outlined, on
-    purpose: the secondary `Button` (her onboarding and tracker use it; the report's Print and Show).
+    is deleted. Profile's section headings are words alone (each had a small icon). The report tab's
+    "Print" and "Show" are grey fills beside the black "Save PDF" (they were white with an outline), its
+    "Add a question" is a filled box (it was dashed), and a reminder's hour and minute buttons are the round
+    grey button. Still outlined, on purpose: the secondary `Button` (her onboarding and tracker use it; the
+    reading pages' links to other sites too).
   - The pinned pill that cannot be pressed is a darker grey than Juno's, so its white words can be read
     (4.5 to 1): not copied, on purpose.
   - **One Save button:** the flat black pill, 56 high, words alone (`BigPill`), pinned on a page

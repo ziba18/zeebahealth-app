@@ -367,10 +367,10 @@ class _Step extends StatelessWidget {
     child: Container(
       width: 44,
       height: 44,
+      // The kit's round grey button (it was white with an outline).
       decoration: BoxDecoration(
-        color: ZColors.surface,
+        color: OnGrey.of(context) ? ZColors.surface : ZColors.sunken,
         shape: BoxShape.circle,
-        border: Border.all(color: ZColors.cardBorder),
       ),
       alignment: Alignment.center,
       child: ZIcon(icon, size: 20, color: ZColors.accent),

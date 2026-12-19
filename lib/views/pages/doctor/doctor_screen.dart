@@ -565,8 +565,8 @@ class _Learn extends StatelessWidget {
 }
 
 /// Print and Show in the share bar: an icon WITH its word under it (an icon alone is a guess), 56 tall to match the
-/// main button beside it. `label` is the full spoken name; `word` is the short one shown. Disabled: ink-3 on a
-/// sunken fill, so it can't be mistaken for an active button.
+/// main button beside it. `label` is the full spoken name; `word` is the short one shown. Disabled: its icon and
+/// word go pale (ink-3).
 class _BarIconButton extends StatelessWidget {
   const _BarIconButton({
     required this.icon,
@@ -594,12 +594,11 @@ class _BarIconButton extends StatelessWidget {
         constraints: const BoxConstraints(minWidth: 64),
         height: 56,
         padding: const EdgeInsets.symmetric(horizontal: ZSpace.xs),
+        // A grey fill beside the black pill, as the two buttons of a question sheet are (it was white with
+        // an outline).
         decoration: BoxDecoration(
-          color: inactive || pressed ? ZColors.sunken : ZColors.surface,
+          color: pressed && !inactive ? ZColors.hairline : ZColors.sunken,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: inactive ? ZColors.hairline : ZColors.borderStrong,
-          ),
         ),
         child: child,
       ),

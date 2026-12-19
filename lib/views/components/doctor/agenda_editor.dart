@@ -3,7 +3,6 @@
 // her questions as a numbered list she can add to, edit and remove. It prints first on the page, word for word.
 // Stored as one note (priority line, then one question per line), the same string agendaBlockOf() splits for the
 // document, so nothing about the saved format changes.
-import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
@@ -449,37 +448,6 @@ class _QuestionRow extends StatelessWidget {
   }
 }
 
-class _DashedRRectPainter extends CustomPainter {
-  const _DashedRRectPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rr = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      const Radius.circular(ZRadii.input),
-    ).deflate(0.5);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = ZColors.borderStrong;
-    for (final m in (Path()..addRRect(rr)).computeMetrics()) {
-      var d = 0.0;
-      var on = true;
-      while (d < m.length) {
-        final len = on ? 4.0 : 3.0;
-        if (on) {
-          canvas.drawPath(m.extractPath(d, math.min(d + len, m.length)), paint);
-        }
-        d += len;
-        on = !on;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRRectPainter old) => false;
-}
-
 class _AddQuestionButton extends StatelessWidget {
   const _AddQuestionButton({
     required this.label,
@@ -505,20 +473,21 @@ class _AddQuestionButton extends StatelessWidget {
             : 1,
         child: child,
       ),
-      child: CustomPaint(
-        painter: const _DashedRRectPainter(),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
-            child: Row(
-              children: [
-                ZIcon('plus', size: 18, color: ZColors.accent),
-                const SizedBox(width: ZSpace.xs),
-                Flexible(child: Txt(label, color: ZColors.accent)),
-              ],
-            ),
-          ),
+      // The same filled box as a question she has written (it had a dashed outline; nothing on the signed-in
+      // pages has an outline).
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
+        decoration: BoxDecoration(
+          color: OnGrey.of(context) ? ZColors.surface : ZColors.sunken,
+          borderRadius: BorderRadius.circular(ZRadii.input),
+        ),
+        child: Row(
+          children: [
+            ZIcon('plus', size: 18, color: ZColors.accent),
+            const SizedBox(width: ZSpace.xs),
+            Flexible(child: Txt(label, color: ZColors.accent)),
+          ],
         ),
       ),
     );
