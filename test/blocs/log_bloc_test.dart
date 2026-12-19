@@ -509,7 +509,8 @@ void main() {
   });
 
   test(
-    'a day with saved bleeding shows it ticked; unticked, the first page saves',
+    'a day with saved bleeding: not ticked when the pages open; ticked, it can '
+    'be changed or taken off',
     () async {
       onServer = [
         {
@@ -521,13 +522,29 @@ void main() {
       ];
       await start();
       final b = bloc();
-      expect(b.pickBleed, isTrue);
+      // On her record, so not ticked: a note logged now is asked nothing about bleeding.
+      expect(b.pickBleed, isFalse);
+      expect(b.savedHeaviness, 'Light');
       expect(b.bleedingAsSaved, isTrue);
-      // Ticked, so the button is on (she can change how heavy), but nothing is new yet.
+      expect(b.canContinue, isFalse);
+      expect(b.dirty, isFalse);
+      b.toggleNote();
+      expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
+      b.toggleNote();
+
+      // Ticked: what her record holds is there to change.
+      b.toggleBleed();
+      expect(b.pickBleed, isTrue);
+      expect(b.bleed, DayBleed.bleeding);
+      expect(b.flow, 'Light');
       expect(b.canContinue, isTrue);
       expect(b.dirty, isFalse);
+      b.next();
+      expect(b.step, LogStep.rate);
 
-      b.toggleBleed();
+      // "No bleeding this day": nothing more to ask, so this page's button saves.
+      b.setBleed(null);
+      expect(b.pickBleed, isTrue);
       expect(b.removesBleeding, isTrue);
       expect(b.onlyRemovesBleeding, isTrue);
       expect(b.canContinue, isTrue);
@@ -536,11 +553,45 @@ void main() {
       expect(b.onlyRemovesBleeding, isFalse);
       b.togglePain();
 
-      // Ticked again: what her record holds for the day is back.
-      b.toggleBleed();
+      // Unticked again: what her record holds for the day is back.
+      b.restoreBleeding();
+      expect(b.removesBleeding, isFalse);
+      expect(b.flow, 'Light');
+      b
+        ..setBleed(null)
+        ..back()
+        ..toggleBleed();
+      expect(b.pickBleed, isFalse);
       expect(b.bleed, DayBleed.bleeding);
       expect(b.flow, 'Light');
-      expect(b.bleedingAsSaved, isTrue);
+      expect(b.dirty, isFalse);
+      b.dispose();
+    },
+  );
+
+  test(
+    'closing asks about what she did herself, not what a button chose for her',
+    () async {
+      await start();
+      // The tracker's "Log this day": Bleeding is ticked for her. Closing straight away just closes.
+      var b = bloc(const CaptureOptions(start: LogStart.bleeding));
+      expect(b.dirty, isTrue);
+      expect(b.asksBeforeClosing, isFalse);
+      b.setHeaviness('Heavy');
+      expect(b.asksBeforeClosing, isTrue);
+      b.dispose();
+
+      // A tick alone is hers too; unticked, there is nothing to ask about.
+      b = bloc()..togglePain();
+      expect(b.dirty, isFalse);
+      expect(b.asksBeforeClosing, isTrue);
+      b.togglePain();
+      expect(b.asksBeforeClosing, isFalse);
+      b.dispose();
+
+      // Words she came in with would be lost.
+      b = bloc(const CaptureOptions(words: 'Woke at 3am'));
+      expect(b.asksBeforeClosing, isTrue);
       b.dispose();
     },
   );

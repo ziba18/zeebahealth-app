@@ -45,10 +45,10 @@ enum LogStep {
   /// How strong the pain is; how heavy the bleeding.
   rate,
 
-  /// Which day; how long it has been going on.
+  /// Which day; how long it has been going on; for pain above 0, where it is and what it stopped.
   when,
 
-  /// Where it is, what it stopped, her own words. Save is here.
+  /// Her own words. Save is here.
   more,
 }
 
@@ -138,11 +138,20 @@ class LogBloc extends BaseBloc {
   /// She ticked Note on the first page.
   bool _pickNote = false;
 
+  /// She ticked Bleeding on the first page (or came from a button that is about bleeding).
+  bool _pickBleed = false;
+
+  /// She has ticked, chosen or written something herself in this opening. What a button chose for her on
+  /// the way in (the tracker's "Log this day" opens with Bleeding ticked) is not hers yet.
+  bool _acted = false;
+
   /// The pages of this log, fixed when she leaves the first page (so the count does not change under her).
   List<LogStep>? _route;
 
-  /// Bleeding is ticked: this day has bleeding or spotting, saved before or chosen now.
-  bool get pickBleed => bleed != DayBleed.none;
+  /// Bleeding is ticked: she is logging it now, or changing what her record holds for this day. Bleeding that
+  /// is already on her record is NOT ticked when the pages open (19 Dec 2026, a tester: ticked, a note logged
+  /// later the same day was asked how heavy the bleeding was all over again).
+  bool get pickBleed => _pickBleed;
 
   /// Note is ticked: she asked for one, or there are words already.
   bool get pickNote => _pickNote || words.trim().isNotEmpty;
@@ -166,15 +175,15 @@ class LogBloc extends BaseBloc {
 
   bool get isLastStep => step == LogStep.more;
 
-  /// All she is doing is taking this day's saved bleeding off: there is nothing more to ask, so the first
-  /// page's button saves.
+  /// All she is doing is taking this day's saved bleeding off ("No bleeding this day", on the page that asks
+  /// how heavy): there is nothing more to ask, so that page's button saves.
   bool get onlyRemovesBleeding => removesBleeding && !pickPain && !pickNote;
 
   /// The button at the bottom of the page is on.
   bool get canContinue => switch (step) {
-    LogStep.pick => onlyRemovesBleeding ? canSave : anyPicked,
+    LogStep.pick => anyPicked,
     // A number is asked for once she has said she is logging pain; how heavy the bleeding is stays optional.
-    LogStep.rate => !pickPain || pain != null,
+    LogStep.rate => onlyRemovesBleeding ? canSave : (!pickPain || pain != null),
     LogStep.when => true,
     LogStep.more => canSave,
   };
@@ -228,23 +237,28 @@ class LogBloc extends BaseBloc {
     pickPain = !pickPain;
     // Unticked: the number goes with it (where it is and what it stopped are only saved with a number).
     if (!pickPain) pain = null;
+    _acted = true;
     notify();
   }
 
-  /// Ticked: bleeding on this day (what her record holds for the day, if it holds any). Unticked: none, which
-  /// takes saved bleeding off the day when she saves.
+  /// Ticked: she is logging bleeding for this day, or, on a day that already has it, changing it (the next
+  /// page shows what her record holds, and the way to take it off). Unticked: the day's bleeding is left as
+  /// her record holds it.
   void toggleBleed() {
-    if (pickBleed) {
-      bleed = DayBleed.none;
-      flow = null;
-    } else if (_savedBleed != DayBleed.none) {
+    if (_pickBleed) {
+      _pickBleed = false;
       bleed = _savedBleed;
       flow = _savedFlow;
+      _bleedTouched = false;
     } else {
-      bleed = DayBleed.bleeding;
-      flow = null;
+      _pickBleed = true;
+      if (_savedBleed == DayBleed.none) {
+        bleed = DayBleed.bleeding;
+        flow = null;
+      }
+      _bleedTouched = true;
     }
-    _bleedTouched = true;
+    _acted = true;
     notify();
   }
 
@@ -258,6 +272,7 @@ class LogBloc extends BaseBloc {
     } else {
       _pickNote = true;
     }
+    _acted = true;
     notify();
   }
 
@@ -274,12 +289,12 @@ class LogBloc extends BaseBloc {
         pickPain = true;
         open(LogStep.rate);
       case LogStart.bleeding:
-        // A day that already has bleeding opens on the first page, where it can be taken off as well.
-        if (_savedBleed == DayBleed.none) {
-          bleed = DayBleed.bleeding;
-          _bleedTouched = true;
-          open(LogStep.rate);
-        }
+        // Straight to "How heavy". On a day that already has bleeding, what her record holds is there to
+        // change, with the way to take it off under it.
+        _pickBleed = true;
+        if (_savedBleed == DayBleed.none) bleed = DayBleed.bleeding;
+        _bleedTouched = true;
+        open(LogStep.rate);
       case LogStart.note:
         _pickNote = true;
         open(LogStep.more);
@@ -325,6 +340,14 @@ class LogBloc extends BaseBloc {
 
   /// She changed the bleeding answer herself (so choosing another day keeps it).
   bool _bleedTouched = false;
+
+  /// What her record holds for this day's bleeding: [logBleedSpotting], one of [logFlows], or
+  /// [logBleedBleeding] when how heavy was not said. Null when it holds none.
+  String? get savedHeaviness => switch (_savedBleed) {
+    DayBleed.spotting => logBleedSpotting,
+    DayBleed.bleeding => _savedFlow ?? logBleedBleeding,
+    DayBleed.none => null,
+  };
 
   /// The chip value of [bleed] (null = neither).
   String? get bleedValue => switch (bleed) {
@@ -504,16 +527,19 @@ class LogBloc extends BaseBloc {
 
   void setPain(int? n) {
     pain = n;
+    _acted = true;
     notify();
   }
 
   void setZones(List<String> next) {
     zones = next;
+    _acted = true;
     notify();
   }
 
   void setImpacts(List<String> next) {
     impacts = next;
+    _acted = true;
     notify();
   }
 
@@ -534,6 +560,7 @@ class LogBloc extends BaseBloc {
 
   void setHowLong(String next) {
     howLong = next;
+    _acted = true;
     notify();
   }
 
@@ -546,13 +573,26 @@ class LogBloc extends BaseBloc {
     };
     // Spotting is not a flow level, and "neither" has none.
     if (bleed != DayBleed.bleeding) flow = null;
+    // "Neither" on a day that has bleeding is still about bleeding: it takes it off.
+    _pickBleed = bleed != DayBleed.none || hadBleeding;
     _bleedTouched = true;
+    _acted = true;
     notify();
   }
 
   void setFlow(String? next) {
     flow = next;
+    _pickBleed = true;
     _bleedTouched = true;
+    _acted = true;
+    notify();
+  }
+
+  /// Puts back what her record holds for the day ("No bleeding this day" unticked again).
+  void restoreBleeding() {
+    bleed = _savedBleed;
+    flow = _savedFlow;
+    _acted = true;
     notify();
   }
 
@@ -572,12 +612,15 @@ class LogBloc extends BaseBloc {
       bleed = DayBleed.bleeding;
       flow = value;
     }
+    _pickBleed = true;
     _bleedTouched = true;
+    _acted = true;
     notify();
   }
 
   void setWords(String next) {
     words = next;
+    _acted = true;
     notify();
   }
 
@@ -588,8 +631,15 @@ class LogBloc extends BaseBloc {
     _capture.closeCapture();
   }
 
-  /// The close button, and the phone's Back on the first page. With something entered: ask first (the small
-  /// "Leave without saving?" sheet); asked again while that is up = keep editing.
+  /// Closing asks first when something of hers would be lost: what she ticked, chose or wrote in this
+  /// opening, or the words she came in with. What a button chose for her on the way in is not hers yet, so
+  /// closing straight away just closes (19 Dec 2026, a tester: the tracker's "Log this day" asked "Leave
+  /// without saving?" before anything had been entered).
+  bool get asksBeforeClosing =>
+      (_acted && (anyPicked || dirty)) || words.trim().isNotEmpty;
+
+  /// The close button, and the phone's Back on the first page. With something of hers on the pages: ask first
+  /// (the small "Leave without saving?" sheet); asked again while that is up = keep editing.
   void requestClose() {
     if (saving) return;
     if (confirmClose) {
@@ -597,7 +647,7 @@ class LogBloc extends BaseBloc {
       notify();
       return;
     }
-    if (dirty) {
+    if (asksBeforeClosing) {
       if (recording) unawaited(_dictation.stop());
       confirmClose = true;
       notify();

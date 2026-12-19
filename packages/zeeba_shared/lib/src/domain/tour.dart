@@ -60,13 +60,13 @@ const tourSteps = <TourStep>[
     TourTarget.checkin,
     TourScreen.today,
     'Start here',
-    'One button logs your day: pain, bleeding and a note, all on one page.',
+    'One button logs your day: pain, bleeding and a note. Tick what to log; one Save at the end.',
   ),
   TourStep(
     TourTarget.noteMore,
     TourScreen.today,
     'The + is always here',
-    'On any tab, it opens the same page. Add only what matters to you.',
+    'On any tab, it opens the same log. Add only what matters to you.',
   ),
   TourStep(
     TourTarget.tabEvidence,

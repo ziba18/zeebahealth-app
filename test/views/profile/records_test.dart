@@ -311,7 +311,7 @@ void main() {
     );
   });
 
-  testWidgets('leaving with unsaved edits asks "Discard changes?"', (
+  testWidgets('leaving with unsaved edits asks "Leave without saving?"', (
     tester,
   ) async {
     setWindow(tester, 400);
@@ -336,9 +336,9 @@ void main() {
 
     await _type(tester, 'Result', 'Fine');
     await tapIn(tester, find.byKey(const Key('back:Health history')));
-    expect(find.text('Discard changes?'), findsOneWidget);
+    expect(find.text('Leave without saving?'), findsOneWidget);
     await tapIn(tester, find.text('Keep editing'));
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Leave without saving?'), findsNothing);
 
     await tapIn(tester, find.byKey(const Key('back:Health history')));
     await tapIn(tester, find.text('Discard'));

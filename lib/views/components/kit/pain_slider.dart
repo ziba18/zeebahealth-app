@@ -447,39 +447,56 @@ class _PainSliderState extends State<PainSlider>
     );
   }
 
-  /// The `dots` look's readout: two centred lines, as over Juno's track. The first is her number as "6/10"
-  /// in the pain colour ("0 to 10" before she has chosen: never a default number); the second says how to
-  /// answer.
+  /// The `dots` look's readout, centred over the track as Juno's is. Before she has chosen: "0 to 10" and,
+  /// under it, how to answer (never a default number). Once she has: her number alone, large, in the pain
+  /// colour, in the same room, so nothing under it moves. (Until 19 Dec 2026 the number was the size of the
+  /// words and "Slide, or tap the line" stayed under it: a tester read the number as small print.)
   Widget _plainReadout(int? v) => ExcludeSemantics(
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ScaleTransition(
-            scale: _pop,
-            child: Txt(
-              v == null ? 'kit.slider_range'.tr() : '$v/10',
-              maxScale: 1.3,
-              textAlign: TextAlign.center,
-              style: ZFont.roundedBold.copyWith(
-                fontSize: 20,
-                height: 26 / 20,
-                color: v == null ? ZColors.ink2 : ZColors.data,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: v == null
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Txt(
+                    'kit.slider_range'.tr(),
+                    maxScale: 1.3,
+                    textAlign: TextAlign.center,
+                    style: ZFont.roundedBold.copyWith(
+                      fontSize: 20,
+                      height: 26 / 20,
+                      color: ZColors.ink2,
+                    ),
+                  ),
+                  Txt(
+                    'kit.slider_hint_dots'.tr(),
+                    maxScale: 1.3,
+                    textAlign: TextAlign.center,
+                    style: ZFont.medium.copyWith(
+                      fontSize: 14,
+                      height: 18 / 14,
+                      color: ZColors.ink2,
+                    ),
+                  ),
+                ],
+              )
+            : Center(
+                child: ScaleTransition(
+                  scale: _pop,
+                  child: Txt(
+                    '$v/10',
+                    maxScale: 1.3,
+                    textAlign: TextAlign.center,
+                    style: ZFont.roundedBold.copyWith(
+                      fontSize: 34,
+                      height: 44 / 34,
+                      color: ZColors.data,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-          Txt(
-            'kit.slider_hint_dots'.tr(),
-            maxScale: 1.3,
-            textAlign: TextAlign.center,
-            style: ZFont.medium.copyWith(
-              fontSize: 14,
-              height: 18 / 14,
-              color: ZColors.ink2,
-            ),
-          ),
-        ],
       ),
     ),
   );

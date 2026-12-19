@@ -442,7 +442,7 @@ class _TourOverlayState extends State<TourOverlay> {
                 ? 'Today is on your record'
                 : s.title,
             content: s.target == TourTarget.checkin && loggedToday
-                ? 'Each day starts here. This button opens one page for pain, bleeding and a note, and you can add more any time.'
+                ? 'Each day starts here. This button opens the log: pain, bleeding and a note. You can add more any time.'
                 : s.text,
           ),
       ],

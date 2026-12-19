@@ -474,14 +474,14 @@ class OptionRow extends StatelessWidget {
     checked: selected,
     inMutuallyExclusiveGroup: !multi,
     builder: (context, pressed, child) {
-      // On a grey card the rows are plain white with no outline (Juno's white rows in its grey cards), and
-      // the chosen one keeps its 2 pt ring, as a ticked card does on the log pages.
+      // An answer is a card to tick, as on the first log page (Juno's): a grey card with no outline on a
+      // white page or sheet, a white one inside a grey card, and the chosen one has a 2 pt ring. (Until
+      // 19 Dec 2026 an answer on white was a white row with a thin outline: a tester read it as a second
+      // kind of control.)
       final onGrey = OnGrey.of(context);
-      final fill = selected
-          ? (onGrey ? ZColors.surface : ZColors.accentTint)
-          : pressed
-          ? (onGrey ? ZColors.hairline : ZColors.sunken)
-          : ZColors.surface;
+      final fill = pressed && !selected
+          ? ZColors.hairline
+          : (onGrey ? ZColors.surface : ZColors.sunken);
       return AnimatedContainer(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
@@ -491,12 +491,8 @@ class OptionRow extends StatelessWidget {
           color: fill,
           borderRadius: BorderRadius.circular(ZRadii.tile),
           border: Border.all(
-            color: selected
-                ? ZColors.accent
-                : onGrey
-                ? fill
-                : ZColors.cardBorder,
-            width: selected ? 2 : 1,
+            color: selected ? ZColors.accent : fill,
+            width: 2,
           ),
         ),
         child: child,
@@ -505,10 +501,11 @@ class OptionRow extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        // Selected border is 2px: trim the padding by 1 so the row never changes size.
-        padding: EdgeInsets.symmetric(
-          horizontal: selected ? ZSpace.md - 1 : ZSpace.md,
-          vertical: selected ? ZSpace.sm - 1 : ZSpace.sm,
+        // The ring is always 2 wide (in the card's own colour until it is chosen), so the row never
+        // changes size.
+        padding: const EdgeInsets.symmetric(
+          horizontal: ZSpace.md - 2,
+          vertical: ZSpace.sm - 2,
         ),
         child: Row(
           children: [

@@ -17,9 +17,9 @@
 //     26, "2 of 4" in grey under it, a round grey close button at the right, and ONE wide pill button pinned at
 //     the bottom (56 high, black; grey with white words while it cannot be pressed, and then its words say
 //     what it is waiting for). 16 at the sides.
-//   - Page 1, what to log: a small grey label in capitals, then one grey card per thing (76 high, 20 corners,
-//     8 apart): a white tile with a picture (56), its name in semibold 18, a circle at the end. A ticked card
-//     has a 2 pt ring and its circle is filled with a tick.
+//   - Page 1, what to log: a small grey label, then one grey card per thing (76 high, 20 corners, 8 apart):
+//     a white tile with a picture (56), its name in semibold 18, a circle at the end. A ticked card has a
+//     2 pt ring and its circle is filled with a tick.
 //   - Page 2, how strong: one grey card per ticked thing (26 corners, 16 inside): a white tile (44) and the
 //     name, two centred lines, then a pill-shaped track with a dot at each number and a white knob
 //     (kit/pain_slider.dart, the `dots` look).
@@ -39,8 +39,10 @@
 //   - Its search box, its "+ Group" and the three dots on each card. Juno lists dozens of symptoms that she
 //     can add to; this app logs three things. Under them are the longer forms (a medicine, an appointment, a
 //     test or result), each a card with an arrow: they are records of their own with a page of their own.
-//   - The label over the first cards is the day ("THURSDAY 24 SEPTEMBER"), where Juno names a group
-//     ("SYMPTOMS"): which day this is must never be in doubt.
+//   - The label over the first cards is the day ("Thursday 24 September"), where Juno names a group
+//     ("SYMPTOMS"): which day this is must never be in doubt. It is not in capitals: nothing in this app is
+//     (12 Dec 2026), and a tester (19 Dec) read the one label in capitals as another app's. From the second
+//     page on the day is beside the count ("2 of 4 · Today"), so a page opened part-way still names its day.
 //   - Its word for the number ("Moderate") and its start at 5. The scale has words at its two ends only, and
 //     nothing is chosen until she chooses: a guess must not go into a record a doctor will read. The button
 //     waits for a number once she has ticked Pain.
@@ -51,8 +53,13 @@
 //   - Bleeding has no 0 to 10. Its card asks how heavy, with the four answers Clue offers for a period
 //     (spotting, light, medium, heavy), and none of them has to be chosen.
 //   - "Where is it?" opens the body picture the owner approved on 23 Nov, in a small sheet, as Juno's own
-//     "Body location" does.
+//     "Body location" does. It and "What it stopped" are rows of page 3 (Juno's page of rows), asked once
+//     the number is above 0; the last page is the note alone, as Juno's last page is. (Until 19 Dec they sat
+//     on the last page: a tester met the body picture after everything else about the pain was over.)
 //   - A page with nothing to ask is left out (a note alone has nothing to rate), so the count can be "2 of 3".
+//   - Bleeding that is already on her record for the day is not ticked when the pages open: the card says
+//     what her record holds, and ticking it is how she changes it. The way to take it off is one row under
+//     "How heavy", so a note logged later the same day is asked nothing about bleeding.
 //
 // Logic: blocs/log_bloc.dart. Nothing about WHAT is saved changed: the same `symptom` and `period_day` records.
 import 'dart:async';
@@ -215,12 +222,12 @@ class _LogPageState extends State<_LogPage> {
     widget.onMore(kind, day);
   }
 
-  /// The pinned button: the next page, or Save on the last one (and on the first, when all she is doing is
+  /// The pinned button: the next page, or Save on the last one (and on "How heavy", when all she is doing is
   /// taking saved bleeding off the day).
   void _primary() {
     final bloc = context.read<LogBloc>();
     if (bloc.isLastStep ||
-        (bloc.step == LogStep.pick && bloc.onlyRemovesBleeding)) {
+        (bloc.step == LogStep.rate && bloc.onlyRemovesBleeding)) {
       _save();
     } else {
       bloc.next();
@@ -287,13 +294,19 @@ class _LogPageState extends State<_LogPage> {
 
 // ---- the frame every page shares -----------------------------------------------------------------
 
-/// Where a page is: the room over its title (the status bar), and its "2 of 4". Given to the page when it is
-/// built, so a page that is sliding away keeps its own count.
+/// Where a page is: the room over its title (the status bar), its "2 of 4" and the day it is for. Given to
+/// the page when it is built, so a page that is sliding away keeps its own count.
 class _Place {
-  const _Place({required this.top, required this.number, required this.count});
+  const _Place({
+    required this.top,
+    required this.number,
+    required this.count,
+    required this.date,
+  });
   final double top;
   final int number;
   final int count;
+  final String date;
 }
 
 class _Frame extends StatelessWidget {
@@ -307,12 +320,14 @@ class _Frame extends StatelessWidget {
     final forward = context.select((LogBloc b) => b.forward);
     final number = context.select((LogBloc b) => b.stepNumber);
     final count = context.select((LogBloc b) => b.steps.length);
+    final date = context.select((LogBloc b) => b.date);
     final insets = MediaQuery.paddingOf(context);
     // Juno's title row starts 26 under the top edge of its window; on a phone that is under the status bar.
     final place = _Place(
       top: (insets.top > 16 ? insets.top : 16.0) + 10,
       number: number,
       count: count,
+      date: date,
     );
     final reduce = MediaQuery.disableAnimationsOf(context);
 
@@ -408,6 +423,11 @@ class _StepPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<LogBloc>();
     final hasBack = place.number > 1;
+    final countStyle = ZFont.regular.copyWith(
+      fontSize: 16,
+      height: 20 / 16,
+      color: ZColors.ink2,
+    );
     return ColoredBox(
       color: ZColors.canvas,
       child: Column(
@@ -463,20 +483,33 @@ class _StepPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 7),
-                      Txt(
-                        'log.step_of'.tr(
-                          namedArgs: {
-                            'n': '${place.number}',
-                            'count': '${place.count}',
-                          },
-                        ),
-                        key: const ValueKey('log-step'),
-                        maxScale: 1.4,
-                        style: ZFont.regular.copyWith(
-                          fontSize: 16,
-                          height: 20 / 16,
-                          color: ZColors.ink2,
-                        ),
+                      // "2 of 4", and from the second page on the day beside it: the first page has the
+                      // day in its title, and a page opened part-way (the tracker's "Log this day") must
+                      // name its day as well.
+                      Row(
+                        children: [
+                          Txt(
+                            'log.step_of'.tr(
+                              namedArgs: {
+                                'n': '${place.number}',
+                                'count': '${place.count}',
+                              },
+                            ),
+                            key: const ValueKey('log-step'),
+                            maxScale: 1.4,
+                            style: countStyle,
+                          ),
+                          if (hasBack)
+                            Flexible(
+                              child: Txt(
+                                ' · ${formatRelativeDay(place.date)}',
+                                key: const ValueKey('log-step-day'),
+                                maxLines: 1,
+                                maxScale: 1.4,
+                                style: countStyle,
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
@@ -521,7 +554,9 @@ class _BottomBar extends StatelessWidget {
     final onlyRemoves = context.select((LogBloc b) => b.onlyRemovesBleeding);
     final removes = context.select((LogBloc b) => b.removesBleeding);
     final what = context.select((LogBloc b) => _newWords(b));
-    final onRecord = context.select((LogBloc b) => b.bleedingAsSaved);
+    final onRecord = context.select(
+      (LogBloc b) => b.pickBleed && b.bleedingAsSaved,
+    );
     final needsNumber = context.select(
       (LogBloc b) => b.pickPain && b.pain == null,
     );
@@ -534,16 +569,18 @@ class _BottomBar extends StatelessWidget {
     // While the button cannot be pressed, its words say what it is waiting for (Juno: "Pick your symptoms").
     final String label = switch (step) {
       LogStep.pick =>
-        onlyRemoves
-            ? 'log.save'.tr()
-            : what.isNotEmpty
+        what.isNotEmpty
             ? 'log.log_what'.tr(namedArgs: {'what': what})
-            // Bleeding already on her record for the day is all that is ticked: she can change how heavy.
+            // Bleeding already on her record for the day is all that is ticked: she can change it.
             : onRecord
             ? 'log.change_bleeding'.tr()
             : 'log.pick_first'.tr(),
       LogStep.rate =>
-        needsNumber ? 'log.choose_number'.tr() : 'log.continue'.tr(),
+        onlyRemoves
+            ? 'log.save'.tr()
+            : needsNumber
+            ? 'log.choose_number'.tr()
+            : 'log.continue'.tr(),
       LogStep.when => 'log.continue'.tr(),
       LogStep.more =>
         can || saving || dirty
@@ -569,7 +606,8 @@ class _BottomBar extends StatelessWidget {
             InlineError(message: saveError),
             const SizedBox(height: ZSpace.sm),
           ],
-          // On the last page, when Save will also take the day's bleeding off: say so beside the button.
+          // On the last page, when Save will also take the day's bleeding off: say so beside the button. (On
+          // "How heavy" the card says it itself.)
           if (step == LogStep.more && removes) ...[
             Txt(
               'log.bleeding_removes'.tr(),
@@ -618,6 +656,14 @@ String _cardName(LogBloc b) {
   return '${s[0].toUpperCase()}${s.substring(1)}';
 }
 
+/// What a day's bleeding is, in words: "Spotting", "Light", "Medium", "Heavy", or "Bleeding" when how heavy
+/// was not said. [value] is [LogBloc.heaviness] or [LogBloc.savedHeaviness].
+String _heavinessWords(String value) => switch (value) {
+  logBleedSpotting => 'log.bleeding_spotting'.tr(),
+  logBleedBleeding => 'log.bleeding'.tr(),
+  _ => value,
+};
+
 /// "Thursday 24 September"; a day of another year is written short, with its year.
 String _longDay(String key) {
   final p = parseKey(key);
@@ -635,24 +681,22 @@ String _longDay(String key) {
 
 // ---- the parts the pages are made of -------------------------------------------------------------
 
-/// The small grey label in capitals over a group of cards (Juno's "SYMPTOMS"). A screen reader reads the
-/// words as written, not letter by letter.
-class _CapsLabel extends StatelessWidget {
-  const _CapsLabel(this.text, {super.key});
+/// The small grey label over a group of cards (where Juno has "SYMPTOMS"). Written as a sentence, like every
+/// label in this app (Records' "Newest first" is the same size and weight).
+class _Label extends StatelessWidget {
+  const _Label(this.text, {super.key});
   final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 6, bottom: 12),
+    padding: const EdgeInsets.only(left: 6, bottom: 10),
     child: Txt(
-      text.toUpperCase(),
-      semanticsLabel: text,
+      text,
       header: true,
       maxScale: 1.4,
-      style: ZFont.semibold.copyWith(
+      style: ZFont.medium.copyWith(
         fontSize: 15,
         height: 20 / 15,
-        letterSpacing: 1.1,
         color: ZColors.ink2,
       ),
     ),
@@ -699,9 +743,10 @@ class _Card extends StatelessWidget {
                     name,
                     header: true,
                     maxScale: 1.4,
-                    style: ZFont.medium.copyWith(
-                      fontSize: 19,
-                      height: 24 / 19,
+                    // The weight and size of a card's name on the first page.
+                    style: ZFont.semibold.copyWith(
+                      fontSize: 18,
+                      height: 24 / 18,
                       color: ZColors.ink,
                     ),
                   ),
@@ -798,7 +843,7 @@ class _AskRow extends StatelessWidget {
           Flexible(
             child: Txt(
               value.isEmpty ? 'log.add'.tr() : value,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
               maxScale: 1.3,
@@ -829,7 +874,8 @@ class _AskRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 58),
         child: Padding(
           padding: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
-          // Her answer takes at most half the row, on one or two lines; the question keeps the rest.
+          // Her answer takes a little under half the row, on one line (the whole of it is in its chooser);
+          // the question keeps the rest, so "What it stopped" stays on one line too.
           child: LayoutBuilder(
             builder: (context, box) => Row(
               children: [
@@ -852,7 +898,7 @@ class _AskRow extends StatelessWidget {
                 ),
                 const SizedBox(width: ZSpace.xs),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.45),
                   child: end,
                 ),
               ],
@@ -862,6 +908,57 @@ class _AskRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One row of the white block that is an answer by itself: its words, and a circle to tick at the end.
+class _TickRow extends StatelessWidget {
+  const _TickRow({
+    super.key,
+    required this.label,
+    required this.on,
+    required this.onPressed,
+  });
+  final String label;
+  final bool on;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressSpring(
+    onPressed: () {
+      KitHaptics.selection();
+      onPressed();
+    },
+    scale: false,
+    semanticsLabel: label,
+    checked: on,
+    builder: (context, pressed, child) => ColoredBox(
+      color: pressed ? ZColors.sunken : const Color(0x00000000),
+      child: child,
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 58),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 14, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Txt(
+                label,
+                maxScale: 1.4,
+                style: ZFont.medium.copyWith(
+                  fontSize: 17,
+                  height: 22 / 17,
+                  color: ZColors.ink,
+                ),
+              ),
+            ),
+            const SizedBox(width: ZSpace.sm),
+            TickCircle(on: on),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 // ---- page 1: what to log -------------------------------------------------------------------------
@@ -878,9 +975,33 @@ class _PickPage extends StatelessWidget {
     final pain = context.select((LogBloc b) => b.pickPain);
     final bleed = context.select((LogBloc b) => b.pickBleed);
     final note = context.select((LogBloc b) => b.pickNote);
-    final onRecord = context.select((LogBloc b) => b.bleedingAsSaved);
+    final saved = context.select((LogBloc b) => b.savedHeaviness);
+    final asSaved = context.select((LogBloc b) => b.bleedingAsSaved);
+    final now = context.select((LogBloc b) => b.heaviness);
     final removes = context.select((LogBloc b) => b.removesBleeding);
     final oldNote = context.select((LogBloc b) => b.savedBleedingNote);
+    // What the card says under its name when this day already has bleeding on her record: what it holds and
+    // how to change it; once she has changed it, what Save will do.
+    final String? bleedCaption;
+    if (saved == null) {
+      bleedCaption = null;
+    } else if (removes) {
+      bleedCaption = oldNote.isEmpty
+          ? 'log.bleeding_removes'.tr()
+          : 'log.bleeding_removes_note'.tr(namedArgs: {'note': oldNote});
+    } else if (!bleed) {
+      bleedCaption = 'log.bleeding_on_record'.tr(
+        namedArgs: {'what': _heavinessWords(saved)},
+      );
+    } else if (asSaved) {
+      bleedCaption = 'log.bleeding_saved'.tr(
+        namedArgs: {'what': _heavinessWords(saved)},
+      );
+    } else {
+      bleedCaption = 'log.bleeding_changes'.tr(
+        namedArgs: {'what': _heavinessWords(now ?? logBleedBleeding)},
+      );
+    }
     // The day is in the title, so she sees at once which day this is ("Log yesterday").
     final String title;
     if (date == todayKey()) {
@@ -894,7 +1015,7 @@ class _PickPage extends StatelessWidget {
       place: place,
       title: title,
       children: [
-        _CapsLabel(_longDay(date), key: const ValueKey('log-date')),
+        _Label(_longDay(date), key: const ValueKey('log-date')),
         TileRow(
           key: const ValueKey('log-pick-pain'),
           picture: ClayIconName.bolt,
@@ -907,17 +1028,10 @@ class _PickPage extends StatelessWidget {
           picture: ClayIconName.drop,
           name: 'log.bleeding'.tr(),
           ticked: bleed,
-          // Saved bleeding shows ticked, and says so; unticked, the card says what Save will do.
-          caption: removes
-              ? (oldNote.isEmpty
-                    ? 'log.bleeding_removes'.tr()
-                    : 'log.bleeding_removes_note'.tr(
-                        namedArgs: {'note': oldNote},
-                      ))
-              : onRecord
-              ? 'log.bleeding_on_record'.tr()
-              : null,
-          captionStrong: removes,
+          // Bleeding already on her record is not ticked: the card says what the record holds, and ticking
+          // it is how she changes it.
+          caption: bleedCaption,
+          captionStrong: removes || (bleed && saved != null && !asSaved),
           onPressed: bloc.toggleBleed,
         ),
         TileRow(
@@ -930,7 +1044,7 @@ class _PickPage extends StatelessWidget {
         const SizedBox(height: ZSpace.lg),
         // The longer forms. They are records of their own (a medicine, an appointment, a result), not part
         // of a day's entry, so each opens its own page.
-        _CapsLabel('log.more'.tr()),
+        _Label('log.more'.tr()),
         TileRow(
           picture: ClayIconName.pill,
           name: 'log.more_medicine'.tr(),
@@ -964,7 +1078,10 @@ class _RatePage extends StatelessWidget {
     final pickBleed = context.select((LogBloc b) => b.pickBleed);
     final pain = context.select((LogBloc b) => b.pain);
     final heaviness = context.select((LogBloc b) => b.heaviness);
-    final onRecord = context.select((LogBloc b) => b.bleedingAsSaved);
+    final saved = context.select((LogBloc b) => b.savedHeaviness);
+    final asSaved = context.select((LogBloc b) => b.bleedingAsSaved);
+    final removes = context.select((LogBloc b) => b.removesBleeding);
+    final oldNote = context.select((LogBloc b) => b.savedBleedingNote);
     return _StepPage(
       place: place,
       title: (pickPain ? 'log.rate_title' : 'log.rate_title_bleeding').tr(),
@@ -1029,12 +1146,43 @@ class _RatePage extends StatelessWidget {
                   onChanged: bloc.setHeaviness,
                   onCleared: () => bloc.setHeaviness(null),
                 ),
-                if (onRecord) ...[
-                  const SizedBox(height: ZSpace.xxs),
-                  Txt(
-                    'log.bleeding_saved'.tr(),
-                    variant: TxtVariant.caption,
-                    textAlign: TextAlign.center,
+                // A day that already has bleeding on her record: the one way to take it off, and a line that
+                // says what her record holds, or what Save will do to it.
+                if (saved != null) ...[
+                  const SizedBox(height: ZSpace.sm),
+                  _Rows(
+                    children: [
+                      _TickRow(
+                        key: const ValueKey('log-no-bleeding'),
+                        label: 'log.no_bleeding'.tr(),
+                        on: removes,
+                        onPressed: removes
+                            ? bloc.restoreBleeding
+                            : () => bloc.setBleed(null),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ZSpace.xs),
+                  Semantics(
+                    liveRegion: removes,
+                    child: Txt(
+                      removes
+                          ? (oldNote.isEmpty
+                                ? 'log.bleeding_removes'.tr()
+                                : 'log.bleeding_removes_note'.tr(
+                                    namedArgs: {'note': oldNote},
+                                  ))
+                          : asSaved
+                          ? 'log.bleeding_saved'.tr(
+                              namedArgs: {'what': _heavinessWords(saved)},
+                            )
+                          : 'log.bleeding_was'.tr(
+                              namedArgs: {'what': _heavinessWords(saved)},
+                            ),
+                      variant: TxtVariant.caption,
+                      color: removes ? ZColors.ink : null,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ],
               ],
@@ -1058,6 +1206,11 @@ class _WhenPage extends StatelessWidget {
     final choosing = context.select((LogBloc b) => b.choosingDate);
     final asksHowLong = context.select((LogBloc b) => b.asksHowLong);
     final howLong = context.select((LogBloc b) => b.howLong.trim());
+    final asksAboutPain = context.select((LogBloc b) => b.asksAboutPain);
+    final pain = context.select((LogBloc b) => b.pickPain ? b.pain : null);
+    final zones = context.select((LogBloc b) => b.zones);
+    final impacts = context.select((LogBloc b) => b.impacts);
+    final past = context.select((LogBloc b) => !b.isToday);
     final name = context.select((LogBloc b) => _cardName(b));
     final first = context.select(
       (LogBloc b) => b.pickPain
@@ -1068,11 +1221,32 @@ class _WhenPage extends StatelessWidget {
     );
     return _StepPage(
       place: place,
-      title: 'log.when_title'.tr(),
+      // The title says what the rows under it ask: the day alone, when, or when and where.
+      title:
+          (asksAboutPain
+                  ? 'log.when_where_title'
+                  : asksHowLong
+                  ? 'log.when_title'
+                  : 'log.day_title')
+              .tr(),
       children: [
         _Card(
+          key: const ValueKey('log-card-when'),
           picture: first,
           name: name,
+          // The number she gave on the page before, in the data colour.
+          trailing: pain == null
+              ? null
+              : Txt(
+                  '$pain/10',
+                  semanticsLabel: 'kit.out_of_10'.tr(namedArgs: {'n': '$pain'}),
+                  maxScale: 1.3,
+                  style: ZFont.roundedBold.copyWith(
+                    fontSize: 19,
+                    height: 24 / 19,
+                    color: ZColors.data,
+                  ),
+                ),
           child: _Rows(
             children: [
               _AskRow(
@@ -1094,6 +1268,25 @@ class _WhenPage extends StatelessWidget {
                   value: howLong,
                   onPressed: bloc.toggleHowLong,
                 ),
+              // Asked only about a number above 0: the two things a doctor asks next, both optional. 0 is
+              // her saying "no pain": there is nowhere it is and nothing it stopped.
+              if (asksAboutPain) ...[
+                _AskRow(
+                  key: const ValueKey('log-where'),
+                  icon: 'map-pin',
+                  label: 'log.where'.tr(),
+                  value: zones.join(', '),
+                  onPressed: bloc.toggleWhere,
+                ),
+                _AskRow(
+                  key: const ValueKey('log-stopped'),
+                  icon: 'activity',
+                  label: 'log.stopped_label'.tr(),
+                  value: [for (final v in impacts) impactLabel(v, past)]
+                      .join(', '),
+                  onPressed: bloc.toggleStopped,
+                ),
+              ],
             ],
           ),
         ),
@@ -1112,11 +1305,6 @@ class _MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<LogBloc>();
     final signpost = context.select((LogBloc b) => b.signpost);
-    final asksAboutPain = context.select((LogBloc b) => b.asksAboutPain);
-    final pain = context.select((LogBloc b) => b.pain);
-    final zones = context.select((LogBloc b) => b.zones);
-    final impacts = context.select((LogBloc b) => b.impacts);
-    final past = context.select((LogBloc b) => !b.isToday);
     final words = context.select((LogBloc b) => b.words);
     final recording = context.select((LogBloc b) => b.recording);
     final seconds = context.select((LogBloc b) => b.seconds);
@@ -1134,43 +1322,6 @@ class _MorePage extends StatelessWidget {
           ),
           const SizedBox(height: ZSpace.sm),
         ],
-        // Asked only about a number above 0: the two things a doctor asks next, both optional. 0 is her
-        // saying "no pain": there is nowhere it is and nothing it stopped.
-        if (asksAboutPain)
-          _Card(
-            key: const ValueKey('log-card-pain'),
-            picture: ClayIconName.bolt,
-            name: 'log.pain'.tr(),
-            trailing: Txt(
-              '$pain/10',
-              semanticsLabel: 'kit.out_of_10'.tr(namedArgs: {'n': '$pain'}),
-              maxScale: 1.3,
-              style: ZFont.roundedBold.copyWith(
-                fontSize: 19,
-                height: 24 / 19,
-                color: ZColors.data,
-              ),
-            ),
-            child: _Rows(
-              children: [
-                _AskRow(
-                  key: const ValueKey('log-where'),
-                  icon: 'map-pin',
-                  label: 'log.where'.tr(),
-                  value: zones.join(', '),
-                  onPressed: bloc.toggleWhere,
-                ),
-                _AskRow(
-                  key: const ValueKey('log-stopped'),
-                  icon: 'activity',
-                  label: 'log.stopped_label'.tr(),
-                  value: [for (final v in impacts) impactLabel(v, past)]
-                      .join(', '),
-                  onPressed: bloc.toggleStopped,
-                ),
-              ],
-            ),
-          ),
         _Card(
           key: const ValueKey('log-card-note'),
           picture: ClayIconName.pencil,
