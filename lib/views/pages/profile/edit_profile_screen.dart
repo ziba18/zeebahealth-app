@@ -42,6 +42,23 @@ class _EditProfileView extends StatelessWidget {
       grouped: true,
       title: 'profile.my_details'.tr(),
       back: ScreenBack('profile.title'.tr()),
+      // The one wide pill of the log pages and the forms, pinned (19 Dec 2026: it was a button with a tick and
+      // a shadow under the last card, the only Save on the signed-in pages that looked like that).
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (error.isNotEmpty) ...[
+            InlineError(message: error.tr()),
+            const SizedBox(height: ZSpace.xs),
+          ],
+          BigPill(
+            label: 'profile.save_details'.tr(),
+            loading: saving,
+            onPressed: () => _save(context),
+          ),
+        ],
+      ),
       children: [
         FieldGroup(
           children: [
@@ -110,17 +127,6 @@ class _EditProfileView extends StatelessWidget {
               ),
             ],
           ],
-        ),
-        const SizedBox(height: ZSpace.xl),
-        if (error.isNotEmpty) ...[
-          InlineError(message: error.tr()),
-          const SizedBox(height: ZSpace.md),
-        ],
-        Button(
-          label: 'profile.save_details'.tr(),
-          icon: 'check',
-          loading: saving,
-          onPressed: () => _save(context),
         ),
       ],
     );

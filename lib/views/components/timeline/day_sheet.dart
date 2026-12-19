@@ -72,8 +72,7 @@ class _DaySheetState extends State<DaySheet> {
             const SizedBox(height: ZSpace.sm + ZSpace.xs),
             // One button (18 Dec 2026): the log page for this day holds pain, bleeding and a note. It used to be
             // two buttons here, a note and bleeding, each opening a sheet of its own.
-            Button(
-              icon: 'plus',
+            BigPill(
               label: 'timeline.day_log'.tr(),
               onPressed: () => widget.onLog(key),
             ),

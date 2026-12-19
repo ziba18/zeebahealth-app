@@ -690,10 +690,9 @@ class _FocusRow extends StatelessWidget {
               }),
             ),
             const SizedBox(height: ZSpace.xl),
-            Button(
+            BigPill(
               key: const ValueKey('focus-save'),
               label: 'profile.focus_save'.tr(),
-              icon: 'check',
               onPressed: () {
                 // In the order of the list, as onboarding saves them.
                 focus.set([
@@ -754,10 +753,9 @@ class _AboutRow extends StatelessWidget {
               onAgeGroup: (v) => setState(() => ageGroup = v),
             ),
             const SizedBox(height: ZSpace.xl),
-            Button(
+            BigPill(
               key: const ValueKey('about-save'),
               label: 'about.save'.tr(),
-              icon: 'check',
               onPressed: () {
                 about.set(
                   lifeStage: lifeStage,

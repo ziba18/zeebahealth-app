@@ -254,11 +254,11 @@ class _ReminderFormState extends State<ReminderForm> {
           Txt(warning, variant: TxtVariant.caption, color: ZColors.ink2),
         ],
         const SizedBox(height: ZSpace.xl),
-        Button(
+        BigPill(
           label: 'reminders.save'.tr(),
           onPressed: _save,
           loading: _saving,
-          disabled: pastAppointment,
+          enabled: !pastAppointment,
         ),
         if (widget.existing != null) ...[
           const SizedBox(height: ZSpace.xs),
