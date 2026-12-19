@@ -96,7 +96,7 @@ void main() {
     setWindow(tester, 400);
     await setUpProfileApp(tester, FakeServer(), FakePlatform());
     await pumpRouted(tester, '/profile?from=For%20my%20doctor');
-    await tapIn(tester, find.text('For my doctor'));
+    await tapIn(tester, find.byKey(const Key('back:For my doctor')));
     expect(find.text('STUB doctor'), findsOneWidget);
   });
 
