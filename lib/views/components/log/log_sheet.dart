@@ -1336,8 +1336,7 @@ class _StoppedSheet extends StatelessWidget {
   }
 }
 
-/// Closing with something entered: Juno's small sheet. A tile with a cross, the question, one grey line, and
-/// two pills side by side.
+/// Closing with something entered: Juno's small sheet (kit/ask_sheet.dart).
 class _DiscardSheet extends StatelessWidget {
   const _DiscardSheet({required this.onKeep});
   final VoidCallback onKeep;
@@ -1347,75 +1346,18 @@ class _DiscardSheet extends StatelessWidget {
     final bloc = context.read<LogBloc>();
     final open = context.select((LogBloc b) => b.confirmClose);
     final removes = context.select((LogBloc b) => b.removesBleeding);
-    return ZSheet(
+    return AskSheet(
       visible: open,
-      onClose: onKeep,
-      roundClose: true,
-      closeLabel: 'capture.keep_editing'.tr(),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Juno's sheet is airy: the tile sits 64 under the close button's row, and the two pills 83 under
-          // the grey line (measured in the app, 18 Dec 2026).
-          const SizedBox(height: 52),
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ZColors.sunken,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: ZIcon('x', size: 24, color: ZColors.error, strokeWidth: 2.2),
-          ),
-          const SizedBox(height: ZSpace.lg),
-          Txt(
-            'log.discard_title'.tr(),
-            header: true,
-            textAlign: TextAlign.center,
-            maxScale: 1.3,
-            style: ZFont.bold.copyWith(
-              fontSize: 24,
-              height: 30 / 24,
-              letterSpacing: -0.3,
-              color: ZColors.ink,
-            ),
-          ),
-          const SizedBox(height: ZSpace.sm),
-          Txt(
-            // When Save would take bleeding off the day, say what leaving does to it.
-            (removes ? 'log.discard_keeps_bleeding' : 'log.discard_text').tr(),
-            textAlign: TextAlign.center,
-            maxScale: 1.4,
-            style: ZFont.regular.copyWith(
-              fontSize: 16,
-              height: 22 / 16,
-              color: ZColors.ink2,
-            ),
-          ),
-          const SizedBox(height: 56),
-          Row(
-            children: [
-              Expanded(
-                child: BigPill(
-                  key: const ValueKey('log-keep'),
-                  label: 'capture.keep_editing'.tr(),
-                  quiet: true,
-                  onPressed: onKeep,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: BigPill(
-                  key: const ValueKey('log-discard'),
-                  label: 'capture.discard'.tr(),
-                  onPressed: bloc.close,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      title: 'log.discard_title'.tr(),
+      // When Save would take bleeding off the day, say what leaving does to it.
+      message: (removes ? 'log.discard_keeps_bleeding' : 'log.discard_text')
+          .tr(),
+      keepLabel: 'capture.keep_editing'.tr(),
+      onKeep: onKeep,
+      keepKey: const ValueKey('log-keep'),
+      actLabel: 'capture.discard'.tr(),
+      onAct: bloc.close,
+      actKey: const ValueKey('log-discard'),
     );
   }
 }

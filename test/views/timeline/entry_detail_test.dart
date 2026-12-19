@@ -84,7 +84,7 @@ void main() {
   });
 
   testWidgets(
-    'delete is confirmed in-page, then removes the note and goes back',
+    'delete asks first in a small sheet, then removes the note and goes back',
     (tester) async {
       final rb = await setUpTimeline(tester, records: one());
       final router = await pumpTimeline(

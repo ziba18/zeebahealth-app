@@ -848,6 +848,7 @@
     "none_yet": "None yet",
     "n_saved": "{n} saved",
     "discard_title": "Discard changes?",
+    "no_changes": "No changes to save",
     "discard_message": "Your changes to this entry haven't been saved.",
     "discard": "Discard",
     "keep_editing": "Keep editing",

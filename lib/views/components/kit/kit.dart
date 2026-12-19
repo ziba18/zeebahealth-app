@@ -2,6 +2,7 @@
 //   import '../../components/kit/kit.dart';
 // Reference + usage rules: design/KIT.md. Tokens: lib/styles/tokens.dart.
 // Port of rn_legacy/components/zeeba/kit.tsx; implementation lives in the sibling files (one per RN file).
+export 'ask_sheet.dart' show AskSheet;
 export 'clay_icon.dart' show ClayIcon, ClayIconName;
 export 'controls.dart'
     show

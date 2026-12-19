@@ -25,7 +25,8 @@ List<ChipOption> _opts(Iterable<String> values) => [
 /// Medicine / appointment / health-history detail + editor. Used by Profile → Records (back → the list) and by
 /// records opened from Evidence (back → Evidence). `id == 'new'` adds a record. `onDone` runs after Back, Save
 /// and Delete — it should return to `backLabel`'s screen. Leaving with unsaved edits (Back, or a swipe /
-/// system back) asks "Discard changes?" in-page.
+/// system back) asks "Discard changes?", and Delete asks first too: each in Juno's small sheet
+/// (kit/ask_sheet.dart), as the log pages ask before they close.
 class RecordDetail extends StatelessWidget {
   const RecordDetail({
     super.key,
@@ -70,29 +71,8 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
     super.dispose();
   }
 
-  void _scrollTo({required bool end}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      final target = end ? _scroll.position.maxScrollExtent : 0.0;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _scroll.jumpTo(target);
-      } else {
-        _scroll.animateTo(
-          target,
-          duration: ZMotion.base,
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
   void _requestBack() {
-    final bloc = context.read<RecordDetailBloc>();
-    if (bloc.requestBack()) {
-      widget.onDone();
-    } else {
-      _scrollTo(end: false);
-    }
+    if (context.read<RecordDetailBloc>().requestBack()) widget.onDone();
   }
 
   void _discard() {
@@ -147,8 +127,11 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
 
     final dirty = context.select((RecordDetailBloc b) => b.dirty);
     final leaving = context.select((RecordDetailBloc b) => b.leaving);
-    final discardAsk = context.select((RecordDetailBloc b) => b.discardAsk);
+    final asking = context.select((RecordDetailBloc b) => b.discardAsk != null);
     final confirming = context.select((RecordDetailBloc b) => b.confirming);
+    final deleting = context.select(
+      (RecordDetailBloc b) => b.busy && b.confirming,
+    );
     final isNew = bloc.isNew;
 
     // Swipe-back / system back: hold it and ask first.
@@ -156,8 +139,9 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
       canPop: !dirty || leaving,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
+        // A question is already up: Back answers it (its sheet closes). It is not asked a second one.
+        if (asking || confirming) return;
         context.read<RecordDetailBloc>().holdPop();
-        _scrollTo(end: false);
       },
       child: ScreenLarge(
         grouped: true,
@@ -165,29 +149,37 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
         back: ScreenBack(widget.backLabel, onPressed: _requestBack),
         scrollController: _scroll,
         // Pinned: Save (and what is still needed for it) never sits below a long form (10 Dec 2026).
-        footer: _SaveBlock(onSave: _save),
-        children: [
-          if (discardAsk != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: ZSpace.xl),
-              child: ConfirmCard(
-                title: 'records.discard_title'.tr(),
-                message: 'records.discard_message'.tr(),
-                actions: [
-                  ConfirmAction(
-                    label: 'records.discard'.tr(),
-                    variant: ButtonVariant.destructive,
-                    onPressed: _discard,
-                  ),
-                  ConfirmAction(
-                    label: 'records.keep_editing'.tr(),
-                    variant: ButtonVariant.secondary,
-                    onPressed: () =>
-                        context.read<RecordDetailBloc>().keepEditing(),
-                  ),
-                ],
-              ),
+        footer: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _SaveBlock(onSave: _save),
+            // This page's two questions. They sit here, outside the scrolling form, so they are there
+            // wherever she has scrolled to.
+            AskSheet(
+              visible: asking,
+              title: 'records.discard_title'.tr(),
+              message: 'records.discard_message'.tr(),
+              keepLabel: 'records.keep_editing'.tr(),
+              onKeep: () => context.read<RecordDetailBloc>().keepEditing(),
+              actLabel: 'records.discard'.tr(),
+              onAct: _discard,
             ),
+            if (!isNew)
+              AskSheet(
+                visible: confirming,
+                icon: 'trash-2',
+                title: 'records.delete_title'.tr(),
+                message: 'records.delete_message'.tr(),
+                keepLabel: 'records.cancel'.tr(),
+                onKeep: () => context.read<RecordDetailBloc>().cancelDelete(),
+                actLabel: 'records.delete'.tr(),
+                onAct: _delete,
+                busy: deleting,
+              ),
+          ],
+        ),
+        children: [
           // Short form first: the optional questions she has not answered wait behind "+ ..." chips.
           ChangeNotifierProvider(
             create: (_) => _Reveal(),
@@ -219,39 +211,14 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
               ),
             ),
           ],
-          if (!isNew && !confirming) ...[
+          if (!isNew) ...[
             const SizedBox(height: ZSpace.xl),
             Button(
               label: 'records.delete_entry'.tr(),
               variant: ButtonVariant.destructive,
               icon: 'trash-2',
               alignStart: true,
-              onPressed: () {
-                context.read<RecordDetailBloc>().askDelete();
-                // Delete confirm replaces the button at the very end of the page: bring all of it into view.
-                _scrollTo(end: true);
-              },
-            ),
-          ],
-          if (!isNew && confirming) ...[
-            const SizedBox(height: ZSpace.xl),
-            ConfirmCard(
-              destructive: true,
-              title: 'records.delete_title'.tr(),
-              message: 'records.delete_message'.tr(),
-              actions: [
-                ConfirmAction(
-                  label: 'records.delete'.tr(),
-                  variant: ButtonVariant.destructive,
-                  onPressed: _delete,
-                ),
-                ConfirmAction(
-                  label: 'records.cancel'.tr(),
-                  variant: ButtonVariant.secondary,
-                  onPressed: () =>
-                      context.read<RecordDetailBloc>().cancelDelete(),
-                ),
-              ],
+              onPressed: () => context.read<RecordDetailBloc>().askDelete(),
             ),
           ],
         ],
@@ -274,6 +241,10 @@ class _SaveBlock extends StatelessWidget {
       (RecordDetailBloc b) => b.busy && !b.confirming,
     );
     final missing = context.select((RecordDetailBloc b) => b.missing.join('|'));
+    // A saved record with nothing changed: the pill is grey, and says why.
+    final unchanged = context.select(
+      (RecordDetailBloc b) => !b.isNew && !b.dirty,
+    );
     final need = missing.isEmpty
         ? ''
         : 'records.add_to_save'.tr(
@@ -299,7 +270,9 @@ class _SaveBlock extends StatelessWidget {
         // and then its words say what ("Add a name to save.").
         BigPill(
           key: const ValueKey('record-save'),
-          label: need.isNotEmpty ? need : 'records.save'.tr(),
+          label: need.isNotEmpty
+              ? need
+              : (unchanged ? 'records.no_changes' : 'records.save').tr(),
           onPressed: onSave,
           enabled: canSave,
           loading: busy,

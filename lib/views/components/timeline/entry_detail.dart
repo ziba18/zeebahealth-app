@@ -1,6 +1,6 @@
 // Symptom entry detail: the same NotedRow layout as the capture "Here's what I noted" card, every row editable in
-// place with the same editors. Date via DatePill + DayChooser (no future). Delete is confirmed in-page
-// (ConfirmCard), never a dialog. Port of rn_legacy/components/zeeba/timeline/EntryDetail.tsx; state in EntryBloc.
+// place with the same editors. Date via DatePill + DayChooser (no future). Delete asks first in Juno's small
+// sheet (kit/ask_sheet.dart). Port of rn_legacy/components/zeeba/timeline/EntryDetail.tsx; state in EntryBloc.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
@@ -30,7 +30,6 @@ class _EntryDetailState extends State<EntryDetail> {
   late final EntryBloc _bloc = context.read<EntryBloc>();
   final _scroll = ScrollController();
   final _editorKey = GlobalKey();
-  final _confirmKey = GlobalKey();
   int _revealed = 0;
   bool _left = false;
 
@@ -89,6 +88,9 @@ class _EntryDetailState extends State<EntryDetail> {
     if (await _bloc.delete()) {
       _back();
       showToast('timeline.note_deleted'.tr());
+    } else {
+      // It could not be deleted: the question closes, so the reason under it on the page can be read.
+      _bloc.cancelDelete();
     }
   }
 
@@ -124,14 +126,7 @@ class _EntryDetailState extends State<EntryDetail> {
         _Rows(editorKey: _editorKey, onSave: _save),
         const SizedBox(height: ZSpace.lg),
         const _OuterError(),
-        _DeleteArea(
-          confirmKey: _confirmKey,
-          onAsk: () {
-            _bloc.askDelete();
-            _reveal(_confirmKey);
-          },
-          onDelete: _delete,
-        ),
+        _DeleteArea(onAsk: _bloc.askDelete, onDelete: _delete),
       ],
     );
   }
@@ -209,43 +204,38 @@ class _OuterError extends StatelessWidget {
   }
 }
 
+/// "Delete entry", and the question it asks first: Juno's small sheet (kit/ask_sheet.dart), as the log pages
+/// ask before they close. Before 19 Dec 2026 the question was a red-outlined card in the page.
 class _DeleteArea extends StatelessWidget {
-  const _DeleteArea({
-    required this.confirmKey,
-    required this.onAsk,
-    required this.onDelete,
-  });
-  final GlobalKey confirmKey;
+  const _DeleteArea({required this.onAsk, required this.onDelete});
   final VoidCallback onAsk;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final confirming = context.select((EntryBloc b) => b.confirming);
-    if (!confirming) {
-      return Button(
-        variant: ButtonVariant.destructive,
-        icon: 'trash-2',
-        alignStart: true,
-        label: 'timeline.delete_entry'.tr(),
-        onPressed: onAsk,
-      );
-    }
-    return ConfirmCard(
-      key: confirmKey,
-      destructive: true,
-      title: 'timeline.delete_note_title'.tr(),
-      message: 'timeline.delete_message'.tr(),
-      actions: [
-        ConfirmAction(
-          label: 'timeline.delete'.tr(),
+    final deleting = context.select((EntryBloc b) => b.deleting);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Button(
           variant: ButtonVariant.destructive,
-          onPressed: onDelete,
+          icon: 'trash-2',
+          alignStart: true,
+          label: 'timeline.delete_entry'.tr(),
+          onPressed: onAsk,
         ),
-        ConfirmAction(
-          label: 'timeline.cancel'.tr(),
-          variant: ButtonVariant.secondary,
-          onPressed: context.read<EntryBloc>().cancelDelete,
+        AskSheet(
+          visible: confirming,
+          icon: 'trash-2',
+          title: 'timeline.delete_note_title'.tr(),
+          message: 'timeline.delete_message'.tr(),
+          keepLabel: 'timeline.cancel'.tr(),
+          onKeep: context.read<EntryBloc>().cancelDelete,
+          actLabel: 'timeline.delete'.tr(),
+          onAct: onDelete,
+          busy: deleting,
         ),
       ],
     );
