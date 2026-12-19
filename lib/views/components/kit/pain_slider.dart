@@ -262,11 +262,7 @@ class _PainSliderState extends State<PainSlider>
                     : 0.0,
               ),
               if (widget.clearable && v != null)
-                PositionedDirectional(
-                  end: 0,
-                  top: 0,
-                  child: _clearPill(name),
-                ),
+                PositionedDirectional(end: 0, top: 0, child: _clearPill(name)),
             ],
           ),
         if (widget.readout && _line) _lineReadout(v, name),
@@ -433,7 +429,9 @@ class _PainSliderState extends State<PainSlider>
           ),
         ),
         // The `line` and `dots` looks have their "Clear" at the end of the number's line.
-        if (widget.clearable && v != null && !((_line || _dots) && widget.readout))
+        if (widget.clearable &&
+            v != null &&
+            !((_line || _dots) && widget.readout))
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: _clearPill(name),
@@ -464,35 +462,30 @@ class _PainSliderState extends State<PainSlider>
 
   /// The small "Clear" pill: it takes the chosen number off again.
   Widget _clearPill(String name) => PressSpring(
-      scale: false,
-      onPressed: () => _set(null),
-      semanticsLabel: 'kit.clear_name'.tr(namedArgs: {'name': name}),
-      builder: (context, pressed, child) =>
-          Opacity(opacity: pressed ? 0.6 : 1, child: child),
-      // A small grey pill, as every quiet choice in a sheet is (it was a word in caption size: a
-      // tester took it for a label, 19 Dec 2026). A finger's height to press.
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: ZHeights.minHit),
-        child: Center(
-          widthFactor: 1,
-          child: Builder(
-            builder: (context) => Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 7,
-              ),
-              decoration: BoxDecoration(
-                color: OnGrey.of(context)
-                    ? ZColors.surface
-                    : ZColors.sunken,
-                borderRadius: BorderRadius.circular(ZRadii.pill),
-              ),
-              child: Txt('kit.clear'.tr(), maxScale: 1.3, style: _clearStyle),
+    scale: false,
+    onPressed: () => _set(null),
+    semanticsLabel: 'kit.clear_name'.tr(namedArgs: {'name': name}),
+    builder: (context, pressed, child) =>
+        Opacity(opacity: pressed ? 0.6 : 1, child: child),
+    // A small grey pill, as every quiet choice in a sheet is (it was a word in caption size: a
+    // tester took it for a label, 19 Dec 2026). A finger's height to press.
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: ZHeights.minHit),
+      child: Center(
+        widthFactor: 1,
+        child: Builder(
+          builder: (context) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(
+              color: OnGrey.of(context) ? ZColors.surface : ZColors.sunken,
+              borderRadius: BorderRadius.circular(ZRadii.pill),
             ),
+            child: Txt('kit.clear'.tr(), maxScale: 1.3, style: _clearStyle),
           ),
         ),
       ),
-    );
+    ),
+  );
 
   /// The `dots` look's readout, centred over the track as Juno's is. Before she has chosen: "0 to 10" and,
   /// under it, how to answer (never a default number). Once she has: her number alone, large, in the pain

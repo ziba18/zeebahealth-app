@@ -59,9 +59,7 @@ void main() {
       // Long: under the question, from the same left edge, with the row's width to itself. (Beside the
       // question it had a third of the row and stacked three ragged lines high.)
       final q = tester.getRect(find.text('What it stopped'));
-      final a = tester.getRect(
-        find.text('Missed work or study, Broken sleep'),
-      );
+      final a = tester.getRect(find.text('Missed work or study, Broken sleep'));
       expect(a.top, greaterThanOrEqualTo(q.bottom));
       expect(a.left, closeTo(q.left, 0.5));
       expect(a.width, greaterThan(250));
