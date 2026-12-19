@@ -295,7 +295,9 @@ void main() {
     expect(find.text('Why I went · Optional'), findsOneWidget);
     expect(find.text('Referrals and your options'), findsOneWidget);
 
-    await tapAndWait(tester, find.text('Save'));
+    // Nothing changed yet: the pinned pill is grey and says so, and pressing it sends nothing.
+    expect(find.text('Save'), findsNothing);
+    await tapAndWait(tester, find.text('No changes to save'));
     expect(server.calls('PUT', '/records/a1'), isEmpty);
 
     await _type(tester, 'Anything else', 'Asked for a scan');
