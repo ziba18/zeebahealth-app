@@ -7,6 +7,7 @@ export 'controls.dart'
     show
         AddButton,
         AddFieldChip,
+        BigPill,
         Button,
         ButtonVariant,
         ChipGroup,
@@ -14,6 +15,7 @@ export 'controls.dart'
         ChipRole,
         DatePill,
         DayTitle,
+        OnGrey,
         SegmentOption,
         SegmentedControl,
         ZChip,

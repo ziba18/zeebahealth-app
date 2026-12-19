@@ -471,43 +471,47 @@ class _EditorBlock extends StatelessWidget {
     final bloc = context.read<EntryBloc>();
     final saving = context.select((EntryBloc b) => b.saving);
     final error = context.select((EntryBloc b) => b.error);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: ZSpace.xs),
-      padding: const EdgeInsets.all(ZSpace.sm),
-      decoration: BoxDecoration(
-        color: ZColors.surface,
-        borderRadius: BorderRadius.circular(ZRadii.input),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Txt(label, variant: TxtVariant.caption),
-          const SizedBox(height: ZSpace.sm),
-          child,
-          if (error.isNotEmpty) ...[
+    // A white box: what is inside is on white again, so its chips keep their outline.
+    return OnGrey(
+      value: false,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: ZSpace.xs),
+        padding: const EdgeInsets.all(ZSpace.sm),
+        decoration: BoxDecoration(
+          color: ZColors.surface,
+          borderRadius: BorderRadius.circular(ZRadii.input),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Txt(label, variant: TxtVariant.caption),
             const SizedBox(height: ZSpace.sm),
-            InlineError(message: _err(error)),
-          ],
-          const SizedBox(height: ZSpace.sm),
-          Row(
-            children: [
-              Button(
-                variant: ButtonVariant.text,
-                label: 'timeline.cancel'.tr(),
-                onPressed: bloc.cancel,
-              ),
-              const SizedBox(width: ZSpace.sm),
-              // The one black button of the box, as "Done" is on the log pages' small sheets.
-              Expanded(
-                child: Button(
-                  label: 'timeline.done'.tr(),
-                  loading: saving,
-                  onPressed: onDone,
-                ),
-              ),
+            child,
+            if (error.isNotEmpty) ...[
+              const SizedBox(height: ZSpace.sm),
+              InlineError(message: _err(error)),
             ],
-          ),
-        ],
+            const SizedBox(height: ZSpace.sm),
+            Row(
+              children: [
+                Button(
+                  variant: ButtonVariant.text,
+                  label: 'timeline.cancel'.tr(),
+                  onPressed: bloc.cancel,
+                ),
+                const SizedBox(width: ZSpace.sm),
+                // The one black button of the box, as "Done" is on the log pages' small sheets.
+                Expanded(
+                  child: Button(
+                    label: 'timeline.done'.tr(),
+                    loading: saving,
+                    onPressed: onDone,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

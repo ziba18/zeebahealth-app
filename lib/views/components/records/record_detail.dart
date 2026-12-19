@@ -295,16 +295,15 @@ class _SaveBlock extends StatelessWidget {
           InlineError(message: error.tr()),
           const SizedBox(height: ZSpace.xs),
         ],
-        Button(
-          label: 'records.save'.tr(),
+        // The one wide pill of the log pages (Juno's): black "Save"; grey while something is still missing,
+        // and then its words say what ("Add a name to save.").
+        BigPill(
+          key: const ValueKey('record-save'),
+          label: need.isNotEmpty ? need : 'records.save'.tr(),
           onPressed: onSave,
-          disabled: !canSave,
+          enabled: canSave,
           loading: busy,
         ),
-        if (need.isNotEmpty) ...[
-          const SizedBox(height: ZSpace.xs),
-          Txt(need, variant: TxtVariant.secondary, textAlign: TextAlign.center),
-        ],
       ],
     );
   }

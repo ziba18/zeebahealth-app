@@ -41,10 +41,8 @@ void main() {
       await pumpRouted(tester, '/profile?from=Evidence');
 
       expect(find.text('Profile'), findsWidgets);
-      expect(
-        find.text('Evidence'),
-        findsOneWidget,
-      ); // back label = the tab it came from
+      // The round back button goes to the tab she came from.
+      expect(find.byKey(const Key('back:Evidence')), findsOneWidget);
       expect(find.text('Sam'), findsOneWidget);
       expect(find.text('sam@example.com'), findsOneWidget);
       expect(find.text('Edit my details'), findsOneWidget);

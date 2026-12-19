@@ -292,26 +292,31 @@ class FieldGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ZColors.sunken,
-        borderRadius: BorderRadius.circular(ZRadii.card),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++)
-            Container(
-              padding: const EdgeInsets.all(ZSpace.md),
-              decoration: i > 0
-                  ? BoxDecoration(
-                      border: Border(top: BorderSide(color: ZColors.hairline)),
-                    )
-                  : null,
-              child: children[i],
-            ),
-        ],
+    // OnGrey: the chips, option rows and text boxes inside are plain white, with no outline.
+    return OnGrey(
+      child: Container(
+        decoration: BoxDecoration(
+          color: ZColors.sunken,
+          borderRadius: BorderRadius.circular(ZRadii.card),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++)
+              Container(
+                padding: const EdgeInsets.all(ZSpace.md),
+                decoration: i > 0
+                    ? BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: ZColors.hairline),
+                        ),
+                      )
+                    : null,
+                child: children[i],
+              ),
+          ],
+        ),
       ),
     );
   }

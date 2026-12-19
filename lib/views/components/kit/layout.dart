@@ -17,6 +17,7 @@ import 'icon.dart';
 import 'kit_haptics.dart';
 import 'motion.dart' show Rise;
 import 'press_spring.dart';
+import 'sheet.dart' show RoundIconButton;
 import 'tour_target.dart';
 import 'txt.dart';
 
@@ -31,7 +32,8 @@ class ScreenBack {
 
 /// Tab-root / pushed screen: safe-area top, canvas, large title (34/41) with an optional right accessory
 /// ("+"), optional subtitle (greeting, 8 below the title), 16 gutter, content capped at 600 wide. Pass `back`
-/// for pushed screens to show a BackChevron above the title. Tab roots pass `left` (HeaderAvatar): it sits in
+/// for pushed screens to show a BackChevron: the round button pinned at the top left, there however far the
+/// page has scrolled. Tab roots pass `left` (HeaderAvatar): it sits in
 /// the top-left corner with the title under it, and `right` then moves up to the top-right corner of that row.
 ///
 /// Content: `children` (a stretched Column, like an RN View) and/or `slivers` (for lists that can grow: use
@@ -103,6 +105,11 @@ class ScreenLarge extends StatefulWidget {
 }
 
 class _ScreenLargeState extends State<ScreenLarge> {
+  // A pushed page: the small title bar is 52 high so the 44 pt back button sits inside it, and the page's
+  // own head starts 48 lower to leave the button its room.
+  static const double _backBar = 52;
+  static const double _backRoom = 48;
+
   final ValueNotifier<double> _barOpacity = ValueNotifier(0);
   final ValueNotifier<double> _pull = ValueNotifier(0);
 
@@ -131,8 +138,8 @@ class _ScreenLargeState extends State<ScreenLarge> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (w.back != null)
-            BackChevron(label: w.back!.label, onPressed: w.back!.onPressed),
+          // The way back is pinned over the page (see build): this is its room.
+          if (w.back != null) const SizedBox(height: _backRoom),
           if (w.brand)
             ExcludeSemantics(
               child: Padding(
@@ -291,7 +298,8 @@ class _ScreenLargeState extends State<ScreenLarge> {
                       top: 0,
                       left: 0,
                       right: 0,
-                      height: 44,
+                      // Taller on a pushed page, so the round back button fits inside the bar.
+                      height: w.back != null ? _backBar : 44,
                       child: ExcludeSemantics(
                         child: IgnorePointer(
                           child: ValueListenableBuilder<double>(
@@ -300,6 +308,32 @@ class _ScreenLargeState extends State<ScreenLarge> {
                                 ? const SizedBox.shrink()
                                 : Opacity(opacity: o, child: child),
                             child: _NavBar(title: w.title),
+                          ),
+                        ),
+                      ),
+                    ),
+                  // The way back: pinned at the top left, over the page and over the small title bar.
+                  if (w.back != null)
+                    Positioned(
+                      top: (_backBar - 44) / 2,
+                      left: 0,
+                      right: 0,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: maxW),
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              left: pad.left,
+                              right: pad.right,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: BackChevron(
+                                label: w.back!.label,
+                                onPressed: w.back!.onPressed,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -314,9 +348,13 @@ class _ScreenLargeState extends State<ScreenLarge> {
                   constraints: BoxConstraints(maxWidth: maxW),
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ZLayout.gutter,
-                      vertical: ZSpace.sm,
+                    // The bottom inset is the phone's own (the home indicator) on a page that covers the tab
+                    // bar; under the tab bar it is 0.
+                    padding: EdgeInsets.fromLTRB(
+                      ZLayout.gutter,
+                      ZSpace.sm,
+                      ZLayout.gutter,
+                      ZSpace.sm + MediaQuery.paddingOf(context).bottom,
                     ),
                     decoration: BoxDecoration(
                       color: ZColors.canvas,
@@ -556,68 +594,27 @@ class HeaderAvatar extends StatelessWidget {
   }
 }
 
-/// "‹ Today": the top-left way back, naming the screen it returns to. The same soft 48 pt pill as "‹ Back" on
-/// the first-run screens, so going back looks the same everywhere. Default action: `context.pop()`.
+/// The way back from a pushed page: a round grey button with a chevron, 44 across. Juno's back button and
+/// the log pages' own (kit/sheet.dart RoundIconButton). ScreenLarge pins it at the top left. There is no word
+/// beside it; a screen reader reads "Back to {label}". Before 19 Dec 2026 it was a white pill with a shadow
+/// and the name of the page behind it, a look of this app's own making.
 class BackChevron extends StatelessWidget {
   const BackChevron({super.key, required this.label, this.onPressed});
   final String label;
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: ZSpace.xs),
-        child: PressSpring(
-          scale: false,
-          onPressed:
-              onPressed ??
-              () {
-                if (context.canPop()) context.pop();
-              },
-          semanticsLabel: 'kit.back_to'.tr(namedArgs: {'label': label}),
-          builder: (context, pressed, child) =>
-              Opacity(opacity: pressed ? 0.6 : 1, child: child),
-          child: Container(
-            height: 48,
-            padding: const EdgeInsets.only(left: ZSpace.xs, right: ZSpace.md),
-            decoration: BoxDecoration(
-              color: ZColors.surface,
-              borderRadius: BorderRadius.circular(ZRadii.pill),
-              border: Border.all(color: ZColors.hairline, width: 0.5),
-              boxShadow: const [
-                BoxShadow(
-                  offset: Offset(0, 1),
-                  blurRadius: 2,
-                  color: Color(0x0D000000),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ZIcon('chevron-left', size: 22, color: ZColors.ink),
-                const SizedBox(width: 2),
-                Flexible(
-                  child: Txt(
-                    label,
-                    maxLines: 1,
-                    maxScale: 1.4,
-                    style: ZFont.semibold.copyWith(
-                      fontSize: 16,
-                      height: 21 / 16,
-                      color: ZColors.ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RoundIconButton(
+    key: ValueKey('back:$label'),
+    icon: 'chevron-left',
+    iconSize: 22,
+    label: 'kit.back_to'.tr(namedArgs: {'label': label}),
+    onPressed:
+        onPressed ??
+        () {
+          if (context.canPop()) context.pop();
+        },
+  );
 }
 
 /// Section heading, title 22/28, 12 below.
@@ -744,7 +741,10 @@ class ZCard extends StatelessWidget {
       shadow: t.shadow,
       clayEdge: clayEdge,
       padding: padding,
-      child: child,
+      // On the grey card, chips, option rows and text boxes are plain white with no outline.
+      child: tone == CardTone.sunken && color == null
+          ? OnGrey(child: child)
+          : child,
     );
   }
 }

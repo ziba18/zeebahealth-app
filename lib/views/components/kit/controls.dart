@@ -378,23 +378,33 @@ class ZChip extends StatelessWidget {
         selected: role == ChipRole.button ? selected : null,
         checked: role == ChipRole.button ? null : selected,
         inMutuallyExclusiveGroup: role == ChipRole.radio,
-        builder: (context, pressed, child) => DecoratedBox(
-          decoration: BoxDecoration(
-            // White when not chosen (not see-through): the same chip on the white page and on a grey card.
-            color: selected
-                ? ZColors.accent
-                : pressed
-                ? ZColors.sunken
-                : ZColors.surface,
-            borderRadius: BorderRadius.circular(ZRadii.pill),
-            // The border is 1px chosen or not, so a chip never changes size. Ghost answers keep the same
-            // outline as chips (a hairline read as disabled — review 1), told apart by ink2 text.
-            border: Border.all(
-              color: selected ? ZColors.accent : ZColors.borderStrong,
+        builder: (context, pressed, child) {
+          // On a grey card a chip is a plain white pill, as Juno's are on its grey cards: the card behind
+          // it is its edge. On the white page it keeps its outline.
+          final onGrey = OnGrey.of(context);
+          // White when not chosen (not see-through): the same chip on the white page and on a grey card.
+          final fill = selected
+              ? ZColors.accent
+              : pressed
+              ? (onGrey ? ZColors.hairline : ZColors.sunken)
+              : ZColors.surface;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(ZRadii.pill),
+              // The border is 1px chosen or not, so a chip never changes size. Ghost answers keep the same
+              // outline as chips (a hairline read as disabled — review 1), told apart by ink2 text.
+              border: Border.all(
+                color: selected
+                    ? ZColors.accent
+                    : onGrey
+                    ? fill
+                    : ZColors.borderStrong,
+              ),
             ),
-          ),
-          child: child,
-        ),
+            child: child,
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: 2,
@@ -463,25 +473,35 @@ class OptionRow extends StatelessWidget {
     semanticsLabel: label,
     checked: selected,
     inMutuallyExclusiveGroup: !multi,
-    builder: (context, pressed, child) => AnimatedContainer(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 370),
-      curve: Curves.easeOut,
-      decoration: BoxDecoration(
-        color: selected
-            ? ZColors.accentTint
-            : pressed
-            ? ZColors.sunken
-            : ZColors.surface,
-        borderRadius: BorderRadius.circular(ZRadii.tile),
-        border: Border.all(
-          color: selected ? ZColors.accent : ZColors.cardBorder,
-          width: selected ? 2 : 1,
+    builder: (context, pressed, child) {
+      // On a grey card the rows are plain white with no outline (Juno's white rows in its grey cards), and
+      // the chosen one keeps its 2 pt ring, as a ticked card does on the log pages.
+      final onGrey = OnGrey.of(context);
+      final fill = selected
+          ? (onGrey ? ZColors.surface : ZColors.accentTint)
+          : pressed
+          ? (onGrey ? ZColors.hairline : ZColors.sunken)
+          : ZColors.surface;
+      return AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 370),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(ZRadii.tile),
+          border: Border.all(
+            color: selected
+                ? ZColors.accent
+                : onGrey
+                ? fill
+                : ZColors.cardBorder,
+            width: selected ? 2 : 1,
+          ),
         ),
-      ),
-      child: child,
-    ),
+        child: child,
+      );
+    },
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
@@ -1174,6 +1194,89 @@ class DayTitle extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Says that what is inside sits on a grey card. A chip, an option row and a text box drawn there are plain
+/// white with no outline: the grey card is their edge (Juno's white pills, rows and boxes on its grey cards,
+/// seen in the app, 19 Dec 2026). On the white page they keep their outline. A white box inside a grey card
+/// turns it off again with `OnGrey(value: false)`.
+class OnGrey extends InheritedWidget {
+  const OnGrey({super.key, this.value = true, required super.child});
+  final bool value;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OnGrey>()?.value ?? false;
+
+  @override
+  bool updateShouldNotify(OnGrey oldWidget) => oldWidget.value != value;
+}
+
+/// Juno's one wide button, pinned at the bottom of a page or a small sheet: a 56 pt pill. Black with white
+/// words; grey with white words while it cannot be pressed (its words then say what it is waiting for);
+/// [quiet] is the light grey pill with black words ("Keep editing").
+class BigPill extends StatelessWidget {
+  const BigPill({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.enabled = true,
+    this.loading = false,
+    this.quiet = false,
+  });
+  final String label;
+  final VoidCallback onPressed;
+  final bool enabled;
+  final bool loading;
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = quiet ? ZColors.ink : ZColors.onAccent;
+    return PressSpring(
+      onPressed: onPressed,
+      disabled: !enabled || loading,
+      to: 0.98,
+      semanticsLabel: label,
+      builder: (context, pressed, child) => Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: ZSpace.lg),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: quiet
+              ? (pressed ? ZColors.hairline : ZColors.sunken)
+              : !enabled
+              ? ZColors.borderStrong
+              : (pressed ? ZColors.accentPressed : ZColors.accent),
+          borderRadius: BorderRadius.circular(ZRadii.pill),
+        ),
+        child: child,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (loading) ...[
+            CupertinoActivityIndicator(color: fg),
+            const SizedBox(width: ZSpace.xs),
+          ],
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Txt(
+                label,
+                maxLines: 1,
+                maxScale: 1.3,
+                style: ZFont.semibold.copyWith(
+                  fontSize: 18,
+                  height: 24 / 18,
+                  color: fg,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

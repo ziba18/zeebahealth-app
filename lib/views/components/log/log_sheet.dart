@@ -58,8 +58,6 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
-// ignore: deprecated_member_use (cupertino_ui is not a direct dependency yet; same widget as the kit uses)
-import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
@@ -581,7 +579,7 @@ class _BottomBar extends StatelessWidget {
             ),
             const SizedBox(height: ZSpace.xs),
           ],
-          _BigPill(
+          BigPill(
             key: const ValueKey('log-primary'),
             label: label,
             enabled: can,
@@ -636,73 +634,6 @@ String _longDay(String key) {
 }
 
 // ---- the parts the pages are made of -------------------------------------------------------------
-
-/// Juno's one wide button: a 56 pt pill. Black with white words; grey with white words while it cannot be
-/// pressed; [quiet] is the light grey pill with black words ("Keep editing").
-class _BigPill extends StatelessWidget {
-  const _BigPill({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.enabled = true,
-    this.loading = false,
-    this.quiet = false,
-  });
-  final String label;
-  final VoidCallback onPressed;
-  final bool enabled;
-  final bool loading;
-  final bool quiet;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = quiet ? ZColors.ink : ZColors.onAccent;
-    return PressSpring(
-      onPressed: onPressed,
-      disabled: !enabled || loading,
-      to: 0.98,
-      semanticsLabel: label,
-      builder: (context, pressed, child) => Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: ZSpace.lg),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: quiet
-              ? (pressed ? ZColors.hairline : ZColors.sunken)
-              : !enabled
-              ? ZColors.borderStrong
-              : (pressed ? ZColors.accentPressed : ZColors.accent),
-          borderRadius: BorderRadius.circular(ZRadii.pill),
-        ),
-        child: child,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (loading) ...[
-            CupertinoActivityIndicator(color: fg),
-            const SizedBox(width: ZSpace.xs),
-          ],
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Txt(
-                label,
-                maxLines: 1,
-                maxScale: 1.3,
-                style: ZFont.semibold.copyWith(
-                  fontSize: 18,
-                  height: 24 / 18,
-                  color: fg,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// The small grey label in capitals over a group of cards (Juno's "SYMPTOMS"). A screen reader reads the
 /// words as written, not letter by letter.
@@ -1328,7 +1259,7 @@ class _HowLongSheet extends StatelessWidget {
       onClose: onClose,
       roundClose: true,
       title: 'log.how_long_title'.tr(),
-      footer: _BigPill(label: 'kit.done'.tr(), onPressed: onClose),
+      footer: BigPill(label: 'kit.done'.tr(), onPressed: onClose),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1364,7 +1295,7 @@ class _WhereSheet extends StatelessWidget {
       onClose: onClose,
       roundClose: true,
       title: 'log.where'.tr(),
-      footer: _BigPill(label: 'kit.done'.tr(), onPressed: onClose),
+      footer: BigPill(label: 'kit.done'.tr(), onPressed: onClose),
       child: ZoneEditor(
         value: zones,
         onChanged: context.read<LogBloc>().setZones,
@@ -1388,7 +1319,7 @@ class _StoppedSheet extends StatelessWidget {
       onClose: onClose,
       roundClose: true,
       title: 'log.stopped'.tr(),
-      footer: _BigPill(label: 'kit.done'.tr(), onPressed: onClose),
+      footer: BigPill(label: 'kit.done'.tr(), onPressed: onClose),
       child: ChipGroup.multi(
         semanticsLabel: 'log.stopped_label'.tr(),
         rows: true,
@@ -1466,7 +1397,7 @@ class _DiscardSheet extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _BigPill(
+                child: BigPill(
                   key: const ValueKey('log-keep'),
                   label: 'capture.keep_editing'.tr(),
                   quiet: true,
@@ -1475,7 +1406,7 @@ class _DiscardSheet extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _BigPill(
+                child: BigPill(
                   key: const ValueKey('log-discard'),
                   label: 'capture.discard'.tr(),
                   onPressed: bloc.close,

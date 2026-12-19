@@ -112,6 +112,11 @@ class _ZTextFieldState extends State<ZTextField> {
   Widget build(BuildContext context) {
     final w = widget;
     final hasError = w.error != null && w.error!.isNotEmpty;
+    // On a grey card the box is plain white with no outline (Juno's boxes on its grey cards, and the note box
+    // of the log pages); the 2 pt ring still shows which box she is typing in.
+    final resting = OnGrey.of(context)
+        ? const Color(0x00000000)
+        : ZColors.borderStrong;
     OutlineInputBorder border(Color c, double width) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(ZRadii.input),
       borderSide: BorderSide(color: c, width: width),
@@ -146,6 +151,8 @@ class _ZTextFieldState extends State<ZTextField> {
           hintStyle: ZFont.regular.copyWith(fontSize: 17, color: ZColors.ink2),
           filled: true,
           fillColor: ZColors.surface,
+          // A mouse over the box must not tint it (a browser only: the tint made a white box look switched off).
+          hoverColor: const Color(0x00000000),
           counterText: '',
           isDense: true,
           constraints: BoxConstraints(
@@ -159,12 +166,12 @@ class _ZTextFieldState extends State<ZTextField> {
           ),
           enabledBorder: hasError
               ? border(ZColors.error, 2)
-              : border(ZColors.borderStrong, 1),
+              : border(resting, 1),
           // Accent 2px focus ring on every platform.
           focusedBorder: hasError
               ? border(ZColors.error, 2)
               : border(ZColors.accent, 2),
-          border: border(ZColors.borderStrong, 1),
+          border: border(resting, 1),
         ),
       ),
     );

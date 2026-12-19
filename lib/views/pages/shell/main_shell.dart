@@ -150,6 +150,16 @@ class _MainShellViewState extends State<_MainShellView>
     );
   }
 
+  /// A record's own page (a medicine, an appointment, a test or result) covers the tab bar, as the log pages
+  /// do: Juno's "Add medication" pages fill the screen, with one button pinned at the bottom. The page on top
+  /// is read the way AppRouter reads it.
+  bool _coversBar() {
+    final shown = GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration;
+    if (shown == null || shown.isEmpty) return false;
+    final name = shown.last.route.name;
+    return name == RouteNames.recordDetail || name == RouteNames.timelineRecord;
+  }
+
   @override
   void dispose() {
     _enter.dispose();
@@ -178,6 +188,7 @@ class _MainShellViewState extends State<_MainShellView>
   }
 
   Widget _shellBody(BuildContext context, int current, bool touring) {
+    final fullPage = _coversBar();
     return ColoredBox(
       color: ZColors.canvas,
       child: Stack(
@@ -186,11 +197,12 @@ class _MainShellViewState extends State<_MainShellView>
             ignoring: touring,
             child: Column(
               children: [
-                // The tab bar owns the bottom safe area; the screens above it only keep the top one.
+                // The tab bar owns the bottom safe area; the screens above it only keep the top one. A page
+                // that covers the bar keeps the bottom one too, for its own pinned button.
                 Expanded(
                   child: MediaQuery.removePadding(
                     context: context,
-                    removeBottom: true,
+                    removeBottom: !fullPage,
                     child: FadeTransition(
                       opacity: _enterCurve,
                       child: AnimatedBuilder(
@@ -204,12 +216,31 @@ class _MainShellViewState extends State<_MainShellView>
                     ),
                   ),
                 ),
-                MainTabBar(
-                  currentIndex: current < _visibleTabs ? current : _origin,
-                  onTap: _onTap,
-                  // The save moment's bump (RN useSaveMoment(st => st.bump)): pulses the Doctor tab when a chip lands.
-                  doctorBump: locator<SaveMomentBloc>().doctorBump,
-                  onAdd: _openAdd,
+                // Under a page that covers it, the bar slides away below the screen and cannot be pressed.
+                ClipRect(
+                  child: AnimatedAlign(
+                    alignment: Alignment.topCenter,
+                    heightFactor: fullPage ? 0 : 1,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : ZMotion.base,
+                    curve: Curves.easeOutCubic,
+                    child: IgnorePointer(
+                      ignoring: fullPage,
+                      child: ExcludeSemantics(
+                        excluding: fullPage,
+                        child: MainTabBar(
+                          currentIndex: current < _visibleTabs
+                              ? current
+                              : _origin,
+                          onTap: _onTap,
+                          // The save moment's bump (RN useSaveMoment(st => st.bump)): pulses the Doctor tab when a chip lands.
+                          doctorBump: locator<SaveMomentBloc>().doctorBump,
+                          onAdd: _openAdd,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

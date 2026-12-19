@@ -288,7 +288,8 @@ void main() {
     await tapIn(tester, find.text('Dr Patel'));
 
     expect(find.text('Appointment'), findsWidgets);
-    expect(find.text('Appointments'), findsOneWidget); // back label = the list
+    // The round back button goes to the list (a screen reader hears "Back to Appointments").
+    expect(find.byKey(const Key('back:Appointments')), findsOneWidget);
     // A past appointment asks what happened.
     expect(find.text('After the appointment'), findsOneWidget);
     expect(find.text('Why I went · Optional'), findsOneWidget);
@@ -332,12 +333,12 @@ void main() {
     await tapIn(tester, find.text('Test or scan'));
 
     await _type(tester, 'Result', 'Fine');
-    await tapIn(tester, find.text('Health history').first); // the back chevron
+    await tapIn(tester, find.byKey(const Key('back:Health history')));
     expect(find.text('Discard changes?'), findsOneWidget);
     await tapIn(tester, find.text('Keep editing'));
     expect(find.text('Discard changes?'), findsNothing);
 
-    await tapIn(tester, find.text('Health history').first);
+    await tapIn(tester, find.byKey(const Key('back:Health history')));
     await tapIn(tester, find.text('Discard'));
     expect(find.text('1 saved'), findsOneWidget); // back on the list
     expect(server.calls('PUT', '/records/h1'), isEmpty);
@@ -420,9 +421,9 @@ void main() {
         '/timeline/record/appointments/a1?from=Evidence',
       );
       expect(find.text('Appointment'), findsWidgets);
-      expect(find.text('Evidence'), findsOneWidget);
+      expect(find.byKey(const Key('back:Evidence')), findsOneWidget);
       expect(find.text('Who you saw'), findsOneWidget);
-      await tapIn(tester, find.text('Evidence'));
+      await tapIn(tester, find.byKey(const Key('back:Evidence')));
       expect(find.text('STUB timeline'), findsOneWidget);
     },
   );
@@ -445,8 +446,8 @@ void main() {
       tester,
       '/timeline/record/appointments/a1?from=Click%20here',
     );
-    expect(find.text('Click here'), findsNothing);
-    expect(find.text('Records'), findsOneWidget);
+    expect(find.byKey(const Key('back:Click here')), findsNothing);
+    expect(find.byKey(const Key('back:Records')), findsOneWidget);
   });
 
   testWidgets('a record that is gone says so', (tester) async {

@@ -63,7 +63,8 @@ void main() {
     expect(find.text('Since Tuesday'), findsOneWidget);
     expect(find.text('Missed work or study'), findsOneWidget);
     expect(find.text('Add what you tried'), findsOneWidget);
-    expect(find.text('Evidence'), findsOneWidget); // back label
+    // The round back button, read out as "Back to Evidence".
+    expect(find.byKey(const Key('back:Evidence')), findsOneWidget);
   });
 
   testWidgets('editing a row saves it in place', (tester) async {
@@ -127,7 +128,7 @@ void main() {
   testWidgets('a crafted from label falls back to Records', (tester) async {
     final RecordsBloc _ = await setUpTimeline(tester, records: one());
     await pumpTimeline(tester, '/timeline/entry/n1?from=Click%20here%20now');
-    expect(find.text('Click here now'), findsNothing);
-    expect(find.text('Records'), findsOneWidget);
+    expect(find.byKey(const Key('back:Click here now')), findsNothing);
+    expect(find.byKey(const Key('back:Records')), findsOneWidget);
   });
 }

@@ -46,7 +46,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(CycleWheelTracker), findsNothing);
-      expect(find.text('Profile'), findsOneWidget); // back label
+      expect(find.byKey(const Key('back:Profile')), findsOneWidget);
       await tester.runAsync(() async {
         await tester.tap(find.text('Turn on the period tracker'));
         await Future<void>.delayed(const Duration(milliseconds: 50));
