@@ -441,13 +441,17 @@ void _texts(Object? v, List<String> out) {
 
 /// Why a record that [query] found is among the results, when the row's [title] does not show it: her own
 /// words on the record from the first word the query matched, about [max] characters, cut between words
-/// ("bleeding heavily since March…"). '' when the title already holds every word of the query, or what
-/// matched was the record's date or its kind (there are no words of hers to show).
+/// ("bleeding heavily since March…"). The matched word comes first because a row is one line: it must not
+/// be the part that is cut off. When little follows it, the words just before it are added, while the whole
+/// stays within [lead] characters ("…and heavy bleeding", not a bare "…bleeding"). '' when the title
+/// already holds every word of the query, or what matched was the record's date or its kind (there are no
+/// words of hers to show).
 String searchSnippet(
   FeedItem item,
   String query,
   String title, {
   int max = 40,
+  int lead = 24,
 }) {
   final parts = query.toLowerCase().trim().split(RegExp(r'\s+'));
   final shown = title.toLowerCase().split(_wordBreak);
@@ -462,21 +466,30 @@ String searchSnippet(
         _texts(item.rec.data.toJson(), texts);
       }
       final at = RegExp('(^|[^a-z0-9À-￿])${RegExp.escape(bit)}');
-      for (final text in texts) {
+      for (final raw in texts) {
+        final text = raw.replaceAll(RegExp(r'\s+'), ' ');
         final lower = text.toLowerCase();
         final m = at.firstMatch(lower);
         if (m == null) continue;
-        final start = m.start + m.group(1)!.length;
         // (Lower case can change the length of a few letters; then quote the lower-case words.)
         final from = lower.length == text.length ? text : lower;
-        var rest = from.substring(start).replaceAll(RegExp(r'\s+'), ' ');
-        var cut = false;
-        if (rest.length > max) {
-          final space = rest.lastIndexOf(' ', max);
-          rest = rest.substring(0, space > max ~/ 2 ? space : max);
-          rest = rest.replaceFirst(RegExp(r'[\s,;:.–-]+$'), '');
-          cut = true;
+        var start = m.start + m.group(1)!.length;
+        var end = from.length;
+        if (end - start > max) {
+          // Much follows the word: cut between words.
+          final space = from.lastIndexOf(' ', start + max);
+          end = space > start + max ~/ 2 ? space : start + max;
+        } else {
+          // Little follows it: the words just before it too, a few.
+          while (start > 0) {
+            final before = start >= 2 ? from.lastIndexOf(' ', start - 2) : -1;
+            if (end - (before + 1) > lead) break;
+            start = before + 1;
+          }
         }
+        final cut = end < from.length;
+        var rest = from.substring(start, end);
+        if (cut) rest = rest.replaceFirst(RegExp(r'[\s,;:.–-]+$'), '');
         return '${start > 0 ? '…' : ''}$rest${cut ? '…' : ''}';
       }
     }

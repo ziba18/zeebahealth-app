@@ -75,9 +75,22 @@ void main() {
 
   test('a note: the words past its first sentence', () {
     final note = _note('Cramps all evening. Later some spotting too.');
+    // Little follows the word, so the words just before it are there too.
     expect(
       searchSnippet(note, 'spotting', 'Cramps all evening'),
-      '…spotting too.',
+      '…Later some spotting too.',
+    );
+  });
+
+  test('the matched word is never alone: a few words before it when it ends her answer', () {
+    final item = _appointment(
+      why: 'Very sharp pain during my periods and heavy bleeding',
+    );
+    expect(searchSnippet(item, 'bleeding', title), '…and heavy bleeding');
+    // A short answer is quoted whole, with nothing cut.
+    expect(
+      searchSnippet(_appointment(why: 'Heavy bleeding'), 'bleeding', title),
+      'Heavy bleeding',
     );
   });
 }
