@@ -1093,9 +1093,7 @@ class _MorePage extends StatelessWidget {
     final error = context.select((LogBloc b) => b.dictationError);
     // After pain or bleeding this is Juno's last page, "Anything else?". A note alone has nothing before it
     // to add to: the page is the note.
-    final alone = context.select(
-      (LogBloc b) => !b.pickPain && !b.pickBleed,
-    );
+    final alone = context.select((LogBloc b) => !b.pickPain && !b.pickBleed);
     return _StepPage(
       place: place,
       title: (alone ? 'log.note_label' : 'log.more_title').tr(),

@@ -304,21 +304,20 @@ void main() {
     },
   );
 
-  testWidgets(
-    'the day is chosen on the first page: its pill opens the days',
-    (tester) async {
-      await start(tester);
-      expect(find.text('Which day?'), findsNothing);
-      await tapKey(tester, 'log-day');
-      expect(find.text('Which day?'), findsOneWidget);
-      // The phone's Back button puts the days away; the pages stay open on the first page.
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('Which day?'), findsNothing);
-      expect(find.text('Log today'), findsOneWidget);
-      expect(locator<CaptureBloc>().open, isTrue);
-    },
-  );
+  testWidgets('the day is chosen on the first page: its pill opens the days', (
+    tester,
+  ) async {
+    await start(tester);
+    expect(find.text('Which day?'), findsNothing);
+    await tapKey(tester, 'log-day');
+    expect(find.text('Which day?'), findsOneWidget);
+    // The phone's Back button puts the days away; the pages stay open on the first page.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Which day?'), findsNothing);
+    expect(find.text('Log today'), findsOneWidget);
+    expect(locator<CaptureBloc>().open, isTrue);
+  });
 
   testWidgets(
     'bleeding alone is two pages: what to log, how heavy, and Save is there',
@@ -521,7 +520,10 @@ void main() {
     await tapKey(tester, 'log-keep');
     // Unticked: the bleeding stays as her record holds it.
     await tapKey(tester, 'log-no-bleeding');
-    expect(find.text('Save will take the bleeding off this day.'), findsNothing);
+    expect(
+      find.text('Save will take the bleeding off this day.'),
+      findsNothing,
+    );
     expect(onButton('Nothing new to save'), findsOneWidget);
     // Nothing of hers would be lost now: closing just closes.
     await tapKey(tester, 'log-close');

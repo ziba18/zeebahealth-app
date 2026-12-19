@@ -98,9 +98,7 @@ class _PeriodRunViewState extends State<PeriodRunView> {
               color: ZColors.ink2,
             ),
           ),
-          child: LogRows(
-            children: [for (final d in run) _DayRow(d.data)],
-          ),
+          child: LogRows(children: [for (final d in run) _DayRow(d.data)]),
         ),
       ],
     );
