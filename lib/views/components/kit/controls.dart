@@ -1302,14 +1302,19 @@ class GreyPill extends StatelessWidget {
           ),
           SizedBox(width: large ? 8 : 5),
         ],
-        Txt(
-          label,
-          maxLines: 1,
-          maxScale: 1.3,
-          style: ZFont.semibold.copyWith(
-            fontSize: large ? 16 : 14,
-            height: large ? 21 / 16 : 19 / 14,
-            color: ZColors.ink,
+        // Words longer than the room there is end in "…" (a long label on a narrow phone with large text):
+        // they never run past the pill.
+        Flexible(
+          child: Txt(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            maxScale: 1.3,
+            style: ZFont.semibold.copyWith(
+              fontSize: large ? 16 : 14,
+              height: large ? 21 / 16 : 19 / 14,
+              color: ZColors.ink,
+            ),
           ),
         ),
       ],
