@@ -69,16 +69,17 @@ void main() {
     },
   );
 
-  testWidgets('a pushed page adds no such room: it never has the bar under it', (
-    tester,
-  ) async {
-    final height = ValueNotifier<double>(500);
-    addTearDown(height.dispose);
-    final scroll = await pumpPage(tester, height, pushed: true);
-    final end = scroll.position.maxScrollExtent;
-    height.value = 580;
-    await tester.pumpAndSettle();
-    expect(scroll.position.maxScrollExtent, closeTo(end - 80, 0.01));
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'a pushed page adds no such room: it never has the bar under it',
+    (tester) async {
+      final height = ValueNotifier<double>(500);
+      addTearDown(height.dispose);
+      final scroll = await pumpPage(tester, height, pushed: true);
+      final end = scroll.position.maxScrollExtent;
+      height.value = 580;
+      await tester.pumpAndSettle();
+      expect(scroll.position.maxScrollExtent, closeTo(end - 80, 0.01));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
