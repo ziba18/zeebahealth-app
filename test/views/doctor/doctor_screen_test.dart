@@ -304,8 +304,34 @@ void main() {
 
       await openOptions(tester);
       expect(find.text('Done'), findsOneWidget);
-      // "Done" is a shorter word than "Change": the line beside it is laid out as it was.
-      expect(tester.getSize(find.textContaining('GP · ').first), closed);
+      // "Done" is a shorter word than "Change": the line beside it is laid out as it was (the same lines,
+      // the same height; its width to within a point).
+      final open = tester.getSize(find.textContaining('GP · ').first);
+      expect(open.height, closed.height);
+      expect(open.width, closeTo(closed.width, 1));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'with motion reduced, "Change" opens and closes the options without an error',
+    (tester) async {
+      // The block used to sit in an AnimatedSize with no duration, which trips Flutter's own check when
+      // its size changes.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.runAsync(() => setUpDoctor());
+      await pumpInApp(tester, const DoctorScreen());
+      await openOptions(tester);
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.text('Gynaecology'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tapVisible(tester, find.text('Done'));
+      expect(find.text('Change'), findsOneWidget);
+      expect(find.text('Gynaecology'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

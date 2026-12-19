@@ -37,13 +37,18 @@ class _AnimateSize extends StatelessWidget {
   const _AnimateSize({required this.child});
   final Widget child;
 
+  // With motion reduced the card changes size at once, with no AnimatedSize round it: one with no duration
+  // marks itself for layout in the middle of its own layout when its size changes, and Flutter's own check
+  // stops the page there in a debug build (see _Options in doctor_screen.dart).
   @override
-  Widget build(BuildContext context) => AnimatedSize(
-    duration: reduceMotionOf(context) ? Duration.zero : ZMotion.base,
-    curve: Curves.easeInOut,
-    alignment: Alignment.topCenter,
-    child: child,
-  );
+  Widget build(BuildContext context) => reduceMotionOf(context)
+      ? child
+      : AnimatedSize(
+          duration: ZMotion.base,
+          curve: Curves.easeInOut,
+          alignment: Alignment.topCenter,
+          child: child,
+        );
 }
 
 /// The strip in app colours: the pain ramp and the period colour of the app.

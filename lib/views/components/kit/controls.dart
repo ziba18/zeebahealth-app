@@ -1298,7 +1298,7 @@ class GreyPill extends StatelessWidget {
         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
         maxLines: 1,
       )..layout();
-      room = painter.width.ceilToDouble();
+      room = painter.width;
       painter.dispose();
     }
     return _pill(words, room);

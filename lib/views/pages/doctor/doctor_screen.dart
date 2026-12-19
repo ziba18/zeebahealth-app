@@ -439,39 +439,45 @@ class _Options extends StatelessWidget {
       ),
     );
 
-    return AnimatedSize(
-      duration: reduce ? Duration.zero : ZMotion.base,
-      curve: Curves.easeInOut,
-      alignment: Alignment.topCenter,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          line,
-          if (show) ...[
-            const SizedBox(height: ZSpace.sm),
-            const _Settings(),
-            const Rise(
-              index: 3,
-              child: Padding(
-                padding: EdgeInsets.only(top: ZSpace.xl),
-                child: _InTheReport(),
-              ),
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        line,
+        if (show) ...[
+          const SizedBox(height: ZSpace.sm),
+          const _Settings(),
+          const Rise(
+            index: 3,
+            child: Padding(
+              padding: EdgeInsets.only(top: ZSpace.xl),
+              child: _InTheReport(),
             ),
-            Rise(
-              index: 4,
-              child: Padding(
-                padding: const EdgeInsets.only(top: ZSpace.lg),
-                child: Builder(
-                  builder: (context) => CoverageCard(
-                    doc: context.select((DoctorBloc b) => b.doc),
-                    onAddNote: () => _openCapture(context),
-                  ),
+          ),
+          Rise(
+            index: 4,
+            child: Padding(
+              padding: const EdgeInsets.only(top: ZSpace.lg),
+              child: Builder(
+                builder: (context) => CoverageCard(
+                  doc: context.select((DoctorBloc b) => b.doc),
+                  onAddNote: () => _openCapture(context),
                 ),
               ),
             ),
-          ],
+          ),
         ],
-      ),
+      ],
+    );
+    // With motion reduced the block changes size at once, with no AnimatedSize round it. One with no
+    // duration marks itself for layout in the middle of its own layout the second time it is laid out, and
+    // when its size changes: Flutter's own check stops the page there in a debug build (found by GitHub's
+    // tests, 19 Dec 2026, once the line over it was measured during layout).
+    if (reduce) return body;
+    return AnimatedSize(
+      duration: ZMotion.base,
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: body,
     );
   }
 }
