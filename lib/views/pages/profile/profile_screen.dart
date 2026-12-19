@@ -180,10 +180,7 @@ class _ProfileViewState extends State<_ProfileView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GroupHeading(
-                title: 'profile.settings'.tr(),
-                top: ZSpace.xl,
-              ),
+              GroupHeading(title: 'profile.settings'.tr(), top: ZSpace.xl),
               TourTargetBox(
                 target: TourTarget.profileSettings,
                 child: _SettingsGroup(onShowAround: _showAround),
@@ -198,10 +195,7 @@ class _ProfileViewState extends State<_ProfileView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GroupHeading(
-                title: 'profile.tools'.tr(),
-                top: ZSpace.xl,
-              ),
+              GroupHeading(title: 'profile.tools'.tr(), top: ZSpace.xl),
               const TourTargetBox(
                 target: TourTarget.profileTools,
                 child: _ToolsGroup(),
@@ -215,10 +209,7 @@ class _ProfileViewState extends State<_ProfileView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GroupHeading(
-                title: 'profile.my_records'.tr(),
-                top: ZSpace.xl,
-              ),
+              GroupHeading(title: 'profile.my_records'.tr(), top: ZSpace.xl),
               _RecordsGroup(onOpen: _openList),
             ],
           ),
@@ -229,10 +220,7 @@ class _ProfileViewState extends State<_ProfileView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GroupHeading(
-                title: 'profile.privacy'.tr(),
-                top: ZSpace.xl,
-              ),
+              GroupHeading(title: 'profile.privacy'.tr(), top: ZSpace.xl),
               Group(
                 children: [
                   Padding(
@@ -274,10 +262,7 @@ class _ProfileViewState extends State<_ProfileView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GroupHeading(
-                title: 'profile.account'.tr(),
-                top: ZSpace.xl,
-              ),
+              GroupHeading(title: 'profile.account'.tr(), top: ZSpace.xl),
               Group(
                 children: [
                   if (plusAvailable) const _PlusRow(),

@@ -409,8 +409,10 @@ class _ScreenLargeState extends State<ScreenLarge> {
                                 ? _NavBar(title: w.title, top: barTop)
                                 : ValueListenableBuilder<String?>(
                                     valueListenable: w.barTitle!,
-                                    builder: (context, t, _) =>
-                                        _NavBar(title: t ?? w.title, top: barTop),
+                                    builder: (context, t, _) => _NavBar(
+                                      title: t ?? w.title,
+                                      top: barTop,
+                                    ),
                                   ),
                           ),
                         ),

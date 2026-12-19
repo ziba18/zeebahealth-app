@@ -23,11 +23,12 @@ Rec<PeriodDayData> _day(
   createdAt: '${date}T09:00:00.000Z',
 );
 
-Rec<SymptomData> _note(String id, String date, String words) => Rec<SymptomData>(
-  id: id,
-  data: SymptomData(date: date, words: words),
-  createdAt: '${date}T09:00:00.000Z',
-);
+Rec<SymptomData> _note(String id, String date, String words) =>
+    Rec<SymptomData>(
+      id: id,
+      data: SymptomData(date: date, words: words),
+      createdAt: '${date}T09:00:00.000Z',
+    );
 
 /// A period of six days (18–23 Sep), a day of spotting by itself (12 Sep), a day of bleeding by itself
 /// (2 Sep), a two-day period that ends in spotting (10–11 Aug), and a note.
@@ -51,9 +52,10 @@ List<FeedItem> _feed() => buildFeed(
 
 Set<String> _ids(List<FeedItem> items) => {for (final i in items) i.rec.id};
 
-BleedingRunItem _run(List<FeedItem> found, String firstDay) => mergeBleedingRuns(
-  found,
-).whereType<BleedingRunItem>().firstWhere((r) => r.start == firstDay);
+BleedingRunItem _run(List<FeedItem> found, String firstDay) =>
+    mergeBleedingRuns(found)
+        .whereType<BleedingRunItem>()
+        .firstWhere((r) => r.start == firstDay);
 
 void main() {
   const september = {'r1', 'r2', 'r3', 'r4', 'r5', 'r6'};
@@ -73,7 +75,11 @@ void main() {
     expect(_ids(found), september);
     // What matched was a date: the row has nothing of hers to add.
     expect(
-      searchRunReason(_run(found, '2026-09-18'), '21 sep', 'Period · 18–23 Sep'),
+      searchRunReason(
+        _run(found, '2026-09-18'),
+        '21 sep',
+        'Period · 18–23 Sep',
+      ),
       isNull,
     );
   });
@@ -119,25 +125,38 @@ void main() {
     // Its own row is named "Spotting": nothing to add there.
     expect(searchSnippet(spot, 'spotting', 'Spotting · Sat 12 Sep'), '');
     expect(
-      searchRunReason(_run(found, '2026-08-10'), 'spotting', 'Period · 10–11 Aug'),
+      searchRunReason(
+        _run(found, '2026-08-10'),
+        'spotting',
+        'Period · 10–11 Aug',
+      ),
       (what: 'spotting', day: '2026-08-11', words: ''),
     );
     // A day of bleeding is not spotting.
-    expect(matchesSearch(searchText(BleedingItem(_day('x', '2026-09-02', flow: 'Medium'))), 'spotting'), isFalse);
+    expect(
+      matchesSearch(
+        searchText(BleedingItem(_day('x', '2026-09-02', flow: 'Medium'))),
+        'spotting',
+      ),
+      isFalse,
+    );
   });
 
-  test('a period is still found by what it is, and other records as before', () {
-    final feed = _feed();
-    expect(_ids(searchFeed(feed, 'period')), {
-      ...september,
-      's1',
-      'l1',
-      'a1',
-      'a2',
-    });
-    expect(_ids(searchFeed(feed, 'slept')), {'n1'});
-    expect(searchFeed(feed, 'zebra'), isEmpty);
-    // Nothing typed: the feed as it is.
-    expect(searchFeed(feed, '  '), same(feed));
-  });
+  test(
+    'a period is still found by what it is, and other records as before',
+    () {
+      final feed = _feed();
+      expect(_ids(searchFeed(feed, 'period')), {
+        ...september,
+        's1',
+        'l1',
+        'a1',
+        'a2',
+      });
+      expect(_ids(searchFeed(feed, 'slept')), {'n1'});
+      expect(searchFeed(feed, 'zebra'), isEmpty);
+      // Nothing typed: the feed as it is.
+      expect(searchFeed(feed, '  '), same(feed));
+    },
+  );
 }

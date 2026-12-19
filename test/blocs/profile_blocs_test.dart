@@ -90,7 +90,11 @@ void main() {
         ),
         isEmpty,
       );
-      for (final type in ['Test or scan', 'Procedure or surgery', 'Emergency visit']) {
+      for (final type in [
+        'Test or scan',
+        'Procedure or surgery',
+        'Emergency visit',
+      ]) {
         expect(
           missingFor(RecordKind.history, HistoryData(type: type, date: day)),
           isEmpty,

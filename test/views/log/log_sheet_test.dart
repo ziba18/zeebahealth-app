@@ -485,10 +485,7 @@ void main() {
         'created_at': 'now',
       },
     ]);
-    expect(
-      find.text('Logged: Light. Tick to change.'),
-      findsOneWidget,
-    );
+    expect(find.text('Logged: Light. Tick to change.'), findsOneWidget);
     // Nothing is ticked for her.
     expect(onButton('Tick what to log'), findsOneWidget);
     // A note logged now is asked nothing about bleeding: there is nothing to rate.
@@ -541,18 +538,19 @@ void main() {
     expect(posted, isEmpty);
   });
 
-  testWidgets('an earlier day: the title does not say the date the pill under it gives', (
-    tester,
-  ) async {
-    final day = addDays(todayKey(), -5);
-    await start(tester, CaptureOptions(date: day));
-    expect(find.text('Log an earlier day'), findsOneWidget);
-    expect(find.byKey(const ValueKey('log-day')), findsOneWidget);
-    await tick(tester, 'bleeding');
-    await primary(tester);
-    await primary(tester);
-    expect(dataOf(posted.single)['date'], day);
-  });
+  testWidgets(
+    'an earlier day: the title does not say the date the pill under it gives',
+    (tester) async {
+      final day = addDays(todayKey(), -5);
+      await start(tester, CaptureOptions(date: day));
+      expect(find.text('Log an earlier day'), findsOneWidget);
+      expect(find.byKey(const ValueKey('log-day')), findsOneWidget);
+      await tick(tester, 'bleeding');
+      await primary(tester);
+      await primary(tester);
+      expect(dataOf(posted.single)['date'], day);
+    },
+  );
 
   testWidgets('a note alone: the box is ready to type in, and a tick with nothing written is not '
       'something to lose', (tester) async {
