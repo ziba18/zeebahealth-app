@@ -490,10 +490,7 @@ class OptionRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(ZRadii.tile),
-          border: Border.all(
-            color: selected ? ZColors.accent : fill,
-            width: 2,
-          ),
+          border: Border.all(color: selected ? ZColors.accent : fill, width: 2),
         ),
         child: child,
       );

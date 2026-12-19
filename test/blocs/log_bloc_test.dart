@@ -508,66 +508,63 @@ void main() {
     b.dispose();
   });
 
-  test(
-    'a day with saved bleeding: not ticked when the pages open; ticked, it can '
-    'be changed or taken off',
-    () async {
-      onServer = [
-        {
-          'id': 'p1',
-          'kind': 'period_day',
-          'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
-          'created_at': 'now',
-        },
-      ];
-      await start();
-      final b = bloc();
-      // On her record, so not ticked: a note logged now is asked nothing about bleeding.
-      expect(b.pickBleed, isFalse);
-      expect(b.savedHeaviness, 'Light');
-      expect(b.bleedingAsSaved, isTrue);
-      expect(b.canContinue, isFalse);
-      expect(b.dirty, isFalse);
-      b.toggleNote();
-      expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
-      b.toggleNote();
+  test('a day with saved bleeding: not ticked when the pages open; ticked, it can '
+      'be changed or taken off', () async {
+    onServer = [
+      {
+        'id': 'p1',
+        'kind': 'period_day',
+        'data': {'date': todayKey(), 'status': 'started', 'flow': 'Light'},
+        'created_at': 'now',
+      },
+    ];
+    await start();
+    final b = bloc();
+    // On her record, so not ticked: a note logged now is asked nothing about bleeding.
+    expect(b.pickBleed, isFalse);
+    expect(b.savedHeaviness, 'Light');
+    expect(b.bleedingAsSaved, isTrue);
+    expect(b.canContinue, isFalse);
+    expect(b.dirty, isFalse);
+    b.toggleNote();
+    expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
+    b.toggleNote();
 
-      // Ticked: what her record holds is there to change.
-      b.toggleBleed();
-      expect(b.pickBleed, isTrue);
-      expect(b.bleed, DayBleed.bleeding);
-      expect(b.flow, 'Light');
-      expect(b.canContinue, isTrue);
-      expect(b.dirty, isFalse);
-      b.next();
-      expect(b.step, LogStep.rate);
+    // Ticked: what her record holds is there to change.
+    b.toggleBleed();
+    expect(b.pickBleed, isTrue);
+    expect(b.bleed, DayBleed.bleeding);
+    expect(b.flow, 'Light');
+    expect(b.canContinue, isTrue);
+    expect(b.dirty, isFalse);
+    b.next();
+    expect(b.step, LogStep.rate);
 
-      // "No bleeding this day": nothing more to ask, so this page's button saves.
-      b.setBleed(null);
-      expect(b.pickBleed, isTrue);
-      expect(b.removesBleeding, isTrue);
-      expect(b.onlyRemovesBleeding, isTrue);
-      expect(b.canContinue, isTrue);
-      // With pain ticked as well there is more to ask: the pages go on.
-      b.togglePain();
-      expect(b.onlyRemovesBleeding, isFalse);
-      b.togglePain();
+    // "No bleeding this day": nothing more to ask, so this page's button saves.
+    b.setBleed(null);
+    expect(b.pickBleed, isTrue);
+    expect(b.removesBleeding, isTrue);
+    expect(b.onlyRemovesBleeding, isTrue);
+    expect(b.canContinue, isTrue);
+    // With pain ticked as well there is more to ask: the pages go on.
+    b.togglePain();
+    expect(b.onlyRemovesBleeding, isFalse);
+    b.togglePain();
 
-      // Unticked again: what her record holds for the day is back.
-      b.restoreBleeding();
-      expect(b.removesBleeding, isFalse);
-      expect(b.flow, 'Light');
-      b
-        ..setBleed(null)
-        ..back()
-        ..toggleBleed();
-      expect(b.pickBleed, isFalse);
-      expect(b.bleed, DayBleed.bleeding);
-      expect(b.flow, 'Light');
-      expect(b.dirty, isFalse);
-      b.dispose();
-    },
-  );
+    // Unticked again: what her record holds for the day is back.
+    b.restoreBleeding();
+    expect(b.removesBleeding, isFalse);
+    expect(b.flow, 'Light');
+    b
+      ..setBleed(null)
+      ..back()
+      ..toggleBleed();
+    expect(b.pickBleed, isFalse);
+    expect(b.bleed, DayBleed.bleeding);
+    expect(b.flow, 'Light');
+    expect(b.dirty, isFalse);
+    b.dispose();
+  });
 
   test(
     'closing asks about what she did herself, not what a button chose for her',
