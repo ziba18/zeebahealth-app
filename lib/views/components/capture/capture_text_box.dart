@@ -125,15 +125,17 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
         border(ZColors.accentTint, 0),
         border(ZColors.accentTint, 0),
       ),
+      // The two looks of the signed-in pages: a pale edge and the cursor while she types, not a black ring
+      // (the search box in Records is the same).
       CaptureBoxLook.plain => (
         ZColors.sunken,
         border(ZColors.sunken, 0),
-        border(ZColors.ink, 2),
+        border(ZColors.focusEdge, 1.5),
       ),
       CaptureBoxLook.card => (
         ZColors.surface,
         border(ZColors.surface, 0),
-        border(ZColors.ink, 1.5),
+        border(ZColors.focusEdge, 1.5),
       ),
     };
     return Semantics(

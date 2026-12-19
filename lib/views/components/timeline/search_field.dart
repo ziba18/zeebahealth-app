@@ -84,9 +84,7 @@ class _SearchFieldState extends State<SearchField> {
         // moves when it shows.
         border: Border.all(
           width: 1.5,
-          color: _focus.hasFocus
-              ? Color.lerp(ZColors.hairline, ZColors.borderStrong, 0.35)!
-              : ZColors.sunken,
+          color: _focus.hasFocus ? ZColors.focusEdge : ZColors.sunken,
         ),
       ),
       child: Row(

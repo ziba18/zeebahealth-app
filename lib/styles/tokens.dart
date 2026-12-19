@@ -254,6 +254,12 @@ class ZColors {
   static Color get hairline => ZTheme.palette.hairline;
   static Color get cardBorder => ZTheme.palette.cardBorder;
   static Color get borderStrong => ZTheme.palette.borderStrong;
+
+  /// The edge of a text box while she is typing in it, on the signed-in pages: a pale grey, a step darker
+  /// than the grey fill, with the cursor. (19 Dec 2026: a black ring round the box she was typing in read as
+  /// a web form; the phone's own boxes, and Juno's, show the cursor alone. The sign-up and sign-in pages keep
+  /// their own ring.)
+  static Color get focusEdge => Color.lerp(hairline, borderStrong, 0.35)!;
   static Color get ink => ZTheme.palette.ink;
   static Color get ink2 => ZTheme.palette.ink2;
   static Color get ink3 => ZTheme.palette.ink3;

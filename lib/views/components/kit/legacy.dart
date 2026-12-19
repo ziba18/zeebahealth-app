@@ -112,10 +112,12 @@ class _ZTextFieldState extends State<ZTextField> {
   Widget build(BuildContext context) {
     final w = widget;
     final hasError = w.error != null && w.error!.isNotEmpty;
-    // On a grey card the box is plain white with no outline (Juno's boxes on its grey cards, and the note box
-    // of the log pages); the 2 pt ring still shows which box she is typing in.
+    // A filled box with no outline: plain white on a grey card (Juno's boxes on its grey cards, and the note
+    // box of the log pages), the grey fill on the white page or a sheet (as the search box in Records and
+    // the boxes of the log's small sheets). Until 19 Dec 2026 a box on white was white with an outline, and
+    // a black ring while in use: the only outlined box left on the signed-in pages.
     final onGrey = OnGrey.of(context);
-    final resting = onGrey ? const Color(0x00000000) : ZColors.borderStrong;
+    const resting = Color(0x00000000);
     // One line of words is 22 high: 52 in all on a grey card (the forms: a white box the height of the log
     // pages' rows), 46 elsewhere, as before.
     final padV = onGrey ? 15.0 : ZSpace.sm;
@@ -152,7 +154,7 @@ class _ZTextFieldState extends State<ZTextField> {
           hintText: w.placeholder,
           hintStyle: ZFont.regular.copyWith(fontSize: 17, color: ZColors.ink2),
           filled: true,
-          fillColor: ZColors.surface,
+          fillColor: onGrey ? ZColors.surface : ZColors.sunken,
           // A mouse over the box must not tint it (a browser only: the tint made a white box look switched off).
           hoverColor: const Color(0x00000000),
           counterText: '',
@@ -169,10 +171,10 @@ class _ZTextFieldState extends State<ZTextField> {
           enabledBorder: hasError
               ? border(ZColors.error, 2)
               : border(resting, 1),
-          // Accent 2px focus ring on every platform.
+          // The box she is typing in: a pale edge and the cursor, as the log pages' note box has.
           focusedBorder: hasError
               ? border(ZColors.error, 2)
-              : border(ZColors.accent, 2),
+              : border(ZColors.focusEdge, 1.5),
           border: border(resting, 1),
         ),
       ),
