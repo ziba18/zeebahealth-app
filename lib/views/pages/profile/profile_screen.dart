@@ -367,7 +367,7 @@ class _MeCard extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: ZColors.accentTint,
+                  color: ZColors.surface,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,

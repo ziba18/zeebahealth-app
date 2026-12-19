@@ -1,5 +1,7 @@
-// iOS-style inset-grouped list for Profile: one white card per section, 56 pt rows, hairline dividers inset past
-// the leading glyph. Used instead of a stack of one-row cards. Port of rn_legacy/components/zeeba/records/GroupedRows.tsx.
+// The grouped list of Profile and its pages: one card per section, 56 pt rows, a hairline between them inset
+// past the leading glyph. The card is the same grey card as the log pages and the forms (Juno's: a grey fill,
+// no outline, no shadow, a white tile for the picture), so every card in the app is one card. Before
+// 19 Dec 2026 it was a white card with an outline and a shadow.
 import 'package:material_ui/material_ui.dart';
 
 import '../../../styles/tokens.dart';
@@ -13,17 +15,10 @@ const double _glyph = 32;
 /// Divider inset = row padding + glyph tile + gap, so it starts under the label.
 const double _dividerInset = _rowPad + _glyph + ZSpace.sm;
 
-const _groupShadow = [
-  BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0A101228)),
-  BoxShadow(offset: Offset(0, 6), blurRadius: 18, color: Color(0x0D101228)),
-];
-
-/// The group card's look (also used by slivered lists: RecordsList).
+/// The group card's look (also used by slivered lists: RecordsList): the grey card, no outline, no shadow.
 BoxDecoration get groupDecoration => BoxDecoration(
-  color: ZColors.surface,
+  color: ZColors.sunken,
   borderRadius: BorderRadius.circular(ZRadii.card),
-  border: Border.all(color: ZColors.cardBorder),
-  boxShadow: _groupShadow,
 );
 
 /// Section heading over a group: 15/20 600 ink-2, 8 above the card. With [icon]: a glyph before a larger title
@@ -112,7 +107,7 @@ class GroupDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.only(left: inset),
-    child: SizedBox(height: 0.5, child: ColoredBox(color: ZColors.hairline)),
+    child: SizedBox(height: 1, child: ColoredBox(color: ZColors.hairline)),
   );
 }
 
@@ -153,7 +148,8 @@ class _RowPressState extends State<_RowPress> {
         child: ValueListenableBuilder<bool>(
           valueListenable: _pressed,
           builder: (context, p, child) => ColoredBox(
-            color: p ? ZColors.sunken : const Color(0x00000000),
+            // One step darker than the grey card under it.
+            color: p ? ZColors.hairline : const Color(0x00000000),
             child: child,
           ),
           child: ConstrainedBox(
@@ -193,7 +189,7 @@ class GroupRow extends StatelessWidget {
   final String label;
   final String? detail;
 
-  /// Sam's own words for this row (e.g. a period-day note), shown as a serif Quote.
+  /// Sam's own words for this row (e.g. a period-day note), in quotation marks.
   final String? quote;
   final String? value;
   final VoidCallback onPressed;
@@ -234,7 +230,7 @@ class GroupRow extends StatelessWidget {
               width: _glyph,
               height: _glyph,
               decoration: BoxDecoration(
-                color: danger ? ZColors.errorTint : ZColors.accentTint,
+                color: danger ? ZColors.errorTint : ZColors.surface,
                 borderRadius: BorderRadius.circular(9),
               ),
               alignment: Alignment.center,
@@ -258,7 +254,12 @@ class GroupRow extends StatelessWidget {
                 ],
                 if (quote != null && quote!.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Quote(quote!, maxLines: 2),
+                  Txt(
+                    '“${curly(quote!)}”',
+                    variant: TxtVariant.secondary,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ],
             ),
@@ -424,7 +425,7 @@ class GroupSwitchRow extends StatelessWidget {
               width: _glyph,
               height: _glyph,
               decoration: BoxDecoration(
-                color: ZColors.accentTint,
+                color: ZColors.surface,
                 borderRadius: BorderRadius.circular(9),
               ),
               alignment: Alignment.center,

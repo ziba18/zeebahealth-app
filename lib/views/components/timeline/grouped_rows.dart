@@ -1,5 +1,5 @@
-// iOS-style inset-grouped rows used by the period run screen and the period tracker: one white card per
-// section, 56 pt rows, hairline dividers. A local port of the parts of rn_legacy/components/zeeba/records/
+// Grouped rows used by the period run screen and the period tracker: one grey card per section (the same
+// card as the log pages and the forms: no outline, no shadow), 56 pt rows, hairline dividers. A local port of the parts of rn_legacy/components/zeeba/records/
 // GroupedRows.tsx those two screens use (Group, GroupRow, GroupHeading, GroupFooter, GroupSwitchRow). The shared
 // records/ component belongs to the Profile port; switch to it once it lands and delete this file.
 import 'package:flutter/widgets.dart';
@@ -52,21 +52,8 @@ class Group extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: ZColors.surface,
+        color: ZColors.sunken,
         borderRadius: BorderRadius.circular(ZRadii.card),
-        border: Border.all(color: ZColors.cardBorder),
-        boxShadow: const [
-          BoxShadow(
-            offset: Offset(0, 1),
-            blurRadius: 2,
-            color: Color(0x0A101228),
-          ),
-          BoxShadow(
-            offset: Offset(0, 6),
-            blurRadius: 18,
-            color: Color(0x0D101228),
-          ),
-        ],
       ),
       child: Stack(
         children: [
@@ -78,7 +65,7 @@ class Group extends StatelessWidget {
                 for (var i = 0; i < children.length; i++) ...[
                   if (i > 0)
                     Container(
-                      height: 0.5,
+                      height: 1,
                       margin: EdgeInsets.only(
                         left: withIcons
                             ? _rowPad + _glyph + ZSpace.sm
@@ -118,7 +105,7 @@ class GroupRow extends StatelessWidget {
   final String label;
   final String? detail;
 
-  /// Sam's own words for this row (e.g. a period-day note), shown as a serif Quote.
+  /// Sam's own words for this row (e.g. a period-day note), in quotation marks.
   final String? quote;
   final VoidCallback onPressed;
   final String? semanticsLabel;
@@ -139,7 +126,7 @@ class GroupRow extends StatelessWidget {
             quote,
           ].whereType<String>().where((s) => s.isNotEmpty).join('. '),
       builder: (context, pressed, child) => ColoredBox(
-        color: pressed ? ZColors.sunken : const Color(0x00000000),
+        color: pressed ? ZColors.hairline : const Color(0x00000000),
         child: child,
       ),
       child: ConstrainedBox(
@@ -162,7 +149,12 @@ class GroupRow extends StatelessWidget {
                     ],
                     if (quote != null && quote!.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Quote(quote!, maxLines: 2),
+                      Txt(
+                        '“${curly(quote!)}”',
+                        variant: TxtVariant.secondary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ],
                 ),
@@ -222,7 +214,7 @@ class GroupSwitchRow extends StatelessWidget {
       checked: value,
       semanticsLabel: detail != null ? '$label. $detail' : label,
       builder: (context, pressed, child) => ColoredBox(
-        color: pressed ? ZColors.sunken : const Color(0x00000000),
+        color: pressed ? ZColors.hairline : const Color(0x00000000),
         child: child,
       ),
       child: ConstrainedBox(
@@ -239,7 +231,7 @@ class GroupSwitchRow extends StatelessWidget {
                   width: _glyph,
                   height: _glyph,
                   decoration: BoxDecoration(
-                    color: ZColors.accentTint,
+                    color: ZColors.surface,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   alignment: Alignment.center,
