@@ -120,18 +120,18 @@ class _TimelineViewState extends State<_TimelineView> {
   void _nameTopRow() {
     String? label;
     final list = _listKey.currentContext?.findRenderObject();
-    if (list is RenderSliverMultiBoxAdaptor) {
-      // The bar's bottom edge: where this page starts, the status bar, then the bar itself.
-      final page = context.findRenderObject();
-      final edge =
-          (page is RenderBox ? page.localToGlobal(Offset.zero).dy : 0.0) +
-          MediaQuery.paddingOf(context).top +
-          44;
+    final page = context.findRenderObject();
+    // Everything is measured inside this page. Under another page (a saved entry, the period tracker) this one
+    // is not laid out, and asking where it sits on the screen fails: 19 tests showed that on 19 Dec 2026.
+    if (list is RenderSliverMultiBoxAdaptor &&
+        page is RenderBox &&
+        page.hasSize) {
+      // The bar's bottom edge, from the top of the page: the status bar, then the bar itself.
+      final edge = MediaQuery.paddingOf(context).top + 44;
       for (var row = list.firstChild; row != null; row = list.childAfter(row)) {
         if (!row.hasSize) continue;
-        if (row.localToGlobal(Offset.zero).dy + row.size.height <= edge) {
-          continue;
-        }
+        final top = row.localToGlobal(Offset.zero, ancestor: page).dy;
+        if (top + row.size.height <= edge) continue;
         // The first row that shows under the bar. Row 0 is the list's own label: the page's title stays.
         final at = (row.parentData! as SliverMultiBoxAdaptorParentData).index;
         if (at != null && at > 0) label = _stretchOf(at - 1);
