@@ -323,9 +323,7 @@ class _Cards extends StatelessWidget {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: Txt(
-              words.isEmpty
-                  ? 'log.note_placeholder'.tr()
-                  : '“${curly(words)}”',
+              words.isEmpty ? 'log.note_placeholder'.tr() : '“${curly(words)}”',
               maxScale: 1.4,
               style: ZFont.regular.copyWith(
                 fontSize: 17,
@@ -346,7 +344,11 @@ class _Cards extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          children: [box, const SizedBox(height: ZSpace.xs), rows],
+          children: [
+            box,
+            const SizedBox(height: ZSpace.xs),
+            rows,
+          ],
         ),
       );
     }

@@ -98,46 +98,47 @@ void main() {
     expect(find.text('Since Monday'), findsOneWidget);
   });
 
-  testWidgets('a pain number logged alone: one number, one slider to change it', (
-    tester,
-  ) async {
-    final rb = await setUpTimeline(
-      tester,
-      records: Buckets(
-        symptom: [
-          Rec<SymptomData>(
-            id: 'q1',
-            data: SymptomData(
-              date: '2026-09-20',
-              words: '',
-              worst: 7,
-              score: 7,
-              source: 'quick',
+  testWidgets(
+    'a pain number logged alone: one number, one slider to change it',
+    (tester) async {
+      final rb = await setUpTimeline(
+        tester,
+        records: Buckets(
+          symptom: [
+            Rec<SymptomData>(
+              id: 'q1',
+              data: SymptomData(
+                date: '2026-09-20',
+                words: '',
+                worst: 7,
+                score: 7,
+                source: 'quick',
+              ),
+              createdAt: '2026-09-20T09:00:00.000Z',
             ),
-            createdAt: '2026-09-20T09:00:00.000Z',
-          ),
-        ],
-      ),
-    );
-    await pumpTimeline(tester, '/timeline/entry/q1?from=Records');
-    // "Pain", not "Note": what Today and Records call it.
-    expect(find.text('Pain'), findsNWidgets(2));
-    // Her number: at the end of the card's name and on its row.
-    expect(find.text('7/10'), findsNWidgets(2));
-    await tester.tap(find.byKey(const ValueKey('entry-strength')));
-    await tester.pumpAndSettle();
-    expect(find.text('How strong is it?'), findsOneWidget);
-    // The log asked for one number: one slider, not "usually" and "at worst".
-    expect(find.byKey(const ValueKey('pain-slider-track')), findsOneWidget);
-    await tapPainNumber(tester, 3);
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Save'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
-    await tester.pumpAndSettle();
-    expect(rb.records.symptom.single.data.worst, 3);
-    expect(find.text('3/10'), findsNWidgets(2));
-  });
+          ],
+        ),
+      );
+      await pumpTimeline(tester, '/timeline/entry/q1?from=Records');
+      // "Pain", not "Note": what Today and Records call it.
+      expect(find.text('Pain'), findsNWidgets(2));
+      // Her number: at the end of the card's name and on its row.
+      expect(find.text('7/10'), findsNWidgets(2));
+      await tester.tap(find.byKey(const ValueKey('entry-strength')));
+      await tester.pumpAndSettle();
+      expect(find.text('How strong is it?'), findsOneWidget);
+      // The log asked for one number: one slider, not "usually" and "at worst".
+      expect(find.byKey(const ValueKey('pain-slider-track')), findsOneWidget);
+      await tapPainNumber(tester, 3);
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Save'));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(rb.records.symptom.single.data.worst, 3);
+      expect(find.text('3/10'), findsNWidgets(2));
+    },
+  );
 
   testWidgets(
     'delete asks first in a small sheet, then removes the entry and goes back',
