@@ -24,9 +24,9 @@ class PeriodRunBloc extends BaseBloc {
     final days = _records.records.periodDay;
     if (identical(days, _src)) return;
     _src = days;
-    _run = bleedingRuns(
-      days,
-    ).where((r) => r.any((d) => d.data.date == start)).firstOrNull;
+    _run = bleedingRuns(days)
+        .where((r) => r.any((d) => d.data.date == start))
+        .firstOrNull;
     final run = _run;
     if (run != null && run.isNotEmpty) {
       final a = run.first.data.date, b = run.last.data.date;

@@ -37,7 +37,13 @@ const _listGroups = <(String, List<String>)>[
   ),
   (
     'capture.zone_g_back',
-    ['Upper back', 'Middle back', 'Lower back', 'Left buttock', 'Right buttock'],
+    [
+      'Upper back',
+      'Middle back',
+      'Lower back',
+      'Left buttock',
+      'Right buttock',
+    ],
   ),
   (
     'capture.zone_g_head',

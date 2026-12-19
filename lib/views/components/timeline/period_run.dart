@@ -107,7 +107,10 @@ class _PeriodRunViewState extends State<PeriodRunView> {
           child: LogRows(
             children: [
               for (final d in shown)
-                if (d.rec == null) _NoBleedingRow(d.date) else _DayRow(d.rec!.data),
+                if (d.rec == null)
+                  _NoBleedingRow(d.date)
+                else
+                  _DayRow(d.rec!.data),
             ],
           ),
         ),
