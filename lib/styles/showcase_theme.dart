@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import 'tokens.dart';
 
-fm.ThemeData buildShowcaseTheme() {
+fm.ThemeData buildShowcaseTheme({bool tight = false}) {
   final scheme = fm.ColorScheme.fromSeed(
     seedColor: ZColors.accent,
     primary: ZColors.accent,
@@ -31,11 +31,15 @@ fm.ThemeData buildShowcaseTheme() {
         foregroundColor: ZColors.onAccent,
         elevation: 0,
         // 84 across for "Next" and for "Done" alike (with 20 at each side "Done" came out 2 wider, and the
-        // row of step dots beside it has no room to give on a 360-wide phone).
-        minimumSize: const Size(84, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        // row of step dots beside it has no room to give on a 360-wide phone). [tight], on a phone
+        // narrower than that: 64 across with smaller words, which is what leaves the twelve dots their 232.
+        minimumSize: Size(tight ? 64 : 84, 48),
+        padding: EdgeInsets.symmetric(horizontal: tight ? 10 : 16),
         shape: const StadiumBorder(),
-        textStyle: ZType.headline.copyWith(color: ZColors.onAccent),
+        textStyle: ZType.headline.copyWith(
+          color: ZColors.onAccent,
+          fontSize: tight ? 15 : null,
+        ),
       ),
     ),
     textButtonTheme: fm.TextButtonThemeData(

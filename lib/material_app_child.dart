@@ -31,7 +31,11 @@ class MaterialAppChild extends StatefulWidget {
 class _MaterialAppChildState extends State<MaterialAppChild> {
   // For the guided tour's card only (see styles/showcase_theme.dart).
   // Built per build: it carries the palette's colours.
-  fm.ThemeData get _showcaseTheme => buildShowcaseTheme();
+  fm.ThemeData _showcaseTheme(BuildContext context) => buildShowcaseTheme(
+    // The narrowest phones (320 wide, or a larger phone with the display zoomed): a smaller Next button,
+    // so the tour's twelve dots fit beside it (see tourStyle in guide/tour_overlay.dart).
+    tight: MediaQuery.sizeOf(context).width < 360,
+  );
 
   @override
   void initState() {
@@ -110,7 +114,7 @@ class _MaterialAppChildState extends State<MaterialAppChild> {
           // default text style (text with no Material ancestor shows Flutter's yellow double underline).
           : PrivacyCover(
               child: fm.Theme(
-                data: _showcaseTheme,
+                data: _showcaseTheme(context),
                 child: Material(
                   type: MaterialType.transparency,
                   // The guides' layer is last: it fills the window, over the column and its margins.

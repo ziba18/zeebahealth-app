@@ -350,9 +350,13 @@ FlowShowcaseStyle tourStyle(BuildContext context, {required String skipLabel}) {
   // package's fixed size (12 wide, 8 apart; flow_showcase 1.0.2 has no setting for it). With the card's full
   // edges that row fits a 393-wide phone and no narrower one: on a 375- or 360-wide phone the last dots ran
   // under the button (a tester, 19 Dec 2026). So every phone narrower than 393 has the tighter edges, which
-  // makes the row fit down to 360 wide. At 320 wide it still runs 36 under the button: that needs smaller
-  // dots, which the package's version 1.1 can draw (`stepIndicatorDotSize`) and 1.0.2 cannot.
-  final narrow = MediaQuery.sizeOf(context).width < 393;
+  // makes the row fit down to 360 wide. Narrower than that (320 wide, or a larger phone with the display
+  // zoomed) the card has the tightest edges and a smaller Next button (styles/showcase_theme.dart, `tight`),
+  // which leaves the dots exactly their 232. The lasting answer is smaller dots, which the package's
+  // version 1.1 can draw (`stepIndicatorDotSize`) and 1.0.2 cannot.
+  final width = MediaQuery.sizeOf(context).width;
+  final narrow = width < 393;
+  final tight = width < 360;
   return FlowShowcaseStyle(
     // Where this file dims the screen itself ([_Shade]), the package's own dimming draws nothing.
     overlayColor: _ownShade ? const Color(0x00000000) : _shadeColor,
@@ -360,10 +364,20 @@ FlowShowcaseStyle tourStyle(BuildContext context, {required String skipLabel}) {
     spotlightBorderRadius: _spotRadius,
     tooltipBorderRadius: 24,
     tooltipPadding: EdgeInsets.symmetric(
-      horizontal: narrow ? 14 : 20,
+      horizontal: tight
+          ? 8
+          : narrow
+          ? 14
+          : 20,
       vertical: 18,
     ),
-    tooltipMargin: EdgeInsets.symmetric(horizontal: narrow ? 6 : 16),
+    tooltipMargin: EdgeInsets.symmetric(
+      horizontal: tight
+          ? 4
+          : narrow
+          ? 6
+          : 16,
+    ),
     fadeDuration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 370),
