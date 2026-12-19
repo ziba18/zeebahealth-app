@@ -250,7 +250,7 @@ class _RecordRow extends StatelessWidget {
       // The same pictures as the "Something else" cards of the log pages.
       picture: medicine ? ClayIconName.pill : ClayIconName.doctor,
       name: l.kind,
-      caption: l.title,
+      caption: l.name.isEmpty ? null : l.name,
       captionLines: 1,
       onPressed: () => openRecord(
         context,

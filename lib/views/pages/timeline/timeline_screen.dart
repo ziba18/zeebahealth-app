@@ -9,11 +9,23 @@
 // no label per week or month. A kind of entry is found by typing its name in the search box ("appointment",
 // "bleeding"), a day by typing it ("24 Sep") or from the calendar. State in TimelineBloc.
 //
+// WHEN a row happened is not written on it (her instruction, above). The small bar that appears at the top of
+// the page once the list has scrolled names the stretch of time of the row under it: "Today", "Previous 7
+// days", "August", "March 2020" (the Photos app names the days on screen in its bar the same way). The
+// stretches are the bloc's groups, which the list no longer draws labels for.
+//
+// The calendar is the month and its key. Its row of five "show" chips (All, Bleeding, Pain, Notes, Cycle; 9 Dec
+// 2026) and its outlined "Period tracker" button are gone (19 Dec 2026: a test agent found the page busy, and
+// none of the apps this one copies has a filter on its calendar). The tracker is a quiet row under the key.
+// `TimelineBloc.calendarLayers` / `setCalendarShow` are still there, used by no page.
+//
 // RN's timeline/_layout.tsx "always comes back to the list" (pop to the list on a tab re-tap, on a tab switch,
 // and drop details when the tab loses focus) is covered by the tab shell: every tab press resets that tab's
 // stack to its root (MainShell `goBranch(initialLocation: true)`), and other tabs reach Evidence details with
 // `context.go`/`push` on full paths, so a stale or deleted note can't reopen from the tab bar.
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/rendering.dart'
+    show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -73,10 +85,74 @@ class _TimelineView extends StatefulWidget {
 class _TimelineViewState extends State<_TimelineView> {
   final _scroll = ScrollController();
 
+  /// The list's own render object is found through this, to see which row is under the small bar.
+  final _listKey = GlobalKey();
+
+  /// What the small bar says: the stretch of time of the row under it, or null for the page's own title.
+  final _barTitle = ValueNotifier<String?>(null);
+  bool _naming = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
+  }
+
   @override
   void dispose() {
-    _scroll.dispose();
+    _scroll
+      ..removeListener(_onScroll)
+      ..dispose();
+    _barTitle.dispose();
     super.dispose();
+  }
+
+  /// Once the frame that follows a scroll is laid out, name the row under the bar.
+  void _onScroll() {
+    if (_naming) return;
+    _naming = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _naming = false;
+      if (mounted) _nameTopRow();
+    });
+  }
+
+  void _nameTopRow() {
+    String? label;
+    final list = _listKey.currentContext?.findRenderObject();
+    if (list is RenderSliverMultiBoxAdaptor) {
+      // The bar's bottom edge: where this page starts, the status bar, then the bar itself.
+      final page = context.findRenderObject();
+      final edge =
+          (page is RenderBox ? page.localToGlobal(Offset.zero).dy : 0.0) +
+          MediaQuery.paddingOf(context).top +
+          44;
+      for (
+        var row = list.firstChild;
+        row != null;
+        row = list.childAfter(row)
+      ) {
+        if (!row.hasSize) continue;
+        if (row.localToGlobal(Offset.zero).dy + row.size.height <= edge) {
+          continue;
+        }
+        // The first row that shows under the bar. Row 0 is the list's own label: the page's title stays.
+        final at = (row.parentData! as SliverMultiBoxAdaptorParentData).index;
+        if (at != null && at > 0) label = _stretchOf(at - 1);
+        break;
+      }
+    }
+    if (label != _barTitle.value) _barTitle.value = label;
+  }
+
+  /// The name of the stretch of time the [n]th entry of the list is in.
+  String? _stretchOf(int n) {
+    var left = n;
+    for (final g in context.read<TimelineBloc>().groups) {
+      if (left < g.items.length) return g.label;
+      left -= g.items.length;
+    }
+    return null;
   }
 
   /// After closing the day sheet, wait for it to fade before navigating / opening another sheet.
@@ -88,6 +164,8 @@ class _TimelineViewState extends State<_TimelineView> {
   Widget build(BuildContext context) {
     final bloc = context.read<TimelineBloc>();
     final mode = context.select((TimelineBloc b) => b.mode);
+    // What is listed may have changed (a search, the calendar, a new entry): name the row under the bar again.
+    _onScroll();
     final waiting = context.select((TimelineBloc b) => b.waiting);
     final failed = context.select((TimelineBloc b) => b.failed);
     final loadError = context.select((TimelineBloc b) => b.loadError);
@@ -137,9 +215,9 @@ class _TimelineViewState extends State<_TimelineView> {
         const SliverFillRemaining(hasScrollBody: false, child: NothingYet()),
       );
     } else if (searching || !calendar) {
-      slivers.addAll(const [
-        SliverToBoxAdapter(child: _NoMatch()),
-        _RowsSliver(),
+      slivers.addAll([
+        const SliverToBoxAdapter(child: _NoMatch()),
+        _RowsSliver(listKey: _listKey),
       ]);
     } else {
       children.add(const _MonthView());
@@ -175,6 +253,7 @@ class _TimelineViewState extends State<_TimelineView> {
               ),
             ),
       scrollController: _scroll,
+      barTitle: _barTitle,
       slivers: slivers,
       children: children,
     );
@@ -260,7 +339,10 @@ class _NoMatch extends StatelessWidget {
 /// The list: one label, then one row per entry, newest first (rows are built as they scroll into view). No
 /// label for each stretch of time: ChatGPT's list of chats has one label ("Recents") over all of it.
 class _RowsSliver extends StatelessWidget {
-  const _RowsSliver();
+  const _RowsSliver({required this.listKey});
+
+  /// On the list itself, so the page can see which row is under its small bar.
+  final GlobalKey listKey;
 
   @override
   Widget build(BuildContext context) {
@@ -272,6 +354,7 @@ class _RowsSliver extends StatelessWidget {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
     return SliverList.builder(
+      key: listKey,
       itemCount: items.length + 1,
       itemBuilder: (context, i) {
         if (i == 0) return HistoryLabel('timeline.newest_first'.tr());
@@ -302,7 +385,6 @@ class _MonthView extends StatelessWidget {
     final y = context.select((TimelineBloc b) => b.monthYear);
     final m0 = context.select((TimelineBloc b) => b.month0);
     final marks = context.select((TimelineBloc b) => b.shownMarks);
-    final show = context.select((TimelineBloc b) => b.calendarShow);
     final counts = context.select((TimelineBloc b) => b.monthCounts);
     final summary = [
       if (counts.noteDays > 0)
@@ -320,37 +402,11 @@ class _MonthView extends StatelessWidget {
     ].join(' ');
 
     return Padding(
-      padding: const EdgeInsets.only(top: ZSpace.lg),
+      padding: const EdgeInsets.only(top: ZSpace.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Adding is the + in the bar, or a tap on a day (18 Dec 2026): the "Add bleeding" button that sat
-          // here opened the same page as both.
-          if (toolOn) ...[
-            Button(
-              variant: ButtonVariant.secondary,
-              icon: 'calendar',
-              label: 'timeline.period_tracker'.tr(),
-              onPressed: () => openPeriodTracker(context),
-            ),
-            const SizedBox(height: ZSpace.lg),
-          ],
-          ChipGroup.single(
-            semanticsLabel: 'timeline.cal_show'.tr(),
-            scroll: true,
-            bleed: true,
-            options: [
-              for (final s in bloc.calendarLayers)
-                ChipOption(s.name, label: 'timeline.cal_show_${s.name}'.tr()),
-            ],
-            value: show.name,
-            onChanged: (v) {
-              if (v != null) {
-                bloc.setCalendarShow(CalendarShow.values.byName(v));
-              }
-            },
-          ),
-          const SizedBox(height: ZSpace.md),
+          // Adding is the + in the bar, or a tap on a day (18 Dec 2026).
           MonthCalendar(
             year: y,
             month0: m0,
@@ -363,112 +419,61 @@ class _MonthView extends StatelessWidget {
             const SizedBox(height: ZSpace.lg),
             Txt(summary, variant: TxtVariant.secondary, color: ZColors.ink2),
           ],
-          if (show == CalendarShow.cycle) ...[
-            const SizedBox(height: ZSpace.lg),
-            const _CycleKey(),
-          ],
-          const SizedBox(height: ZSpace.lg),
-          // The key is drawn with the calendar's own colours.
+          const SizedBox(height: ZSpace.md),
+          // The key is drawn with the calendar's own colours: one line of swatches, each with its word.
           Semantics(
             label: 'timeline.key_a11y'.tr(),
             excludeSemantics: true,
             container: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Wrap(
+              spacing: ZSpace.md,
+              runSpacing: ZSpace.xs,
               children: [
-                Row(
-                  children: [
-                    for (final v in const [2, 5, 7, 10]) ...[
-                      _Swatch(color: painColor(v)),
-                      const SizedBox(width: 3),
+                _KeyItem(
+                  swatch: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 3,
+                    children: [
+                      for (final v in const [2, 5, 7, 10])
+                        _Swatch(color: painColor(v), width: 12),
                     ],
-                    const SizedBox(width: ZSpace.xs - 3),
-                    Expanded(
-                      child: Txt(
-                        'timeline.key_pain'.tr(),
-                        variant: TxtVariant.caption,
-                        color: ZColors.ink2,
-                      ),
-                    ),
-                  ],
+                  ),
+                  label: 'timeline.key_pain'.tr(),
                 ),
-                const SizedBox(height: ZSpace.xs),
-                Wrap(
-                  spacing: ZSpace.lg,
-                  runSpacing: ZSpace.xs,
-                  children: [
-                    _KeyItem(
-                      swatch: _Swatch(color: ZColors.clay, width: 30),
-                      label: 'timeline.key_bleeding'.tr(),
-                    ),
-                    _KeyItem(
-                      swatch: const _Swatch(outline: true),
-                      label: 'timeline.key_spotting'.tr(),
-                    ),
-                    _KeyItem(
-                      swatch: Container(
-                        width: 6,
-                        height: 6,
-                        // The colour the calendar itself draws a note in (it was the button colour, so the
-                        // key showed a black dot for a raspberry one).
-                        decoration: BoxDecoration(
-                          color: ZColors.data,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      label: 'timeline.key_note'.tr(),
-                    ),
-                  ],
+                _KeyItem(
+                  swatch: _Swatch(color: ZColors.clay, width: 24),
+                  label: 'timeline.key_bleeding'.tr(),
                 ),
-                const SizedBox(height: ZSpace.xs),
-                Txt(
-                  'timeline.key_tap'.tr(),
-                  variant: TxtVariant.caption,
-                  color: ZColors.ink2,
+                _KeyItem(
+                  swatch: const _Swatch(outline: true),
+                  label: 'timeline.key_spotting'.tr(),
+                ),
+                _KeyItem(
+                  swatch: Container(
+                    width: 6,
+                    height: 6,
+                    // The colour the calendar itself draws a note in.
+                    decoration: BoxDecoration(
+                      color: ZColors.data,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  label: 'timeline.key_note'.tr(),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The Cycle layer's key: the four textbook phases in their colours, then what the bars are and are not, in the
-/// cycle ring's own words. Read as one sentence by a screen reader.
-class _CycleKey extends StatelessWidget {
-  const _CycleKey();
-
-  @override
-  Widget build(BuildContext context) {
-    final names = {
-      for (final id in CyclePhaseColors.ids) id: 'period.phase_$id'.tr(),
-    };
-    final caveat = [
-      'timeline.cycle_key'.tr(),
-      'period.ring_caveat'.tr(),
-    ].join(' ');
-    return Semantics(
-      label: '${names.values.join(', ')}. $caveat',
-      excludeSemantics: true,
-      container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: ZSpace.lg,
-            runSpacing: ZSpace.xs,
-            children: [
-              for (final id in CyclePhaseColors.ids)
-                _KeyItem(
-                  swatch: _Swatch(color: CyclePhaseColors.of(id), width: 22),
-                  label: names[id]!,
-                ),
-            ],
-          ),
-          const SizedBox(height: ZSpace.xs),
-          Txt(caveat, variant: TxtVariant.caption, color: ZColors.ink2),
+          // The period tracker, for those who use it: a quiet row, as a list of settings has.
+          if (toolOn) ...[
+            const SizedBox(height: ZSpace.md),
+            Container(height: 1, color: ZColors.hairline),
+            PlainRow(
+              key: const ValueKey('records-period-tracker'),
+              title: 'timeline.period_tracker'.tr(),
+              last: true,
+              onPressed: () => openPeriodTracker(context),
+            ),
+          ],
         ],
       ),
     );

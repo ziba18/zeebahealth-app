@@ -316,7 +316,8 @@ void main() {
 
       // The list, not the empty picture: what she logged today is there to see.
       expect(find.text('Nothing logged yet today.'), findsNothing);
-      expect(find.text('Medicine'), findsOneWidget);
+      // The record's one name, as its form and Profile's list have it.
+      expect(find.text('Treatment'), findsOneWidget);
       expect(find.text('Naproxen'), findsOneWidget);
       // One card row: her appointment is not a second one (At a glance, under the list, shows it).
       expect(find.byType(TileRow), findsOneWidget);

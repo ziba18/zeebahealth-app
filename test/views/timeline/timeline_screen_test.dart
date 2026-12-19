@@ -51,24 +51,25 @@ void main() {
         ]) {
           expect(find.text(gone), findsNothing, reason: gone);
         }
-        // Her words are the title of the row: the first sentence, and nothing at the end of the row.
+        // The title of the row says what it is: her number, then the first sentence of her words. Nothing at
+        // the end of the row.
         expect(
-          find.text('Very sharp pain across my lower belly'),
+          find.text('Pain 9/10 · Very sharp pain across my lower belly'),
           findsOneWidget,
         );
         expect(find.textContaining('· pain'), findsNothing);
         expect(find.textContaining('24 Sep'), findsNothing);
-        // The day and the number are still read out (today is Thu 24 Sep 2026).
+        // The day is still read out (today is Thu 24 Sep 2026).
         expect(
           find.bySemanticsLabel(
             RegExp(
-              r'Very sharp pain across my lower belly\. Thu 24 Sep\. 9 out of 10',
+              r'^Pain 9/10 · Very sharp pain across my lower belly\. Thu 24 Sep$',
             ),
           ),
           findsOneWidget,
         );
-        // An appointment today is a row like any other.
-        expect(find.text('Specialist clinic'), findsOneWidget);
+        // An appointment today is a row like any other, and says it is an appointment.
+        expect(find.text('Appointment · Specialist clinic'), findsOneWidget);
 
         // Six bleeding days in a row are one line, named by its days.
         await _scrollTo(tester, find.text('Period · 18–23 Sep'));
@@ -78,8 +79,8 @@ void main() {
         );
 
         // Years back is further down the same list.
-        await _scrollTo(tester, find.text('Hospital clinic'));
-        expect(find.text('Hospital clinic'), findsOneWidget);
+        await _scrollTo(tester, find.text('Appointment · Hospital clinic'));
+        expect(find.text('Appointment · Hospital clinic'), findsOneWidget);
       },
     );
 
@@ -132,14 +133,14 @@ void main() {
 
         await tester.enterText(find.byType(EditableText), 'sharp');
         await tester.pumpAndSettle();
-        expect(find.text('Sharp pain on the left'), findsOneWidget);
-        expect(find.text('A dull ache'), findsNothing);
-        expect(find.text('GP surgery'), findsNothing);
+        expect(find.text('Pain 7/10 · Sharp pain on the left'), findsOneWidget);
+        expect(find.text('Pain 4/10 · A dull ache'), findsNothing);
+        expect(find.text('Appointment · GP surgery'), findsNothing);
 
         // A kind of entry is found by its name: this is what the row of filter chips was for.
         await tester.enterText(find.byType(EditableText), 'appointment');
         await tester.pumpAndSettle();
-        expect(find.text('GP surgery'), findsOneWidget);
+        expect(find.text('Appointment · GP surgery'), findsOneWidget);
         expect(find.byType(HistoryRow), findsOneWidget);
 
         await tester.enterText(find.byType(EditableText), 'zzzz');
@@ -155,7 +156,7 @@ void main() {
     );
 
     testWidgets(
-      'a row is its title alone; the day and the number are read out, not drawn',
+      'a row is its title alone, and the title says what it is; the day is read out, not drawn',
       (tester) async {
         await setUpTimeline(
           tester,
@@ -176,36 +177,37 @@ void main() {
         );
         await pumpTimeline(tester, Routes.timeline);
 
-        // The first sentence of her words.
-        expect(find.text('Sharp pain on the left'), findsOneWidget);
-        expect(find.text('It woke me up'), findsOneWidget);
+        // Her number, then the first sentence of her words: what Today's list shows for the same entry.
+        expect(find.text('Pain 7/10 · Sharp pain on the left'), findsOneWidget);
+        expect(find.text('Pain 8/10 · It woke me up'), findsOneWidget);
+        // A note without a number is her words alone. Nothing is made up.
         expect(find.text('Could not eat'), findsOneWidget);
         // A long sentence is cut between words, and says so.
         expect(
-          find.text('A dragging ache low down that would not ease whatever I…'),
+          find.text(
+            'Pain 6/10 · A dragging ache low down that would not ease whatever I…',
+          ),
           findsOneWidget,
         );
         // A number saved without words is the number and where it was.
         expect(find.text('Pain 5/10 · Lower tummy'), findsOneWidget);
-        // Nothing else is drawn on a row: no day, no time, no number at its end.
+        // Nothing else is drawn on a row: no day and no time, and nothing at its end.
         expect(find.textContaining('Sep'), findsNothing);
-        expect(find.textContaining('8/10'), findsNothing);
-        // A screen reader still gets the day and the number.
+        // A screen reader still gets the day.
         expect(
           find.bySemanticsLabel(
-            RegExp(r'^Note\. It woke me up\. Sun 20 Sep\. 8 out of 10$'),
+            RegExp(r'^Pain 8/10 · It woke me up\. Sun 20 Sep$'),
           ),
           findsOneWidget,
         );
         expect(
           find.bySemanticsLabel(
-            RegExp(r'Pain 5/10 · Lower tummy\. Sun 20 Sep\. 5 out of 10$'),
+            RegExp(r'^Pain 5/10 · Lower tummy\. Sun 20 Sep$'),
           ),
           findsOneWidget,
         );
-        // No number: the day alone. Nothing is made up.
         expect(
-          find.bySemanticsLabel(RegExp(r'^Note\. Could not eat\. Sat 19 Sep$')),
+          find.bySemanticsLabel(RegExp(r'^Could not eat\. Sat 19 Sep$')),
           findsOneWidget,
         );
 
@@ -216,6 +218,48 @@ void main() {
           titleFromWords('It was 3.5 hours of pain!'),
           'It was 3.5 hours of pain',
         );
+      },
+    );
+
+    testWidgets(
+      'scrolled, the small bar at the top names the stretch of time of the row under it',
+      (tester) async {
+        // Today is Thu 24 Sep 2026. Fifty-five days of one note a day, back to the first days of August.
+        await setUpTimeline(
+          tester,
+          records: Buckets(
+            symptom: [
+              for (var i = 0; i < 55; i++)
+                note('d$i', addDays('2026-09-24', -i), 'Day $i of it.'),
+            ],
+          ),
+        );
+        await pumpTimeline(tester, Routes.timeline);
+        // At the top nothing names a stretch of time: the list has its one label.
+        expect(find.text('Previous 7 days'), findsNothing);
+        expect(find.text('Newest first'), findsOneWidget);
+
+        final list = find.byType(Scrollable).first;
+        // Rows are 37 apart. A few rows down, the row under the bar is from this week.
+        await tester.drag(list, const Offset(0, -400));
+        await tester.pumpAndSettle();
+        expect(find.text('Previous 7 days'), findsOneWidget);
+        expect(find.text('Previous 30 days'), findsNothing);
+        // Further down, earlier this month; then last month, by its name.
+        await tester.drag(list, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(find.text('Previous 30 days'), findsOneWidget);
+        expect(find.text('Previous 7 days'), findsNothing);
+        await tester.drag(list, const Offset(0, -5000));
+        await tester.pumpAndSettle();
+        expect(find.text('August'), findsOneWidget);
+        // Back at the top the bar is gone, and with it the name.
+        await tester.drag(list, const Offset(0, 9000));
+        await tester.pumpAndSettle();
+        expect(find.text('August'), findsNothing);
+        expect(find.text('Previous 7 days'), findsNothing);
+        // No label was added to the list itself.
+        expect(find.text('Newest first'), findsOneWidget);
       },
     );
 
@@ -259,7 +303,7 @@ void main() {
     testWidgets('a row opens its entry', (tester) async {
       await setUpTimeline(tester);
       await pumpTimeline(tester, Routes.timeline);
-      await tester.tap(find.text('Specialist clinic'));
+      await tester.tap(find.text('Appointment · Specialist clinic'));
       await tester.pumpAndSettle();
       expect(
         find.text('RECORD appointments seed-appointment-4'),
@@ -344,7 +388,7 @@ void main() {
         // Words in the search box show the matching entries over the calendar too.
         await tester.enterText(find.byType(EditableText), 'specialist');
         await tester.pumpAndSettle();
-        expect(find.text('Specialist clinic'), findsOneWidget);
+        expect(find.text('Appointment · Specialist clinic'), findsOneWidget);
         expect(find.text('September 2026'), findsNothing);
         await tester.tap(find.bySemanticsLabel('Clear search'));
         await tester.pumpAndSettle();
@@ -362,7 +406,7 @@ void main() {
       await setUpTimeline(tester);
       await pumpTimeline(tester, Routes.timeline, width: 320);
       expect(tester.takeException(), isNull);
-      await _scrollTo(tester, find.text('Hospital clinic'));
+      await _scrollTo(tester, find.text('Appointment · Hospital clinic'));
       expect(tester.takeException(), isNull);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
       await tester.pumpAndSettle();
@@ -454,108 +498,23 @@ void main() {
     });
 
     testWidgets(
-      'the filter draws one layer at a time and every day still opens in full',
+      'the calendar has no row of filters; the period tracker is a quiet row under the key',
       (tester) async {
         await setUpTimeline(tester);
         locator<TimelineSession>().mode = TimelineMode.month;
-        final semantics = tester.ensureSemantics();
         await pumpTimeline(tester, Routes.timeline);
-        // All, by default: the bleeding day and the note day both read in full.
+        // The five "show" chips of 9 Dec are gone: the calendar draws everything she logged.
+        for (final gone in ['All', 'Notes', 'Cycle']) {
+          expect(find.text(gone), findsNothing, reason: gone);
+        }
+        expect(find.text('Pain, low to high'), findsOneWidget);
+        final tracker = find.byKey(const ValueKey('records-period-tracker'));
+        expect(tracker, findsOneWidget);
+        // It sits under the month, not over it.
         expect(
-          find.bySemanticsLabel(RegExp(r'^Fri 18 Sep 2026, bleeding logged')),
-          findsOneWidget,
+          tester.getTopLeft(tracker).dy,
+          greaterThan(tester.getTopLeft(find.text('September 2026')).dy),
         );
-
-        await tester.tap(find.text('Pain'));
-        await tester.pumpAndSettle();
-        expect(
-          find.bySemanticsLabel(
-            RegExp(r'^Wed 2 Sep 2026, at worst 8 out of 10$'),
-          ),
-          findsOneWidget,
-        );
-        expect(find.bySemanticsLabel(RegExp('bleeding logged')), findsNothing);
-
-        await tester.tap(find.text('Bleeding').first);
-        await tester.pumpAndSettle();
-        expect(
-          find.bySemanticsLabel(RegExp(r'^Fri 18 Sep 2026, bleeding logged$')),
-          findsOneWidget,
-        );
-        expect(find.bySemanticsLabel(RegExp('at worst')), findsNothing);
-        // The month's sentence still counts everything she recorded.
-        expect(find.textContaining('Bleeding on 6 days.'), findsOneWidget);
-
-        // A note day is not drawn now, but it still opens with her note in it.
-        await tester.tap(find.byKey(const ValueKey('day-2026-09-02')));
-        await tester.pumpAndSettle();
-        expect(
-          find.textContaining('Sharp pain across my lower belly'),
-          findsOneWidget,
-        );
-        semantics.dispose();
-      },
-    );
-
-    testWidgets(
-      'the Cycle layer counts her days from each logged start; nothing is drawn after today',
-      (tester) async {
-        // Seed: a period logged 18–23 Sep 2026; today is Thu 24 Sep.
-        await setUpTimeline(tester);
-        locator<TimelineSession>().mode = TimelineMode.month;
-        final semantics = tester.ensureSemantics();
-        await pumpTimeline(tester, Routes.timeline);
-        // The fifth chip can sit past the edge of the scrolling row.
-        await tester.ensureVisible(find.text('Cycle'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Cycle'));
-        await tester.pumpAndSettle();
-
-        expect(
-          find.bySemanticsLabel(
-            RegExp(
-              r'^Fri 18 Sep 2026, bleeding logged, day 1 of your cycle, '
-              r'in a textbook 28-day cycle this falls in the period phase$',
-            ),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.bySemanticsLabel(
-            RegExp(
-              r'^Thu 24 Sep 2026, today, day 7 of your cycle, .*follicular phase$',
-            ),
-          ),
-          findsOneWidget,
-        );
-        // Tomorrow has no cycle day: her count stops at today, and nothing after it is estimated.
-        expect(
-          find.bySemanticsLabel(RegExp(r'^Fri 25 Sep 2026.*cycle')),
-          findsNothing,
-        );
-        expect(find.bySemanticsLabel(RegExp('estimated')), findsNothing);
-        expect(find.textContaining('Estimated'), findsNothing);
-        expect(find.text('Follicular'), findsOneWidget);
-        expect(
-          find.textContaining('Don’t use it to plan or avoid pregnancy.'),
-          findsOneWidget,
-        );
-        semantics.dispose();
-      },
-    );
-
-    testWidgets(
-      'the Cycle layer is not offered while the period tracker is off',
-      (tester) async {
-        await setUpTimeline(tester);
-        await tester.runAsync(() async {
-          locator<PeriodToolBloc>().set(false);
-          await Future<void>.delayed(const Duration(milliseconds: 50));
-        });
-        locator<TimelineSession>().mode = TimelineMode.month;
-        await pumpTimeline(tester, Routes.timeline);
-        expect(find.text('Pain'), findsOneWidget);
-        expect(find.text('Cycle'), findsNothing);
       },
     );
 

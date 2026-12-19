@@ -59,9 +59,15 @@ class ScreenLarge extends StatefulWidget {
     this.brand = false,
     this.grouped = false,
     this.rise = true,
+    this.barTitle,
   });
 
   final String title;
+
+  /// What the small bar says in place of [title] once the page has scrolled, while it holds a value. Records
+  /// names the stretch of time of the row under the bar ("Previous 7 days", "August"), the way the Photos app
+  /// names the days on screen in its own bar.
+  final ValueListenable<String?>? barTitle;
 
   /// A string subtitle (body, ink2) …
   final String? subtitle;
@@ -307,7 +313,13 @@ class _ScreenLargeState extends State<ScreenLarge> {
                             builder: (context, o, child) => o <= 0
                                 ? const SizedBox.shrink()
                                 : Opacity(opacity: o, child: child),
-                            child: _NavBar(title: w.title),
+                            child: w.barTitle == null
+                                ? _NavBar(title: w.title)
+                                : ValueListenableBuilder<String?>(
+                                    valueListenable: w.barTitle!,
+                                    builder: (context, t, _) =>
+                                        _NavBar(title: t ?? w.title),
+                                  ),
                           ),
                         ),
                       ),

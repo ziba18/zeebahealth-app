@@ -15,13 +15,22 @@
 //   - the row under a finger has a light fill with corners of 8 that reaches 10 past the words at the start
 //     and 8 at the end, and its words go to the full text colour.
 // Do not add to a row. What is ours, because a list of chats does not have it:
-//   - the title. A chat has a short name; a note is a sentence or three. The row shows the first sentence of
-//     her words, and at most 60 characters of it, cut between words: a little more than a line of ChatGPT's
-//     list holds.
-//     A pain number saved without words is "Pain 6/10" and where it was; a period is "Period" and its days.
-//   - the day, the pain number and "not sent yet" are still read out by a screen reader, and a small clock
-//     stays at the end of a row that is waiting to be sent. The day and the number are on the entry's own
-//     page, in the search box ("24 Sep", "Thursday") and on the calendar.
+//   - the title. A chat has a short name; an entry has none, so its title is made here, in plain words, and it
+//     says what the entry is (two test agents, 19 Dec 2026: a row did not say what kind of thing it was, and a
+//     pain number was missing from a row that had words):
+//       a pain number      "Pain 6/10 · Cramps all evening" (her first sentence, at most 60 characters of it,
+//                          cut between words), or "Pain 6/10 · Lower tummy" when she wrote nothing
+//       a note             her first sentence
+//       a period           "Period · 18–23 Sep"; one day of bleeding "Spotting · Sat 12 Sep"
+//       an appointment     "Appointment · GP surgery"
+//       a treatment        "Treatment · Naproxen 500 mg"
+//       a test or result   "Test or scan · Ultrasound"
+//     A period and a bleeding day are named by their days because the days are what they are.
+//   - WHEN the rest happened is not in a row. The small bar at the top of the page names the stretch of time
+//     of the row under it as the list scrolls ("Previous 7 days", "August": pages/timeline/timeline_screen.dart),
+//     the day is on the entry's own page, in the search box ("24 Sep", "Thursday") and on the calendar.
+//   - the day, the pain number and "not sent yet" are read out by a screen reader, and a small clock stays at
+//     the end of a row that is waiting to be sent.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
@@ -57,11 +66,13 @@ String titleFromWords(String words, {int max = _titleMax}) {
   return '${head.replaceFirst(_looseEnd, '')}…';
 }
 
-/// What one row says. `title` is all that is drawn. `kind` is the word a screen reader starts with, `when` the
-/// day (for a period, how many days) and `pain` the number she gave: those are read out, not drawn.
+/// What one row says. `title` is all that is drawn in Records. `kind` is what the entry is ("Pain",
+/// "Treatment") and `name` her own name or words for it, without the kind: Today's list draws those two on two
+/// lines. `when` is the day (for a period, how many days) and `pain` the number she gave: read out, not drawn.
 typedef HistoryLine = ({
   String kind,
   String title,
+  String name,
   String when,
   num? pain,
   bool pending,
@@ -75,22 +86,19 @@ HistoryLine historyLine(ListItem item) {
       final words = firstLine(s);
       final pain = worstOf(s) ?? typicalOf(s);
       final zones = (s.zones ?? const <String>[]).join(', ');
-      final kind = s.source == 'voice'
-          ? 'timeline.voice_note'.tr()
-          : s.source == 'quick' || (words.isEmpty && pain != null)
-          ? 'timeline.rough_day'.tr()
-          : 'timeline.note'.tr();
+      // "Pain" when it holds a number, "Note" when it is words: what Today and the entry's own page call it.
+      final kind = (pain != null ? 'log.pain' : 'timeline.note').tr();
+      // Her own words (apostrophes curled for display only), else where it was.
+      final name = words.isNotEmpty ? titleFromWords(curly(words)) : zones;
       return (
         kind: kind,
-        // Her own words first (apostrophes curled for display only). A number saved without words is the
-        // number and where it was.
-        title: words.isNotEmpty
-            ? titleFromWords(curly(words))
-            : pain != null
-            ? joinFacts(['${'log.pain'.tr()} ${jsNum(pain)}/10', zones])
-            : zones.isNotEmpty
-            ? zones
+        // The number first, then her words: "Pain 6/10 · Cramps all evening". A note is her words alone.
+        title: pain != null
+            ? joinFacts(['$kind ${jsNum(pain)}/10', name])
+            : name.isNotEmpty
+            ? name
             : kind,
+        name: name,
         when: formatDay(s.date),
         pain: pain,
         pending: rec.pending,
@@ -99,7 +107,9 @@ HistoryLine historyLine(ListItem item) {
     case BleedingItem(:final rec):
       return (
         kind: 'timeline.bleeding'.tr(),
-        title: bleedingFacts(rec.data),
+        // One day of bleeding is named by its day, as a period is by its days: "Spotting · Sat 12 Sep".
+        title: joinFacts([bleedingFacts(rec.data), formatDay(rec.data.date)]),
+        name: bleedingFacts(rec.data),
         when: formatDay(rec.data.date),
         pain: null,
         pending: rec.pending,
@@ -111,15 +121,20 @@ HistoryLine historyLine(ListItem item) {
         kind: 'timeline.bleeding'.tr(),
         // A run of days is one row, named by its days: "Period · 18–23 Sep".
         title: joinFacts([r.title, r.range]),
+        name: r.range,
         when: 'timeline.run_days'.tr(namedArgs: {'n': '${days.length}'}),
         pain: null,
         pending: false,
         hint: 'timeline.shows_these_days'.tr(),
       );
     case AppointmentItem(:final rec):
+      final kind = 'timeline.appointment'.tr();
+      // Who she saw. (With nothing said the shared title is the kind itself.)
+      final who = recordTitle(RecordKind.appointment, rec.data);
       return (
-        kind: 'timeline.appointment'.tr(),
-        title: recordTitle(RecordKind.appointment, rec.data),
+        kind: kind,
+        title: joinFacts([kind, if (who != kind) who]),
+        name: who == kind ? '' : who,
         when: formatRecordDate(rec.data.date, item.precision),
         pain: null,
         pending: rec.pending,
@@ -127,13 +142,15 @@ HistoryLine historyLine(ListItem item) {
       );
     case MedicineItem(:final rec):
       final m = rec.data;
+      final kind = 'timeline.medicine'.tr();
       final name = [
-        m.name.trim().isNotEmpty ? m.name.trim() : 'timeline.medicine'.tr(),
+        m.name.trim(),
         m.dose?.trim() ?? '',
       ].where((p) => p.isNotEmpty).join(' ');
       return (
-        kind: 'timeline.medicine'.tr(),
-        title: name,
+        kind: kind,
+        title: joinFacts([kind, name]),
+        name: name,
         when: formatRecordDate(m.started, item.precision),
         pain: null,
         pending: rec.pending,
@@ -145,6 +162,10 @@ HistoryLine historyLine(ListItem item) {
         // "Test or scan · Ultrasound": the kind, then what she said was done, so two tests can be told apart.
         // What she was told and the result stay inside the entry, where they are framed as what she was told.
         title: joinFacts([
+          recordTitle(RecordKind.history, rec.data),
+          rec.data.done.trim().split('\n')[0],
+        ]),
+        name: joinFacts([
           recordTitle(RecordKind.history, rec.data),
           rec.data.done.trim().split('\n')[0],
         ]),
@@ -192,18 +213,16 @@ class HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = historyLine(item);
-    final pain = l.pain;
     return Padding(
       padding: const EdgeInsets.only(bottom: _rowGap),
       child: PressSpring(
         onPressed: onPressed,
         scale: false,
+        // The title already says what it is and, for pain, the number; the day follows unless the title
+        // ends with it.
         semanticsLabel: [
-          if (l.kind != l.title) l.kind,
           l.title,
-          l.when,
-          if (pain != null)
-            'timeline.out_of_10'.tr(namedArgs: {'n': jsNum(pain)}),
+          if (!l.title.endsWith(l.when)) l.when,
           if (l.pending) 'timeline.pending_a11y'.tr(),
         ].where((t) => t.isNotEmpty).join('. '),
         semanticsHint: l.hint,

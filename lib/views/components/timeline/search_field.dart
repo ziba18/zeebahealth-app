@@ -1,7 +1,8 @@
 // The search box at the top of Records (14 Dec 2026, owner's Miro note: "search by date or text").
 // Its look is the search box of the Records screen ChatGPT designed on 18 Dec 2026: a light grey box with soft
-// corners, a magnifier and the word "Search", no outline until she is typing in it. A clear button once there
-// is something to clear. Controlled like the onboarding Field (`value` + `onChanged`): it keeps its own
+// corners, a magnifier and the word "Search". While she is typing in it the box has a soft grey edge and the
+// text cursor (before 19 Dec 2026 the edge turned black, which a test agent read as a different box). A clear
+// button once there is something to clear. Controlled like the onboarding Field (`value` + `onChanged`): it keeps its own
 // controller in step with `value`.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,10 +78,11 @@ class _SearchFieldState extends State<SearchField> {
       decoration: BoxDecoration(
         color: ZColors.sunken,
         borderRadius: BorderRadius.circular(12),
-        // The outline only shows while she is typing in it: focus must be visible (WCAG 2.4.7).
+        // A soft edge while she is typing in it, and the cursor: focus stays visible (WCAG 2.4.7) without a
+        // black box. The edge is always there, in the box's own colour, so nothing moves when it shows.
         border: Border.all(
           width: 1.5,
-          color: _focus.hasFocus ? ZColors.accent : ZColors.sunken,
+          color: _focus.hasFocus ? ZColors.borderStrong : ZColors.sunken,
         ),
       ),
       child: Row(
