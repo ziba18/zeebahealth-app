@@ -305,6 +305,23 @@ class _ScreenLargeState extends State<ScreenLarge> {
     );
   }
 
+  // A page opened on top of a tab covers the tab bar, and the tab's own page under it grows by the bar's
+  // height. A tab scrolled to its end was pushed down by that much and stayed there when she came back (seen
+  // on the report tab, whose last rows each open a page; 19 Dec 2026). The page now ends with exactly the
+  // room the bar gave up, so the place she was at does not move. The height with the bar showing is the
+  // shortest this page has been on this screen.
+  double _shortest = double.infinity;
+  double _screenHeight = 0;
+
+  double _roomGivenUp(double viewport, double screenHeight) {
+    if (screenHeight != _screenHeight) {
+      _screenHeight = screenHeight;
+      _shortest = viewport;
+    }
+    if (viewport < _shortest) _shortest = viewport;
+    return viewport - _shortest;
+  }
+
   @override
   Widget build(BuildContext context) {
     final w = widget;
@@ -356,6 +373,18 @@ class _ScreenLargeState extends State<ScreenLarge> {
                 sliver: s,
               ),
             SliverToBoxAdapter(child: _KeyboardPad(base: pad.bottom)),
+            // A tab's own page: the room the tab bar gives up while a page covers it (see _roomGivenUp).
+            if (w.back == null)
+              SliverLayoutBuilder(
+                builder: (context, constraints) => SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: _roomGivenUp(
+                      constraints.viewportMainAxisExtent,
+                      MediaQuery.sizeOf(context).height,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       );
