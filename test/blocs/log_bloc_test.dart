@@ -422,18 +422,18 @@ void main() {
   });
 
   test(
-    'a note alone has nothing to rate: three pages, and it needs words',
+    'a note alone is two pages: what to log, then her words, which it needs',
     () async {
       await start();
       final b = bloc()..toggleNote();
-      expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
-      b.next();
-      expect(b.step, LogStep.when);
-      expect(b.asksHowLong, isTrue);
-      // "How long" by itself is not an entry.
-      b.setHowLong('Since Tuesday');
+      // Nothing to rate, and nothing to ask about pain.
+      expect(b.steps, [LogStep.pick, LogStep.more]);
       b.next();
       expect(b.step, LogStep.more);
+      expect(b.stepNumber, 2);
+      expect(b.isLastStep, isTrue);
+      // "How long" is asked about pain. A note says it in her own words.
+      expect(b.asksHowLong, isFalse);
       expect(b.dirty, isFalse);
       expect(b.canContinue, isFalse);
       b.setWords('Tired all day');
@@ -441,7 +441,144 @@ void main() {
       await b.save(failedMessage: 'x');
       final data = dataOf(posted.single);
       expect(data['words'], 'Tired all day');
-      expect(data['duration'], 'Since Tuesday');
+      b.dispose();
+    },
+  );
+
+  test(
+    'bleeding alone is two pages: what to log, how heavy, and Save is there',
+    () async {
+      await start();
+      final b = bloc()..toggleBleed();
+      expect(b.steps, [LogStep.pick, LogStep.rate]);
+      expect(b.canContinue, isTrue);
+      b.next();
+      expect(b.step, LogStep.rate);
+      expect(b.stepNumber, 2);
+      // The last page there is: its button saves. How heavy stays optional.
+      expect(b.isLastStep, isTrue);
+      expect(b.canContinue, isTrue);
+      b.next();
+      expect(b.step, LogStep.rate);
+      final r = await b.save(failedMessage: 'x');
+      expect(r!.bleeding, DayBleed.bleeding);
+      expect(posted.single['kind'], 'period_day');
+      expect(dataOf(posted.single)['flow'], isNull);
+      b.dispose();
+    },
+  );
+
+  test('bleeding and a note: how heavy, then her words', () async {
+    await start();
+    final b = bloc()
+      ..toggleBleed()
+      ..toggleNote();
+    expect(b.steps, [LogStep.pick, LogStep.rate, LogStep.more]);
+    b.next();
+    expect(b.isLastStep, isFalse);
+    expect(b.canContinue, isTrue);
+    b.next();
+    expect(b.step, LogStep.more);
+    expect(b.isLastStep, isTrue);
+    b.dispose();
+  });
+
+  test(
+    '0 is "no pain": the page about where it is and what it stopped is left out',
+    () async {
+      await start();
+      final b = bloc()
+        ..togglePain()
+        ..next();
+      // No number yet: the count is the full four.
+      expect(b.steps, LogStep.values);
+      b.setPain(0);
+      expect(b.steps, [LogStep.pick, LogStep.rate, LogStep.more]);
+      expect(b.asksHowLong, isFalse);
+      b.next();
+      expect(b.step, LogStep.more);
+      expect(b.stepNumber, 3);
+      expect(b.isLastStep, isTrue);
+      // Back to a number above 0 and the page is there again.
+      b
+        ..back()
+        ..setPain(3);
+      expect(b.steps, LogStep.values);
+      expect(b.asksHowLong, isTrue);
+      b.next();
+      expect(b.step, LogStep.when);
+      b.dispose();
+    },
+  );
+
+  test(
+    '"Something else": the pages step aside with nothing saved, and come back as she left them',
+    () async {
+      await start();
+      final b = bloc()
+        ..togglePain()
+        ..next()
+        ..setPain(5)
+        ..back();
+      expect(b.asksBeforeClosing, isTrue);
+      b.setAside();
+      // Out of the way, and nothing has been written.
+      expect(capture.open, isFalse);
+      expect(capture.suspended, isTrue);
+      expect(posted, isEmpty);
+      expect(records.records.symptom, isEmpty);
+      // Back from the form: the same pages.
+      expect(capture.resumeCapture(), isTrue);
+      expect(capture.open, isTrue);
+      expect(capture.resuming, isTrue);
+      expect(capture.suspended, isFalse);
+      expect(b.pickPain, isTrue);
+      expect(b.pain, 5);
+      expect(b.step, LogStep.pick);
+      // Nothing stepped aside: nothing to bring back. A new log is a new log.
+      capture.closeCapture();
+      expect(capture.resumeCapture(), isFalse);
+      capture.openCapture();
+      expect(capture.resuming, isFalse);
+      b.dispose();
+    },
+  );
+
+  test(
+    'the day is chosen first: a ticked Bleeding follows that day\'s own record',
+    () async {
+      final yesterday = addDays(todayKey(), -1);
+      onServer = [
+        {
+          'id': 'p1',
+          'kind': 'period_day',
+          'data': {'date': yesterday, 'status': 'started', 'flow': 'Heavy'},
+          'created_at': 'now',
+        },
+      ];
+      await start();
+      // Ticked today (no bleeding on record): bleeding, how heavy not said.
+      final b = bloc()..toggleBleed();
+      expect(b.bleed, DayBleed.bleeding);
+      expect(b.flow, isNull);
+      expect(b.dirty, isTrue);
+      // Yesterday already has it: the tick now shows what that day's record holds, and nothing is new.
+      b.chooseDate(yesterday);
+      expect(b.pickBleed, isTrue);
+      expect(b.flow, 'Heavy');
+      expect(b.bleedingAsSaved, isTrue);
+      expect(b.dirty, isFalse);
+      // And back to a day with none: bleeding again, not "none".
+      b.chooseDate(todayKey());
+      expect(b.bleed, DayBleed.bleeding);
+      expect(b.flow, isNull);
+      expect(b.dirty, isTrue);
+      // An answer she gave herself is kept across days.
+      b
+        ..setHeaviness('Light')
+        ..chooseDate(yesterday);
+      expect(b.flow, 'Light');
+      expect(b.bleedingChanged, isTrue);
       b.dispose();
     },
   );
@@ -527,7 +664,7 @@ void main() {
     expect(b.canContinue, isFalse);
     expect(b.dirty, isFalse);
     b.toggleNote();
-    expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
+    expect(b.steps, [LogStep.pick, LogStep.more]);
     b.toggleNote();
 
     // Ticked: what her record holds is there to change.
@@ -539,16 +676,22 @@ void main() {
     expect(b.dirty, isFalse);
     b.next();
     expect(b.step, LogStep.rate);
+    // Nothing changed yet: nothing to save, and nothing of hers to lose by closing.
+    expect(b.isLastStep, isTrue);
+    expect(b.canContinue, isFalse);
+    expect(b.asksBeforeClosing, isFalse);
 
-    // "No bleeding this day": nothing more to ask, so this page's button saves.
+    // "No bleeding this day": this page's button saves it.
     b.setBleed(null);
     expect(b.pickBleed, isTrue);
     expect(b.removesBleeding, isTrue);
     expect(b.onlyRemovesBleeding, isTrue);
     expect(b.canContinue, isTrue);
+    expect(b.asksBeforeClosing, isTrue);
     // With pain ticked as well there is more to ask: the pages go on.
     b.togglePain();
     expect(b.onlyRemovesBleeding, isFalse);
+    expect(b.isLastStep, isFalse);
     b.togglePain();
 
     // Unticked again: what her record holds for the day is back.
@@ -613,7 +756,7 @@ void main() {
 
     b = bloc(const CaptureOptions(start: LogStart.note));
     expect(b.step, LogStep.more);
-    expect(b.steps, [LogStep.pick, LogStep.when, LogStep.more]);
+    expect(b.steps, [LogStep.pick, LogStep.more]);
     expect(b.pickNote, isTrue);
     b.dispose();
 
@@ -631,7 +774,7 @@ void main() {
       final b = bloc(const CaptureOptions(start: LogStart.pain))..setPain(6);
       b
         ..next()
-        ..toggleChoosingDate();
+        ..toggleStopped();
       expect(b.smallSheetOpen, isTrue);
       b.closeSmallSheets();
       expect(b.smallSheetOpen, isFalse);

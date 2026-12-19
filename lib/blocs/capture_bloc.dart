@@ -47,15 +47,46 @@ class CaptureBloc extends BaseBloc {
   bool open = false;
   CaptureOptions options = const CaptureOptions();
 
+  /// The pages have stepped aside for a form opened from them (the log's "Something else"), with everything
+  /// on them kept. [resumeCapture] brings the same pages back; [closeCapture] lets them go.
+  bool suspended = false;
+
+  /// The pages are back from [suspended]: the same pages as she left them, not a new log.
+  bool resuming = false;
+
   void openCapture([CaptureOptions options = const CaptureOptions()]) {
     open = true;
+    suspended = false;
+    resuming = false;
     this.options = options;
     notify();
   }
 
   void closeCapture() {
     open = false;
+    suspended = false;
+    resuming = false;
     options = const CaptureOptions();
     notify();
+  }
+
+  /// Out of the way, nothing saved and nothing thrown away. (19 Dec 2026, two testers: "Something else" used
+  /// to save what was ticked on the way to the form, so a pain number or a bleeding day went on her record
+  /// without her pressing Save.)
+  void suspendCapture() {
+    if (!open) return;
+    open = false;
+    suspended = true;
+    notify();
+  }
+
+  /// The pages that stepped aside come back as she left them. False when none had.
+  bool resumeCapture() {
+    if (!suspended) return false;
+    suspended = false;
+    resuming = true;
+    open = true;
+    notify();
+    return true;
   }
 }

@@ -1,6 +1,10 @@
 // Profile → Tools → Medicine & appointments. Her own reminders: a medicine time (every day) or an appointment
 // (once, with a nudge beforehand). Kept on this phone only; never sent, never in her report. The app does not
 // suggest a medicine, a dose or a time, and never says a dose was missed: it is an alarm with her label on it.
+//
+// Its look is the rest of the app's since 19 Dec 2026 (a tester found the older one here: a white card with an
+// outline and two outlined buttons): what is next is the flat grey card with a white tile, as a card of the log
+// pages is, and adding is Juno's grey pill with a plus, as "+ Add" is on Today.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,30 +42,24 @@ class RemindersScreen extends StatelessWidget {
       back: ScreenBack('profile.title'.tr()),
       children: [
         _NextCard(next: next, now: now),
-        const SizedBox(height: ZSpace.md),
-        Row(
+        const SizedBox(height: ZSpace.xs),
+        Wrap(
+          spacing: ZSpace.xs,
           children: [
-            Expanded(
-              child: Button(
-                label: 'reminders.medicine'.tr(),
-                icon: 'plus',
-                variant: ButtonVariant.secondary,
-                disabled: bloc.isFull,
-                semanticsLabel: 'reminders.add_medicine'.tr(),
-                onPressed: () => showReminderSheet(context),
-              ),
+            GreyPill(
+              label: 'reminders.medicine'.tr(),
+              large: true,
+              disabled: bloc.isFull,
+              spoken: 'reminders.add_medicine'.tr(),
+              onPressed: () => showReminderSheet(context),
             ),
-            const SizedBox(width: ZSpace.sm),
-            Expanded(
-              child: Button(
-                label: 'reminders.appointment'.tr(),
-                icon: 'plus',
-                variant: ButtonVariant.secondary,
-                disabled: bloc.isFull,
-                semanticsLabel: 'reminders.add_appointment'.tr(),
-                onPressed: () =>
-                    showReminderSheet(context, kind: ReminderKind.appointment),
-              ),
+            GreyPill(
+              label: 'reminders.appointment'.tr(),
+              large: true,
+              disabled: bloc.isFull,
+              spoken: 'reminders.add_appointment'.tr(),
+              onPressed: () =>
+                  showReminderSheet(context, kind: ReminderKind.appointment),
             ),
           ],
         ),
@@ -119,24 +117,17 @@ class _NextCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = next;
     return ZCard(
+      // The flat grey card of the log pages, with a white tile for its picture.
+      tone: CardTone.sunken,
       child: Row(
         children: [
           if (r == null)
             const Wren(size: 56, decorative: true, animated: false)
           else
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                gradient: ZGradients.accent,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              alignment: Alignment.center,
-              child: ZIcon(
-                r.kind == ReminderKind.medicine ? 'pill' : 'stethoscope',
-                size: 26,
-                color: ZColors.onAccent,
-              ),
+            ClayTile(
+              r.kind == ReminderKind.medicine
+                  ? ClayIconName.pill
+                  : ClayIconName.calendar,
             ),
           const SizedBox(width: ZSpace.md),
           Expanded(

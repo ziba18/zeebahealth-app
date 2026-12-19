@@ -69,7 +69,12 @@ class MonthCalendar extends StatelessWidget {
     required this.onNext,
     required this.onDayPressed,
     this.dayHint,
+    this.sixWeeks = false,
   });
+
+  /// Always six rows of days, whatever the month needs (four to six), as the phone's own calendar keeps:
+  /// what is under the calendar then stays where it is from month to month.
+  final bool sixWeeks;
 
   final int year;
   final int month0;
@@ -95,7 +100,7 @@ class MonthCalendar extends StatelessWidget {
       ...List.filled(offset, null),
       for (var i = 1; i <= days; i++) i,
     ];
-    while (cells.length % 7 != 0) {
+    while (cells.length % 7 != 0 || (sixWeeks && cells.length < 42)) {
       cells.add(null);
     }
     bool solidOn(int? d) =>

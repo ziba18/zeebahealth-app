@@ -21,11 +21,17 @@
 //       a pain number      "Pain 6/10 · Cramps all evening" (her first sentence, at most 60 characters of it,
 //                          cut between words), or "Pain 6/10 · Lower tummy" when she wrote nothing
 //       a note             her first sentence
-//       a period           "Period · 18–23 Sep"; one day of bleeding "Spotting · Sat 12 Sep"
+//       a period           "Period · 18–23 Sep"; one day of bleeding "Bleeding, medium · Wed 23 Sep" or
+//                          "Spotting · Sat 12 Sep" (a day by itself is never "Period started" or "Period
+//                          ended": a tester met "Period ended · Medium" on a lone day, 19 Dec 2026)
 //       an appointment     "Appointment · GP surgery"
 //       a treatment        "Treatment · Naproxen 500 mg"
-//       a test or result   "Test or scan · Ultrasound"
+//       a test or result   "Test or scan · Ultrasound"; "Told to me by a doctor · " and the first words
+//                          she wrote down, so two of them can be told apart
 //     A period and a bleeding day are named by their days because the days are what they are.
+//   - in the results of a search, a row whose title does not hold the word she typed has her own words
+//     from that word on after the title ("Appointment · Hospital clinic · bleeding since March…"), on the
+//     same one line. (19 Dec 2026, a tester: "bleeding" found an appointment and the row did not say why.)
 //   - WHEN the rest happened is not in a row. The small bar at the top of the page names the stretch of time
 //     of the row under it as the list scrolls ("Previous 7 days", "August": pages/timeline/timeline_screen.dart),
 //     the day is on the entry's own page, in the search box ("24 Sep", "Thursday") and on the calendar.
@@ -105,11 +111,20 @@ HistoryLine historyLine(ListItem item) {
         hint: 'timeline.opens_note'.tr(),
       );
     case BleedingItem(:final rec):
+      // One day of bleeding by itself: what she logged about it ("Bleeding, medium", "Spotting"), never
+      // "Period started" or "Period ended", which are about a run of days.
+      final flow = dayFlowOf(rec.data);
+      final what = dayBleedOf(rec.data) == DayBleed.spotting
+          ? 'log.bleeding_spotting'.tr()
+          : [
+              'log.bleeding'.tr(),
+              if (flow != null) flow.toLowerCase(),
+            ].join(', ');
       return (
         kind: 'timeline.bleeding'.tr(),
-        // One day of bleeding is named by its day, as a period is by its days: "Spotting · Sat 12 Sep".
-        title: joinFacts([bleedingFacts(rec.data), formatDay(rec.data.date)]),
-        name: bleedingFacts(rec.data),
+        // Named by its day, as a period is by its days: "Bleeding, medium · Wed 23 Sep".
+        title: joinFacts([what, formatDay(rec.data.date)]),
+        name: what,
         when: formatDay(rec.data.date),
         pain: null,
         pending: rec.pending,
@@ -157,18 +172,23 @@ HistoryLine historyLine(ListItem item) {
         hint: 'timeline.opens_medicine'.tr(),
       );
     case HistoryItem(:final rec):
+      // "Test or scan · Ultrasound": the kind, then what she said was done, so two tests can be told apart.
+      // With nothing under "done" (as for "Told to me by a doctor"), the first words she wrote down: the
+      // kind in front of them says whose words they are.
+      final h = rec.data;
+      final said = [
+        h.done,
+        h.told,
+        h.result,
+      ].map((t) => t.trim()).firstWhere((t) => t.isNotEmpty, orElse: () => '');
+      final title = joinFacts([
+        recordTitle(RecordKind.history, h),
+        if (said.isNotEmpty) titleFromWords(curly(said)),
+      ]);
       return (
         kind: 'timeline.history'.tr(),
-        // "Test or scan · Ultrasound": the kind, then what she said was done, so two tests can be told apart.
-        // What she was told and the result stay inside the entry, where they are framed as what she was told.
-        title: joinFacts([
-          recordTitle(RecordKind.history, rec.data),
-          rec.data.done.trim().split('\n')[0],
-        ]),
-        name: joinFacts([
-          recordTitle(RecordKind.history, rec.data),
-          rec.data.done.trim().split('\n')[0],
-        ]),
+        title: title,
+        name: title,
         when: formatRecordDate(rec.data.date, item.precision),
         pain: null,
         pending: rec.pending,
@@ -205,14 +225,38 @@ class HistoryLabel extends StatelessWidget {
 }
 
 class HistoryRow extends StatelessWidget {
-  const HistoryRow({super.key, required this.item, required this.onPressed});
+  const HistoryRow({
+    super.key,
+    required this.item,
+    required this.onPressed,
+    this.search = '',
+  });
 
   final ListItem item;
   final VoidCallback onPressed;
 
+  /// What she typed in the search box, when this row is one of its results ('' otherwise). A row whose title
+  /// does not hold the word has her own words from that word on after the title, on the same line.
+  final String search;
+
   @override
   Widget build(BuildContext context) {
-    final l = historyLine(item);
+    final line = historyLine(item);
+    final it = item;
+    final found = search.trim().isEmpty || it is! FeedItem
+        ? ''
+        : searchSnippet(it, search, line.title);
+    final HistoryLine l = found.isEmpty
+        ? line
+        : (
+            kind: line.kind,
+            title: joinFacts([line.title, curly(found)]),
+            name: line.name,
+            when: line.when,
+            pain: line.pain,
+            pending: line.pending,
+            hint: line.hint,
+          );
     return Padding(
       padding: const EdgeInsets.only(bottom: _rowGap),
       child: PressSpring(

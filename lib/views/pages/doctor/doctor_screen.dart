@@ -147,6 +147,7 @@ class _DoctorView extends StatelessWidget {
             // (RN trims the EmptyState's padding to 24 here; the kit EmptyState has no padding override, so it
             // keeps its own 40.)
             child: ZCard(
+              tone: CardTone.sunken,
               child: EmptyState(
                 message: olderData
                     ? 'doctor.empty_older'.tr()
@@ -293,7 +294,10 @@ class _Settings extends StatelessWidget {
       ),
     ];
 
+    // The flat grey card, with white controls inside it, as a card of a form is (19 Dec 2026: this panel and
+    // the cards under "In the report" were the last white cards with an outline on this tab).
     return ZCard(
+      tone: CardTone.sunken,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

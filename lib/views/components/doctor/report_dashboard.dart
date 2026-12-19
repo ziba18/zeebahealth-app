@@ -120,7 +120,8 @@ class _Meter extends StatelessWidget {
             borderRadius: BorderRadius.circular(3),
             child: Container(
               height: 6,
-              color: ZColors.chartTrack,
+              // White on the grey card (the chart grey is too close to the card's own).
+              color: ZColors.surface,
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: pct.toDouble(),
@@ -150,7 +151,8 @@ class _FactPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm, vertical: 6),
     decoration: BoxDecoration(
-      color: ZColors.sunken,
+      // Grey on a white card; white on a grey one.
+      color: OnGrey.of(context) ? ZColors.surface : ZColors.sunken,
       borderRadius: BorderRadius.circular(ZRadii.pill),
     ),
     child: Txt(text, variant: TxtVariant.secondary, color: ZColors.ink),
@@ -212,7 +214,7 @@ class _QuoteRow extends StatelessWidget {
                   builder: (context, pressed, child) => DecoratedBox(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: pressed ? ZColors.sunken : null,
+                      color: pressed ? ZColors.hairline : null,
                     ),
                     child: child,
                   ),
@@ -823,7 +825,9 @@ class _SectionCard extends StatelessWidget {
     final sec = section;
     return Opacity(
       opacity: on ? 1 : 0.92,
+      // The flat grey card, with a white tile for its picture, as a card of the log pages is.
       child: ZCard(
+        tone: CardTone.sunken,
         child: _AnimateSize(
           child: _gapColumn(ZSpace.md, [
             Row(
@@ -833,7 +837,7 @@ class _SectionCard extends StatelessWidget {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: on ? ZColors.accentTint : ZColors.sunken,
+                      color: ZColors.surface,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     alignment: Alignment.center,
@@ -925,6 +929,7 @@ class CoverageCard extends StatelessWidget {
     final pct =
         (recorded / math.max(1, doc.domains.length) * 100).round() / 100;
     return ZCard(
+      tone: CardTone.sunken,
       child: _gapColumn(ZSpace.sm, [
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -962,7 +967,8 @@ class CoverageCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(3),
             child: Container(
               height: 6,
-              color: ZColors.chartTrack,
+              // White on the grey card (the chart grey is too close to the card's own).
+              color: ZColors.surface,
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: pct,

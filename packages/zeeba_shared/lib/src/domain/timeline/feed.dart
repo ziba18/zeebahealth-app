@@ -421,6 +421,69 @@ bool matchesSearch(String text, String query) {
   return true;
 }
 
+final _dateKeyShape = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+/// Her words saved on a record, field by field (never the internal tags, numbers or raw date keys).
+void _texts(Object? v, List<String> out) {
+  if (v is String) {
+    final t = v.trim();
+    if (t.isNotEmpty && !_dateKeyShape.hasMatch(t)) out.add(t);
+  } else if (v is Iterable) {
+    for (final e in v) {
+      _texts(e, out);
+    }
+  } else if (v is Map) {
+    v.forEach((k, e) {
+      if (!_unsearched.contains(k)) _texts(e, out);
+    });
+  }
+}
+
+/// Why a record that [query] found is among the results, when the row's [title] does not show it: her own
+/// words on the record from the first word the query matched, about [max] characters, cut between words
+/// ("bleeding heavily since March…"). '' when the title already holds every word of the query, or what
+/// matched was the record's date or its kind (there are no words of hers to show).
+String searchSnippet(
+  FeedItem item,
+  String query,
+  String title, {
+  int max = 40,
+}) {
+  final parts = query.toLowerCase().trim().split(RegExp(r'\s+'));
+  final shown = title.toLowerCase().split(_wordBreak);
+  List<String>? texts;
+  for (final part in parts) {
+    // A date as she typed it ("24/09"): the day is not something to quote.
+    if (part.contains('/') || part.contains('-')) continue;
+    for (final bit in part.split(_wordBreak)) {
+      if (bit.isEmpty || shown.any((w) => w.startsWith(bit))) continue;
+      if (texts == null) {
+        texts = <String>[];
+        _texts(item.rec.data.toJson(), texts);
+      }
+      final at = RegExp('(^|[^a-z0-9À-￿])${RegExp.escape(bit)}');
+      for (final text in texts) {
+        final lower = text.toLowerCase();
+        final m = at.firstMatch(lower);
+        if (m == null) continue;
+        final start = m.start + m.group(1)!.length;
+        // (Lower case can change the length of a few letters; then quote the lower-case words.)
+        final from = lower.length == text.length ? text : lower;
+        var rest = from.substring(start).replaceAll(RegExp(r'\s+'), ' ');
+        var cut = false;
+        if (rest.length > max) {
+          final space = rest.lastIndexOf(' ', max);
+          rest = rest.substring(0, space > max ~/ 2 ? space : max);
+          rest = rest.replaceFirst(RegExp(r'[\s,;:.–-]+$'), '');
+          cut = true;
+        }
+        return '${start > 0 ? '…' : ''}$rest${cut ? '…' : ''}';
+      }
+    }
+  }
+  return '';
+}
+
 /// The feed narrowed to the records that match [query] (a date, or words from the record). An empty query
 /// returns the feed as it is.
 List<FeedItem> searchFeed(List<FeedItem> feed, String query) {

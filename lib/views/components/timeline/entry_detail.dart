@@ -241,13 +241,15 @@ class _Cards extends StatelessWidget {
       IconName icon,
       String label,
       String value,
-      EntryField field,
-    ) => LogAskRow(
+      EntryField field, {
+      bool number = false,
+    }) => LogAskRow(
       key: ValueKey('entry-$key'),
       icon: icon,
       label: label,
       value: value,
       valueLines: 2,
+      number: number,
       onPressed: () => bloc.start(field),
     );
 
@@ -266,11 +268,13 @@ class _Cards extends StatelessWidget {
           'strength',
           'zap',
           'timeline.how_strong'.tr(),
-          // One number reads as on Today ("7/10"); a note with a usual number as well says which is which.
+          // One number reads as on Today ("7/10"), in the data colour: this row is where her number is on
+          // this page. A note with a usual number as well says which is which, in plain words.
           pain != null && !_twoNumbers(s)
               ? '${jsNum(pain)}/10'
               : formatStrength(s),
           EntryField.strength,
+          number: pain != null && !_twoNumbers(s),
         ),
         row(
           'how-long',
@@ -360,21 +364,13 @@ class _Cards extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        // Her number is on the "How strong" row, in the data colour, where a tap changes it. (Until
+        // 19 Dec 2026 it was at the card's end as well: a tester read the same number twice, two lines
+        // apart.)
         LogCard(
           key: const ValueKey('entry-card-pain'),
           picture: ClayIconName.bolt,
           name: 'log.pain'.tr(),
-          // Her number, in the data colour, as on the log pages.
-          trailing: Txt(
-            '${jsNum(pain)}/10',
-            semanticsLabel: 'kit.out_of_10'.tr(namedArgs: {'n': jsNum(pain)}),
-            maxScale: 1.3,
-            style: ZFont.roundedBold.copyWith(
-              fontSize: 19,
-              height: 24 / 19,
-              color: ZColors.data,
-            ),
-          ),
           child: rows,
         ),
         LogCard(

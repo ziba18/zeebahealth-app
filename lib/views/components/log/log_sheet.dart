@@ -17,15 +17,16 @@
 //     26, "2 of 4" in grey under it, a round grey close button at the right, and ONE wide pill button pinned at
 //     the bottom (56 high, black; grey with white words while it cannot be pressed, and then its words say
 //     what it is waiting for). 16 at the sides.
-//   - Page 1, what to log: a small grey label, then one grey card per thing (76 high, 20 corners, 8 apart):
-//     a white tile with a picture (56), its name in semibold 18, a circle at the end. A ticked card has a
-//     2 pt ring and its circle is filled with a tick.
+//   - Page 1, what to log: one grey card per thing (76 high, 20 corners, 8 apart): a white tile with a
+//     picture (56), its name in semibold 18, a circle at the end. A ticked card has a 2 pt ring and its
+//     circle is filled with a tick.
 //   - Page 2, how strong: one grey card per ticked thing (26 corners, 16 inside): a white tile (44) and the
 //     name, two centred lines, then a pill-shaped track with a dot at each number and a white knob
 //     (kit/pain_slider.dart, the `dots` look).
-//   - Page 3, when: the card holds a WHITE block of rows 58 high, a line icon and a name at the start; the day
-//     is a grey pill at the end of its row (black while its chooser is open), an answer still to give is
-//     "Add" and an arrow. The chooser is a small sheet from the bottom with a round close button.
+//   - Page 3, when: the card holds a WHITE block of rows 58 high, a line icon and a name at the start; an
+//     answer still to give is "Add" and an arrow. Each opens a small sheet from the bottom with a round
+//     close button. Juno's day is a grey pill (black while its chooser is open): ours is that pill, on
+//     page 1 (see below).
 //   - Page 4, anything to add: the card holds a WHITE box 140 high to write in, and a round white button (44)
 //     at the card's top right.
 //   - Closing with something entered asks in a small sheet from the bottom: a tile with a cross, a bold
@@ -39,10 +40,13 @@
 //   - Its search box, its "+ Group" and the three dots on each card. Juno lists dozens of symptoms that she
 //     can add to; this app logs three things. Under them are the longer forms (a medicine, an appointment, a
 //     test or result), each a card with an arrow: they are records of their own with a page of their own.
-//   - The label over the first cards is the day ("Thursday 24 September"), where Juno names a group
-//     ("SYMPTOMS"): which day this is must never be in doubt. It is not in capitals: nothing in this app is
-//     (12 Dec 2026), and a tester (19 Dec) read the one label in capitals as another app's. From the second
-//     page on the day is beside the count ("2 of 4 · Today"), so a page opened part-way still names its day.
+//   - The day is chosen on page 1, in a grey pill over the cards ("Thursday 24 September"; a tap opens the
+//     days), where Juno asks it on page 3. Everything after the first page is about that day: the Bleeding
+//     card says what her record holds for it, and a log of bleeding alone or a note alone has no page 3.
+//     (Until 19 Dec the day was a row of page 3: bleeding alone walked a page that held nothing else, and
+//     a day changed there came after "how heavy" had been answered about another day's record.) From the
+//     second page on the day is beside the count ("2 of 4 · Today"), so a page opened part-way still names
+//     its day.
 //   - Its word for the number ("Moderate") and its start at 5. The scale has words at its two ends only, and
 //     nothing is chosen until she chooses: a guess must not go into a record a doctor will read. The button
 //     waits for a number once she has ticked Pain.
@@ -56,7 +60,14 @@
 //     "Body location" does. It and "What it stopped" are rows of page 3 (Juno's page of rows), asked once
 //     the number is above 0; the last page is the note alone, as Juno's last page is. (Until 19 Dec they sat
 //     on the last page: a tester met the body picture after everything else about the pain was over.)
-//   - A page with nothing to ask is left out (a note alone has nothing to rate), so the count can be "2 of 3".
+//   - A page with nothing to ask is left out, so the count can be "2 of 2": bleeding alone is what to log
+//     and how heavy; a note alone is what to log and the note; pain is Juno's four (three when the number
+//     is 0, which is her saying "no pain": there is nothing to ask about where). Save is on the last page
+//     there is. The page-1 button says "Continue", as Juno's does.
+//   - "Something else" never saves. The pages step aside for that record's form exactly as she left them
+//     and come back when she leaves the form (blocs/capture_bloc.dart, `suspendCapture`). Until 19 Dec the
+//     row saved what was ticked on the way: two testers found a pain number and a bleeding day on the
+//     record that nobody had pressed Save on.
 //   - Bleeding that is already on her record for the day is not ticked when the pages open: the card says
 //     what her record holds, and ticking it is how she changes it. The way to take it off is one row under
 //     "How heavy", so a note logged later the same day is asked nothing about bleeding.
@@ -89,9 +100,11 @@ const _buttonSide = 12.0;
 class LogSheet extends StatefulWidget {
   const LogSheet({super.key, required this.onMore});
 
-  /// She chose one of the longer forms under "Something else". Called once these pages have saved what she had
-  /// entered (or closed, with nothing entered), with the day they were for.
-  final void Function(RecordKind kind, String day) onMore;
+  /// She chose one of the longer forms under "Something else". Called once these pages have stepped aside
+  /// (nothing saved, nothing thrown away), with the day they were for. [hers] is true when they hold
+  /// something she ticked, chose or wrote herself: after the form, the caller brings them back with
+  /// [CaptureBloc.resumeCapture], or lets them go with [CaptureBloc.closeCapture].
+  final void Function(RecordKind kind, String day, bool hers) onMore;
 
   @override
   State<LogSheet> createState() => _LogSheetState();
@@ -107,8 +120,13 @@ class _LogSheetState extends State<LogSheet> {
   Widget build(BuildContext context) {
     final open = context.select((CaptureBloc b) => b.open);
     if (open && !_wasOpen) {
-      _session += 1;
-      _frozen = context.read<CaptureBloc>().options;
+      final capture = context.read<CaptureBloc>();
+      // Back from a form opened under "Something else": the same pages, as she left them. Anything else is
+      // a new log.
+      if (!(capture.resuming && _session > 0)) {
+        _session += 1;
+        _frozen = capture.options;
+      }
     }
     _wasOpen = open;
     if (_session == 0) return const SizedBox.shrink();
@@ -126,7 +144,7 @@ class _LogSheetState extends State<LogSheet> {
 class _LogPage extends StatefulWidget {
   const _LogPage({required this.visible, required this.onMore});
   final bool visible;
-  final void Function(RecordKind kind, String day) onMore;
+  final void Function(RecordKind kind, String day, bool hers) onMore;
 
   @override
   State<_LogPage> createState() => _LogPageState();
@@ -210,25 +228,21 @@ class _LogPageState extends State<_LogPage> {
     return true;
   }
 
-  /// "Something else": what she has entered is saved first, so nothing is lost and nothing is asked.
-  Future<void> _more(RecordKind kind) async {
+  /// "Something else": that record's own form opens, and these pages step aside for it exactly as she left
+  /// them. Nothing is saved here: the one Save is the only thing that writes her record.
+  void _more(RecordKind kind) {
     final bloc = context.read<LogBloc>();
+    if (bloc.saving) return;
     final day = bloc.date;
-    if (bloc.dirty) {
-      if (!await _save()) return;
-    } else {
-      bloc.close();
-    }
-    if (!mounted) return;
-    widget.onMore(kind, day);
+    final hers = bloc.asksBeforeClosing;
+    bloc.setAside();
+    widget.onMore(kind, day, hers);
   }
 
-  /// The pinned button: the next page, or Save on the last one (and on "How heavy", when all she is doing is
-  /// taking saved bleeding off the day).
+  /// The pinned button: the next page, or Save on the last one.
   void _primary() {
     final bloc = context.read<LogBloc>();
-    if (bloc.isLastStep ||
-        (bloc.step == LogStep.rate && bloc.onlyRemovesBleeding)) {
+    if (bloc.isLastStep) {
       _save();
     } else {
       bloc.next();
@@ -549,47 +563,37 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final step = context.select((LogBloc b) => b.step);
+    final last = context.select((LogBloc b) => b.isLastStep);
     final can = context.select((LogBloc b) => b.canContinue);
     final saving = context.select((LogBloc b) => b.saving);
     final saveError = context.select((LogBloc b) => b.saveError);
-    final onlyRemoves = context.select((LogBloc b) => b.onlyRemovesBleeding);
     final removes = context.select((LogBloc b) => b.removesBleeding);
-    final what = context.select((LogBloc b) => _newWords(b));
-    final onRecord = context.select(
-      (LogBloc b) => b.pickBleed && b.bleedingAsSaved,
-    );
+    final anyPicked = context.select((LogBloc b) => b.anyPicked);
     final needsNumber = context.select(
       (LogBloc b) => b.pickPain && b.pain == null,
     );
     final dirty = context.select((LogBloc b) => b.dirty);
-    final noteOnly = context.select(
-      (LogBloc b) => b.pickNote && !b.pickPain && !b.pickBleed,
-    );
+    final pickNote = context.select((LogBloc b) => b.pickNote);
     final insets = MediaQuery.paddingOf(context);
 
-    // While the button cannot be pressed, its words say what it is waiting for (Juno: "Pick your symptoms").
-    final String label = switch (step) {
-      LogStep.pick =>
-        what.isNotEmpty
-            ? 'log.log_what'.tr(namedArgs: {'what': what})
-            // Bleeding already on her record for the day is all that is ticked: she can change it.
-            : onRecord
-            ? 'log.change_bleeding'.tr()
-            : 'log.pick_first'.tr(),
-      LogStep.rate =>
-        onlyRemoves
-            ? 'log.save'.tr()
-            : needsNumber
-            ? 'log.choose_number'.tr()
-            : 'log.continue'.tr(),
-      LogStep.when => 'log.continue'.tr(),
-      LogStep.more =>
-        can || saving || dirty
-            ? 'log.save'.tr()
-            : noteOnly
-            ? 'log.write_first'.tr()
-            : 'log.nothing_new'.tr(),
-    };
+    // "Continue" until the last page there is, then "Save" (Juno's two words). While the button cannot be
+    // pressed, its words say what it is waiting for (Juno: "Pick your symptoms").
+    final String label;
+    if (last) {
+      label = can || saving || dirty
+          ? 'log.save'.tr()
+          // A note she ticked needs words; anything else here is already on her record as it is.
+          : step == LogStep.more && pickNote
+          ? 'log.write_first'.tr()
+          : 'log.nothing_new'.tr();
+    } else {
+      label = switch (step) {
+        LogStep.pick => anyPicked ? 'log.continue'.tr() : 'log.pick_first'.tr(),
+        LogStep.rate =>
+          needsNumber ? 'log.choose_number'.tr() : 'log.continue'.tr(),
+        LogStep.when || LogStep.more => 'log.continue'.tr(),
+      };
+    }
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -631,32 +635,6 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
-String _joined(List<String> names) {
-  if (names.isEmpty) return '';
-  if (names.length == 1) return names.single;
-  final and = 'log.name_and'.tr();
-  return '${names.sublist(0, names.length - 1).join(', ')} $and ${names.last}';
-}
-
-/// What this log adds, as words for the button: "pain", "pain and bleeding", "pain, bleeding and a note".
-/// Bleeding that is already on her record for the day, unchanged, is not being logged, so it is not named.
-String _newWords(LogBloc b) => _joined([
-  if (b.pickPain) 'log.name_pain'.tr(),
-  if (b.pickBleed && !b.bleedingAsSaved) 'log.name_bleeding'.tr(),
-  if (b.pickNote) 'log.name_note'.tr(),
-]);
-
-/// The name of the card on the "when" page: "Pain", "Pain and bleeding", "Note".
-String _cardName(LogBloc b) {
-  final s = _joined([
-    if (b.pickPain) 'log.name_pain'.tr(),
-    if (b.pickBleed) 'log.name_bleeding'.tr(),
-    if (b.pickNote) 'log.name_note_bare'.tr(),
-  ]);
-  if (s.isEmpty) return 'log.title'.tr();
-  return '${s[0].toUpperCase()}${s.substring(1)}';
-}
-
 /// What a day's bleeding is, in words: "Spotting", "Light", "Medium", "Heavy", or "Bleeding" when how heavy
 /// was not said. [value] is [LogBloc.heaviness] or [LogBloc.savedHeaviness].
 String _heavinessWords(String value) => switch (value) {
@@ -682,10 +660,87 @@ String _longDay(String key) {
 
 // ---- the parts the pages are made of -------------------------------------------------------------
 
+/// The day these pages are for, as a pill to tap: it opens the days, to choose another. Juno's day pill (grey;
+/// black with white words while its chooser is open), with a calendar and the day written out. On the first
+/// page, over the cards: everything after it is about that day.
+class _DayPill extends StatelessWidget {
+  const _DayPill({
+    required this.day,
+    required this.open,
+    required this.onPressed,
+  });
+
+  /// "Thursday 24 September".
+  final String day;
+  final bool open;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: PressSpring(
+        // The key is on the pill itself (tests tap it): the row around it is as wide as the page.
+        key: const ValueKey('log-day'),
+        onPressed: onPressed,
+        scale: false,
+        semanticsLabel: '${'log.day'.tr()}: $day',
+        semanticsHint: 'records.change_day'.tr(),
+        builder: (context, pressed, child) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: open
+                ? ZColors.ink
+                : (pressed ? ZColors.hairline : ZColors.sunken),
+            borderRadius: BorderRadius.circular(ZRadii.pill),
+          ),
+          child: child,
+        ),
+        child: ConstrainedBox(
+          // A finger's height.
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ZIcon(
+                  'calendar',
+                  size: 18,
+                  color: open ? ZColors.onAccent : ZColors.ink2,
+                ),
+                const SizedBox(width: ZSpace.xs),
+                Flexible(
+                  child: Txt(
+                    day,
+                    maxLines: 1,
+                    maxScale: 1.3,
+                    style: ZFont.medium.copyWith(
+                      fontSize: 16,
+                      height: 22 / 16,
+                      color: open ? ZColors.onAccent : ZColors.ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                ZIcon(
+                  'chevron-down',
+                  size: 16,
+                  color: open ? ZColors.onAccent : ZColors.ink2,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// The small grey label over a group of cards (where Juno has "SYMPTOMS"). Written as a sentence, like every
 /// label in this app (Records' "Newest first" is the same size and weight).
 class _Label extends StatelessWidget {
-  const _Label(this.text, {super.key});
+  const _Label(this.text);
   final String text;
 
   @override
@@ -715,6 +770,7 @@ class _PickPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<LogBloc>();
     final date = context.select((LogBloc b) => b.date);
+    final choosing = context.select((LogBloc b) => b.choosingDate);
     final pain = context.select((LogBloc b) => b.pickPain);
     final bleed = context.select((LogBloc b) => b.pickBleed);
     final note = context.select((LogBloc b) => b.pickNote);
@@ -758,7 +814,12 @@ class _PickPage extends StatelessWidget {
       place: place,
       title: title,
       children: [
-        _Label(_longDay(date), key: const ValueKey('log-date')),
+        // Which day: chosen here, first, because the cards under it are about that day's record.
+        _DayPill(
+          day: _longDay(date),
+          open: choosing,
+          onPressed: bloc.toggleChoosingDate,
+        ),
         TileRow(
           key: const ValueKey('log-pick-pain'),
           picture: ClayIconName.bolt,
@@ -825,6 +886,15 @@ class _RatePage extends StatelessWidget {
     final asSaved = context.select((LogBloc b) => b.bleedingAsSaved);
     final removes = context.select((LogBloc b) => b.removesBleeding);
     final oldNote = context.select((LogBloc b) => b.savedBleedingNote);
+    // What the line under "No bleeding this day" says. Nothing while the day's bleeding is as her record
+    // holds it: the answer above already shows it.
+    final String? bleedLine = saved == null || asSaved
+        ? null
+        : removes
+        ? (oldNote.isEmpty
+              ? 'log.bleeding_removes'.tr()
+              : 'log.bleeding_removes_note'.tr(namedArgs: {'note': oldNote}))
+        : 'log.bleeding_was'.tr(namedArgs: {'what': _heavinessWords(saved)});
     return _StepPage(
       place: place,
       title: (pickPain ? 'log.rate_title' : 'log.rate_title_bleeding').tr(),
@@ -854,13 +924,16 @@ class _RatePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Optional, and it says so: a guess must not go into the record.
+                // Optional, and it says so: a guess must not go into the record. With bleeding alone the
+                // page's title is the question ("How heavy is it?"), so the card does not ask it again.
                 Txt.rich(
                   TextSpan(
-                    children: [
-                      TextSpan(text: 'log.flow'.tr()),
-                      TextSpan(text: 'kit.optional'.tr()),
-                    ],
+                    children: pickPain
+                        ? [
+                            TextSpan(text: 'log.flow'.tr()),
+                            TextSpan(text: 'kit.optional'.tr()),
+                          ]
+                        : [TextSpan(text: 'log.flow_optional'.tr())],
                   ),
                   textAlign: TextAlign.center,
                   maxScale: 1.4,
@@ -905,28 +978,18 @@ class _RatePage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: ZSpace.xs),
-                  Semantics(
-                    liveRegion: removes,
-                    child: Txt(
-                      removes
-                          ? (oldNote.isEmpty
-                                ? 'log.bleeding_removes'.tr()
-                                : 'log.bleeding_removes_note'.tr(
-                                    namedArgs: {'note': oldNote},
-                                  ))
-                          : asSaved
-                          ? 'log.bleeding_saved'.tr(
-                              namedArgs: {'what': _heavinessWords(saved)},
-                            )
-                          : 'log.bleeding_was'.tr(
-                              namedArgs: {'what': _heavinessWords(saved)},
-                            ),
-                      variant: TxtVariant.caption,
-                      color: removes ? ZColors.ink : null,
-                      textAlign: TextAlign.center,
+                  if (bleedLine != null) ...[
+                    const SizedBox(height: ZSpace.xs),
+                    Semantics(
+                      liveRegion: removes,
+                      child: Txt(
+                        bleedLine,
+                        variant: TxtVariant.caption,
+                        color: removes ? ZColors.ink : null,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ],
             ),
@@ -936,7 +999,7 @@ class _RatePage extends StatelessWidget {
   }
 }
 
-// ---- page 3: which day, how long -----------------------------------------------------------------
+// ---- page 3: about the pain: how long, where, what it stopped ------------------------------------
 
 class _WhenPage extends StatelessWidget {
   const _WhenPage({required this.place});
@@ -945,8 +1008,6 @@ class _WhenPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<LogBloc>();
-    final date = context.select((LogBloc b) => b.date);
-    final choosing = context.select((LogBloc b) => b.choosingDate);
     final asksHowLong = context.select((LogBloc b) => b.asksHowLong);
     final howLong = context.select((LogBloc b) => b.howLong.trim());
     final asksAboutPain = context.select((LogBloc b) => b.asksAboutPain);
@@ -954,29 +1015,16 @@ class _WhenPage extends StatelessWidget {
     final zones = context.select((LogBloc b) => b.zones);
     final impacts = context.select((LogBloc b) => b.impacts);
     final past = context.select((LogBloc b) => !b.isToday);
-    final name = context.select((LogBloc b) => _cardName(b));
-    final first = context.select(
-      (LogBloc b) => b.pickPain
-          ? ClayIconName.bolt
-          : b.pickBleed
-          ? ClayIconName.drop
-          : ClayIconName.pencil,
-    );
     return _StepPage(
       place: place,
-      // The title says what the rows under it ask: the day alone, when, or when and where.
-      title:
-          (asksAboutPain
-                  ? 'log.when_where_title'
-                  : asksHowLong
-                  ? 'log.when_title'
-                  : 'log.day_title')
-              .tr(),
+      title: 'log.when_where_title'.tr(),
       children: [
+        // The page is about the pain alone (bleeding and a note have nothing to ask here), so the card is
+        // the Pain card, with the number she gave on the page before.
         LogCard(
           key: const ValueKey('log-card-when'),
-          picture: first,
-          name: name,
+          picture: ClayIconName.bolt,
+          name: 'log.pain'.tr(),
           // The number she gave on the page before, in the data colour.
           trailing: pain == null
               ? null
@@ -992,17 +1040,7 @@ class _WhenPage extends StatelessWidget {
                 ),
           child: LogRows(
             children: [
-              LogAskRow(
-                key: const ValueKey('log-day'),
-                icon: 'calendar',
-                label: 'log.day'.tr(),
-                value: formatRelativeDay(date),
-                pill: true,
-                open: choosing,
-                onPressed: bloc.toggleChoosingDate,
-              ),
-              // Her own words for how long it has been going on. Asked about pain or a note: it is saved
-              // on that entry.
+              // Her own words for how long it has been going on. It is saved on the entry.
               if (asksHowLong)
                 LogAskRow(
                   key: const ValueKey('log-how-long'),
@@ -1053,9 +1091,14 @@ class _MorePage extends StatelessWidget {
     final seconds = context.select((LogBloc b) => b.seconds);
     final supported = context.select((LogBloc b) => b.voiceSupported);
     final error = context.select((LogBloc b) => b.dictationError);
+    // After pain or bleeding this is Juno's last page, "Anything else?". A note alone has nothing before it
+    // to add to: the page is the note.
+    final alone = context.select(
+      (LogBloc b) => !b.pickPain && !b.pickBleed,
+    );
     return _StepPage(
       place: place,
-      title: 'log.more_title'.tr(),
+      title: (alone ? 'log.note_label' : 'log.more_title').tr(),
       children: [
         // Fixed line only: no label, no score, nothing stored; the entry saves as usual.
         if (signpost != null) ...[

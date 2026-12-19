@@ -145,9 +145,6 @@ class LogBloc extends BaseBloc {
   /// the way in (the tracker's "Log this day" opens with Bleeding ticked) is not hers yet.
   bool _acted = false;
 
-  /// The pages of this log, fixed when she leaves the first page (so the count does not change under her).
-  List<LogStep>? _route;
-
   /// Bleeding is ticked: she is logging it now, or changing what her record holds for this day. Bleeding that
   /// is already on her record is NOT ticked when the pages open (19 Dec 2026, a tester: ticked, a note logged
   /// later the same day was asked how heavy the bleeding was all over again).
@@ -158,35 +155,42 @@ class LogBloc extends BaseBloc {
 
   bool get anyPicked => pickPain || pickBleed || pickNote;
 
-  List<LogStep> get _stepsNow => [
+  /// The pages of this log: the first, then only those with something to ask about what she ticked. Save is
+  /// on the last of them. With nothing ticked yet the count is the full four. (19 Dec 2026, two testers:
+  /// bleeding alone walked four pages, one holding only the day and one a note she had not asked for. Now it
+  /// is two: what to log, how heavy.)
+  List<LogStep> get steps => [
     LogStep.pick,
-    // Nothing to rate for a note alone. (With nothing ticked yet, the count is the full four.)
-    if (pickPain || pickBleed || !pickNote) LogStep.rate,
-    LogStep.when,
-    LogStep.more,
+    // How strong, how heavy. Nothing to rate for a note alone.
+    if (pickPain || pickBleed || !anyPicked) LogStep.rate,
+    // About the pain itself: how long, where, what it stopped. 0 is her saying "no pain": there is nothing
+    // more to ask about it.
+    if ((pickPain && pain != 0) || !anyPicked) LogStep.when,
+    // Her words: the last page of a pain log (Juno's four end on "Anything else?"), or the note she ticked.
+    if (pickPain || pickNote || !anyPicked) LogStep.more,
   ];
-
-  /// The pages of this log.
-  List<LogStep> get steps =>
-      step == LogStep.pick ? _stepsNow : (_route ?? _stepsNow);
 
   /// "2" of "2 of 4".
   int get stepNumber => steps.indexOf(step) + 1;
 
-  bool get isLastStep => step == LogStep.more;
+  /// Save is on this page.
+  bool get isLastStep => steps.last == step;
 
   /// All she is doing is taking this day's saved bleeding off ("No bleeding this day", on the page that asks
-  /// how heavy): there is nothing more to ask, so that page's button saves.
+  /// how heavy).
   bool get onlyRemovesBleeding => removesBleeding && !pickPain && !pickNote;
 
   /// The button at the bottom of the page is on.
-  bool get canContinue => switch (step) {
-    LogStep.pick => anyPicked,
-    // A number is asked for once she has said she is logging pain; how heavy the bleeding is stays optional.
-    LogStep.rate => onlyRemovesBleeding ? canSave : (!pickPain || pain != null),
-    LogStep.when => true,
-    LogStep.more => canSave,
-  };
+  bool get canContinue {
+    if (isLastStep) return canSave;
+    return switch (step) {
+      LogStep.pick => anyPicked,
+      // A number is asked for once she has said she is logging pain; how heavy the bleeding is stays
+      // optional.
+      LogStep.rate => !pickPain || pain != null,
+      LogStep.when || LogStep.more => true,
+    };
+  }
 
   /// One of the small sheets is up (the day, how long, where, what it stopped).
   bool get smallSheetOpen =>
@@ -212,7 +216,6 @@ class LogBloc extends BaseBloc {
     final route = steps;
     final i = route.indexOf(step);
     if (i < 0 || i + 1 >= route.length) return;
-    if (step == LogStep.pick) _route = route;
     step = route[i + 1];
     forward = true;
     _closeSmallSheets();
@@ -256,7 +259,6 @@ class LogBloc extends BaseBloc {
         bleed = DayBleed.bleeding;
         flow = null;
       }
-      _bleedTouched = true;
     }
     _acted = true;
     notify();
@@ -279,29 +281,23 @@ class LogBloc extends BaseBloc {
   /// Opens on the page the button she pressed was about ([CaptureOptions.start]), or on the note when she
   /// came with words or to speak.
   void _startWhereAsked() {
-    void open(LogStep at) {
-      _route = _stepsNow;
-      step = at;
-    }
-
     switch (options.start) {
       case LogStart.pain:
         pickPain = true;
-        open(LogStep.rate);
+        step = LogStep.rate;
       case LogStart.bleeding:
         // Straight to "How heavy". On a day that already has bleeding, what her record holds is there to
         // change, with the way to take it off under it.
         _pickBleed = true;
         if (_savedBleed == DayBleed.none) bleed = DayBleed.bleeding;
-        _bleedTouched = true;
-        open(LogStep.rate);
+        step = LogStep.rate;
       case LogStart.note:
         _pickNote = true;
-        open(LogStep.more);
+        step = LogStep.more;
       case null:
         if (words.trim().isNotEmpty || options.startRecording) {
           _pickNote = true;
-          open(LogStep.more);
+          step = LogStep.more;
         }
     }
   }
@@ -338,7 +334,8 @@ class LogBloc extends BaseBloc {
   String? _savedFlow;
   String _savedNote = '';
 
-  /// She changed the bleeding answer herself (so choosing another day keeps it).
+  /// She answered about the bleeding herself: how heavy, spotting, or none this day (so choosing another day
+  /// keeps her answer). A tick alone is not an answer: it starts from what the chosen day's record holds.
   bool _bleedTouched = false;
 
   /// What her record holds for this day's bleeding: [logBleedSpotting], one of [logFlows], or
@@ -395,9 +392,10 @@ class LogBloc extends BaseBloc {
   List<String> get _zonesToSave => asksAboutPain ? zones : const [];
   List<String> get _impactsToSave => asksAboutPain ? impacts : const [];
 
-  /// "How long" is asked about pain or a note, and saved on that entry. By itself it is not an entry: a note
-  /// needs words, and pain needs a number.
-  bool get asksHowLong => pickPain || pickNote;
+  /// "How long" is asked on the page about the pain (a number above 0), and saved on that entry. By itself
+  /// it is not an entry: pain needs a number. A note says it in her own words; the saved entry's page has a
+  /// "How long" row for one added later.
+  bool get asksHowLong => pickPain && asksAboutPain;
   String get _howLongToSave => asksHowLong ? howLong.trim() : '';
 
   /// There is something to write as an entry: a number, where, what it stopped, or words.
@@ -512,15 +510,21 @@ class LogBloc extends BaseBloc {
     notify();
   }
 
-  /// Another day. What she has entered stays; the bleeding answer shows that day's own, unless she has
-  /// already chosen one here.
+  /// Another day (the pill on the first page). What she has entered stays. Bleeding shows that day's own:
+  /// what its record holds, or, ticked on a day with none, bleeding with how heavy not said. An answer she
+  /// has already given here is kept.
   void chooseDate(String key) {
     date = key;
     choosingDate = false;
     _readDay();
     if (!_bleedTouched) {
-      bleed = _savedBleed;
-      flow = _savedFlow;
+      if (_pickBleed && _savedBleed == DayBleed.none) {
+        bleed = DayBleed.bleeding;
+        flow = null;
+      } else {
+        bleed = _savedBleed;
+        flow = _savedFlow;
+      }
     }
     notify();
   }
@@ -592,6 +596,7 @@ class LogBloc extends BaseBloc {
   void restoreBleeding() {
     bleed = _savedBleed;
     flow = _savedFlow;
+    _bleedTouched = false;
     _acted = true;
     notify();
   }
@@ -631,12 +636,25 @@ class LogBloc extends BaseBloc {
     _capture.closeCapture();
   }
 
+  /// "Something else" on the first page: these pages step aside for that record's own form, exactly as she
+  /// left them. Nothing is saved (the one Save is the only thing that writes her record) and nothing is
+  /// thrown away: [CaptureBloc.resumeCapture] brings them back.
+  void setAside() {
+    if (saving) return;
+    if (recording) unawaited(_dictation.stop());
+    _closeSmallSheets();
+    confirmClose = false;
+    _capture.suspendCapture();
+  }
+
   /// Closing asks first when something of hers would be lost: what she ticked, chose or wrote in this
   /// opening, or the words she came in with. What a button chose for her on the way in is not hers yet, so
   /// closing straight away just closes (19 Dec 2026, a tester: the tracker's "Log this day" asked "Leave
-  /// without saving?" before anything had been entered).
+  /// without saving?" before anything had been entered). Neither is a tick on bleeding her record already
+  /// holds, with nothing about it changed: the button says "Nothing new to save", and there is nothing to
+  /// lose.
   bool get asksBeforeClosing =>
-      (_acted && (anyPicked || dirty)) || words.trim().isNotEmpty;
+      (_acted && (pickPain || _pickNote || dirty)) || words.trim().isNotEmpty;
 
   /// The close button, and the phone's Back on the first page. With something of hers on the pages: ask first
   /// (the small "Leave without saving?" sheet); asked again while that is up = keep editing.

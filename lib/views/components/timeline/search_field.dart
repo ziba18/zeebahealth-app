@@ -79,10 +79,14 @@ class _SearchFieldState extends State<SearchField> {
         color: ZColors.sunken,
         borderRadius: BorderRadius.circular(12),
         // A soft edge while she is typing in it, and the cursor: focus stays visible (WCAG 2.4.7) without a
-        // black box. The edge is always there, in the box's own colour, so nothing moves when it shows.
+        // dark box (a tester still read the outline grey as a dark outline, 19 Dec 2026: it is a pale grey
+        // now, a step darker than the box). The edge is always there, in the box's own colour, so nothing
+        // moves when it shows.
         border: Border.all(
           width: 1.5,
-          color: _focus.hasFocus ? ZColors.borderStrong : ZColors.sunken,
+          color: _focus.hasFocus
+              ? Color.lerp(ZColors.hairline, ZColors.borderStrong, 0.35)!
+              : ZColors.sunken,
         ),
       ),
       child: Row(

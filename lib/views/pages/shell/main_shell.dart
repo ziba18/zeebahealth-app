@@ -129,17 +129,19 @@ class _MainShellViewState extends State<_MainShellView>
   }
 
   // The + in the bar: the log pages, for today. There is one way to add to a day, and this is it. Another day is
-  // logged from that day itself (the calendar in Records, "Log this day"), or by changing the day on the log's
-  // "when" page.
+  // logged from that day itself (the calendar in Records, "Log this day"), or by tapping the day on the log's
+  // first page.
   void _openAdd() => context.read<CaptureBloc>().openCapture(
     const CaptureOptions(mode: CaptureMode.type),
   );
 
   // "Something else" on the log page: a medicine, an appointment or a result has a form of its own, which
-  // opens on the day the log page was for. Saved, she is on the tab she started from. Left without saving,
-  // the log page comes back for the same day: closing Juno's "Add medication" goes back to where it was
-  // opened, and a test agent landed on Today with no way to choose something else (19 Dec 2026).
-  void _openRecordForm(RecordKind kind, String day) {
+  // opens on the day the log page was for. The log pages have stepped aside as she left them, with nothing
+  // saved. Left without saving, they come back: closing Juno's "Add medication" goes back to where it was
+  // opened, and a test agent landed on Today with no way to choose something else (19 Dec 2026). Saved, they
+  // come back too when they hold something of hers ([hers]: a tick, a number, words), so she can finish the
+  // log; with nothing of hers on them she is on the tab she started from.
+  void _openRecordForm(RecordKind kind, String day, bool hers) {
     const titles = ['Today', 'Records', 'Charts', 'For my doctor'];
     final current = widget.shell.currentIndex;
     final capture = context.read<CaptureBloc>();
@@ -153,26 +155,39 @@ class _MainShellViewState extends State<_MainShellView>
           },
         )
         .then((saved) {
-          if (saved == true || !mounted) return;
-          capture.openCapture(
-            CaptureOptions(date: day, mode: CaptureMode.type),
-          );
+          // Something else opened the log meanwhile (a widget button): those pages stay.
+          if (!capture.suspended) return;
+          if (saved == true && !hers) {
+            capture.closeCapture();
+          } else {
+            capture.resumeCapture();
+          }
         });
   }
 
-  /// A record's own page (a medicine, an appointment, a test or result) and a saved entry's page cover the
-  /// tab bar, as the log pages do: Juno's "Add medication" pages fill the screen, with one button pinned at the bottom. The page on top
-  /// is read the way AppRouter reads it.
+  /// The four tabs' own pages show the tab bar. EVERY page opened on top of one covers it, as the log pages
+  /// do: a saved entry, a record's form, a period's days, the period tracker, the questions and the reading
+  /// pages of the report. In Juno a page opened from a tab fills the screen (its "Add medication" pages,
+  /// with one button pinned at the bottom), and the bar is only ever under the four tabs. Until 19 Dec 2026
+  /// three kinds of page covered it and the rest did not: a tester met the tracker with the bar still
+  /// showing, and "Records" lit under it when it had been opened from Profile. The page on top is read the
+  /// way AppRouter reads it.
   bool _coversBar() {
     final shown = GoRouter.maybeOf(context)
         ?.routerDelegate
         .currentConfiguration;
     if (shown == null || shown.isEmpty) return false;
     final name = shown.last.route.name;
-    return name == RouteNames.recordDetail ||
-        name == RouteNames.timelineRecord ||
-        name == RouteNames.entry;
+    return name != null && !_tabPages.contains(name);
   }
+
+  /// The pages the bar belongs to.
+  static const _tabPages = {
+    RouteNames.today,
+    RouteNames.timeline,
+    RouteNames.charts,
+    RouteNames.doctor,
+  };
 
   @override
   void dispose() {

@@ -16,6 +16,7 @@ export 'controls.dart'
         ChipRole,
         DatePill,
         DayTitle,
+        GreyPill,
         OnGrey,
         SegmentOption,
         SegmentedControl,

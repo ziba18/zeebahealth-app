@@ -111,9 +111,14 @@ class LogAskRow extends StatelessWidget {
     this.pill = false,
     this.open = false,
     this.valueLines = 1,
+    this.number = false,
   });
   final IconName icon;
   final String label;
+
+  /// Her answer is her pain number ("7/10"): it is drawn in the data colour, as the number is wherever it
+  /// shows.
+  final bool number;
 
   /// How many lines her answer may take before it is cut (the log pages: one).
   final int valueLines;
@@ -157,11 +162,17 @@ class LogAskRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
               maxScale: 1.3,
-              style: ZFont.regular.copyWith(
-                fontSize: 16,
-                height: 21 / 16,
-                color: value.isEmpty ? ZColors.ink2 : ZColors.ink,
-              ),
+              style: number && value.isNotEmpty
+                  ? ZFont.roundedBold.copyWith(
+                      fontSize: 19,
+                      height: 24 / 19,
+                      color: ZColors.data,
+                    )
+                  : ZFont.regular.copyWith(
+                      fontSize: 16,
+                      height: 21 / 16,
+                      color: value.isEmpty ? ZColors.ink2 : ZColors.ink,
+                    ),
             ),
           ),
           const SizedBox(width: ZSpace.xxs),
@@ -184,8 +195,10 @@ class LogAskRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 58),
         child: Padding(
           padding: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
-          // Her answer takes a little under half the row, on one line (the whole of it is in its chooser);
-          // the question keeps the rest, so "What it stopped" stays on one line too.
+          // The question is laid out first and takes the room its words need (up to two thirds of the row),
+          // so "What it stopped" is always on one line; her answer has what is left, cut short if it is
+          // long (the whole of it is in its chooser). Until 19 Dec 2026 the answer was given room first, and
+          // a long answer on a saved entry broke the question over two lines.
           child: LayoutBuilder(
             builder: (context, box) => Row(
               children: [
@@ -195,7 +208,10 @@ class LogAskRow extends StatelessWidget {
                     child: ZIcon(icon, size: 20, color: ZColors.ink2),
                   ),
                 ),
-                Expanded(
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: (box.maxWidth - 56) * 0.66,
+                  ),
                   child: Txt(
                     label,
                     maxScale: 1.4,
@@ -206,10 +222,12 @@ class LogAskRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: ZSpace.xs),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.45),
-                  child: end,
+                const SizedBox(width: ZSpace.sm),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: end,
+                  ),
                 ),
               ],
             ),

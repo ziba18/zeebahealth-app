@@ -122,8 +122,8 @@ void main() {
       await pumpTimeline(tester, '/timeline/entry/q1?from=Records');
       // "Pain", not "Note": what Today and Records call it.
       expect(find.text('Pain'), findsNWidgets(2));
-      // Her number: at the end of the card's name and on its row.
-      expect(find.text('7/10'), findsNWidgets(2));
+      // Her number, once: on the row that changes it.
+      expect(find.text('7/10'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('entry-strength')));
       await tester.pumpAndSettle();
       expect(find.text('How strong is it?'), findsOneWidget);
@@ -136,7 +136,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(rb.records.symptom.single.data.worst, 3);
-      expect(find.text('3/10'), findsNWidgets(2));
+      expect(find.text('3/10'), findsOneWidget);
     },
   );
 

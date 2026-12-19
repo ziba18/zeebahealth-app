@@ -238,7 +238,8 @@ class _ProfileViewState extends State<_ProfileView> {
                     onPressed: () => bloc.openLegal(LegalUrls.privacy),
                   ),
                   GroupRow(
-                    icon: 'file-text',
+                    // Its own picture: the privacy policy over it has the sheet of paper.
+                    icon: 'scroll-text',
                     label: 'profile.terms'.tr(),
                     onPressed: () => bloc.openLegal(LegalUrls.terms),
                   ),
@@ -782,7 +783,8 @@ class _ExportRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GroupRow(
-    icon: 'list',
+    // Files that leave by the share sheet (it had the picture of a list, which Records' button has).
+    icon: 'share-2',
     label: 'profile.export'.tr(),
     detail: 'profile.export_detail'.tr(),
     onPressed: () => _open(context),

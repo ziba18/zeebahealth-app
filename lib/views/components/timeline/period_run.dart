@@ -1,15 +1,22 @@
-// One Notes card stands for consecutive bleeding days ("Period · 21–26 Aug"); this screen lists those days in ONE
-// grouped card (clay edge once, a row per day, N8), each opening the log page for that day. Logged facts only — no
-// cycle maths. Port of rn_legacy/components/zeeba/timeline/PeriodRun.tsx; state in PeriodRunBloc.
+// One row of Records stands for consecutive bleeding days ("Period · 21–26 Aug"); this page lists those days,
+// each opening the log pages for that day. Logged facts only: no cycle maths. State in PeriodRunBloc.
+//
+// IT IS A PAGE OF THE LOG, as a saved entry's page is (timeline/entry_detail.dart): the log's title row, ONE grey
+// card (log/log_parts.dart: a white tile with the drop, the days as its name, how many at its end) holding the
+// white block of rows, one row a day ending in how heavy she said it was ("Add" where she did not say), and the
+// pinned "Done" pill. It covers the tab bar. Until 19 Dec 2026 it kept the older frame (a large title under the
+// back arrow, a card with a coloured stripe down its edge, the tab bar showing): a tester met it one tap from
+// the new rows and read it as another app's page. Nothing about what it shows changed.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/period_run_bloc.dart';
+import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
+import '../log/log_parts.dart';
 import 'entry_card.dart' show runSummary;
-import 'grouped_rows.dart';
 import 'timeline_nav.dart';
 
 class PeriodRunView extends StatefulWidget {
@@ -56,6 +63,7 @@ class _PeriodRunViewState extends State<PeriodRunView> {
     if (run == null) {
       return ScreenLarge(
         title: 'timeline.period'.tr(),
+        logHead: true,
         back: back,
         children: [EmptyState(message: 'timeline.run_gone'.tr())],
       );
@@ -66,38 +74,79 @@ class _PeriodRunViewState extends State<PeriodRunView> {
         ? 'timeline.n_day'.tr(namedArgs: {'n': '$n'})
         : 'timeline.n_days'.tr(namedArgs: {'n': '$n'});
     return ScreenLarge(
+      // "Period", or "Spotting" when every day of it is spotting.
       title: r.title,
-      subtitleChild: GlyphLine(
-        icon: 'droplet',
-        clay: true,
-        text: [
-          '${r.range} · $days',
-          r.flows,
-        ].where((p) => p.isNotEmpty).join(' · '),
-      ),
+      logHead: true,
       back: back,
+      footer: BigPill(
+        key: const ValueKey('period-done'),
+        label: 'timeline.done'.tr(),
+        onPressed: _back,
+      ),
       children: [
-        Group(
-          clayEdge: true,
-          children: [
-            for (final d in run)
-              () {
-                final day = formatDay(d.data.date);
-                final facts = bleedingFacts(d.data);
-                final note = d.data.note.trim(); // her own words, so a Quote
-                return GroupRow(
-                  label: day,
-                  detail: facts,
-                  quote: note.isEmpty ? null : note,
-                  semanticsLabel: [
-                    day,
-                    facts,
-                    note,
-                  ].where((p) => p.isNotEmpty).join('. '),
-                  onPressed: () => openLogDay(context, d.data.date),
-                );
-              }(),
-          ],
+        LogCard(
+          key: const ValueKey('period-card'),
+          picture: ClayIconName.drop,
+          // Its days, as the row in Records names it ("18–23 Sep"), and how many at the end.
+          name: r.range,
+          trailing: Txt(
+            days,
+            maxScale: 1.3,
+            style: ZFont.regular.copyWith(
+              fontSize: 16,
+              height: 21 / 16,
+              color: ZColors.ink2,
+            ),
+          ),
+          child: LogRows(
+            children: [for (final d in run) _DayRow(d.data)],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One day of the period: the day, and at the end how heavy she said it was ("Spotting" for a spotting day,
+/// "Add" where she did not say). A tap opens the log pages for that day, the one place it is changed or
+/// taken off. Words the older "Bleeding" form saved with the day are under the row, as she wrote them.
+class _DayRow extends StatelessWidget {
+  const _DayRow(this.d);
+  final PeriodDayData d;
+
+  @override
+  Widget build(BuildContext context) {
+    final note = d.note.trim();
+    final row = LogAskRow(
+      key: ValueKey('period-day-${d.date}'),
+      icon: 'droplet',
+      label: formatDay(d.date),
+      value: dayBleedOf(d) == DayBleed.spotting
+          ? 'log.bleeding_spotting'.tr()
+          : (dayFlowOf(d) ?? ''),
+      onPressed: () => openLogDay(context, d.date),
+    );
+    if (note.isEmpty) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: 56,
+            end: 16,
+            bottom: 14,
+          ),
+          child: Txt(
+            '“${curly(note)}”',
+            maxScale: 1.4,
+            style: ZFont.regular.copyWith(
+              fontSize: 15,
+              height: 20 / 15,
+              color: ZColors.ink2,
+            ),
+          ),
         ),
       ],
     );

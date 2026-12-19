@@ -334,8 +334,11 @@ class AddButton extends StatelessWidget {
 /// RN Chip `accessibilityRole`.
 enum ChipRole { button, radio, checkbox }
 
-/// 44-tall pill. Outline borderStrong; selected = a solid accent fill with onAccent words (18 Dec 2026: the
-/// pale accentTint fill with a 2px ring read as "not chosen" beside the white ones once the palette went neutral).
+/// 44-tall pill, filled and with no outline, as Juno's are: grey on a white page or sheet, white on a grey
+/// card. Selected = a solid accent fill with onAccent words (18 Dec 2026: the pale accentTint fill with a
+/// 2px ring read as "not chosen" beside the white ones once the palette went neutral). Until 19 Dec 2026 a
+/// chip on white was white with an outline: two testers read it as a second kind of control beside the
+/// white-on-grey ones of the log pages and the forms.
 /// `ghost` is for the always-offered non-answers: "Not sure", "It varies", "Skip".
 class ZChip extends StatelessWidget {
   const ZChip({
@@ -379,28 +382,21 @@ class ZChip extends StatelessWidget {
         checked: role == ChipRole.button ? null : selected,
         inMutuallyExclusiveGroup: role == ChipRole.radio,
         builder: (context, pressed, child) {
-          // On a grey card a chip is a plain white pill, as Juno's are on its grey cards: the card behind
-          // it is its edge. On the white page it keeps its outline.
+          // The ground behind a chip is its edge: a plain white pill on a grey card, a grey pill on the
+          // white page or a sheet. Never see-through, never outlined.
           final onGrey = OnGrey.of(context);
-          // White when not chosen (not see-through): the same chip on the white page and on a grey card.
           final fill = selected
               ? ZColors.accent
               : pressed
-              ? (onGrey ? ZColors.hairline : ZColors.sunken)
-              : ZColors.surface;
+              ? ZColors.hairline
+              : (onGrey ? ZColors.surface : ZColors.sunken);
           return DecoratedBox(
             decoration: BoxDecoration(
               color: fill,
               borderRadius: BorderRadius.circular(ZRadii.pill),
-              // The border is 1px chosen or not, so a chip never changes size. Ghost answers keep the same
-              // outline as chips (a hairline read as disabled — review 1), told apart by ink2 text.
-              border: Border.all(
-                color: selected
-                    ? ZColors.accent
-                    : onGrey
-                    ? fill
-                    : ZColors.borderStrong,
-              ),
+              // A border in the chip's own colour, 1px chosen or not, so a chip never changes size. Ghost
+              // answers are told apart by ink2 text.
+              border: Border.all(color: fill),
             ),
             child: child,
           );
@@ -448,8 +444,11 @@ class ZChip extends StatelessWidget {
   }
 }
 
-/// One full-width answer: the words, and a radio (one answer) or a tick box (several) at the end. 56 tall.
-/// Selected = accent tint, a 2px accent border and the mark filled in, so colour is never the only signal.
+/// One full-width answer: the words, and a circle to tick at the end. 56 tall. Selected = a 2px accent ring
+/// and the circle filled with a tick, so colour is never the only signal. One answer or several, the mark
+/// is the same circle as on the first log page (Juno ticks several symptoms with circles): until
+/// 19 Dec 2026 "several" drew a square box, and a tester met squares in "What it stopped" one page after
+/// the circles. A screen reader still hears which kind it is.
 class OptionRow extends StatelessWidget {
   const OptionRow({
     super.key,
@@ -523,11 +522,10 @@ class OptionRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected ? ZColors.accent : null,
-                shape: multi ? BoxShape.rectangle : BoxShape.circle,
-                borderRadius: multi ? BorderRadius.circular(7) : null,
+                shape: BoxShape.circle,
                 border: Border.all(
                   color: selected ? ZColors.accent : ZColors.borderStrong,
-                  width: 1.5,
+                  width: 2,
                 ),
               ),
               child: AnimatedScale(
@@ -946,8 +944,8 @@ class SegmentedControl<T> extends StatelessWidget {
   /// pages. A word too long for its segment is then drawn smaller, never cut short.
   final bool tall;
 
-  /// The colour of the track. Default: the grey fill. On a grey card it has to be a step darker to be seen
-  /// (Juno's own tracks on its grey cards are).
+  /// The colour of the track. Default: the grey fill, and on a grey card a step darker, to be seen (Juno's
+  /// own tracks on its grey cards are).
   final Color? trackColor;
 
   /// When given, the control holds an optional answer (bleeding on the log page): [value] may match no
@@ -970,7 +968,9 @@ class SegmentedControl<T> extends StatelessWidget {
         height: tall ? 48 : _Size.segmented,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: trackColor ?? ZColors.sunken,
+          color:
+              trackColor ??
+              (OnGrey.of(context) ? ZColors.hairline : ZColors.sunken),
           borderRadius: BorderRadius.circular(ZRadii.pill),
         ),
         // The tab-bar node covers only the segments: a clip that hides them all (a sheet edge, a scroll edge)
@@ -1211,6 +1211,9 @@ class OnGrey extends InheritedWidget {
 /// Juno's one wide button, pinned at the bottom of a page or a small sheet: a 56 pt pill. Black with white
 /// words; grey with white words while it cannot be pressed (its words then say what it is waiting for);
 /// [quiet] is the light grey pill with black words ("Keep editing").
+/// NOT Juno's: the grey of the button that cannot be pressed is darker than Juno's pale one. Its words say
+/// what it is waiting for, so they have to be readable: white on this grey is 4.5 to 1 (it was 3.2 to 1 on
+/// the outline grey, which a tester measured on 19 Dec 2026).
 class BigPill extends StatelessWidget {
   const BigPill({
     super.key,
@@ -1242,7 +1245,7 @@ class BigPill extends StatelessWidget {
           color: quiet
               ? (pressed ? ZColors.hairline : ZColors.sunken)
               : !enabled
-              ? ZColors.borderStrong
+              ? Color.lerp(ZColors.borderStrong, ZColors.ink2, 0.5)
               : (pressed ? ZColors.accentPressed : ZColors.accent),
           borderRadius: BorderRadius.circular(ZRadii.pill),
         ),
@@ -1274,4 +1277,78 @@ class BigPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Juno's small grey pill with a plus: "+ Add" beside a heading (32 high), and the wider "+ Log a symptom"
+/// under the picture of an empty list (40 high, [large]).
+class GreyPill extends StatelessWidget {
+  const GreyPill({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.spoken,
+    this.large = false,
+    this.disabled = false,
+  });
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Cannot be pressed just now: paler.
+  final bool disabled;
+
+  /// What a screen reader says, when the short label alone would not tell her ("Add to today").
+  final String? spoken;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) => PressSpring(
+    onPressed: onPressed,
+    disabled: disabled,
+    to: 0.96,
+    semanticsLabel: spoken ?? label,
+    builder: (context, pressed, child) => ConstrainedBox(
+      // A finger needs 44 even where the pill is 32.
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Center(
+        widthFactor: 1,
+        child: Opacity(
+          opacity: disabled ? 0.5 : 1,
+          child: Container(
+            constraints: BoxConstraints(minHeight: large ? 40 : 32),
+            padding: EdgeInsets.symmetric(horizontal: large ? 18 : 12),
+            // Grey on the white page; white inside a grey card.
+            decoration: BoxDecoration(
+              color: pressed
+                  ? ZColors.hairline
+                  : (OnGrey.of(context) ? ZColors.surface : ZColors.sunken),
+              borderRadius: BorderRadius.circular(ZRadii.pill),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ZIcon(
+          'plus',
+          size: large ? 16 : 14,
+          color: ZColors.ink,
+          strokeWidth: 2,
+        ),
+        SizedBox(width: large ? 8 : 5),
+        Txt(
+          label,
+          maxLines: 1,
+          maxScale: 1.3,
+          style: ZFont.semibold.copyWith(
+            fontSize: large ? 16 : 14,
+            height: large ? 21 / 16 : 19 / 14,
+            color: ZColors.ink,
+          ),
+        ),
+      ],
+    ),
+  );
 }

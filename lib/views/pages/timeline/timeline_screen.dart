@@ -345,6 +345,7 @@ class _RowsSliver extends StatelessWidget {
     // The bloc's groups are in order, newest first (anything dated after today leads): the rows are those
     // groups end to end.
     final groups = context.select((TimelineBloc b) => b.groups);
+    final query = context.select((TimelineBloc b) => b.query);
     final items = [for (final g in groups) ...g.items];
     if (items.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
@@ -358,6 +359,7 @@ class _RowsSliver extends StatelessWidget {
         return HistoryRow(
           key: ValueKey(item.key),
           item: item,
+          search: query,
           onPressed: () => openTimelineItem(context, item),
         );
       },
@@ -410,12 +412,24 @@ class _MonthView extends StatelessWidget {
             onPrev: () => bloc.shiftMonth(-1),
             onNext: () => bloc.shiftMonth(1),
             onDayPressed: bloc.openDay,
+            // Six rows whatever the month, and the line under them always there (two lines' room): the
+            // key and the row under it stay put from month to month. (19 Dec 2026, a tester: they jumped
+            // when a month had nothing to sum up.)
+            sixWeeks: true,
           ),
-          if (summary.isNotEmpty) ...[
-            const SizedBox(height: ZSpace.lg),
-            Txt(summary, variant: TxtVariant.secondary, color: ZColors.ink2),
-          ],
-          const SizedBox(height: ZSpace.md),
+          const SizedBox(height: ZSpace.sm),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: Txt(
+                summary.isEmpty ? 'timeline.month_nothing'.tr() : summary,
+                variant: TxtVariant.secondary,
+                color: ZColors.ink2,
+              ),
+            ),
+          ),
+          const SizedBox(height: ZSpace.sm),
           // The key is drawn with the calendar's own colours: one line of swatches, each with its word.
           Semantics(
             label: 'timeline.key_a11y'.tr(),

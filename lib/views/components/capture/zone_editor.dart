@@ -88,11 +88,8 @@ class _ZoneEditorState extends State<ZoneEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: ZSpace.xs,
           children: [
-            Txt(
-              'capture.zone_caption'.tr(),
-              variant: TxtVariant.caption,
-              textAlign: TextAlign.center,
-            ),
+            // From the left, like the sheet's title over it (it was centred under a title at the left).
+            Txt('capture.zone_caption'.tr(), variant: TxtVariant.caption),
             BodyMap(value: value, onToggle: _toggle),
             Semantics(
               liveRegion: true,
@@ -118,14 +115,22 @@ class _ZoneEditorState extends State<ZoneEditor> {
           values: value,
           onChanged: _change,
         ),
-        Button(
-          label:
-              (_listOpen ? 'capture.zone_hide_list' : 'capture.zone_show_list')
-                  .tr(),
-          variant: ButtonVariant.text,
-          small: true,
-          semanticsHint: 'capture.zone_list_hint'.tr(),
-          onPressed: () => setState(() => _listOpen = !_listOpen),
+        // The same body parts as a list, for anyone who cannot use the picture: one more pill under the
+        // others (it was a bare line of words, which a tester did not read as something to press).
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Semantics(
+            hint: 'capture.zone_list_hint'.tr(),
+            child: ZChip(
+              label:
+                  (_listOpen
+                          ? 'capture.zone_hide_list'
+                          : 'capture.zone_show_list')
+                      .tr(),
+              ghost: true,
+              onPressed: () => setState(() => _listOpen = !_listOpen),
+            ),
+          ),
         ),
         if (_withText) ...[
           Column(

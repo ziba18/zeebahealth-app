@@ -65,7 +65,7 @@ class TodayLogCard extends StatelessWidget {
               // something, the wider pill under the picture before that.
               TourTargetBox(
                 target: logged ? TourTarget.checkin : null,
-                child: _GreyPill(
+                child: GreyPill(
                   key: const ValueKey('today-add'),
                   label: 'log.add'.tr(),
                   spoken: 'log.today_add'.tr(),
@@ -97,7 +97,7 @@ class TodayLogCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 TourTargetBox(
                   target: TourTarget.checkin,
-                  child: _GreyPill(
+                  child: GreyPill(
                     key: const ValueKey('today-log'),
                     label: 'log.today_log'.tr(),
                     onPressed: open,
@@ -116,69 +116,6 @@ class TodayLogCard extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Juno's small grey pill with a plus: "+ Add" beside a heading (32 high), and the wider "+ Log a symptom"
-/// under the picture of an empty list (40 high, [large]).
-class _GreyPill extends StatelessWidget {
-  const _GreyPill({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.spoken,
-    this.large = false,
-  });
-  final String label;
-  final VoidCallback onPressed;
-
-  /// What a screen reader says, when the short label alone would not tell her ("Add to today").
-  final String? spoken;
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) => PressSpring(
-    onPressed: onPressed,
-    to: 0.96,
-    semanticsLabel: spoken ?? label,
-    builder: (context, pressed, child) => ConstrainedBox(
-      // A finger needs 44 even where the pill is 32.
-      constraints: const BoxConstraints(minHeight: 44),
-      child: Center(
-        widthFactor: 1,
-        child: Container(
-          constraints: BoxConstraints(minHeight: large ? 40 : 32),
-          padding: EdgeInsets.symmetric(horizontal: large ? 18 : 12),
-          decoration: BoxDecoration(
-            color: pressed ? ZColors.hairline : ZColors.sunken,
-            borderRadius: BorderRadius.circular(ZRadii.pill),
-          ),
-          child: child,
-        ),
-      ),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ZIcon(
-          'plus',
-          size: large ? 16 : 14,
-          color: ZColors.ink,
-          strokeWidth: 2,
-        ),
-        SizedBox(width: large ? 8 : 5),
-        Txt(
-          label,
-          maxLines: 1,
-          maxScale: 1.3,
-          style: ZFont.semibold.copyWith(
-            fontSize: large ? 16 : 14,
-            height: large ? 21 / 16 : 19 / 14,
-            color: ZColors.ink,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Today's bleeding. Tapping it opens the log pages, where it can be changed.
