@@ -1089,7 +1089,7 @@ class NotedRow extends StatelessWidget {
           children: [
             Txt(label, variant: TxtVariant.caption),
             const SizedBox(height: ZSpace.xxs),
-            AddFieldChip(label: addLabel!, onPressed: onPressed!),
+            AddFieldChip(label: addLabel!, onPressed: onPressed!, onGrey: true),
           ],
         ),
       );
@@ -1104,7 +1104,8 @@ class NotedRow extends StatelessWidget {
               if (!(empty && addLabel != null)) ...[
                 if (q.isNotEmpty) ...[
                   const SizedBox(height: ZSpace.xxs),
-                  Quote(q),
+                  // Her words in the page's own letters (the slanted serif was this app's invention).
+                  Txt('“${curly(q)}”', variant: TxtVariant.body),
                 ],
                 if (v.isNotEmpty) ...[
                   const SizedBox(height: ZSpace.xxs),

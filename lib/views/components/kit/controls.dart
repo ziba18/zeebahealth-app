@@ -380,11 +380,12 @@ class ZChip extends StatelessWidget {
         inMutuallyExclusiveGroup: role == ChipRole.radio,
         builder: (context, pressed, child) => DecoratedBox(
           decoration: BoxDecoration(
+            // White when not chosen (not see-through): the same chip on the white page and on a grey card.
             color: selected
                 ? ZColors.accent
                 : pressed
                 ? ZColors.sunken
-                : null,
+                : ZColors.surface,
             borderRadius: BorderRadius.circular(ZRadii.pill),
             // The border is 1px chosen or not, so a chip never changes size. Ghost answers keep the same
             // outline as chips (a hairline read as disabled — review 1), told apart by ink2 text.
@@ -837,12 +838,16 @@ class AddFieldChip extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.inline = false,
+    this.onGrey = false,
   });
   final String label;
   final VoidCallback onPressed;
 
   /// Takes only its own width, so several can sit side by side in a Wrap (the record forms' optional questions).
   final bool inline;
+
+  /// It sits on a grey card: the pill is white there (grey on the white page).
+  final bool onGrey;
 
   @override
   Widget build(BuildContext context) {
@@ -857,9 +862,14 @@ class AddFieldChip extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: _Size.text),
           child: Center(
             widthFactor: 1,
-            child: CustomPaint(
-              painter: _DashedPillPainter(
-                fill: pressed ? ZColors.sunken : null,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: pressed
+                    ? ZColors.hairline
+                    : onGrey
+                    ? ZColors.surface
+                    : ZColors.sunken,
+                borderRadius: BorderRadius.circular(ZRadii.pill),
               ),
               child: child,
             ),
@@ -868,11 +878,11 @@ class AddFieldChip extends StatelessWidget {
         child: SizedBox(
           height: ZHeights.addChip,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
+            padding: const EdgeInsets.only(left: ZSpace.sm, right: 14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ZIcon('plus', size: 20, color: ZColors.accent),
+                ZIcon('plus', size: 18, color: ZColors.ink),
                 const SizedBox(width: ZSpace.xxs),
                 // Flexible: a long label shortens instead of overflowing a narrow row.
                 Flexible(
@@ -881,7 +891,7 @@ class AddFieldChip extends StatelessWidget {
                     maxScale: 1.6,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _medium15.copyWith(color: ZColors.accent),
+                    style: _medium15.copyWith(color: ZColors.ink),
                   ),
                 ),
               ],
@@ -891,36 +901,6 @@ class AddFieldChip extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 1 px dashed borderStrong pill (Flutter has no dashed border).
-class _DashedPillPainter extends CustomPainter {
-  _DashedPillPainter({this.fill});
-  final Color? fill;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(size.height / 2),
-    ).deflate(0.5);
-    if (fill != null) canvas.drawRRect(rrect, Paint()..color = fill!);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = ZColors.borderStrong;
-    final path = Path()..addRRect(rrect);
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, d + 3), paint);
-        d += 6;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedPillPainter old) => old.fill != fill;
 }
 
 // ---- SegmentedControl ---------------------------------------------------------------------
@@ -1111,10 +1091,10 @@ class DatePill extends StatelessWidget {
             child: Container(
               height: ZHeights.datePill,
               padding: const EdgeInsets.only(left: ZSpace.sm, right: ZSpace.xs),
+              // A grey pill with no outline: Juno's day pill ("When did it happen?", seen in the app).
               decoration: BoxDecoration(
-                color: pressed ? ZColors.sunken : null,
+                color: pressed ? ZColors.hairline : ZColors.sunken,
                 borderRadius: BorderRadius.circular(ZRadii.pill),
-                border: Border.all(color: ZColors.borderStrong),
               ),
               child: child,
             ),

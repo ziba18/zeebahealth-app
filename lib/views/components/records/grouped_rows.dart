@@ -283,7 +283,9 @@ class GroupRow extends StatelessWidget {
   }
 }
 
-/// White rounded group of form fields, a hairline between each (iOS Settings style).
+/// A grey rounded group of form fields, a hairline between each, the boxes and chips inside it white. Copied
+/// from Juno's own forms (its "Add medication" pages and the cards of its log pages, seen in the app on
+/// 19 Dec 2026): a grey card with no outline and no shadow. Before that it was a white card with an outline.
 class FieldGroup extends StatelessWidget {
   const FieldGroup({super.key, required this.children});
   final List<Widget> children;
@@ -291,7 +293,10 @@ class FieldGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: groupDecoration,
+      decoration: BoxDecoration(
+        color: ZColors.sunken,
+        borderRadius: BorderRadius.circular(ZRadii.card),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -302,7 +307,7 @@ class FieldGroup extends StatelessWidget {
               decoration: i > 0
                   ? BoxDecoration(
                       border: Border(
-                        top: BorderSide(color: ZColors.hairline, width: 0.5),
+                        top: BorderSide(color: ZColors.hairline),
                       ),
                     )
                   : null,

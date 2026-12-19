@@ -269,17 +269,19 @@ class _Rows extends StatelessWidget {
     if (s == null) return const SizedBox.shrink();
     final isQuick = s.source == 'quick';
 
-    Widget editor(String label, Widget control, {bool first = false}) =>
-        _EditorBlock(
-          key: editorKey,
-          label: label,
-          first: first,
-          onDone: () => onSave(),
-          child: control,
-        );
+    Widget editor(String label, Widget control) => _EditorBlock(
+      key: editorKey,
+      label: label,
+      onDone: () => onSave(),
+      child: control,
+    );
 
     final words = s.words.trim();
+    // A grey card with a hairline between the rows: Juno's own lists (its log pages and "Choose the form",
+    // seen in the app, 19 Dec 2026). The same card as the log pages, so a saved note looks like the page she
+    // filled in.
     return ZCard(
+      tone: CardTone.sunken,
       padding: const EdgeInsets.symmetric(
         horizontal: ZSpace.md,
         vertical: ZSpace.xs,
@@ -298,7 +300,6 @@ class _Rows extends StatelessWidget {
                 semanticsLabel: 'timeline.felt_like_a11y'.tr(),
                 onChanged: (t) => bloc.set((d) => d.words = t),
               ),
-              first: true,
             )
           else
             NotedRow(
@@ -452,19 +453,18 @@ class _Rows extends StatelessWidget {
   }
 }
 
-/// Editor block shown in place of a row: caption label, control, Done / Cancel.
+/// Editor block shown in place of a row: caption label, control, Done / Cancel. A white box in the grey card,
+/// as the note box is on the log pages.
 class _EditorBlock extends StatelessWidget {
   const _EditorBlock({
     super.key,
     required this.label,
     required this.child,
     required this.onDone,
-    this.first = false,
   });
   final String label;
   final Widget child;
   final VoidCallback onDone;
-  final bool first;
 
   @override
   Widget build(BuildContext context) {
@@ -472,12 +472,12 @@ class _EditorBlock extends StatelessWidget {
     final saving = context.select((EntryBloc b) => b.saving);
     final error = context.select((EntryBloc b) => b.error);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: ZSpace.sm),
-      decoration: first
-          ? null
-          : BoxDecoration(
-              border: Border(top: BorderSide(color: ZColors.hairline)),
-            ),
+      margin: const EdgeInsets.symmetric(vertical: ZSpace.xs),
+      padding: const EdgeInsets.all(ZSpace.sm),
+      decoration: BoxDecoration(
+        color: ZColors.surface,
+        borderRadius: BorderRadius.circular(ZRadii.input),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

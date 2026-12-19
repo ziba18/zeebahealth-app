@@ -54,6 +54,8 @@ class _DaySheetState extends State<DaySheet> {
     return ZSheet(
       visible: widget.day != null,
       onClose: widget.onClose,
+      // The round close and the one black button: Juno's small sheets, as on the log pages.
+      roundClose: true,
       title: key != null ? formatDay(key) : '',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,7 +73,6 @@ class _DaySheetState extends State<DaySheet> {
             // One button (18 Dec 2026): the log page for this day holds pain, bleeding and a note. It used to be
             // two buttons here, a note and bleeding, each opening a sheet of its own.
             Button(
-              variant: ButtonVariant.secondary,
               icon: 'plus',
               label: 'timeline.day_log'.tr(),
               onPressed: () => widget.onLog(key),
