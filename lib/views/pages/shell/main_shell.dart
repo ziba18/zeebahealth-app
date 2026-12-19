@@ -154,7 +154,9 @@ class _MainShellViewState extends State<_MainShellView>
   /// do: Juno's "Add medication" pages fill the screen, with one button pinned at the bottom. The page on top
   /// is read the way AppRouter reads it.
   bool _coversBar() {
-    final shown = GoRouter.maybeOf(context)?.routerDelegate.currentConfiguration;
+    final shown = GoRouter.maybeOf(context)
+        ?.routerDelegate
+        .currentConfiguration;
     if (shown == null || shown.isEmpty) return false;
     final name = shown.last.route.name;
     return name == RouteNames.recordDetail || name == RouteNames.timelineRecord;
