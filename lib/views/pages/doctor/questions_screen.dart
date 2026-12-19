@@ -16,6 +16,7 @@ import '../../../utils/locator.dart';
 import '../../../utils/platform/haptics.dart';
 import '../../../utils/platform/page_title.dart';
 import '../../components/kit/kit.dart';
+import '../../components/records/grouped_rows.dart' show Group;
 
 class QuestionsScreen extends StatelessWidget {
   const QuestionsScreen({super.key});
@@ -71,24 +72,21 @@ class _QuestionsView extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.only(top: ZSpace.lg),
-          child: ZCard(
-            padding: const EdgeInsets.symmetric(vertical: ZSpace.xxs),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, q) in commonQuestions.indexed)
-                  _QuestionRow(
-                    question: q,
-                    on: questions.contains(q),
-                    first: i == 0,
-                    onPressed: () {
-                      final has = questions.contains(q);
-                      if (has || !bloc.full) Haptics.light();
-                      bloc.toggle(q);
-                    },
-                  ),
-              ],
-            ),
+          // The app's one list: a grey card, a hairline between its rows, a circle to tick at each row's end
+          // (the log pages' own circle).
+          child: Group(
+            children: [
+              for (final q in commonQuestions)
+                _QuestionRow(
+                  question: q,
+                  on: questions.contains(q),
+                  onPressed: () {
+                    final has = questions.contains(q);
+                    if (has || !bloc.full) Haptics.light();
+                    bloc.toggle(q);
+                  },
+                ),
+            ],
           ),
         ),
         Padding(
@@ -129,11 +127,10 @@ class _QuestionRow extends StatelessWidget {
   const _QuestionRow({
     required this.question,
     required this.on,
-    required this.first,
     required this.onPressed,
   });
   final String question;
-  final bool on, first;
+  final bool on;
   final VoidCallback onPressed;
 
   @override
@@ -146,40 +143,26 @@ class _QuestionRow extends StatelessWidget {
       semanticsHint: on
           ? 'doctor.question_remove_hint'.tr()
           : 'doctor.question_add_hint'.tr(),
-      builder: (context, pressed, child) => Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(
-          vertical: ZSpace.sm,
-          horizontal: ZSpace.md,
-        ),
-        decoration: BoxDecoration(
-          color: pressed ? ZColors.sunken : null,
-          border: first
-              ? null
-              : Border(top: BorderSide(color: ZColors.hairline)),
-        ),
+      builder: (context, pressed, child) => ColoredBox(
+        // One step darker than the grey card under it.
+        color: pressed ? ZColors.hairline : const Color(0x00000000),
         child: child,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: on ? ZColors.accent : null,
-              border: on
-                  ? null
-                  : Border.all(color: ZColors.borderStrong, width: 1.5),
-            ),
-            alignment: Alignment.center,
-            child: on
-                ? ZIcon('check', size: 16, color: ZColors.onAccent)
-                : null,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: ZSpace.sm,
+            horizontal: ZSpace.md,
           ),
-          const SizedBox(width: ZSpace.sm),
-          Expanded(child: Txt(question)),
-        ],
+          child: Row(
+            children: [
+              Expanded(child: Txt(question)),
+              const SizedBox(width: ZSpace.sm),
+              TickCircle(on: on),
+            ],
+          ),
+        ),
       ),
     );
   }

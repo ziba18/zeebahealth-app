@@ -125,7 +125,9 @@ class _LearnView extends StatelessWidget {
         for (final (i, b) in page.blocks.indexed)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : ZSpace.md),
+            // The app's one card: a grey fill, no outline.
             child: ZCard(
+              tone: CardTone.sunken,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
