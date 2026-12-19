@@ -78,6 +78,7 @@ import '../capture/capture_text_box.dart';
 import '../capture/waveform.dart';
 import '../capture/zone_editor.dart';
 import '../kit/kit.dart';
+import 'log_parts.dart';
 
 /// Juno's page margin.
 const _side = 16.0;
@@ -703,264 +704,6 @@ class _Label extends StatelessWidget {
   );
 }
 
-/// A grey card of the later pages: a white tile and the name, then what the page asks about it.
-class _Card extends StatelessWidget {
-  const _Card({
-    super.key,
-    required this.picture,
-    required this.name,
-    required this.child,
-    this.trailing,
-  });
-  final ClayIconName picture;
-  final String name;
-  final Widget child;
-
-  /// At the end of the name's line (her pain number; the round mic button).
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final end = trailing;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: ZSpace.sm),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: ZColors.sunken,
-          borderRadius: BorderRadius.circular(26),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                ClayTile(picture),
-                const SizedBox(width: ZSpace.sm),
-                Expanded(
-                  child: Txt(
-                    name,
-                    header: true,
-                    maxScale: 1.4,
-                    // The weight and size of a card's name on the first page.
-                    style: ZFont.semibold.copyWith(
-                      fontSize: 18,
-                      height: 24 / 18,
-                      color: ZColors.ink,
-                    ),
-                  ),
-                ),
-                if (end != null) ...[const SizedBox(width: ZSpace.xs), end],
-              ],
-            ),
-            const SizedBox(height: 15),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The white block of rows inside a card, a hairline between them that starts under the rows' names.
-class _Rows extends StatelessWidget {
-  const _Rows({required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: ZColors.surface,
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0)
-            Container(
-              height: 1,
-              margin: const EdgeInsets.only(left: 56),
-              color: ZColors.hairline,
-            ),
-          children[i],
-        ],
-      ],
-    ),
-  );
-}
-
-/// One row of the white block: a line icon, what it asks, and at the end her answer. An answer still to give
-/// reads "Add" with an arrow; with [pill] the answer is a grey pill, black while its chooser is open.
-class _AskRow extends StatelessWidget {
-  const _AskRow({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onPressed,
-    this.pill = false,
-    this.open = false,
-  });
-  final IconName icon;
-  final String label;
-
-  /// Her answer in a few words ('' = none yet).
-  final String value;
-  final VoidCallback onPressed;
-  final bool pill;
-  final bool open;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget end;
-    if (pill) {
-      end = Container(
-        // 37 high with its one line of words.
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: open ? ZColors.ink : ZColors.hairline,
-          borderRadius: BorderRadius.circular(ZRadii.pill),
-        ),
-        child: Txt(
-          value,
-          maxLines: 1,
-          maxScale: 1.3,
-          style: ZFont.medium.copyWith(
-            fontSize: 16,
-            height: 21 / 16,
-            color: open ? ZColors.onAccent : ZColors.ink,
-          ),
-        ),
-      );
-    } else {
-      end = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Txt(
-              value.isEmpty ? 'log.add'.tr() : value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              maxScale: 1.3,
-              style: ZFont.regular.copyWith(
-                fontSize: 16,
-                height: 21 / 16,
-                color: value.isEmpty ? ZColors.ink2 : ZColors.ink,
-              ),
-            ),
-          ),
-          const SizedBox(width: ZSpace.xxs),
-          ZIcon('chevron-right', size: 18, color: ZColors.ink3),
-        ],
-      );
-    }
-    return PressSpring(
-      onPressed: () {
-        KitHaptics.selection();
-        onPressed();
-      },
-      scale: false,
-      semanticsLabel: value.isEmpty ? label : '$label: $value',
-      builder: (context, pressed, child) => ColoredBox(
-        color: pressed ? ZColors.sunken : const Color(0x00000000),
-        child: child,
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 58),
-        child: Padding(
-          padding: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
-          // Her answer takes a little under half the row, on one line (the whole of it is in its chooser);
-          // the question keeps the rest, so "What it stopped" stays on one line too.
-          child: LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                SizedBox(
-                  width: 56,
-                  child: Center(
-                    child: ZIcon(icon, size: 20, color: ZColors.ink2),
-                  ),
-                ),
-                Expanded(
-                  child: Txt(
-                    label,
-                    maxScale: 1.4,
-                    style: ZFont.medium.copyWith(
-                      fontSize: 17,
-                      height: 22 / 17,
-                      color: ZColors.ink,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: ZSpace.xs),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.45),
-                  child: end,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One row of the white block that is an answer by itself: its words, and a circle to tick at the end.
-class _TickRow extends StatelessWidget {
-  const _TickRow({
-    super.key,
-    required this.label,
-    required this.on,
-    required this.onPressed,
-  });
-  final String label;
-  final bool on;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => PressSpring(
-    onPressed: () {
-      KitHaptics.selection();
-      onPressed();
-    },
-    scale: false,
-    semanticsLabel: label,
-    checked: on,
-    builder: (context, pressed, child) => ColoredBox(
-      color: pressed ? ZColors.sunken : const Color(0x00000000),
-      child: child,
-    ),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 58),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 14, 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: Txt(
-                label,
-                maxScale: 1.4,
-                style: ZFont.medium.copyWith(
-                  fontSize: 17,
-                  height: 22 / 17,
-                  color: ZColors.ink,
-                ),
-              ),
-            ),
-            const SizedBox(width: ZSpace.sm),
-            TickCircle(on: on),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 // ---- page 1: what to log -------------------------------------------------------------------------
 
 class _PickPage extends StatelessWidget {
@@ -1087,7 +830,7 @@ class _RatePage extends StatelessWidget {
       title: (pickPain ? 'log.rate_title' : 'log.rate_title_bleeding').tr(),
       children: [
         if (pickPain)
-          _Card(
+          LogCard(
             key: const ValueKey('log-card-pain'),
             picture: ClayIconName.bolt,
             name: 'log.pain'.tr(),
@@ -1103,7 +846,7 @@ class _RatePage extends StatelessWidget {
             ),
           ),
         if (pickBleed)
-          _Card(
+          LogCard(
             key: const ValueKey('log-card-bleeding'),
             picture: ClayIconName.drop,
             name: 'log.bleeding'.tr(),
@@ -1150,9 +893,9 @@ class _RatePage extends StatelessWidget {
                 // says what her record holds, or what Save will do to it.
                 if (saved != null) ...[
                   const SizedBox(height: ZSpace.sm),
-                  _Rows(
+                  LogRows(
                     children: [
-                      _TickRow(
+                      LogTickRow(
                         key: const ValueKey('log-no-bleeding'),
                         label: 'log.no_bleeding'.tr(),
                         on: removes,
@@ -1230,7 +973,7 @@ class _WhenPage extends StatelessWidget {
                   : 'log.day_title')
               .tr(),
       children: [
-        _Card(
+        LogCard(
           key: const ValueKey('log-card-when'),
           picture: first,
           name: name,
@@ -1247,9 +990,9 @@ class _WhenPage extends StatelessWidget {
                     color: ZColors.data,
                   ),
                 ),
-          child: _Rows(
+          child: LogRows(
             children: [
-              _AskRow(
+              LogAskRow(
                 key: const ValueKey('log-day'),
                 icon: 'calendar',
                 label: 'log.day'.tr(),
@@ -1261,7 +1004,7 @@ class _WhenPage extends StatelessWidget {
               // Her own words for how long it has been going on. Asked about pain or a note: it is saved
               // on that entry.
               if (asksHowLong)
-                _AskRow(
+                LogAskRow(
                   key: const ValueKey('log-how-long'),
                   icon: 'clock',
                   label: 'timeline.how_long'.tr(),
@@ -1271,14 +1014,14 @@ class _WhenPage extends StatelessWidget {
               // Asked only about a number above 0: the two things a doctor asks next, both optional. 0 is
               // her saying "no pain": there is nowhere it is and nothing it stopped.
               if (asksAboutPain) ...[
-                _AskRow(
+                LogAskRow(
                   key: const ValueKey('log-where'),
                   icon: 'map-pin',
                   label: 'log.where'.tr(),
                   value: zones.join(', '),
                   onPressed: bloc.toggleWhere,
                 ),
-                _AskRow(
+                LogAskRow(
                   key: const ValueKey('log-stopped'),
                   icon: 'activity',
                   label: 'log.stopped_label'.tr(),
@@ -1322,7 +1065,7 @@ class _MorePage extends StatelessWidget {
           ),
           const SizedBox(height: ZSpace.sm),
         ],
-        _Card(
+        LogCard(
           key: const ValueKey('log-card-note'),
           picture: ClayIconName.pencil,
           name: 'log.note'.tr(),
@@ -1421,6 +1164,7 @@ class _HowLongSheet extends StatelessWidget {
             value: value,
             onChanged: context.read<LogBloc>().setHowLong,
             look: CaptureBoxLook.plain,
+            autofocus: true,
             placeholder: 'timeline.how_long_placeholder'.tr(),
             placeholderColor: ZColors.ink2,
             semanticsLabel: 'timeline.how_long_a11y'.tr(),

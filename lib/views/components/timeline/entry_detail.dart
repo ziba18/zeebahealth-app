@@ -1,6 +1,22 @@
-// Symptom entry detail: the same NotedRow layout as the capture "Here's what I noted" card, every row editable in
-// place with the same editors. Date via DatePill + DayChooser (no future). Delete asks first in Juno's small
-// sheet (kit/ask_sheet.dart). Port of rn_legacy/components/zeeba/timeline/EntryDetail.tsx; state in EntryBloc.
+// A saved entry's own page: a pain number, a note, or both. State in EntryBloc.
+//
+// IT IS MADE OF THE LOG PAGES' OWN PARTS (log/log_parts.dart, Juno's, measured in the app: see the note at the
+// top of log/log_sheet.dart), so a saved entry looks like the pages she filled in, asks the same things under
+// the same names, and changes an answer the way the log does: a row, then a small sheet from the bottom.
+//   - The frame is a record form's: the round back button, the title, one wide pill pinned at the bottom, and
+//     the tab bar covered.
+//   - An entry with a number: the card "Pain" with her number at its end and the white block of rows (Day,
+//     How strong, How long, Where is it?, What it stopped), then the card "Note" with her words in a white box.
+//   - A note without a number: the card "Note", her words, and the rows under them.
+//   - A change is saved as soon as its sheet's button is pressed; the pill at the bottom only leaves.
+//
+// Before 19 Dec 2026 this page had its own rows ("What it felt like", "Where", "What it affected", "When",
+// "Tried"), editors that opened in place, two sliders for a number the log had asked for once, a tab bar under
+// it and the title "Note" over a pain number. A test agent that day: "Same record family, two layouts."
+//
+// What an older note holds and the log does not ask (the time of the cycle it came at, what she tried, a
+// "usual" number beside the worst) is still shown, and can still be changed, on the notes that have it. A row
+// for it is not offered on a note that does not: the log never asked.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
@@ -9,14 +25,22 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/entry_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/platform/haptics.dart';
-import '../kit/kit.dart';
-import '../records/urgent_note.dart';
+import '../capture/capture_text_box.dart';
 import '../capture/strength_editor.dart';
 import '../capture/zone_editor.dart';
-import 'entry_editors.dart' show EntryInput;
+import '../kit/kit.dart';
+import '../log/log_parts.dart';
+import '../records/urgent_note.dart';
 import 'timeline_nav.dart';
 
 String _err(String key) => key.isEmpty ? '' : 'timeline.$key'.tr();
+
+/// The number an entry holds, or null. (An older note may hold only a "usual" number.)
+num? _painOf(SymptomData s) => worstOf(s) ?? typicalOf(s);
+
+/// A note that holds a "usual" number or words about its strength: its editor keeps both sliders.
+bool _twoNumbers(SymptomData s) =>
+    typicalOf(s) != null || (s.strengthText ?? '').trim().isNotEmpty;
 
 class EntryDetail extends StatefulWidget {
   const EntryDetail({super.key, required this.from});
@@ -29,8 +53,6 @@ class EntryDetail extends StatefulWidget {
 class _EntryDetailState extends State<EntryDetail> {
   late final EntryBloc _bloc = context.read<EntryBloc>();
   final _scroll = ScrollController();
-  final _editorKey = GlobalKey();
-  int _revealed = 0;
   bool _left = false;
 
   @override
@@ -58,26 +80,7 @@ class _EntryDetailState extends State<EntryDetail> {
     // a dead page — return to where she came from.
     if (_bloc.gone) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _back());
-      return;
     }
-    // First layout of a just-opened editor: bring all of it (Done included) on screen (N9).
-    if (_bloc.editing != null && _revealed != _bloc.opening) {
-      _revealed = _bloc.opening;
-      _reveal(_editorKey);
-    }
-  }
-
-  void _reveal(GlobalKey key) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = key.currentContext;
-      if (ctx != null && ctx.mounted) {
-        Scrollable.ensureVisible(
-          ctx,
-          duration: ZMotion.base,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        );
-      }
-    });
   }
 
   Future<void> _save([SymptomData? next]) async {
@@ -108,64 +111,23 @@ class _EntryDetailState extends State<EntryDetail> {
         ],
       );
     }
-    final s = rec.data;
-    // Title names the thing; the date lives once, in the DatePill under it (#27).
-    final title = s.source == 'quick'
-        ? 'timeline.rough_day'.tr()
-        : s.source == 'voice'
-        ? 'timeline.voice_note'.tr()
-        : 'timeline.note'.tr();
+    // The title is what Today and Records call it: "Pain" when it holds a number, "Note" when it is words.
     return ScreenLarge(
-      title: title,
+      title: (_painOf(rec.data) != null ? 'log.pain' : 'timeline.note').tr(),
       back: back,
       scrollController: _scroll,
+      footer: BigPill(
+        key: const ValueKey('entry-done'),
+        label: 'timeline.done'.tr(),
+        onPressed: _back,
+      ),
       children: [
-        _DateRow(editorKey: _editorKey, onSave: _save),
-        const SizedBox(height: ZSpace.lg),
         const _Urgent(),
-        _Rows(editorKey: _editorKey, onSave: _save),
-        const SizedBox(height: ZSpace.lg),
+        const _Cards(),
+        const SizedBox(height: ZSpace.xs),
         const _OuterError(),
         _DeleteArea(onAsk: _bloc.askDelete, onDelete: _delete),
-      ],
-    );
-  }
-}
-
-class _DateRow extends StatelessWidget {
-  const _DateRow({required this.editorKey, required this.onSave});
-  final GlobalKey editorKey;
-  final Future<void> Function([SymptomData? next]) onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    final bloc = context.read<EntryBloc>();
-    final shown = context.select((EntryBloc b) => b.shown?.date ?? '');
-    final editing = context.select(
-      (EntryBloc b) => b.editing == EntryField.date,
-    );
-    final draftDate = context.select((EntryBloc b) => b.draft?.date);
-    final error = context.select((EntryBloc b) => b.error);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DatePill(value: shown, onPressed: () => bloc.toggle(EntryField.date)),
-        if (editing && draftDate != null) ...[
-          const SizedBox(height: ZSpace.xs),
-          ZCard(
-            key: editorKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DayChooser(
-                  value: draftDate,
-                  onChanged: (k) => onSave(bloc.draft!.copy()..date = k),
-                ),
-                InlineError(message: _err(error)),
-              ],
-            ),
-          ),
-        ],
+        _Sheets(onSave: _save),
       ],
     );
   }
@@ -205,7 +167,7 @@ class _OuterError extends StatelessWidget {
 }
 
 /// "Delete entry", and the question it asks first: Juno's small sheet (kit/ask_sheet.dart), as the log pages
-/// ask before they close. Before 19 Dec 2026 the question was a red-outlined card in the page.
+/// ask before they close.
 class _DeleteArea extends StatelessWidget {
   const _DeleteArea({required this.onAsk, required this.onDelete});
   final VoidCallback onAsk;
@@ -242,306 +204,391 @@ class _DeleteArea extends StatelessWidget {
   }
 }
 
-/// The card of rows: each row, or its editor in place when open.
-class _Rows extends StatelessWidget {
-  const _Rows({required this.editorKey, required this.onSave});
-  final GlobalKey editorKey;
-  final Future<void> Function([SymptomData? next]) onSave;
+/// The cards: what the entry holds, each answer a row that opens its small sheet.
+class _Cards extends StatelessWidget {
+  const _Cards();
 
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<EntryBloc>();
     final s = context.select((EntryBloc b) => b.rec?.data);
     final editing = context.select((EntryBloc b) => b.editing);
-    // The draft is edited in place: its revision says when it changed.
-    context.select((EntryBloc b) => b.draftRev);
-    final draft = bloc.draft;
     if (s == null) return const SizedBox.shrink();
-    final isQuick = s.source == 'quick';
 
-    Widget editor(String label, Widget control) => _EditorBlock(
-      key: editorKey,
+    final pain = _painOf(s);
+    final words = s.words.trim();
+    final where = formatWhere(s);
+    // "Nothing today" reads "Nothing that day" on an entry for another day, as on the log pages.
+    final past = s.date != todayKey();
+    final stopped = [
+      s.impacts != null
+          ? realImpacts(s).map((i) => impactLabel(i, past)).join(', ')
+          : gotInWayValue(s),
+      s.stoppedWords.trim(),
+    ].where((t) => t.isNotEmpty).join(' · ');
+    final when = formatWhen(s);
+    final tried = (s.tried ?? '').trim();
+    // "Where is it?" and "What it stopped" are asked about a number above 0, as on the log pages; an older
+    // note that has an answer keeps its row whatever its number.
+    final asksAboutPain = (pain ?? 0) > 0;
+
+    LogAskRow row(
+      String key,
+      IconName icon,
+      String label,
+      String value,
+      EntryField field,
+    ) => LogAskRow(
+      key: ValueKey('entry-$key'),
+      icon: icon,
       label: label,
-      onDone: () => onSave(),
-      child: control,
+      value: value,
+      valueLines: 2,
+      onPressed: () => bloc.start(field),
     );
 
-    final words = s.words.trim();
-    // A grey card with a hairline between the rows: Juno's own lists (its log pages and "Choose the form",
-    // seen in the app, 19 Dec 2026). The same card as the log pages, so a saved note looks like the page she
-    // filled in.
-    return ZCard(
-      tone: CardTone.sunken,
-      padding: const EdgeInsets.symmetric(
-        horizontal: ZSpace.md,
-        vertical: ZSpace.xs,
+    final rows = LogRows(
+      children: [
+        LogAskRow(
+          key: const ValueKey('entry-day'),
+          icon: 'calendar',
+          label: 'log.day'.tr(),
+          value: formatRelativeDay(s.date),
+          pill: true,
+          open: editing == EntryField.date,
+          onPressed: () => bloc.toggle(EntryField.date),
+        ),
+        row(
+          'strength',
+          'zap',
+          'timeline.how_strong'.tr(),
+          // One number reads as on Today ("7/10"); a note with a usual number as well says which is which.
+          pain != null && !_twoNumbers(s)
+              ? '${jsNum(pain)}/10'
+              : formatStrength(s),
+          EntryField.strength,
+        ),
+        row(
+          'how-long',
+          'clock',
+          'timeline.how_long'.tr(),
+          formatDuration(s),
+          EntryField.duration,
+        ),
+        if (asksAboutPain || where.isNotEmpty)
+          row('where', 'map-pin', 'log.where'.tr(), where, EntryField.where),
+        if (asksAboutPain || stopped.isNotEmpty)
+          row(
+            'stopped',
+            'activity',
+            'log.stopped_label'.tr(),
+            stopped,
+            EntryField.impacts,
+          ),
+        if (when.isNotEmpty)
+          row(
+            'when',
+            'calendar-days',
+            'timeline.when'.tr(),
+            when,
+            EntryField.when,
+          ),
+        if (tried.isNotEmpty)
+          row('tried', 'pill', 'timeline.tried'.tr(), tried, EntryField.tried),
+      ],
+    );
+
+    // Her words, in a white box as on the last log page. A tap opens the box to write in.
+    final box = PressSpring(
+      key: const ValueKey('entry-words'),
+      onPressed: () {
+        KitHaptics.selection();
+        bloc.start(EntryField.words);
+      },
+      scale: false,
+      semanticsLabel: words.isEmpty
+          ? 'log.note_label'.tr()
+          : '${'log.note_label'.tr()}: $words',
+      builder: (context, pressed, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: pressed ? ZColors.hairline : ZColors.surface,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: child,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // What it felt like — her own words only (never for a quick log without words).
-          if (editing == EntryField.words && draft != null)
-            editor(
-              'timeline.felt_like'.tr(),
-              _TextEditor(
-                initial: draft.words,
-                multiline: true,
-                placeholder: 'timeline.in_your_words'.tr(),
-                semanticsLabel: 'timeline.felt_like_a11y'.tr(),
-                onChanged: (t) => bloc.set((d) => d.words = t),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 58),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Txt(
+              words.isEmpty
+                  ? 'log.note_placeholder'.tr()
+                  : '“${curly(words)}”',
+              maxScale: 1.4,
+              style: ZFont.regular.copyWith(
+                fontSize: 17,
+                height: 24 / 17,
+                color: words.isEmpty ? ZColors.ink2 : ZColors.ink,
               ),
-            )
-          else
-            NotedRow(
-              first: true,
-              label: 'timeline.felt_like'.tr(),
-              quote: words.isEmpty ? null : words,
-              onPressed: () => bloc.start(EntryField.words),
-              addLabel: 'timeline.add_felt_like'.tr(),
             ),
-          if (editing == EntryField.where && draft != null)
-            editor(
-              'timeline.where'.tr(),
-              ZoneEditor(
-                value: draft.zones ?? const [],
-                onChanged: (z) => bloc.set((d) => d.zones = z),
-                text:
-                    draft.whereText ??
-                    ((draft.zones?.isNotEmpty ?? false) ? '' : draft.where),
-                onTextChanged: (t) => bloc.set((d) => d.whereText = t),
-              ),
-            )
-          else
-            NotedRow(
-              label: 'timeline.where'.tr(),
-              value: formatWhere(s),
-              onPressed: () => bloc.start(EntryField.where),
-              addLabel: 'timeline.add_where'.tr(),
-            ),
-          if (editing == EntryField.strength && draft != null)
-            editor(
-              'timeline.how_strong'.tr(),
-              isQuick
-                  ? SeverityRow(
-                      label: 'timeline.how_strong'.tr(),
-                      showLabel: false,
-                      value: worstOf(draft)?.round(),
-                      onChanged: (n) => bloc.set(
-                        (d) => d
-                          ..worst = n
-                          ..score = n,
-                      ),
-                    )
-                  : StrengthEditor(
-                      typical: typicalOf(draft),
-                      worst: worstOf(draft),
-                      strengthText: draft.strengthText,
-                      onChanged: (v) => bloc.set(
-                        (d) => d
-                          ..typical = v.typical
-                          ..worst = v.worst
-                          ..score = v.worst
-                          ..strengthText = v.strengthText,
-                      ),
-                    ),
-            )
-          else
-            NotedRow(
-              label: 'timeline.how_strong'.tr(),
-              value: formatStrength(s),
-              onPressed: () => bloc.start(EntryField.strength),
-              addLabel: 'timeline.add_how_strong'.tr(),
-            ),
-          if (editing == EntryField.when && draft != null)
-            editor(
-              'timeline.when'.tr(),
-              ChipGroup.single(
-                rows: true,
-                semanticsLabel: 'timeline.when'.tr(),
-                options: ChipOption.list([...whenOptions, 'Not sure']),
-                value: draft.when,
-                allowDeselect: true,
-                onChanged: (v) => bloc.set((d) => d.when = v),
-              ),
-            )
-          else
-            NotedRow(
-              label: 'timeline.when'.tr(),
-              value: formatWhen(s),
-              onPressed: () => bloc.start(EntryField.when),
-              addLabel: 'timeline.add_when'.tr(),
-            ),
-          // How long — her free text ("since Tuesday"). Separate from When: a chip never clears it.
-          if (editing == EntryField.duration && draft != null)
-            editor(
-              'timeline.how_long'.tr(),
-              _TextEditor(
-                initial: draft.duration,
-                placeholder: 'timeline.how_long_placeholder'.tr(),
-                semanticsLabel: 'timeline.how_long_a11y'.tr(),
-                onChanged: (t) => bloc.set((d) => d.duration = t),
-              ),
-            )
-          else
-            NotedRow(
-              label: 'timeline.how_long'.tr(),
-              value: formatDuration(s),
-              onPressed: () => bloc.start(EntryField.duration),
-              addLabel: 'timeline.add_how_long'.tr(),
-            ),
-          if (editing == EntryField.impacts && draft != null)
-            editor(
-              'timeline.affected'.tr(),
-              ChipGroup.multi(
-                rows: true,
-                semanticsLabel: 'timeline.affected'.tr(),
-                // Older notes may hold a value no longer offered ('Work or study'): keep it showing so it can be
-                // unticked.
-                options: ChipOption.list([
-                  ...impactOptions,
-                  ...(draft.impacts ?? const <String>[]).where(
-                    (i) => !impactOptions.contains(i) && i != 'Not sure',
-                  ),
-                  'Not sure',
-                ]),
-                exclusive: const ['Nothing today', 'Not sure'],
-                values: draft.impacts ?? const [],
-                onChanged: (v) => bloc.set((d) => d.impacts = v),
-              ),
-            )
-          else
-            NotedRow(
-              label: 'timeline.affected'.tr(),
-              quote: s.stoppedWords.trim().isEmpty
-                  ? null
-                  : s.stoppedWords.trim(),
-              value: gotInWayValue(s),
-              onPressed: () => bloc.start(EntryField.impacts),
-              addLabel: 'timeline.add_affected'.tr(),
-            ),
-          if (editing == EntryField.tried && draft != null)
-            editor(
-              'timeline.tried'.tr(),
-              _TextEditor(
-                initial: draft.tried ?? '',
-                multiline: true,
-                placeholder: 'timeline.in_your_words'.tr(),
-                semanticsLabel: 'timeline.tried_a11y_field'.tr(),
-                onChanged: (t) => bloc.set((d) => d.tried = t),
-              ),
-            )
-          else
-            NotedRow(
-              label: 'timeline.tried'.tr(),
-              quote: (s.tried ?? '').trim().isEmpty ? null : s.tried!.trim(),
-              onPressed: () => bloc.start(EntryField.tried),
-              addLabel: 'timeline.add_tried'.tr(),
-            ),
-        ],
+          ),
+        ),
       ),
+    );
+
+    if (pain == null) {
+      return LogCard(
+        key: const ValueKey('entry-card-note'),
+        picture: ClayIconName.pencil,
+        name: 'log.note'.tr(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [box, const SizedBox(height: ZSpace.xs), rows],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LogCard(
+          key: const ValueKey('entry-card-pain'),
+          picture: ClayIconName.bolt,
+          name: 'log.pain'.tr(),
+          // Her number, in the data colour, as on the log pages.
+          trailing: Txt(
+            '${jsNum(pain)}/10',
+            semanticsLabel: 'kit.out_of_10'.tr(namedArgs: {'n': jsNum(pain)}),
+            maxScale: 1.3,
+            style: ZFont.roundedBold.copyWith(
+              fontSize: 19,
+              height: 24 / 19,
+              color: ZColors.data,
+            ),
+          ),
+          child: rows,
+        ),
+        LogCard(
+          key: const ValueKey('entry-card-note'),
+          picture: ClayIconName.pencil,
+          name: 'log.note'.tr(),
+          child: box,
+        ),
+      ],
     );
   }
 }
 
-/// Editor block shown in place of a row: caption label, control, Done / Cancel. A white box in the grey card,
-/// as the note box is on the log pages.
-class _EditorBlock extends StatelessWidget {
-  const _EditorBlock({
-    super.key,
-    required this.label,
-    required this.child,
-    required this.onDone,
-  });
-  final String label;
-  final Widget child;
-  final VoidCallback onDone;
+/// The small sheets, one per answer: the log pages' own (a round close button, the question as the title, one
+/// wide button). Its button saves that answer; the close button leaves it as it was.
+class _Sheets extends StatelessWidget {
+  const _Sheets({required this.onSave});
+  final Future<void> Function([SymptomData? next]) onSave;
 
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<EntryBloc>();
+    final saved = context.select((EntryBloc b) => b.rec?.data);
+    final editing = context.select((EntryBloc b) => b.editing);
     final saving = context.select((EntryBloc b) => b.saving);
     final error = context.select((EntryBloc b) => b.error);
-    // A white box: what is inside is on white again, so its chips keep their outline.
-    return OnGrey(
-      value: false,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: ZSpace.xs),
-        padding: const EdgeInsets.all(ZSpace.sm),
-        decoration: BoxDecoration(
-          color: ZColors.surface,
-          borderRadius: BorderRadius.circular(ZRadii.input),
-        ),
+    // The draft is edited in place: its revision says when it changed.
+    context.select((EntryBloc b) => b.draftRev);
+    if (saved == null) return const SizedBox.shrink();
+    // A sheet that is closing still draws: until it is gone it shows the saved entry.
+    final d = bloc.draft ?? saved;
+
+    Widget sheet(
+      EntryField field,
+      String title,
+      Widget body, {
+      bool button = true,
+    }) {
+      final open = editing == field && bloc.draft != null;
+      return ZSheet(
+        visible: open,
+        onClose: bloc.cancel,
+        roundClose: true,
+        title: title,
+        footer: button
+            ? BigPill(
+                key: ValueKey('entry-save-${field.name}'),
+                label: 'records.save'.tr(),
+                loading: saving,
+                onPressed: () => onSave(),
+              )
+            : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Txt(label, variant: TxtVariant.caption),
-            const SizedBox(height: ZSpace.sm),
-            child,
-            if (error.isNotEmpty) ...[
+            body,
+            if (open && error.isNotEmpty) ...[
               const SizedBox(height: ZSpace.sm),
               InlineError(message: _err(error)),
             ],
-            const SizedBox(height: ZSpace.sm),
-            Row(
-              children: [
-                Button(
-                  variant: ButtonVariant.text,
-                  label: 'timeline.cancel'.tr(),
-                  onPressed: bloc.cancel,
-                ),
-                const SizedBox(width: ZSpace.sm),
-                // The one black button of the box, as "Done" is on the log pages' small sheets.
-                Expanded(
-                  child: Button(
-                    label: 'timeline.done'.tr(),
-                    loading: saving,
-                    onPressed: onDone,
-                  ),
-                ),
-              ],
-            ),
           ],
         ),
-      ),
+      );
+    }
+
+    Widget textBox({
+      required String value,
+      required String placeholder,
+      required String label,
+      required ValueChanged<String> onChanged,
+      bool multiline = false,
+    }) => CaptureTextBox(
+      value: value,
+      onChanged: onChanged,
+      multiline: multiline,
+      minLines: multiline ? 4 : 1,
+      minHeight: multiline ? 140 : 52,
+      maxHeight: multiline ? 260 : null,
+      look: CaptureBoxLook.plain,
+      autofocus: true,
+      placeholder: placeholder,
+      placeholderColor: ZColors.ink2,
+      semanticsLabel: label,
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The day: it is saved, and the sheet closes, as soon as one is chosen.
+        sheet(
+          EntryField.date,
+          'log.day_title'.tr(),
+          DayChooser(
+            value: d.date,
+            onChanged: (k) => onSave((bloc.draft ?? d).copy()..date = k),
+          ),
+          button: false,
+        ),
+        sheet(
+          EntryField.words,
+          'log.note'.tr(),
+          textBox(
+            value: d.words,
+            multiline: true,
+            placeholder: 'log.note_placeholder'.tr(),
+            label: 'log.note_label'.tr(),
+            onChanged: (t) => bloc.set((x) => x.words = t),
+          ),
+        ),
+        sheet(
+          EntryField.strength,
+          'log.rate_title'.tr(),
+          // The log asks for one number, so one slider. A note that already holds a usual number and a
+          // worst one keeps both.
+          _twoNumbers(saved)
+              ? StrengthEditor(
+                  typical: typicalOf(d),
+                  worst: worstOf(d),
+                  strengthText: d.strengthText,
+                  onChanged: (v) => bloc.set(
+                    (x) => x
+                      ..typical = v.typical
+                      ..worst = v.worst
+                      ..score = v.worst
+                      ..strengthText = v.strengthText,
+                  ),
+                )
+              : PainSlider(
+                  value: worstOf(d)?.round(),
+                  onChanged: (n) => bloc.set(
+                    (x) => x
+                      ..worst = n
+                      ..score = n,
+                  ),
+                  label: 'log.pain_slider'.tr(),
+                  showLabel: false,
+                  readout: true,
+                  clearable: true,
+                  look: PainSliderLook.dots,
+                  minLabel: 'today.min_label'.tr(),
+                  maxLabel: 'today.max_label'.tr(),
+                ),
+        ),
+        sheet(
+          EntryField.duration,
+          'log.how_long_title'.tr(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Txt('log.how_long_hint'.tr(), variant: TxtVariant.secondary),
+              const SizedBox(height: ZSpace.sm),
+              textBox(
+                value: d.duration,
+                placeholder: 'timeline.how_long_placeholder'.tr(),
+                label: 'timeline.how_long_a11y'.tr(),
+                onChanged: (t) => bloc.set((x) => x.duration = t),
+              ),
+            ],
+          ),
+        ),
+        sheet(
+          EntryField.where,
+          'log.where'.tr(),
+          ZoneEditor(
+            value: d.zones ?? const [],
+            onChanged: (z) => bloc.set((x) => x.zones = z),
+            text:
+                d.whereText ?? ((d.zones?.isNotEmpty ?? false) ? '' : d.where),
+            onTextChanged: (t) => bloc.set((x) => x.whereText = t),
+          ),
+        ),
+        sheet(
+          EntryField.impacts,
+          'log.stopped'.tr(),
+          ChipGroup.multi(
+            rows: true,
+            semanticsLabel: 'log.stopped_label'.tr(),
+            // The log's own answers. An older note may hold one no longer offered ('Work or study', 'Not
+            // sure'): it stays in the list so it can be unticked.
+            options: [
+              for (final v in [
+                ...impactOptions,
+                ...(d.impacts ?? const <String>[]).where(
+                  (i) => !impactOptions.contains(i),
+                ),
+              ])
+                ChipOption(v, label: impactLabel(v, d.date != todayKey())),
+            ],
+            ghosts: const [],
+            exclusive: const ['Nothing today', 'Not sure'],
+            values: d.impacts ?? const [],
+            onChanged: (v) => bloc.set((x) => x.impacts = v),
+          ),
+        ),
+        sheet(
+          EntryField.when,
+          'timeline.when'.tr(),
+          ChipGroup.single(
+            rows: true,
+            semanticsLabel: 'timeline.when'.tr(),
+            options: ChipOption.list([...whenOptions, 'Not sure']),
+            value: d.when,
+            allowDeselect: true,
+            onChanged: (v) => bloc.set((x) => x.when = v),
+          ),
+        ),
+        sheet(
+          EntryField.tried,
+          'timeline.tried'.tr(),
+          textBox(
+            value: d.tried ?? '',
+            multiline: true,
+            placeholder: 'timeline.in_your_words'.tr(),
+            label: 'timeline.tried_a11y_field'.tr(),
+            onChanged: (t) => bloc.set((x) => x.tried = t),
+          ),
+        ),
+      ],
     );
   }
-}
-
-/// A text field that starts from the draft's value and reports each change.
-class _TextEditor extends StatefulWidget {
-  const _TextEditor({
-    required this.initial,
-    required this.placeholder,
-    required this.semanticsLabel,
-    required this.onChanged,
-    this.multiline = false,
-  });
-  final String initial;
-  final String placeholder;
-  final String semanticsLabel;
-  final ValueChanged<String> onChanged;
-  final bool multiline;
-
-  @override
-  State<_TextEditor> createState() => _TextEditorState();
-}
-
-class _TextEditorState extends State<_TextEditor> {
-  late final _ctrl = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => EntryInput(
-    controller: _ctrl,
-    placeholder: widget.placeholder,
-    semanticsLabel: widget.semanticsLabel,
-    onChanged: widget.onChanged,
-    multiline: widget.multiline,
-    autofocus: true,
-  );
 }

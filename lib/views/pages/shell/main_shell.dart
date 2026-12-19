@@ -150,8 +150,8 @@ class _MainShellViewState extends State<_MainShellView>
     );
   }
 
-  /// A record's own page (a medicine, an appointment, a test or result) covers the tab bar, as the log pages
-  /// do: Juno's "Add medication" pages fill the screen, with one button pinned at the bottom. The page on top
+  /// A record's own page (a medicine, an appointment, a test or result) and a saved entry's page cover the
+  /// tab bar, as the log pages do: Juno's "Add medication" pages fill the screen, with one button pinned at the bottom. The page on top
   /// is read the way AppRouter reads it.
   bool _coversBar() {
     final shown = GoRouter.maybeOf(context)
@@ -159,7 +159,9 @@ class _MainShellViewState extends State<_MainShellView>
         .currentConfiguration;
     if (shown == null || shown.isEmpty) return false;
     final name = shown.last.route.name;
-    return name == RouteNames.recordDetail || name == RouteNames.timelineRecord;
+    return name == RouteNames.recordDetail ||
+        name == RouteNames.timelineRecord ||
+        name == RouteNames.entry;
   }
 
   @override

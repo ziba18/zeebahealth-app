@@ -25,7 +25,7 @@ SymptomData normaliseEntry(SymptomData d) {
   return out;
 }
 
-/// The "What it affected" row value ('Nothing' for "Nothing today").
+/// What it stopped, for an older note that kept it as yes or no ('Nothing' for "Nothing today").
 String gotInWayValue(SymptomData s) {
   if (s.impacts != null) {
     return realImpacts(s)

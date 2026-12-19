@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 
+import '../../support/app_harness.dart' show tapPainNumber;
 import '../../support/fakes.dart';
 import 'timeline_harness.dart';
 
@@ -51,7 +52,13 @@ void main() {
     await setUpTimeline(tester, records: one());
     await pumpTimeline(tester, '/timeline/entry/n1?from=Evidence');
 
+    // It holds a number: the page is "Pain" (its title and the card's name), with a card for her note.
+    expect(find.text('Pain'), findsNWidgets(2));
     expect(find.text('Note'), findsOneWidget);
+    // The log pages' own names for what they asked.
+    expect(find.text('Where is it?'), findsOneWidget);
+    expect(find.text('What it stopped'), findsOneWidget);
+    expect(find.text('How strong'), findsOneWidget);
     // Her words, curly-quoted for display only.
     expect(
       find.text('“It’s a dragging ache, like a weight low down.”'),
@@ -62,29 +69,78 @@ void main() {
     expect(find.text('Only around my period'), findsOneWidget);
     expect(find.text('Since Tuesday'), findsOneWidget);
     expect(find.text('Missed work or study'), findsOneWidget);
-    expect(find.text('Add what you tried'), findsOneWidget);
+    // The log never asked what she tried: no empty row for it on a note that has none.
+    expect(find.text('Tried'), findsNothing);
+    // One wide button pinned at the bottom, as on the log pages and the forms.
+    expect(find.byKey(const ValueKey('entry-done')), findsOneWidget);
     // The round back button, read out as "Back to Evidence".
     expect(find.byKey(const Key('back:Evidence')), findsOneWidget);
   });
 
-  testWidgets('editing a row saves it in place', (tester) async {
+  testWidgets('a row opens a small sheet; its button saves that answer', (
+    tester,
+  ) async {
     final rb = await setUpTimeline(tester, records: one());
     await pumpTimeline(tester, '/timeline/entry/n1?from=Evidence');
     await tester.tap(find.text('Since Tuesday'));
     await tester.pumpAndSettle();
+    // The log pages' own question, in a sheet over the page.
+    expect(find.text('How long has it lasted?'), findsOneWidget);
     await tester.enterText(find.byType(EditableText), 'Since Monday');
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
-      await tester.tap(find.text('Done'));
+      await tester.tap(find.text('Save'));
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pumpAndSettle();
     expect(rb.records.symptom.single.data.duration, 'Since Monday');
+    expect(find.text('How long has it lasted?'), findsNothing);
     expect(find.text('Since Monday'), findsOneWidget);
   });
 
+  testWidgets('a pain number logged alone: one number, one slider to change it', (
+    tester,
+  ) async {
+    final rb = await setUpTimeline(
+      tester,
+      records: Buckets(
+        symptom: [
+          Rec<SymptomData>(
+            id: 'q1',
+            data: SymptomData(
+              date: '2026-09-20',
+              words: '',
+              worst: 7,
+              score: 7,
+              source: 'quick',
+            ),
+            createdAt: '2026-09-20T09:00:00.000Z',
+          ),
+        ],
+      ),
+    );
+    await pumpTimeline(tester, '/timeline/entry/q1?from=Records');
+    // "Pain", not "Note": what Today and Records call it.
+    expect(find.text('Pain'), findsNWidgets(2));
+    // Her number: at the end of the card's name and on its row.
+    expect(find.text('7/10'), findsNWidgets(2));
+    await tester.tap(find.byKey(const ValueKey('entry-strength')));
+    await tester.pumpAndSettle();
+    expect(find.text('How strong is it?'), findsOneWidget);
+    // The log asked for one number: one slider, not "usually" and "at worst".
+    expect(find.byKey(const ValueKey('pain-slider-track')), findsOneWidget);
+    await tapPainNumber(tester, 3);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Save'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(rb.records.symptom.single.data.worst, 3);
+    expect(find.text('3/10'), findsNWidgets(2));
+  });
+
   testWidgets(
-    'delete asks first in a small sheet, then removes the note and goes back',
+    'delete asks first in a small sheet, then removes the entry and goes back',
     (tester) async {
       final rb = await setUpTimeline(tester, records: one());
       final router = await pumpTimeline(
@@ -92,7 +148,7 @@ void main() {
         '/timeline/entry/n1?from=Today',
       );
       await _tapVisible(tester, find.text('Delete entry'));
-      expect(find.text('Delete this note?'), findsOneWidget);
+      expect(find.text('Delete this entry?'), findsOneWidget);
       expect(rb.records.symptom, hasLength(1));
       await tester.runAsync(() async {
         await tester.tap(find.text('Delete'));
@@ -102,12 +158,11 @@ void main() {
       expect(rb.records.symptom, isEmpty);
       // Opened from Today: back goes to Today.
       expect(router.routerDelegate.currentConfiguration.uri.path, '/today');
-      expect(find.text('Note deleted.'), findsOneWidget);
+      expect(find.text('Entry deleted.'), findsOneWidget);
     },
   );
 
   testWidgets('a pending (outbox) note opens too', (tester) async {
-    // (A wide view: the test font draws every glyph full-width, and the kit's AddFieldChip row doesn't wrap.)
     await setUpTimeline(
       tester,
       records: Buckets(
@@ -121,7 +176,10 @@ void main() {
         ],
       ),
     );
-    await pumpTimeline(tester, '/timeline/entry/pending-x', width: 430);
+    await pumpTimeline(tester, '/timeline/entry/pending-x');
+    // Words without a number: the page and its one card are "Note".
+    expect(find.text('Note'), findsNWidgets(2));
+    expect(find.text('Pain'), findsNothing);
     expect(find.text('“Typed with no signal.”'), findsOneWidget);
   });
 
