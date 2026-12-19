@@ -1,6 +1,6 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms, a saved entry and a period are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`, build `844ff23`; the owner has NOT seen it yet)
+## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms, a saved entry and a period are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`, build `8c92c5c`; the owner has NOT seen it yet)
 The owner, late on 18 Dec, of the log page drawn from ChatGPT's and Lovable's pictures: "It still looks like shit
 and AI slop. It doesn't look like any of the real apps that I told you to copy. I give you a 0 out of 100. Please,
 for the love of God, make it exactly like the apps I told you, man." She then installed Juno on her Mac, signed in
@@ -139,7 +139,9 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   treatment's stop date offers no year before the one it started in (every day there was greyed out), and
   no row of years at all when there is one year to choose from; leaving "Around March 2020" for "Exact day"
   opens the days on March 2020, not on this month (`_jump`, `within`). An appointment's date is asked as
-  "When", as a test's is (it said "Date"). **"Around" and back to "Exact day" brings back the day she had, and "Around" again brings
+  "When", as a test's is (it said "Date"). "After the appointment" is the log's small grey label between
+  the cards (`FieldHeading` in `records/grouped_rows.dart`, the look of the log's "Something else"); it
+  was a grey card holding a heading alone. **"Around" and back to "Exact day" brings back the day she had, and "Around" again brings
   back what she had there** (`_keptExact`, `_keptAround`, `_aroundFor`; tests in
   `test/views/profile/records_test.dart`). Round 6 found the real fault: the day was thrown away, the line
   said "Choose a day", and leaving then asked "Leave without saving?" about a date she had only looked at.
@@ -330,7 +332,7 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     the days opening under the pinned button; an approximate date that opened this month's days; ".," and
     quotation marks in the tracker's day lines; a card's name right under the log's count line when
     scrolled on a short phone; a round tile beside a square one; "Date" on one form and "When" on another.
-    All fixed (builds `10f59cb`, `3293a6b`, `844ff23`; GitHub's tests 480 passed) and seen by hand at 393,
+    All fixed (builds `10f59cb`, `3293a6b`, `844ff23`, `8c92c5c`; GitHub's tests 480 passed) and seen by hand at 393,
     320 and a desktop's width. It did not test My details, About you, Pictures to share, reminders, the
     search box, an appointment's past-visit fields, the Show screen or Charts.
   **Not changed, on purpose:** dates in Records' rows (her instruction, above); an entry logged after midnight
