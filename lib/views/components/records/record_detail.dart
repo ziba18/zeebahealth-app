@@ -615,7 +615,7 @@ class _AppointmentFields extends StatelessWidget {
             onChanged: (v) => _edit<AppointmentData>(context, (d) => d.who = v),
           ),
         RecordDateField(
-          label: 'records.date'.tr(),
+          label: 'records.when'.tr(),
           allowFuture: true,
           value: date,
           precision: datePrecision,

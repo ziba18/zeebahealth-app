@@ -253,6 +253,63 @@ void main() {
     expect(summaryToText(doc).toLowerCase(), isNot(contains('dismiss')));
   });
 
+  testWidgets(
+    'a question ticked on the common-questions page shows under "My questions" the first time',
+    (tester) async {
+      await tester.runAsync(() => setUpDoctor());
+      await pumpInApp(tester, const DoctorScreen());
+      expect(find.text('Add a question'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+
+      // What ticking a question on "Questions to ask your GP" does while this page waits under it. The
+      // first such change was never shown here (the second was): the list stayed empty though the
+      // question was on her report.
+      locator<DoctorBloc>().setAgenda(commonQuestions[1]);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        commonQuestions[1],
+      );
+      expect(find.text('Add another question'), findsOneWidget);
+
+      // And taken off again there, it goes from here too.
+      locator<DoctorBloc>().setAgenda('');
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Add a question'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '"Report for" keeps its dates whole and the card one height, open and closed, on a small phone',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => setUpDoctor());
+      await pumpInApp(tester, const DoctorScreen());
+      final dates = locator<DoctorBloc>().doc.rangeLabel;
+      // Who it is for and how much on one line, the dates on a line of their own under it. (As one run of
+      // words it broke inside the dates.) The spaces may be the ones a line does not break at.
+      final line = find.textContaining('GP · ');
+      expect(line, findsOneWidget);
+      final words = tester.widget<Text>(line).data!.replaceAll('\u00A0', ' ');
+      expect(words, startsWith('GP · '));
+      expect(words, endsWith('\n$dates'));
+      expect(words.split('\n').first, isNot(contains(dates)));
+      final closed = tester.getSize(line);
+
+      await openOptions(tester);
+      expect(find.text('Done'), findsOneWidget);
+      // "Done" is a shorter word than "Change": the line beside it is laid out as it was.
+      expect(tester.getSize(find.textContaining('GP · ').first), closed);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('renders at 320 wide without overflow', (tester) async {
     tester.view
       ..physicalSize = const Size(320, 900)

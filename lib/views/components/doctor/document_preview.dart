@@ -485,12 +485,13 @@ class _ReportCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: Row(
           children: [
+            // The app's white tile (44 across, corners of 10), as on the appointment card over it.
             Container(
               width: 44,
-              height: 56,
+              height: 44,
               decoration: BoxDecoration(
                 color: ZColors.white,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(10),
               ),
               alignment: Alignment.center,
               child: ZIcon('file-text', size: 22, color: ZColors.accent),

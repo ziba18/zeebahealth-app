@@ -1256,9 +1256,14 @@ class GreyPill extends StatelessWidget {
     this.large = false,
     this.disabled = false,
     this.plus = true,
+    this.roomFor,
   });
   final String label;
   final VoidCallback onPressed;
+
+  /// The other wording this pill can have ("Done" where it says "Change"). It keeps the room of the wider
+  /// of the two, so what stands beside it is laid out the same way whichever it says.
+  final String? roomFor;
 
   /// The "+" before the words (a pill that adds something). False for one that does something else
   /// ("Change", "Done").
@@ -1272,7 +1277,34 @@ class GreyPill extends StatelessWidget {
   final bool large;
 
   @override
-  Widget build(BuildContext context) => PressSpring(
+  Widget build(BuildContext context) {
+    final words = ZFont.semibold.copyWith(
+      fontSize: large ? 16 : 14,
+      height: large ? 21 / 16 : 19 / 14,
+      color: ZColors.ink,
+    );
+    var room = 0.0;
+    final other = roomFor;
+    if (other != null) {
+      // As Txt draws it: the page's text style, the body style and the pill's own, one over the other.
+      final painter = TextPainter(
+        text: TextSpan(
+          text: other,
+          style: DefaultTextStyle.of(
+            context,
+          ).style.merge(txtStyle(TxtVariant.body)).merge(words),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+        maxLines: 1,
+      )..layout();
+      room = painter.width.ceilToDouble();
+      painter.dispose();
+    }
+    return _pill(words, room);
+  }
+
+  Widget _pill(TextStyle words, double room) => PressSpring(
     onPressed: onPressed,
     disabled: disabled,
     to: 0.96,
@@ -1314,15 +1346,15 @@ class GreyPill extends StatelessWidget {
         // Words longer than the room there is end in "…" (a long label on a narrow phone with large text):
         // they never run past the pill.
         Flexible(
-          child: Txt(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            maxScale: 1.3,
-            style: ZFont.semibold.copyWith(
-              fontSize: large ? 16 : 14,
-              height: large ? 21 / 16 : 19 / 14,
-              color: ZColors.ink,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: room),
+            child: Txt(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              maxScale: 1.3,
+              style: words,
             ),
           ),
         ),

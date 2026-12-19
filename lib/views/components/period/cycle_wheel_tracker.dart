@@ -136,9 +136,18 @@ List<(Color, String)> wheelDayLines(DayLog? log) {
         of(CycleParam.life),
         log.stopped.isEmpty
             ? 'period.log_life'.tr()
-            : fill('log_life_what', 'what', log.stopped.join(', ')),
+            // One of them can be her own sentence, full stop and all: "…without help., Missed work".
+            : fill(
+                'log_life_what',
+                'what',
+                [
+                  for (final s in log.stopped)
+                    s.trim().replaceFirst(RegExp(r'[.\s]+$'), ''),
+                ].where((s) => s.isNotEmpty).join(', '),
+              ),
       ),
-    for (final w in log.words) (of(CycleParam.notes), '“$w”'),
+    // Her words as she wrote them, with no marks round them: as in Records and on a saved entry.
+    for (final w in log.words) (of(CycleParam.notes), w),
     if (log.notes > log.words.length)
       (of(CycleParam.notes), 'period.log_note'.tr()),
     for (final n in log.started)

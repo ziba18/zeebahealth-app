@@ -81,6 +81,48 @@ class _RecordDateFieldState extends State<RecordDateField> {
   /// Year Sam jumped to in exact mode (the day grid then opens on it).
   ({int y, int m0})? _jump;
 
+  /// What a chip opens: the days, or the year and the months. A key each, so that neither takes over the
+  /// other's row of years (and where it had scrolled to) when she goes from one chip to the other.
+  final _daysKey = GlobalKey();
+  final _aroundKey = GlobalKey();
+
+  /// Brings what just opened into view, only as far as needed. On a form the days opened under the pinned
+  /// button, where nothing seemed to have happened (a tester, 19 Dec 2026). The field's own first line
+  /// never leaves the page: on a short phone the date pill and its chips stay in sight and the last rows of
+  /// days are a short scroll away.
+  void _showPanel() {
+    final still = MediaQuery.disableAnimationsOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = _daysKey.currentContext ?? _aroundKey.currentContext;
+      final box = at?.findRenderObject();
+      if (!mounted || at == null || box is! RenderBox || !box.attached) return;
+      final position = Scrollable.maybeOf(at)?.position;
+      if (position == null) return;
+      final media = MediaQuery.of(context);
+      final field = context.findRenderObject();
+      if (field is! RenderBox || !field.attached) return;
+      final top = field.localToGlobal(Offset.zero).dy;
+      final bottom = box.localToGlobal(Offset.zero).dy + box.size.height;
+      // Room for the pinned button under it, and for the page's bar over it.
+      final lowest =
+          media.size.height -
+          media.viewInsets.bottom -
+          media.padding.bottom -
+          96;
+      final highest = media.padding.top + 72;
+      final by = math.min(bottom - lowest, top - highest);
+      if (by <= 0) return;
+      final to = (position.pixels + by)
+          .clamp(position.minScrollExtent, position.maxScrollExtent)
+          .toDouble();
+      if (still) {
+        position.jumpTo(to);
+      } else {
+        position.animateTo(to, duration: ZMotion.base, curve: Curves.easeOut);
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -96,11 +138,18 @@ class _RecordDateFieldState extends State<RecordDateField> {
 
   void _choose(_Mode next) {
     if (next == _mode) {
-      if (next != _Mode.ongoing) setState(() => _open = !_open);
+      if (next != _Mode.ongoing) {
+        setState(() => _open = !_open);
+        if (_open) _showPanel();
+      }
       return;
     }
     final w = widget;
     final v = w.value.isNotEmpty ? parseKey(w.value) : null;
+    // An approximate date she is leaving for "Exact day": the days open on its month, not on today's
+    // ("Around March 2020" opened September 2026: a tester, 19 Dec 2026).
+    final fromAround =
+        _mode == _Mode.around && w.precision != 'exact' && v != null ? v : null;
     // What she is leaving is kept, so that coming back to it brings it back.
     if (w.value.isNotEmpty) {
       if (_mode == _Mode.exact && w.precision == 'exact') {
@@ -112,12 +161,15 @@ class _RecordDateFieldState extends State<RecordDateField> {
     }
     final backExact = next == _Mode.exact ? _keptExact : null;
     setState(() {
-      _jump = null;
+      _jump = next == _Mode.exact && backExact == null && fromAround != null
+          ? (y: fromAround.y, m0: fromAround.m0)
+          : null;
       _mode = next;
       // A day that comes back is shown in the pill, closed. Otherwise the chip opens what it asks about.
       _open =
           next == _Mode.around || (next == _Mode.exact && backExact == null);
     });
+    if (_open) _showPanel();
     if (next == _Mode.ongoing) {
       w.onChanged('', 'exact');
     } else if (next == _Mode.around) {
@@ -197,14 +249,40 @@ class _RecordDateFieldState extends State<RecordDateField> {
     }
 
     // ---- Exact: year jump + day grid ----
-    final jump = _jump;
+    // Some forms have an earliest day (a treatment cannot stop before it started). The years before it are
+    // left out: every day in them was greyed out, without a word why (a tester, 19 Dec 2026).
+    final minParts = (w.min ?? '').isNotEmpty ? parseKey(w.min!) : null;
+    // The month the days open on is never one before the earliest day or after the last one.
+    ({int y, int m0})? within(({int y, int m0})? to) {
+      if (to == null) return null;
+      if (minParts != null &&
+          (to.y < minParts.y || (to.y == minParts.y && to.m0 < minParts.m0))) {
+        return (y: minParts.y, m0: minParts.m0);
+      }
+      if (to.y > maxYear || (to.y == maxYear && to.m0 > maxParts.m0)) {
+        return (y: maxYear, m0: maxParts.m0);
+      }
+      return to;
+    }
+
+    final jump = within(_jump);
     final exactYearSelected = jump != null
         ? jump.y
         : (_mode == _Mode.exact && v != null ? v.y : null);
+    final fromMin = minParts == null
+        ? years
+        : [
+            for (final y in years)
+              if (y >= minParts.y) y,
+          ];
+    final exactYears = fromMin.isEmpty ? years : fromMin;
     void jumpTo(int y) {
       final m0 = jump?.m0 ?? v?.m0 ?? todayParts.m0;
       final capped = y == maxYear ? math.min(m0, maxParts.m0) : m0;
-      setState(() => _jump = (y: y, m0: capped));
+      final month = minParts != null && y == minParts.y
+          ? math.max(capped, minParts.m0)
+          : capped;
+      setState(() => _jump = (y: y, m0: month));
     }
 
     // While Sam has jumped away from her chosen day's month, open the grid on the jumped month.
@@ -221,13 +299,16 @@ class _RecordDateFieldState extends State<RecordDateField> {
     // The line over the chips is one pill to tap in every state: the date, or what is still needed. Until
     // 19 Dec 2026 it was a pill for an exact day, plain words for an approximate one and grey words for
     // none: three looks of one thing under her finger (a tester). A tap opens what the chosen chip asks
-    // about (the days, or the year and month) or closes it; before a chip is chosen, and on "Still using",
-    // it opens the days.
+    // about (the days, or the year and month) or closes it; before a chip is chosen it opens the days. On
+    // "Still using" it is not a button: a tap on it chose "Exact day" for her, which changed her answer
+    // without a word (a tester, 19 Dec 2026).
     final hasWords = shown.isNotEmpty || _mode == _Mode.ongoing;
     final picking = _open && (_mode == _Mode.exact || _mode == _Mode.around);
+    final ongoing = _mode == _Mode.ongoing;
     void tapPill() {
       if (_mode == _Mode.exact || _mode == _Mode.around) {
         setState(() => _open = !_open);
+        if (_open) _showPanel();
       } else {
         _choose(_Mode.exact);
       }
@@ -252,11 +333,12 @@ class _RecordDateFieldState extends State<RecordDateField> {
           alignment: AlignmentDirectional.centerStart,
           child: PressSpring(
             key: const ValueKey('record-date-pill'),
-            onPressed: tapPill,
+            onPressed: ongoing ? null : tapPill,
+            button: !ongoing,
             scale: false,
             liveRegion: true,
             semanticsLabel: '${w.label}: $status',
-            semanticsHint: pillHint.tr(),
+            semanticsHint: ongoing ? null : pillHint.tr(),
             builder: (context, pressed, child) => DecoratedBox(
               decoration: BoxDecoration(
                 color: picking
@@ -335,6 +417,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
         if (_mode == _Mode.around && _open) ...[
           const SizedBox(height: ZSpace.xs * 2),
           Container(
+            key: _aroundKey,
             padding: const EdgeInsets.all(ZSpace.md),
             decoration: panel,
             child: Column(
@@ -377,6 +460,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
         if (_mode == _Mode.exact && _open) ...[
           const SizedBox(height: ZSpace.xs * 2),
           Container(
+            key: _daysKey,
             padding: const EdgeInsets.all(ZSpace.md),
             decoration: panel,
             child: Column(
@@ -386,7 +470,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
                 Txt('records.jump_year'.tr(), variant: TxtVariant.caption),
                 const SizedBox(height: ZSpace.xs),
                 _YearRow(
-                  years: years,
+                  years: exactYears,
                   selected: exactYearSelected,
                   focus: thisYear,
                   onPick: jumpTo,

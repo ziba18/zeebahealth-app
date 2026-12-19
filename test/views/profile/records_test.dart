@@ -6,6 +6,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/dashboards/treatment_row.dart';
+import 'package:zeebahealth/views/components/kit/kit.dart' show DayChooser;
 
 import '../../support/fakes.dart';
 import 'profile_support.dart';
@@ -566,6 +567,102 @@ void main() {
       await tapIn(tester, pill);
       expect(find.text('Month, if you know it'), findsNothing);
       expect(inPill('Around 2025'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'a treatment\'s stop date: "Still using" is not a button, and the years start where the treatment did',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer(
+        rows: [
+          row(
+            'm1',
+            RecordKind.medicine,
+            MedicineData(name: 'Naproxen', started: '2025-04-01'),
+          ),
+        ],
+      );
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/medicines/m1');
+      expect(find.text('Still using'), findsNWidgets(2)); // the line and its chip
+      expect(find.text('No changes to save'), findsOneWidget);
+
+      // A tap on the line that says "Still using" changes nothing. (It chose "Exact day" for her: her
+      // answer changed without a word.)
+      await tapIn(tester, find.byKey(const ValueKey('record-date-pill')).last);
+      expect(find.text('Still using'), findsNWidgets(2));
+      expect(find.text('Jump to a year'), findsNothing);
+      expect(find.text('No changes to save'), findsOneWidget);
+
+      // "Exact day" opens the days. The years offered start with the one it started in: in an earlier
+      // year every day was greyed out, without a word why.
+      await tapIn(tester, find.text('Exact day').last);
+      expect(find.text('Jump to a year'), findsOneWidget);
+      expect(find.text('2025'), findsOneWidget);
+      expect(find.text('2024'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'a form\'s date: leaving "Around March 2020" for "Exact day" opens the days on March 2020',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer(
+        rows: [
+          row(
+            'h1',
+            RecordKind.history,
+            HistoryData(
+              type: 'Procedure or surgery',
+              date: '2020-03-01',
+              datePrecision: 'month',
+            ),
+          ),
+        ],
+      );
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/history');
+      await tapIn(tester, find.text('Procedure or surgery'));
+      final pill = find.byKey(const ValueKey('record-date-pill'));
+      expect(
+        find.descendant(of: pill, matching: find.text('Around March 2020')),
+        findsOneWidget,
+      );
+
+      // The days open where her approximate date was, not on this month.
+      await tapIn(tester, find.text('Exact day'));
+      expect(find.text('Jump to a year'), findsOneWidget);
+      expect(find.text('March 2020'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'a form\'s date: the days come into view when they open under the pinned button',
+    (tester) async {
+      setWindow(tester, 400, 900);
+      final server = FakeServer();
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/medicines');
+      await tapIn(tester, find.text('Add a treatment'));
+
+      // The date's line at the very end of what shows, as far as the page lets it go: on a phone the
+      // days then opened under the pinned button, where nothing seemed to have happened.
+      final pill = find.byKey(const ValueKey('record-date-pill')).first;
+      await Scrollable.ensureVisible(tester.element(pill), alignment: 1);
+      await tester.pumpAndSettle();
+      await tester.tap(pill);
+      await tester.pumpAndSettle();
+      expect(find.text('Jump to a year'), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.byType(DayChooser)).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.text('Add a name to save')).dy),
+      );
+      // And the line she tapped is still on the page, over the days.
+      expect(tester.getTopLeft(pill).dy, greaterThan(0));
       expect(tester.takeException(), isNull);
     },
   );

@@ -71,7 +71,13 @@ class _AgendaEditorState extends State<AgendaEditor> {
   var _nextId = 1;
   String _priority = '';
   List<_Row> _rows = [];
-  late String _emitted = widget.value;
+
+  /// What this editor last sent up or was last given. Set in initState, not as a late field: a late field
+  /// is worked out when it is first READ, and that was in didUpdateWidget, where `widget` is already the
+  /// new one. So the first change made somewhere else (a question ticked on "Questions to ask your GP", or
+  /// her saved note arriving after the page was drawn) looked like no change and never showed under "My
+  /// questions"; the second one did (a tester, 19 Dec 2026).
+  String _emitted = '';
   int? _dictatingId;
   late final DictationController _dictation = DictationController(
     onTranscript: _onTranscript,
@@ -80,6 +86,7 @@ class _AgendaEditorState extends State<AgendaEditor> {
   @override
   void initState() {
     super.initState();
+    _emitted = widget.value;
     _loadFrom(widget.value);
   }
 

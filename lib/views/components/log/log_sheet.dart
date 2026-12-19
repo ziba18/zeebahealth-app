@@ -459,12 +459,14 @@ class _StepPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            // With no back button the title starts 22 from the edge.
+            // With no back button the title starts 22 from the edge. The 10 under the count line belong to
+            // these pinned rows: what scrolls up is cut off 10 under the count, never against its letters
+            // (on a short phone a card's name showed right under "2 of 4 · Today": a tester, 19 Dec 2026).
             padding: EdgeInsets.fromLTRB(
               hasBack ? _buttonSide : 22,
               place.top,
               _buttonSide,
-              0,
+              10,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,7 +545,8 @@ class _StepPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: ZSpace.xs),
+                // 12 between a long title and the close button (with 8 they all but touched at 320 wide).
+                const SizedBox(width: ZSpace.sm),
                 RoundIconButton(
                   key: const ValueKey('log-close'),
                   icon: 'x',
@@ -554,13 +557,44 @@ class _StepPage extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(_side, 22, _side, 28),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
-              ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: SingleChildScrollView(
+                    // 12 here and 10 under the count line: the first card starts 22 under the count, as
+                    // measured in Juno.
+                    padding: const EdgeInsets.fromLTRB(_side, 12, _side, 28),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: children,
+                    ),
+                  ),
+                ),
+                // What scrolls up fades out under the pinned rows, as the page fades out over the pinned
+                // button at its other end.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 12,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            ZColors.canvas,
+                            ZColors.canvas.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

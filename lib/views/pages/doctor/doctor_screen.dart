@@ -200,11 +200,13 @@ class _AppointmentCard extends StatelessWidget {
         child: Row(
           children: [
             if (!narrow) ...[
+              // The app's white tile (44 across, corners of 10), as on the "Read my report" card under it:
+              // one was round and the other a tall rectangle, side by side (a tester, 19 Dec 2026).
               ExcludeSemantics(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: ZColors.surface,
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: SizedBox.square(
                     dimension: 44,
@@ -229,7 +231,9 @@ class _AppointmentCard extends StatelessWidget {
                   Txt(
                     joinFacts([
                       upcoming.data.who.trim(),
-                      formatDay(upcoming.data.date),
+                      // The day stays whole: on a small phone the line ended "Thu 24" with "Sep" under it
+                      // (a tester, 19 Dec 2026). Its spaces are ones a line does not break at.
+                      formatDay(upcoming.data.date).replaceAll(' ', '\u00A0'),
                     ]),
                     variant: TxtVariant.headline,
                   ),
@@ -378,14 +382,43 @@ class _Options extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Txt('doctor.report_for'.tr(), variant: TxtVariant.caption),
-                Txt(
-                  joinFacts([
-                    audienceLabel[audience],
-                    rangeNote.isNotEmpty ? rangeNote : rangeLabelText,
-                    // The number stays with its word: the line ended "· 31" and "notes" stood alone under
-                    // it (a tester, 19 Dec 2026). The space between them is one a line does not break at.
-                    notesLabel(entries).replaceAll(' ', '\u00A0'),
-                  ]),
+                // One line where there is room for it (a browser, a wide phone). Where there is not: who
+                // it is for and how much on one line, the dates on the next, each of them whole. As one
+                // run of words it broke inside the dates ("24 Jun–24 Sep / 2026") and left "notes" alone
+                // under its number (testers, 19 Dec 2026). The spaces inside a date and a count are ones
+                // a line does not break at.
+                LayoutBuilder(
+                  builder: (context, c) {
+                    final painter = TextPainter(
+                      textDirection: Directionality.of(context),
+                      textScaler: MediaQuery.textScalerOf(context),
+                      maxLines: 1,
+                    );
+                    // As Txt draws them: the page's text style with the body style over it.
+                    final style = DefaultTextStyle.of(
+                      context,
+                    ).style.merge(txtStyle(TxtVariant.body));
+                    bool fits(String words) {
+                      painter.text = TextSpan(text: words, style: style);
+                      painter.layout();
+                      return painter.width <= c.maxWidth - 1;
+                    }
+
+                    final who = audienceLabel[audience] ?? '';
+                    final count = notesLabel(entries).replaceAll(' ', '\u00A0');
+                    final dates = rangeLabelText.replaceAll(' ', '\u00A0');
+                    // Words in place of the dates ("Since your last visit…") break where words do. Dates
+                    // too wide for a line of their own (very large text) are left to break at a space.
+                    final span = rangeNote.isNotEmpty
+                        ? rangeNote
+                        : (fits(dates) ? dates : rangeLabelText);
+                    final one = joinFacts([who, span, count]);
+                    final words = fits(one)
+                        ? one
+                        : '${joinFacts([who, count])}\n$span';
+                    painter.dispose();
+                    return Txt(words);
+                  },
                 ),
               ],
             ),
@@ -394,6 +427,9 @@ class _Options extends StatelessWidget {
           // The small pill of the app (white on this grey card): it was bare words, with little to press.
           GreyPill(
             label: show ? 'doctor.done'.tr() : 'doctor.change'.tr(),
+            // "Change" and "Done" take the same room, so the line beside the pill breaks the same way
+            // open and closed and the card keeps one height (it grew a line when it closed).
+            roomFor: show ? 'doctor.change'.tr() : 'doctor.done'.tr(),
             plus: false,
             spoken: show
                 ? 'doctor.close_options_a11y'.tr()
