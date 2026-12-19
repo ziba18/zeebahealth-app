@@ -1,6 +1,6 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms and a saved entry are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`; the owner has NOT seen it yet)
+## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms, a saved entry and a period are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`, build `24fca1b`; the owner has NOT seen it yet)
 The owner, late on 18 Dec, of the log page drawn from ChatGPT's and Lovable's pictures: "It still looks like shit
 and AI slop. It doesn't look like any of the real apps that I told you to copy. I give you a 0 out of 100. Please,
 for the love of God, make it exactly like the apps I told you, man." She then installed Juno on her Mac, signed in
@@ -24,26 +24,34 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   `blocs/log_bloc.dart`, `LogStep`): a whole page that comes up over the tab bar; its pages follow each other
   sideways. Every page has Juno's frame: a round grey back button (none on page 1), the title in bold 26, the
   count under it ("2 of 4 · Today": from page 2 on it names the day), a round close button, and ONE pinned pill
-  56 high (black; grey with white words while it cannot be pressed, and then its words say what it waits for:
-  "Tick what to log", "Choose a pain number").
-  - Page 1, what to log: the day as a small grey label in ordinary letters ("Thursday 24 September"), then a
-    grey card each for Pain, Bleeding and Note (a white tile with a picture, the name, a circle to tick; a
-    ticked card has a black ring). Under "Something else", three cards with an arrow: a medicine or treatment,
-    an appointment, a test or result.
+  56 high (black "Continue", then "Save" on the last page; grey with white words while it cannot be pressed,
+  and then its words say what it waits for: "Tick what to log", "Choose a pain number", "Write your note").
+  - Page 1, what to log: **the day, as a grey pill to tap** ("Thursday 24 September"; black while its chooser
+    is open; key `log-day`), then a grey card each for Pain, Bleeding and Note (a white tile with a picture,
+    the name, a circle to tick; a ticked card has a black ring). Under "Something else", three cards with an
+    arrow: a medicine or treatment, an appointment, a test or result. The day is asked here, first, because
+    the Bleeding card is about that day's record (Juno asks it on its third page: not copied, on purpose).
   - **Saved bleeding is never ticked for her.** On a day that already has bleeding the card says "On your
     record for this day: Bleeding, medium. Tick it to change it." and nothing is asked again unless she ticks
     it. Ticked, page 2 has "No bleeding this day" to take it off, and the button then says so.
   - Page 2, how strong: a card for each ticked thing. Pain: the dotted slider ("0 to 10" until a number is
     chosen, then the number alone). Bleeding: how heavy, four answers (Spotting, Light, Medium, Heavy), none
     required.
-  - Page 3, "When and where?": a white block of rows in the card, the number at the card's end: Day (a grey
-    pill), How long, and above 0 only: Where is it? (the body picture, in a small sheet) and What it stopped.
-  - Page 4, "Anything to add?": the note alone, in a white box 140 high. Save is here. A page with nothing to
-    ask is left out, so the count can read "2 of 3".
-  - Closing asks "Leave without saving?" only about what she did herself (`LogBloc.asksBeforeClosing`).
-  - "Something else" opens that record's form on the day the log page was for. **Left without saving, the log
-    page comes back** (`_openRecordForm` in `shell/main_shell.dart`; the form's page pops with `true` when it
-    saved, and then she is on the tab she started from).
+  - Page 3, "When and where?", only for a pain number above 0: the Pain card with her number at its end and
+    a white block of rows: How long, Where is it? (the body picture, in a small sheet), What it stopped.
+  - Page 4, "Anything to add?" ("Your note" when a note is all she ticked): the note in a white box 140 high.
+  - **A page with nothing to ask is left out, and Save is on the last page there is** (`LogBloc.steps`,
+    worked out from what is ticked): bleeding alone is two pages (what to log, how heavy), a note alone is
+    two, pain 0 is three, pain above 0 is four. (Round 2: bleeding alone walked four pages.)
+  - Closing asks "Leave without saving?" only about what she did herself (`LogBloc.asksBeforeClosing`); a
+    tick on bleeding her record already holds, with nothing changed, is not something to lose.
+  - **"Something else" saves NOTHING.** The pages step aside exactly as she left them (`LogBloc.setAside`,
+    `CaptureBloc.suspendCapture`), that record's form opens on the day the pages were for, and when the form
+    closes the same pages come back (`CaptureBloc.resumeCapture`; `_openRecordForm(kind, day, hers)` in
+    `shell/main_shell.dart`). Only after a SAVED form, with nothing of hers left on the pages, is she put on
+    the tab she started from. **Round 2 found the real fault here: it used to save what was ticked (a pain
+    number, a bleeding day) on the way to the form, without Save being pressed. The one Save is the only
+    thing that writes her record: keep it that way.**
   - `CaptureOptions.start` (`LogStart.pain | bleeding | note`): a button that already says what she came to log
     (the period tracker's "Log this day", a widget button) opens the pages with that card ticked, on the page
     that asks about it. Back still goes to page 1.
@@ -52,12 +60,17 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   name), `LogRows` (the white block), `LogAskRow` (a row ending in its answer or "Add" and an arrow),
   `LogTickRow`. A saved entry's page is built from them. Do not draw these a second time.
 - **A saved entry's page** (`timeline/entry_detail.dart`): what the log pages saved, in their look. The title
-  is "Pain" when the entry holds a number, else "Note". A "Pain" card (the number at its end) with the rows Day,
-  How strong, How long, Where is it?, What it stopped (When and Tried only when an old entry holds them), then a
+  is "Pain" when the entry holds a number, else "Note". A "Pain" card with the rows Day, How strong (her number
+  in the data colour, once on the page), How long, Where is it?, What it stopped (When and Tried only when an
+  old entry holds them), then a
   "Note" card with her words in a white box. A row opens a small sheet with ONE thing to change and a black
   "Save" pill; the day saves as soon as it is chosen. One slider (an old entry with two numbers keeps its
   two-number editor). "Delete entry" asks in the small sheet. The pinned pill says "Done". It covers the tab
   bar. `entry_editors.dart` is deleted.
+- **A period's page** (`timeline/period_run.dart`, opened from "Period · 18–23 Sep" in Records): a page of
+  the log too since 19 Dec. One grey card named by its days with how many at its end, a white block with a
+  row for each day ending in how heavy she said it was ("Add" where she did not say; a tap opens the log
+  pages for that day), the pinned "Done". Tests: `test/views/timeline/period_run_test.dart`.
 - **Forms** (`records/record_detail.dart`; a medicine, an appointment, a test or result): a page of the log.
   The log's title row (`ScreenLarge(logHead: true)`: the title bold 26 on the round back button's own line),
   ONE grey card for each question (`FieldGroup` in `records/grouped_rows.dart`; it was one tall card split by
@@ -75,13 +88,20 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   a date, a time, a number at the row's end or a label per stretch of time, whoever asks** (the test agents
   did). What changed on 19 Dec is inside those limits:
   - A row's title says what it is: "Pain 9/10 · her first sentence" (or where it hurt), a note = her words,
-    "Period · 18–23 Sep", "Bleeding, medium · Wed 23 Sep", "Appointment · Specialist clinic",
-    "Treatment · naproxen 250 mg", "Procedure or surgery · what was done".
+    "Period · 18–23 Sep", one day of bleeding "Bleeding, medium · Wed 23 Sep" or "Spotting · Sat 12 Sep"
+    (never "Period ended" for a day by itself), "Appointment · Specialist clinic",
+    "Treatment · naproxen 250 mg", "Procedure or surgery · what was done", "Told to me by a doctor · " and
+    her first words.
+  - **A search result says why it matched**, on the same one line: when the title does not hold the word she
+    typed, her own words follow it from that word on ("Appointment · GP · …and heavy bleeding";
+    `searchSnippet` in shared `timeline/feed.dart`; tests in `test/shared/search_snippet_test.dart`). The
+    matched word comes first so the row's end never cuts it off.
   - **When:** once the list has scrolled, the small bar at the top names the stretch of time of the row under
     it ("Previous 7 days", "August", "December 2025"), as the Photos app names the days on screen
     (`ScreenLarge.barTitle`; `_nameTopRow` measures inside the page only).
-  - The calendar behind the header's button is a month, its key, and a plain "Period tracker" row when the
-    tool is on. **Gone from the page:** the five "show" chips (All, Bleeding, Pain, Notes, Cycle: a 9 Dec
+  - The calendar behind the header's button is a month (always six rows, and its one-line summary always
+    there, so nothing under it moves from month to month), its key, and a plain "Period tracker" row when
+    the tool is on. **Gone from the page:** the five "show" chips (All, Bleeding, Pain, Notes, Cycle: a 9 Dec
     developer-side addition she never approved). `TimelineBloc.calendarLayers` / `setCalendarShow` are still
     in the code, used by no page.
   - The search box's edge is soft grey when in use, not black.
@@ -91,22 +111,39 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   - One card: a grey fill, no outline, no shadow, white tiles and white controls inside (`OnGrey` in
     `kit/controls.dart` tells chips, option rows and text boxes they sit on grey). `ZCard(tone:
     CardTone.sunken)`, `PressableCard(flat: true)`, `FieldGroup`, `TileRow` / `ClayTile` / `TickCircle`
-    (`kit/tile_row.dart`). The report tab ("For my doctor") has it too since 19 Dec.
+    (`kit/tile_row.dart`). The report tab ("For my doctor", its "Change" panel and "In the report" cards
+    included) and Profile → Medicine & appointments have it too since 19 Dec.
+  - **Nothing on the signed-in pages has an outline.** A chip is a filled pill (`ZChip`: grey on white, white
+    on a grey card, black when chosen). A text box is a filled box (`ZTextField`, `CaptureTextBox`: white on
+    a grey card, grey on the white page or a sheet) with a pale edge and the cursor while she types
+    (`ZColors.focusEdge`), never a black ring. Ticking is always a circle (`OptionRow`: it drew a square for
+    "several"). A segmented control's track is a step darker on a grey card. Juno's small grey "+" pill is
+    `GreyPill` in the kit (Today's "+ Add", Medicine & appointments' "+ Medicine"). Still outlined, on
+    purpose: the secondary `Button` (her onboarding and tracker use it; the report's Print and Show).
+  - The pinned pill that cannot be pressed is a darker grey than Juno's, so its white words can be read
+    (4.5 to 1): not copied, on purpose.
   - One question sheet (`kit/ask_sheet.dart`, `AskSheet`): Juno's small sheet, airy on purpose (the tile sits
     64 under the close button's row, measured in Juno). One wording for leaving: "Leave without saving?".
   - Every `ZSheet` closes with the round grey button with a cross (`roundClose` is true unless said).
   - A pinned button has the page fading out over it, not a line (`ScreenLarge.footer`).
   - One pushed-page frame (`ScreenLarge`): a round grey back button pinned at the top left, no word (a screen
     reader hears "Back to Records"; tests find it by key `back:<label>`).
-  - **These cover the tab bar** (`_coversBar` and the Profile branch in `shell/main_shell.dart`): the log
-    pages, a form, a saved entry, and Profile with all its pages (Profile is not a tab: with the bar showing,
-    the tab she had come from stayed lit).
+  - **Every page opened on top of a tab covers the tab bar** (`_coversBar` in `shell/main_shell.dart`: true
+    unless the page on top is one of the four tabs): the log pages, a form, a saved entry, a period's days,
+    the period tracker, the report's questions and reading pages, and Profile with all its pages (Profile is
+    not a tab: with the bar showing, the tab she had come from stayed lit).
   - The browser draws text boxes at a phone's size (`visualDensity` in `styles/app_theme.dart`: they were 37
     high in the preview). The preview's "Privacy policy" opens the real public page (`LegalUrls`).
-  - Profile → Tools → "Medicine & appointments" has a clock; the bell is the daily reminder's.
-- **Test agents (three, in the web preview at phone size).** Round 1, on build `6b3ac07`: log pages against
-  Juno 6.5, logging end to end 6, Records and one look 5.5. Nothing crashed and every save reached Today, the
-  calendar, Profile's counts, the report and the tracker. Fixed from it: everything above marked 19 Dec.
+  - Profile → Tools → "Medicine & appointments" has a clock; the bell is the daily reminder's. Terms has its
+    own picture (it shared the privacy policy's) and Export has the share picture (it had Records' list).
+- **Test agents (three each round, in the web preview at phone size; scores out of 10, as they gave them).**
+  - Round 1, build `6b3ac07`: log pages against Juno 6.5, logging end to end 6, Records and one look 5.5.
+  - Round 2, build `5780b25`: 7, 7, 6.7. Nothing crashed. It found the real fault ("Something else" saved
+    what was ticked) and: bleeding alone took four pages; a lone bleeding day read "Period ended"; closing
+    asked after a tick on unchanged bleeding; squares for ticking; outlined chips beside white ones; the
+    number twice on a saved entry; a search result that did not say why it matched; a dark edge on the
+    search box; the calendar jumping; the period page and the tracker in the older frame with the tab bar
+    showing. All fixed (builds `3eb633e`, `6268f2b`, `24fca1b`).
   **Not changed, on purpose:** dates in Records' rows (her instruction, above); an entry logged after midnight
   in the preview sorts by the real clock on the preview's fixed day (a preview artefact); Spotting among the
   bleeding answers; Charts and the report count over different stretches of time (hers or the developer's);
@@ -119,7 +156,8 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   and the 7-day tile (white cards with an outline), the Charts dashboards and their treatment rows (also
   Profile → Treatments tried), the report's document, onboarding, Wren, the period tracker's ring and colours.
 - **Not updated:** `integration_test/` still walks the old logging. Not tried on a phone: everything here was
-  seen in the web preview at phone size (393 × 852) and checked by GitHub's tests (437 passed, 2 skipped).
+  seen in the web preview at phone size (393 × 852) and at a desktop browser's width (the app is a 600-point
+  column there: it is how she sees the preview on her Mac), and checked by GitHub's tests (454 passed, 2 skipped).
 
 ## (2026-12-18, late evening; superseded in part on 19 Dec, see the entry above: their drawings are no longer a reference) ChatGPT and Lovable design the pages, Claude copies; Records is one list like a chat history
 The owner, 18 Dec, with Records → All on her screen: "the pages still look like shitty ai", then "in the records,
