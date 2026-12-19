@@ -282,13 +282,19 @@ void main() {
                 {
                   'id': 'm1',
                   'kind': 'medicine',
-                  'data': MedicineData(name: 'Naproxen', started: today).toJson(),
+                  'data': MedicineData(
+                    name: 'Naproxen',
+                    started: today,
+                  ).toJson(),
                   'created_at': '',
                 },
                 {
                   'id': 'a1',
                   'kind': 'appointment',
-                  'data': AppointmentData(date: today, who: 'Dr Patel').toJson(),
+                  'data': AppointmentData(
+                    date: today,
+                    who: 'Dr Patel',
+                  ).toJson(),
                   'created_at': '',
                 },
               ],
