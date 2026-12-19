@@ -497,9 +497,9 @@ class _EditorBlock extends StatelessWidget {
                 onPressed: bloc.cancel,
               ),
               const SizedBox(width: ZSpace.sm),
+              // The one black button of the box, as "Done" is on the log pages' small sheets.
               Expanded(
                 child: Button(
-                  variant: ButtonVariant.secondary,
                   label: 'timeline.done'.tr(),
                   loading: saving,
                   onPressed: onDone,
