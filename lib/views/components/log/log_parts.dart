@@ -71,7 +71,7 @@ class LogCard extends StatelessWidget {
 
 /// The white block of rows inside a card, a hairline between them that starts under the rows' names.
 class LogRows extends StatelessWidget {
-  const LogRows({required this.children});
+  const LogRows({super.key, required this.children});
   final List<Widget> children;
 
   @override
