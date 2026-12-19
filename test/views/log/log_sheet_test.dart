@@ -121,7 +121,9 @@ void main() {
       // Page 1: what to log. A whole page, not a sheet over the page she was on: it starts at the top edge of
       // the screen (a sheet stops short of it and has a grabber first).
       expect(find.text('Log today'), findsOneWidget);
-      expect(find.text('1 of 4'), findsOneWidget);
+      // No total until something is ticked: how many pages there are depends on it.
+      expect(find.text('Step 1'), findsOneWidget);
+      expect(find.text('1 of 4'), findsNothing);
       expect(tester.getTopLeft(find.text('Log today')).dy, lessThan(60));
       expect(find.byKey(const ValueKey('log-close')), findsOneWidget);
       expect(find.byKey(const ValueKey('log-back')), findsNothing);
@@ -141,22 +143,37 @@ void main() {
 
       await tick(tester, 'pain');
       expect(onButton('Continue'), findsOneWidget);
+      expect(find.text('1 of 4'), findsOneWidget);
+      expect(find.text('Step 1'), findsNothing);
       await tick(tester, 'bleeding');
       expect(onButton('Continue'), findsOneWidget);
       await primary(tester);
 
-      // Page 2: how strong. A card for each thing she ticked.
-      expect(find.text('How strong is it?'), findsOneWidget);
+      // Page 2: how strong, how heavy. A card for each thing she ticked; with two things asked the title
+      // names both, and the bleeding card carries its own question.
+      expect(find.text('Pain and bleeding'), findsOneWidget);
+      expect(find.text('How strong is it?'), findsNothing);
+      expect(find.text('How heavy? · Optional'), findsOneWidget);
       expect(find.text('2 of 4'), findsOneWidget);
       expect(find.byKey(const ValueKey('log-back')), findsOneWidget);
       // No number until she chooses one, and the page waits for it.
       expect(find.text('0 to 10'), findsOneWidget);
       expect(onButton('Choose a pain number'), findsOneWidget);
+      // Nothing to clear before a number is chosen.
+      expect(find.text('Clear'), findsNothing);
       await primary(tester);
-      expect(find.text('How strong is it?'), findsOneWidget);
+      expect(find.text('Pain and bleeding'), findsOneWidget);
       await tapPainNumber(tester, 6);
       expect(find.text('6/10'), findsOneWidget);
       expect(find.text('0 to 10'), findsNothing);
+      expect(onButton('Continue'), findsOneWidget);
+      // A chosen number can be taken back here, and the page waits for one again.
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      expect(find.text('0 to 10'), findsOneWidget);
+      expect(onButton('Choose a pain number'), findsOneWidget);
+      await tapPainNumber(tester, 6);
+      expect(find.text('6/10'), findsOneWidget);
       expect(onButton('Continue'), findsOneWidget);
       // Bleeding: how heavy is one optional answer. She is never asked whether it started, is still going
       // or ended.
@@ -330,7 +347,7 @@ void main() {
       // The title is the question, so the card says only that it need not be answered.
       expect(find.text('How heavy is it?'), findsOneWidget);
       expect(find.text('2 of 2'), findsOneWidget);
-      expect(find.text('Optional'), findsOneWidget);
+      expect(find.text('Choose one, or leave it empty.'), findsOneWidget);
       expect(find.text('How heavy? · Optional'), findsNothing);
       await tester.tap(find.text('Medium'));
       await tester.pumpAndSettle();
@@ -510,6 +527,9 @@ void main() {
     );
     expect(onButton('Take bleeding off this day'), findsOneWidget);
     expect(onButton('Save'), findsNothing);
+    // The title no longer asks how heavy: it asks what the button will do.
+    expect(find.text('Take bleeding off?'), findsOneWidget);
+    expect(find.text('How heavy is it?'), findsNothing);
     await tester.tap(find.text('Heavy'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(onButton('Take bleeding off this day'), findsOneWidget);

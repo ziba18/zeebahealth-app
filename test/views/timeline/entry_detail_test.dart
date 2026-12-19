@@ -61,7 +61,7 @@ void main() {
     expect(find.text('How strong'), findsOneWidget);
     // Her words, curly-quoted for display only.
     expect(
-      find.text('“It’s a dragging ache, like a weight low down.”'),
+      find.text('It’s a dragging ache, like a weight low down.'),
       findsOneWidget,
     );
     expect(find.text('Lower tummy'), findsOneWidget);
@@ -181,7 +181,7 @@ void main() {
     // Words without a number: the page and its one card are "Note".
     expect(find.text('Note'), findsNWidgets(2));
     expect(find.text('Pain'), findsNothing);
-    expect(find.text('“Typed with no signal.”'), findsOneWidget);
+    expect(find.text('Typed with no signal.'), findsOneWidget);
   });
 
   testWidgets('a crafted from label falls back to Records', (tester) async {

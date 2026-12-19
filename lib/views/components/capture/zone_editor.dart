@@ -3,7 +3,7 @@
 // Since 23 Nov 2026 it leads with the body map (BodyMap): she taps where it hurts on the front or back figure.
 // Under it: chips for the two places a picture of the outside of the body cannot show (deep inside, bottom /
 // opening bowels — "Deep inside" and "Bottom" stay chips), any older answers already on the note, and the same
-// body parts as a list for anyone who cannot use the picture. Nothing pre-selected; chips wrap (never clip).
+// body parts as short lists (by part of the body) for anyone who cannot use the picture. Nothing pre-selected; chips wrap (never clip).
 // Pass `text` + `onTextChanged` to also offer "Somewhere else" (her own words — a headache or a rash isn't in the
 // pelvic zones) and the Not sure / It varies answers; both are saved as `whereText`. An escape answer clears the
 // zones (onChanged([])); picking a zone clears an escape.
@@ -19,17 +19,84 @@ import 'capture_text_box.dart';
 /// Answer VALUES saved as `whereText`.
 const _escapes = ['Not sure', 'It varies'];
 
-/// The picture's places as words, in two lists: those on the front figure, then those that are only on the
-/// back one. (Until 19 Dec 2026 "Pick from a list" put all of them in one block of chips: a tester called it
-/// a wall.)
-final List<String> _frontNames = [
-  for (final n in bodyMapNames)
-    if (bodyRegions.any((r) => r.name == n && r.view == 'front')) n,
+/// The picture's places as words, in five short lists by part of the body, the tummy and pelvis first (it is
+/// what this record is mostly about), a left and a right always side by side, left first. (Until 19 Dec 2026
+/// "Pick from a list" put all of them in one block of chips, then in two, "Front" and "Back", in the order
+/// they sit on the picture: 25 chips under "Front" with right and left mixed. A tester called both a wall.)
+const _listGroups = <(String, List<String>)>[
+  (
+    'capture.zone_g_tummy',
+    [
+      'Upper tummy',
+      'Middle tummy',
+      'Lower tummy',
+      'Pelvis',
+      'Left hip',
+      'Right hip',
+    ],
+  ),
+  (
+    'capture.zone_g_back',
+    ['Upper back', 'Middle back', 'Lower back', 'Left buttock', 'Right buttock'],
+  ),
+  (
+    'capture.zone_g_head',
+    ['Head or neck', 'Back of head or neck', 'Upper chest', 'Chest'],
+  ),
+  (
+    'capture.zone_g_arms',
+    [
+      'Left shoulder',
+      'Right shoulder',
+      'Left upper arm',
+      'Right upper arm',
+      'Left forearm',
+      'Right forearm',
+      'Left hand',
+      'Right hand',
+    ],
+  ),
+  (
+    'capture.zone_g_legs',
+    [
+      'Left thigh',
+      'Right thigh',
+      'Back of left thigh',
+      'Back of right thigh',
+      'Left knee',
+      'Right knee',
+      'Back of left knee',
+      'Back of right knee',
+      'Left shin',
+      'Right shin',
+      'Left calf',
+      'Right calf',
+      'Left foot',
+      'Right foot',
+    ],
+  ),
 ];
-final List<String> _backNames = [
-  for (final n in bodyMapNames)
-    if (!_frontNames.contains(n)) n,
-];
+
+/// The lists as shown: only names the picture really has, and any place of the picture that no list names
+/// (the picture's data is generated: a new part must never be missing here) under "Other places".
+final List<(String, List<String>)> _lists = () {
+  final out = <(String, List<String>)>[];
+  final placed = <String>{};
+  for (final (label, names) in _listGroups) {
+    final have = [
+      for (final n in names)
+        if (bodyMapNames.contains(n)) n,
+    ];
+    placed.addAll(have);
+    if (have.isNotEmpty) out.add((label, have));
+  }
+  final rest = [
+    for (final n in bodyMapNames)
+      if (!placed.contains(n)) n,
+  ];
+  if (rest.isNotEmpty) out.add(('capture.zone_g_other', rest));
+  return out;
+}();
 
 class ZoneEditor extends StatefulWidget {
   const ZoneEditor({
@@ -140,19 +207,16 @@ class _ZoneEditorState extends State<ZoneEditor> {
             ),
           ),
         ),
-        // The list: the front of the body, then the back, each under its own small label.
+        // The list: one short group for each part of the body, under its own small label.
         if (_listOpen)
-          for (final (label, names) in [
-            ('capture.zone_front'.tr(), _frontNames),
-            ('capture.zone_back'.tr(), _backNames),
-          ])
+          for (final (key, names) in _lists)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: ZSpace.xs,
               children: [
-                Txt(label, variant: TxtVariant.caption, header: true),
+                Txt(key.tr(), variant: TxtVariant.caption, header: true),
                 ChipGroup.multi(
-                  semanticsLabel: '${'capture.zone_group'.tr()}: $label',
+                  semanticsLabel: '${'capture.zone_group'.tr()}: ${key.tr()}',
                   options: [
                     for (final z in names)
                       ChipOption(z, label: bodyZoneLabels[z] ?? z),

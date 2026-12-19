@@ -3,8 +3,9 @@
 //
 // IT IS A PAGE OF THE LOG, as a saved entry's page is (timeline/entry_detail.dart): the log's title row, ONE grey
 // card (log/log_parts.dart: a white tile with the drop, the days as its name, how many at its end) holding the
-// white block of rows, one row a day ending in how heavy she said it was ("Add" where she did not say), and the
-// pinned "Done" pill. It covers the tab bar. Until 19 Dec 2026 it kept the older frame (a large title under the
+// white block of rows, one row a day ending in how heavy she said it was ("Add" where she did not say, "No
+// bleeding" for a day she took off while the page was open: the page keeps its days), and the pinned "Done"
+// pill. It covers the tab bar. Until 19 Dec 2026 it kept the older frame (a large title under the
 // back arrow, a card with a coloured stripe down its edge, the tab bar showing): a tester met it one tap from
 // the new rows and read it as another app's page. Nothing about what it shows changed.
 import 'package:easy_localization/easy_localization.dart';
@@ -58,9 +59,14 @@ class _PeriodRunViewState extends State<PeriodRunView> {
 
   @override
   Widget build(BuildContext context) {
-    final run = context.select((PeriodRunBloc b) => b.days);
+    final shown = context.select((PeriodRunBloc b) => b.shown);
+    // The days that have bleeding on her record, oldest first.
+    final run = [
+      for (final d in shown)
+        if (d.rec != null) d.rec!,
+    ];
     final back = ScreenBack(widget.from, onPressed: _back);
-    if (run == null) {
+    if (run.isEmpty) {
       return ScreenLarge(
         title: 'timeline.period'.tr(),
         logHead: true,
@@ -98,11 +104,32 @@ class _PeriodRunViewState extends State<PeriodRunView> {
               color: ZColors.ink2,
             ),
           ),
-          child: LogRows(children: [for (final d in run) _DayRow(d.data)]),
+          child: LogRows(
+            children: [
+              for (final d in shown)
+                if (d.rec == null) _NoBleedingRow(d.date) else _DayRow(d.rec!.data),
+            ],
+          ),
         ),
       ],
     );
   }
+}
+
+/// A day of the page that has no bleeding on her record any more (she took it off from here): it stays in
+/// its place and says so, and a tap opens the log pages for that day, where it can be put back.
+class _NoBleedingRow extends StatelessWidget {
+  const _NoBleedingRow(this.date);
+  final String date;
+
+  @override
+  Widget build(BuildContext context) => LogAskRow(
+    key: ValueKey('period-day-$date'),
+    icon: 'droplet',
+    label: formatDay(date),
+    value: 'timeline.day_no_bleeding'.tr(),
+    onPressed: () => openLogDay(context, date),
+  );
 }
 
 /// One day of the period: the day, and at the end how heavy she said it was ("Spotting" for a spotting day,

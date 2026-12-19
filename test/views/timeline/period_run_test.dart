@@ -98,6 +98,43 @@ void main() {
     expect(find.text('2 days'), findsOneWidget);
   });
 
+  testWidgets('a day taken off stays on the page and says "No bleeding"', (
+    tester,
+  ) async {
+    final rb = await setUpTimeline(tester, records: three());
+    await pumpTimeline(tester, Routes.period('2026-09-18'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogAskRow), findsNWidgets(3));
+
+    // The middle day's bleeding is taken off, as the log pages do it.
+    rb.records = Buckets(
+      periodDay: [
+        periodDay('p1', '2026-09-18', status: 'started', flow: 'Heavy'),
+        periodDay('p3', '2026-09-20'),
+      ],
+    );
+    rb.notify();
+    await tester.pumpAndSettle();
+
+    // The page keeps its three days: the one taken off says so, and the card counts the two that are left.
+    // (It used to shrink to "18 Sep · 1 day", and the other days looked lost.)
+    expect(find.byType(LogAskRow), findsNWidgets(3));
+    expect(find.text('Sat 19 Sep'), findsOneWidget);
+    expect(find.text('No bleeding'), findsOneWidget);
+    expect(find.text('18–20 Sep'), findsOneWidget);
+    expect(find.text('2 days'), findsOneWidget);
+
+    // The day the page was opened from is taken off too: still the same three rows.
+    rb.records = Buckets(periodDay: [periodDay('p3', '2026-09-20')]);
+    rb.notify();
+    await tester.pumpAndSettle();
+    expect(find.byType(LogAskRow), findsNWidgets(3));
+    expect(find.text('No bleeding'), findsNWidgets(2));
+    expect(find.text('1 day'), findsOneWidget);
+    expect(find.byKey(const ValueKey('period-card')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Done goes back to Records', (tester) async {
     await setUpTimeline(tester, records: three());
     final router = await pumpTimeline(tester, Routes.timeline);

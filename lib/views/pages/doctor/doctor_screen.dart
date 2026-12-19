@@ -508,12 +508,15 @@ class _Agenda extends StatelessWidget {
           error: noteError ? 'doctor.note_error'.tr() : '',
         ),
         const SizedBox(height: ZSpace.xxs),
-        Button(
-          label: 'doctor.choose_common'.tr(),
-          variant: ButtonVariant.text,
-          icon: 'list',
-          alignStart: true,
-          onPressed: () => context.pushNamed(RouteNames.doctorQuestions),
+        // The app's small grey pill, as "+ Add" and "Change" are (it was a bare picture and words, the
+        // only link of its kind on the signed-in pages).
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: GreyPill(
+            label: 'doctor.choose_common'.tr(),
+            plus: false,
+            onPressed: () => context.pushNamed(RouteNames.doctorQuestions),
+          ),
         ),
       ],
     );
@@ -623,7 +626,7 @@ class _BarIconButton extends StatelessWidget {
   }
 }
 
-/// One slim row: Share PDF (primary) + Print and Show on screen as labelled icon buttons.
+/// One slim row: Share PDF (the black pill) + Print and Show on screen as labelled icon buttons.
 class _ShareBar extends StatefulWidget {
   const _ShareBar();
 
@@ -674,22 +677,21 @@ class _ShareBarState extends State<_ShareBar> {
           ),
         Row(
           children: [
+            // The app's one wide button: the flat black pill, words alone, as every other pinned button is
+            // (until 19 Dec 2026 this one alone had a picture before its words and a shadow under it).
             Expanded(
               child: SizedBox(
                 key: _shareKey,
-                height: 56,
-                child: Button(
+                child: BigPill(
                   label: width < 280 ? 'doctor.save'.tr() : shareLabel,
-                  semanticsLabel: shareLabel,
-                  semanticsHint: empty
+                  spoken: shareLabel,
+                  hint: empty
                       ? 'doctor.share_hint_empty'.tr()
                       : kIsWeb
                       ? 'doctor.share_hint_web'.tr()
                       : 'doctor.share_hint'.tr(),
-                  icon: 'share-2',
                   loading: busy == DoctorBusy.share,
-                  disabled: off,
-                  padding: const EdgeInsets.symmetric(horizontal: ZSpace.sm),
+                  enabled: !off,
                   onPressed: _share,
                 ),
               ),

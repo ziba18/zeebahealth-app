@@ -1172,12 +1172,18 @@ class BigPill extends StatelessWidget {
     this.enabled = true,
     this.loading = false,
     this.quiet = false,
+    this.spoken,
+    this.hint,
   });
   final String label;
   final VoidCallback onPressed;
   final bool enabled;
   final bool loading;
   final bool quiet;
+
+  /// What a screen reader says, when it is more than the words on the pill; and what pressing it will do.
+  final String? spoken;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -1186,7 +1192,8 @@ class BigPill extends StatelessWidget {
       onPressed: onPressed,
       disabled: !enabled || loading,
       to: 0.98,
-      semanticsLabel: label,
+      semanticsLabel: spoken ?? label,
+      semanticsHint: hint,
       builder: (context, pressed, child) => Container(
         constraints: const BoxConstraints(minHeight: 56),
         padding: const EdgeInsets.symmetric(horizontal: ZSpace.lg),

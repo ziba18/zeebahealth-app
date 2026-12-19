@@ -1,5 +1,5 @@
-// One line of the Records list (and of a day opened from the calendar): the title of what was recorded, and
-// nothing else.
+// One line of the Records list: the title of what was recorded, and nothing else. (A day opened from the
+// calendar lists the same titles in the app's grey list card: day_sheet.dart.)
 //
 // THIS ROW IS A COPY OF CHATGPT'S OWN LIST OF CHATS, NOT A DESIGN. The owner, 18 Dec 2026, of the version before
 // it (her words at the start of a row; a time, the word "pain" and a coloured number at its end; a label every
@@ -227,21 +227,23 @@ class HistoryLabel extends StatelessWidget {
   );
 }
 
+/// What an entry is called in a day's own sheet (the calendar), under that day as the sheet's title: its
+/// Records title, and for a day of bleeding "Bleeding, medium" without the day a second time.
+String dayRowTitle(FeedItem item) {
+  final line = historyLine(item);
+  return item is BleedingItem ? line.name : line.title;
+}
+
 class HistoryRow extends StatelessWidget {
   const HistoryRow({
     super.key,
     required this.item,
     required this.onPressed,
     this.search = '',
-    this.inDay = false,
   });
 
   final ListItem item;
   final VoidCallback onPressed;
-
-  /// The row is in a day's own sheet (the calendar), under that day as the sheet's title: a day of bleeding
-  /// is then "Bleeding, medium", without the day a second time.
-  final bool inDay;
 
   /// What she typed in the search box, when this row is one of its results ('' otherwise). A row whose title
   /// does not hold the word has her own words from that word on after the title, on the same line.
@@ -268,9 +270,7 @@ class HistoryRow extends StatelessWidget {
         }
       }
     }
-    final title = inDay && it is BleedingItem
-        ? line.name
-        : joinFacts([line.title, if (found.isNotEmpty) curly(found)]);
+    final title = joinFacts([line.title, if (found.isNotEmpty) curly(found)]);
     final HistoryLine l = title == line.title
         ? line
         : (

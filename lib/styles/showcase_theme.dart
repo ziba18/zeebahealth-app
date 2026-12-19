@@ -30,8 +30,10 @@ fm.ThemeData buildShowcaseTheme() {
         backgroundColor: ZColors.accent,
         foregroundColor: ZColors.onAccent,
         elevation: 0,
+        // 84 across for "Next" and for "Done" alike (with 20 at each side "Done" came out 2 wider, and the
+        // row of step dots beside it has no room to give on a 360-wide phone).
         minimumSize: const Size(84, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         shape: const StadiumBorder(),
         textStyle: ZType.headline.copyWith(color: ZColors.onAccent),
       ),

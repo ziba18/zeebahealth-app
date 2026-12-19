@@ -190,6 +190,7 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
               AskSheet(
                 visible: confirming,
                 icon: 'trash-2',
+                danger: true,
                 title: 'records.delete_title'.tr(),
                 message: 'records.delete_message'.tr(),
                 keepLabel: 'records.cancel'.tr(),
@@ -268,15 +269,13 @@ class _SaveBlock extends StatelessWidget {
     final unchanged = context.select(
       (RecordDetailBloc b) => !b.isNew && !b.dirty,
     );
+    // One thing at a time, the first that is missing, as the log pages' pill does ("Choose a pain number"):
+    // "Add a name to save", then "Add when you started to save". Until 19 Dec 2026 it joined them all
+    // ("Add when and what you were told to save": a tester found it a mouthful on a button).
     final need = missing.isEmpty
         ? ''
         : 'records.add_to_save'.tr(
-            namedArgs: {
-              'need': missing
-                  .split('|')
-                  .map((k) => k.tr())
-                  .join('records.and'.tr()),
-            },
+            namedArgs: {'need': missing.split('|').first.tr()},
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

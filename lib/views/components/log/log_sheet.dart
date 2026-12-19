@@ -323,6 +323,8 @@ class _Place {
   });
   final double top;
   final int number;
+
+  /// How many pages there are, or 0 while that is not known yet (nothing ticked on the first page).
   final int count;
   final String date;
 }
@@ -337,7 +339,12 @@ class _Frame extends StatelessWidget {
     final step = context.select((LogBloc b) => b.step);
     final forward = context.select((LogBloc b) => b.forward);
     final number = context.select((LogBloc b) => b.stepNumber);
-    final count = context.select((LogBloc b) => b.steps.length);
+    // How many pages there are depends on what she ticks (a page with nothing to ask is left out), so
+    // until something is ticked there is no total to give: the count says "Step 1". (It said "1 of 4" and
+    // then "1 of 2" once Bleeding was ticked: a tester, 19 Dec 2026.)
+    final count = context.select(
+      (LogBloc b) => b.anyPicked ? b.steps.length : 0,
+    );
     final date = context.select((LogBloc b) => b.date);
     final insets = MediaQuery.paddingOf(context);
     // Juno's title row starts 26 under the top edge of its window; on a phone that is under the status bar.
@@ -507,12 +514,16 @@ class _StepPage extends StatelessWidget {
                       Row(
                         children: [
                           Txt(
-                            'log.step_of'.tr(
-                              namedArgs: {
-                                'n': '${place.number}',
-                                'count': '${place.count}',
-                              },
-                            ),
+                            place.count == 0
+                                ? 'log.step_n'.tr(
+                                    namedArgs: {'n': '${place.number}'},
+                                  )
+                                : 'log.step_of'.tr(
+                                    namedArgs: {
+                                      'n': '${place.number}',
+                                      'count': '${place.count}',
+                                    },
+                                  ),
                             key: const ValueKey('log-step'),
                             maxScale: 1.4,
                             style: countStyle,
@@ -904,7 +915,20 @@ class _RatePage extends StatelessWidget {
         : 'log.bleeding_was'.tr(namedArgs: {'what': _heavinessWords(saved)});
     return _StepPage(
       place: place,
-      title: (pickPain ? 'log.rate_title' : 'log.rate_title_bleeding').tr(),
+      // The title is the question when the page asks one thing ("How strong is it?", "How heavy is it?"),
+      // and names both when it asks two: each card then carries its own question. With "No bleeding this
+      // day" ticked on a page about bleeding alone, it asks what the button under it will do. (19 Dec 2026,
+      // a tester: "How strong is it?" sat over a card about how heavy, and "How heavy is it?" over "No
+      // bleeding this day".)
+      title:
+          (pickPain && pickBleed
+                  ? 'log.rate_title_both'
+                  : pickPain
+                  ? 'log.rate_title'
+                  : removes
+                  ? 'log.rate_title_remove'
+                  : 'log.rate_title_bleeding')
+              .tr(),
       children: [
         if (pickPain)
           LogCard(
@@ -917,6 +941,9 @@ class _RatePage extends StatelessWidget {
               label: 'log.pain_slider'.tr(),
               showLabel: false,
               readout: true,
+              // "Clear" under the slider once a number is chosen, as in a saved entry's "How strong"
+              // sheet (a tester, 19 Dec 2026: the only way back was page 1 and unticking Pain).
+              clearable: true,
               look: PainSliderLook.dots,
               minLabel: 'today.min_label'.tr(),
               maxLabel: 'today.max_label'.tr(),

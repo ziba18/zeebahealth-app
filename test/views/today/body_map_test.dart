@@ -107,13 +107,22 @@ void main() {
         ),
       );
       // Closed until asked for: the picture is the first way.
-      expect(find.text('Front'), findsNothing);
+      expect(find.text('Tummy and pelvis'), findsNothing);
       expect(find.text('Lower back'), findsNothing);
       await tester.tap(find.text('Pick from a list instead'));
       await tester.pumpAndSettle();
-      expect(find.text('Front'), findsOneWidget);
-      expect(find.text('Back'), findsOneWidget);
-      // The front's places come first, and a place that is only on the back is under "Back".
+      // Five short lists by part of the body, the tummy and pelvis first.
+      for (final label in [
+        'Tummy and pelvis',
+        'Back',
+        'Head and chest',
+        'Shoulders and arms',
+        'Legs and feet',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      // No place of the picture is left without a list.
+      expect(find.text('Other places'), findsNothing);
       expect(
         tester.getTopLeft(find.text('Pelvis')).dy,
         lessThan(tester.getTopLeft(find.text('Back')).dy),
@@ -121,6 +130,17 @@ void main() {
       expect(
         tester.getTopLeft(find.text('Lower back')).dy,
         greaterThan(tester.getTopLeft(find.text('Back')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Lower back')).dy,
+        lessThan(tester.getTopLeft(find.text('Head and chest')).dy),
+      );
+      // A left and a right follow each other, left first.
+      final left = tester.getTopLeft(find.text('Left hip'));
+      final right = tester.getTopLeft(find.text('Right hip'));
+      expect(
+        left.dy < right.dy || (left.dy == right.dy && left.dx < right.dx),
+        isTrue,
       );
       // One answer, whichever list a place is chosen from.
       await tester.tap(find.text('Lower back'));
@@ -130,7 +150,7 @@ void main() {
       expect(chosen, ['Lower back', 'Pelvis']);
       await tester.tap(find.text('Hide the list'));
       await tester.pumpAndSettle();
-      expect(find.text('Front'), findsNothing);
+      expect(find.text('Tummy and pelvis'), findsNothing);
       // What was chosen from the list is still chosen, and the line under the picture says so.
       expect(find.text('Lower back · Pelvis'), findsOneWidget);
       expect(tester.takeException(), isNull);

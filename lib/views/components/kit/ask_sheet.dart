@@ -22,7 +22,8 @@ class AskSheet extends StatelessWidget {
     required this.onKeep,
     required this.actLabel,
     required this.onAct,
-    this.icon = 'x',
+    this.icon = 'log-out',
+    this.danger = false,
     this.keepKey,
     this.actKey,
     this.busy = false,
@@ -44,8 +45,12 @@ class AskSheet extends StatelessWidget {
   final String actLabel;
   final VoidCallback onAct;
 
-  /// The picture in the tile.
+  /// The picture in the tile: a way out for leaving, the bin for deleting.
   final IconName icon;
+
+  /// The thing cannot be undone (deleting): the picture is red. A question about leaving is in ink: until
+  /// 19 Dec 2026 every one of these had a red cross, and a tester read "Leave without saving?" as an error.
+  final bool danger;
   final Key? keepKey;
   final Key? actKey;
 
@@ -72,7 +77,12 @@ class AskSheet extends StatelessWidget {
             color: ZColors.sunken,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: ZIcon(icon, size: 24, color: ZColors.error, strokeWidth: 2.2),
+          child: ZIcon(
+            icon,
+            size: 24,
+            color: danger ? ZColors.error : ZColors.ink,
+            strokeWidth: 2.2,
+          ),
         ),
         const SizedBox(height: ZSpace.lg),
         Txt(

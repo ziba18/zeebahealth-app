@@ -110,7 +110,7 @@ class LogAskRow extends StatelessWidget {
     required this.onPressed,
     this.pill = false,
     this.open = false,
-    this.valueLines = 2,
+    this.valueLines = 6,
     this.number = false,
   });
   final IconName icon;
@@ -120,8 +120,9 @@ class LogAskRow extends StatelessWidget {
   /// shows.
   final bool number;
 
-  /// How many lines her answer may take before it is cut. Two, on the log pages and on a saved entry alike:
-  /// "Missed work or study" is whole in both (with one line the log page cut it to "Missed work or…").
+  /// How many lines her answer may take before it is cut. Six, on the log pages and on a saved entry alike,
+  /// so that what she ticked is there whole: two things the pain stopped, or three places, used to end in
+  /// "Bro…" after two lines (and with one line "Missed work or study" was cut to "Missed work or…").
   final int valueLines;
 
   /// Her answer in a few words ('' = none yet).
@@ -197,9 +198,9 @@ class LogAskRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
           // The question is laid out first and takes the room its words need (up to two thirds of the row),
-          // so "What it stopped" is always on one line; her answer has what is left, cut short if it is
-          // long (the whole of it is in its chooser). Until 19 Dec 2026 the answer was given room first, and
-          // a long answer on a saved entry broke the question over two lines.
+          // so "What it stopped" is always on one line; her answer has what is left and as many lines as
+          // it needs (up to [valueLines]). Until 19 Dec 2026 the answer was given room first, and a long
+          // answer on a saved entry broke the question over two lines.
           child: LayoutBuilder(
             builder: (context, box) => Row(
               children: [

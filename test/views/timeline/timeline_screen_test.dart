@@ -8,6 +8,9 @@ import 'package:zeebahealth/blocs/timeline_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/kit/kit.dart' show ZIconButton;
+import 'package:zeebahealth/views/components/records/grouped_rows.dart'
+    show GroupRow;
+import 'package:zeebahealth/views/components/timeline/day_sheet.dart';
 import 'package:zeebahealth/views/components/timeline/entry_card.dart';
 import 'package:zeebahealth/views/components/timeline/history_row.dart';
 
@@ -478,6 +481,16 @@ void main() {
         expect(
           find.textContaining('Sharp pain across my lower belly'),
           findsOneWidget,
+        );
+        // The day's entries are the app's grey list, each row with an arrow at its end: not Records' bare
+        // lines, which nobody read as something to press here.
+        expect(find.byType(GroupRow), findsWidgets);
+        expect(
+          find.descendant(
+            of: find.byType(DaySheet),
+            matching: find.byType(HistoryRow),
+          ),
+          findsNothing,
         );
         semantics.dispose();
       },

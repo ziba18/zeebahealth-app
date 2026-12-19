@@ -671,6 +671,10 @@ class _FocusRow extends StatelessWidget {
       for (final a in focusAreas)
         if (focus.areas.contains(a.value)) a.value,
     ];
+    // What is saved now, to tell whether anything changed: the pill is grey "No changes to save" until
+    // something does, as on "My details" and the forms (19 Dec 2026, a tester: a black "Save" with
+    // nothing to save).
+    final before = {...picked};
     showZSheet(
       context,
       title: 'profile.focus'.tr(),
@@ -696,7 +700,14 @@ class _FocusRow extends StatelessWidget {
             const SizedBox(height: ZSpace.xl),
             BigPill(
               key: const ValueKey('focus-save'),
-              label: 'profile.focus_save'.tr(),
+              label:
+                  (picked.length == before.length && before.containsAll(picked)
+                          ? 'records.no_changes'
+                          : 'profile.focus_save')
+                      .tr(),
+              enabled:
+                  !(picked.length == before.length &&
+                      before.containsAll(picked)),
               onPressed: () {
                 // In the order of the list, as onboarding saves them.
                 focus.set([
@@ -757,9 +768,20 @@ class _AboutRow extends StatelessWidget {
               onAgeGroup: (v) => setState(() => ageGroup = v),
             ),
             const SizedBox(height: ZSpace.xl),
+            // Grey "No changes to save" until an answer is different, as the goals sheet and "My details".
             BigPill(
               key: const ValueKey('about-save'),
-              label: 'about.save'.tr(),
+              label:
+                  (lifeStage == about.lifeStage &&
+                              gender == about.gender &&
+                              ageGroup == about.ageGroup
+                          ? 'records.no_changes'
+                          : 'about.save')
+                      .tr(),
+              enabled:
+                  !(lifeStage == about.lifeStage &&
+                      gender == about.gender &&
+                      ageGroup == about.ageGroup),
               onPressed: () {
                 about.set(
                   lifeStage: lifeStage,

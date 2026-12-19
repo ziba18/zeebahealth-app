@@ -195,6 +195,7 @@ class _DeleteArea extends StatelessWidget {
         AskSheet(
           visible: confirming,
           icon: 'trash-2',
+          danger: true,
           title: 'timeline.delete_note_title'.tr(),
           message: 'timeline.delete_message'.tr(),
           keepLabel: 'timeline.cancel'.tr(),
@@ -216,7 +217,6 @@ class _Cards extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<EntryBloc>();
     final s = context.select((EntryBloc b) => b.rec?.data);
-    final editing = context.select((EntryBloc b) => b.editing);
     if (s == null) return const SizedBox.shrink();
 
     final pain = _painOf(s);
@@ -248,20 +248,19 @@ class _Cards extends StatelessWidget {
       icon: icon,
       label: label,
       value: value,
-      valueLines: 2,
       number: number,
       onPressed: () => bloc.start(field),
     );
 
     final rows = LogRows(
       children: [
+        // The day ends in its answer and an arrow, as every row under it does (it ended in a grey pill
+        // with no arrow: a tester read it as a different kind of row, 19 Dec 2026).
         LogAskRow(
           key: const ValueKey('entry-day'),
           icon: 'calendar',
           label: 'log.day'.tr(),
           value: formatRelativeDay(s.date),
-          pill: true,
-          open: editing == EntryField.date,
           onPressed: () => bloc.toggle(EntryField.date),
         ),
         row(
@@ -306,7 +305,9 @@ class _Cards extends StatelessWidget {
       ],
     );
 
-    // Her words, in a white box as on the last log page. A tap opens the box to write in.
+    // Her words, in a white box as on the last log page, as she wrote them (no quotation marks: they made
+    // the box read as a quotation to look at), with the rows' arrow at its end: a tap opens the box to
+    // write in.
     final box = PressSpring(
       key: const ValueKey('entry-words'),
       onPressed: () {
@@ -327,18 +328,28 @@ class _Cards extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 58),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Txt(
-              words.isEmpty ? 'log.note_placeholder'.tr() : '“${curly(words)}”',
-              maxScale: 1.4,
-              style: ZFont.regular.copyWith(
-                fontSize: 17,
-                height: 24 / 17,
-                color: words.isEmpty ? ZColors.ink2 : ZColors.ink,
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+            end: 10,
+            top: 14,
+            bottom: 14,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Txt(
+                  words.isEmpty ? 'log.note_placeholder'.tr() : curly(words),
+                  maxScale: 1.4,
+                  style: ZFont.regular.copyWith(
+                    fontSize: 17,
+                    height: 24 / 17,
+                    color: words.isEmpty ? ZColors.ink2 : ZColors.ink,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: ZSpace.xxs),
+              ZIcon('chevron-right', size: 18, color: ZColors.ink3),
+            ],
           ),
         ),
       ),

@@ -120,10 +120,8 @@ void main() {
 
       await tapIn(tester, find.text('Add a treatment'));
       expect(find.text('Add a treatment'), findsWidgets); // the title
-      expect(
-        find.text('Add a name and when you started to save'),
-        findsOneWidget,
-      );
+      // The pill names one thing at a time: the first that is missing.
+      expect(find.text('Add a name to save'), findsOneWidget);
       // A new treatment opens short: the start date only. Dose, Stopped, Side effects and What I noticed wait
       // behind their chips.
       expect(find.text('Not set yet'), findsOneWidget);

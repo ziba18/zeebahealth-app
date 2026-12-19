@@ -307,8 +307,11 @@ void main() {
       expect(find.text('Not chosen yet'), findsOneWidget);
       await tester.tap(find.text('My goals'));
       await tester.pumpAndSettle();
+      // Nothing changed yet: the pill says so and cannot be pressed.
+      expect(find.text('No changes to save'), findsOneWidget);
       await tester.tap(find.text('Get ready for an appointment'));
       await tester.pumpAndSettle();
+      expect(find.text('No changes to save'), findsNothing);
       await tester.tap(find.text('Keep track of treatments I’ve tried'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('focus-save')));
