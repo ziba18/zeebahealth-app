@@ -413,6 +413,9 @@ class _Sheets extends StatelessWidget {
     if (saved == null) return const SizedBox.shrink();
     // A sheet that is closing still draws: until it is gone it shows the saved entry.
     final d = bloc.draft ?? saved;
+    // Grey "No changes to save" until the sheet holds something else than it opened with (the draft's
+    // revision, selected above, redraws this on every change).
+    final ready = bloc.changed || saving;
 
     Widget sheet(
       EntryField field,
@@ -429,7 +432,8 @@ class _Sheets extends StatelessWidget {
         footer: button
             ? BigPill(
                 key: ValueKey('entry-save-${field.name}'),
-                label: 'records.save'.tr(),
+                label: (ready ? 'records.save' : 'records.no_changes').tr(),
+                enabled: ready,
                 loading: saving,
                 onPressed: () => onSave(),
               )
@@ -520,7 +524,10 @@ class _Sheets extends StatelessWidget {
                   label: 'log.pain_slider'.tr(),
                   showLabel: false,
                   readout: true,
-                  clearable: true,
+                  // No "Clear" here: an entry that holds a pain number keeps one (it can be changed).
+                  // Cleared and saved, the entry became a "Note" that still held where the pain was and
+                  // what it stopped, which the log only ever asks about a number above 0 (a tester,
+                  // 19 Dec 2026). Deleting the entry is how a number comes off her record.
                   look: PainSliderLook.dots,
                   minLabel: 'today.min_label'.tr(),
                   maxLabel: 'today.max_label'.tr(),

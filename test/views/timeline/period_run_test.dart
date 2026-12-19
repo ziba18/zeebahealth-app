@@ -122,7 +122,7 @@ void main() {
     expect(find.text('Sat 19 Sep'), findsOneWidget);
     expect(find.text('No bleeding'), findsOneWidget);
     expect(find.text('18–20 Sep'), findsOneWidget);
-    expect(find.text('2 days'), findsOneWidget);
+    expect(find.text('2 of 3 days'), findsOneWidget);
 
     // The day the page was opened from is taken off too: still the same three rows.
     rb.records = Buckets(periodDay: [periodDay('p3', '2026-09-20')]);
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LogAskRow), findsNWidgets(3));
     expect(find.text('No bleeding'), findsNWidgets(2));
-    expect(find.text('1 day'), findsOneWidget);
+    expect(find.text('1 of 3 days'), findsOneWidget);
     expect(find.byKey(const ValueKey('period-card')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

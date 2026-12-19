@@ -981,21 +981,31 @@ class _RatePage extends StatelessWidget {
                           // Optional, and it says so: a guess must not go into the record. With bleeding
                           // alone the page's title is the question ("How heavy is it?"), so the card does
                           // not ask it again.
-                          Txt.rich(
-                            TextSpan(
-                              children: pickPain
-                                  ? [
-                                      TextSpan(text: 'log.flow'.tr()),
-                                      TextSpan(text: 'kit.optional'.tr()),
-                                    ]
-                                  : [TextSpan(text: 'log.flow_optional'.tr())],
-                            ),
-                            textAlign: TextAlign.center,
-                            maxScale: 1.4,
-                            style: ZFont.medium.copyWith(
-                              fontSize: 15,
-                              height: 20 / 15,
-                              color: ZColors.ink2,
+                          // Not while the bleeding is being taken off: "Choose one, or leave it empty"
+                          // over answers that cannot be pressed (a tester, 19 Dec 2026). Its room stays,
+                          // so nothing moves.
+                          Opacity(
+                            opacity: removes ? 0 : 1,
+                            child: Txt.rich(
+                              TextSpan(
+                                children: pickPain
+                                    ? [
+                                        TextSpan(text: 'log.flow'.tr()),
+                                        TextSpan(text: 'kit.optional'.tr()),
+                                      ]
+                                    : [
+                                        TextSpan(
+                                          text: 'log.flow_optional'.tr(),
+                                        ),
+                                      ],
+                              ),
+                              textAlign: TextAlign.center,
+                              maxScale: 1.4,
+                              style: ZFont.medium.copyWith(
+                                fontSize: 15,
+                                height: 20 / 15,
+                                color: ZColors.ink2,
+                              ),
                             ),
                           ),
                           const SizedBox(height: ZSpace.xxs),
@@ -1192,9 +1202,11 @@ class _MorePage extends StatelessWidget {
                 value: words,
                 onChanged: bloc.setWords,
                 multiline: true,
-                // A note alone: she came to write, so the box is ready to type in (not when she came to
-                // speak: the keyboard would cover the page).
-                autofocus: alone && !bloc.options.startRecording,
+                // She ticked Note (alone, or with pain or bleeding): she came to write, so the box is ready
+                // to type in (not when she came to speak: the keyboard would cover the page). After pain or
+                // bleeding without that tick the page only offers a note, and the keyboard stays down.
+                autofocus:
+                    (alone || bloc.pickNote) && !bloc.options.startRecording,
                 // A box to write in: 140 high, and it grows to 260.
                 minLines: 4,
                 minHeight: 140,

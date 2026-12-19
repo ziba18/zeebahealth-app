@@ -76,7 +76,13 @@ class _PeriodRunViewState extends State<PeriodRunView> {
     }
     final r = runSummary(run);
     final n = run.length;
-    final days = n == 1
+    // How many days have bleeding. Once a day of the page has had its bleeding taken off, out of how many
+    // rows: "6 days" over seven rows read as a miscount (a tester, 19 Dec 2026).
+    final days = shown.length != n
+        ? 'timeline.n_of_days'.tr(
+            namedArgs: {'n': '$n', 'all': '${shown.length}'},
+          )
+        : n == 1
         ? 'timeline.n_day'.tr(namedArgs: {'n': '$n'})
         : 'timeline.n_days'.tr(namedArgs: {'n': '$n'});
     return ScreenLarge(

@@ -1,5 +1,7 @@
 // Page bloc for a symptom entry's detail (rn_legacy/components/zeeba/timeline/EntryDetail.tsx): every row
 // editable in place, the date via DatePill + DayChooser, delete confirmed in-page.
+import 'dart:convert';
+
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import 'records_bloc.dart';
@@ -64,6 +66,31 @@ class EntryBloc extends BaseBloc {
   /// Bumped on every change to the draft (it is edited in place), so views can select on it.
   int draftRev = 0;
 
+  /// What the open sheet started from. Its Save stays grey ("No changes to save") until the draft differs,
+  /// as a form's does (a tester, 19 Dec 2026: the sheet had a black Save before anything was changed).
+  String _opened = '';
+
+  /// The open sheet holds something other than what it opened with. It stays as it was while the sheet
+  /// closes, so the button's words do not flip on the way out.
+  bool changed = false;
+
+  /// A picture of [d] to compare. A tick taken off and put back is not a change, and neither is a box
+  /// typed in and emptied again: ticks are put in order, and what is empty is left out.
+  static String _picture(SymptomData d) {
+    final out = <String, dynamic>{};
+    for (final e in d.toJson().entries) {
+      final v = e.value;
+      if (v == null || v == '') continue;
+      if (v is List) {
+        if (v.isEmpty) continue;
+        out[e.key] = v.map((x) => '$x').toList()..sort();
+      } else {
+        out[e.key] = v;
+      }
+    }
+    return jsonEncode(out);
+  }
+
   /// Bumped each time an editor opens: the view brings it into view once per opening.
   int opening = 0;
 
@@ -88,6 +115,8 @@ class EntryBloc extends BaseBloc {
     draft = s.copy()
       ..when = t.when.isEmpty ? null : t.when
       ..duration = t.duration;
+    _opened = _picture(draft!);
+    changed = false;
     editing = field;
     opening++;
     notify();
@@ -107,6 +136,7 @@ class EntryBloc extends BaseBloc {
     final d = draft;
     if (d == null) return;
     patch(d);
+    changed = _picture(d) != _opened;
     draftRev++;
     notify();
   }

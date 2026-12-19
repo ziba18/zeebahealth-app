@@ -247,7 +247,28 @@ class _PainSliderState extends State<PainSlider>
       children: [
         if (widget.label != null && widget.showLabel)
           FieldLabel(label: widget.label!, hint: widget.hint),
-        if (widget.readout && _dots) _plainReadout(v),
+        if (widget.readout && _dots)
+          // "Clear" sits at the end of the number's line. On a line of its own under the track it pushed
+          // everything below it down by a finger's height when a number was chosen (a tester, 19 Dec 2026).
+          Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              _plainReadout(
+                v,
+                // The pill's own room is kept free at both sides, so the number stays in the middle and the
+                // two never meet, on a narrow phone with large letters either.
+                side: widget.clearable && v != null
+                    ? _clearWidth(context) + ZSpace.xs
+                    : 0.0,
+              ),
+              if (widget.clearable && v != null)
+                PositionedDirectional(
+                  end: 0,
+                  top: 0,
+                  child: _clearPill(name),
+                ),
+            ],
+          ),
         if (widget.readout && _line) _lineReadout(v, name),
         if (widget.readout && !_dots && !_line)
           Row(
@@ -411,58 +432,73 @@ class _PainSliderState extends State<PainSlider>
             ),
           ),
         ),
-        // The `line` look has its "Clear" at the end of the number's line.
-        if (widget.clearable && v != null && !(_line && widget.readout))
+        // The `line` and `dots` looks have their "Clear" at the end of the number's line.
+        if (widget.clearable && v != null && !((_line || _dots) && widget.readout))
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: PressSpring(
-              scale: false,
-              onPressed: () => _set(null),
-              semanticsLabel: 'kit.clear_name'.tr(namedArgs: {'name': name}),
-              builder: (context, pressed, child) =>
-                  Opacity(opacity: pressed ? 0.6 : 1, child: child),
-              // A small grey pill, as every quiet choice in a sheet is (it was a word in caption size: a
-              // tester took it for a label, 19 Dec 2026). A finger's height to press.
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: ZHeights.minHit),
-                child: Center(
-                  widthFactor: 1,
-                  child: Builder(
-                    builder: (context) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: OnGrey.of(context)
-                            ? ZColors.surface
-                            : ZColors.sunken,
-                        borderRadius: BorderRadius.circular(ZRadii.pill),
-                      ),
-                      child: Txt(
-                        'kit.clear'.tr(),
-                        maxScale: 1.3,
-                        style: ZFont.medium.copyWith(
-                          fontSize: 15,
-                          height: 20 / 15,
-                          color: ZColors.ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            child: _clearPill(name),
           ),
       ],
     );
   }
 
+  static TextStyle get _clearStyle =>
+      ZFont.medium.copyWith(fontSize: 15, height: 20 / 15, color: ZColors.ink);
+
+  /// How wide the "Clear" pill is: its word, and 14 at each side.
+  double _clearWidth(BuildContext context) {
+    final word = TextPainter(
+      // As Txt draws it: the body style under the pill's own.
+      text: TextSpan(
+        text: 'kit.clear'.tr(),
+        style: txtStyle(TxtVariant.body).merge(_clearStyle),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+      maxLines: 1,
+    )..layout();
+    final width = word.width + 28;
+    word.dispose();
+    return width;
+  }
+
+  /// The small "Clear" pill: it takes the chosen number off again.
+  Widget _clearPill(String name) => PressSpring(
+      scale: false,
+      onPressed: () => _set(null),
+      semanticsLabel: 'kit.clear_name'.tr(namedArgs: {'name': name}),
+      builder: (context, pressed, child) =>
+          Opacity(opacity: pressed ? 0.6 : 1, child: child),
+      // A small grey pill, as every quiet choice in a sheet is (it was a word in caption size: a
+      // tester took it for a label, 19 Dec 2026). A finger's height to press.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: ZHeights.minHit),
+        child: Center(
+          widthFactor: 1,
+          child: Builder(
+            builder: (context) => Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 7,
+              ),
+              decoration: BoxDecoration(
+                color: OnGrey.of(context)
+                    ? ZColors.surface
+                    : ZColors.sunken,
+                borderRadius: BorderRadius.circular(ZRadii.pill),
+              ),
+              child: Txt('kit.clear'.tr(), maxScale: 1.3, style: _clearStyle),
+            ),
+          ),
+        ),
+      ),
+    );
+
   /// The `dots` look's readout, centred over the track as Juno's is. Before she has chosen: "0 to 10" and,
   /// under it, how to answer (never a default number). Once she has: her number alone, large, in the pain
   /// colour, in the same room, so nothing under it moves. (Until 19 Dec 2026 the number was the size of the
   /// words and "Slide, or tap the line" stayed under it: a tester read the number as small print.)
-  Widget _plainReadout(int? v) => ExcludeSemantics(
+  Widget _plainReadout(int? v, {double side = 0}) => ExcludeSemantics(
     child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: ConstrainedBox(
@@ -493,17 +529,24 @@ class _PainSliderState extends State<PainSlider>
                   ),
                 ],
               )
-            : Center(
-                child: ScaleTransition(
-                  scale: _pop,
-                  child: Txt(
-                    '$v/10',
-                    maxScale: 1.3,
-                    textAlign: TextAlign.center,
-                    style: ZFont.roundedBold.copyWith(
-                      fontSize: 34,
-                      height: 44 / 34,
-                      color: ZColors.data,
+            : Padding(
+                padding: EdgeInsets.symmetric(horizontal: side),
+                child: Center(
+                  child: ScaleTransition(
+                    scale: _pop,
+                    // Drawn smaller before it is ever cut, where the room beside "Clear" is short.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Txt(
+                        '$v/10',
+                        maxScale: 1.3,
+                        textAlign: TextAlign.center,
+                        style: ZFont.roundedBold.copyWith(
+                          fontSize: 34,
+                          height: 44 / 34,
+                          color: ZColors.data,
+                        ),
+                      ),
                     ),
                   ),
                 ),

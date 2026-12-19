@@ -86,8 +86,12 @@ void main() {
     await tester.pumpAndSettle();
     // The log pages' own question, in a sheet over the page.
     expect(find.text('How long has it lasted?'), findsOneWidget);
+    // Nothing changed yet: the button says so and cannot be pressed, as a form's does.
+    expect(find.text('No changes to save'), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
     await tester.enterText(find.byType(EditableText), 'Since Monday');
     await tester.pumpAndSettle();
+    expect(find.text('No changes to save'), findsNothing);
     await tester.runAsync(() async {
       await tester.tap(find.text('Save'));
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -130,6 +134,9 @@ void main() {
       // The log asked for one number: one slider, not "usually" and "at worst".
       expect(find.byKey(const ValueKey('pain-slider-track')), findsOneWidget);
       await tapPainNumber(tester, 3);
+      // An entry that holds a pain number keeps one: no "Clear" here (cleared, it became a "Note" that
+      // still held where the pain was and what it stopped).
+      expect(find.text('Clear'), findsNothing);
       await tester.runAsync(() async {
         await tester.tap(find.text('Save'));
         await Future<void>.delayed(const Duration(milliseconds: 50));

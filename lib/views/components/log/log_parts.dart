@@ -3,6 +3,8 @@
 // block of rows in it, a row that asks ("Add" and an arrow, or her answer), and a row to tick.
 //
 // THEY ARE JUNO'S, COPIED: see the note at the top of log_sheet.dart for what was measured and where.
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 
@@ -133,6 +135,31 @@ class LogAskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelStyle = ZFont.medium.copyWith(
+      fontSize: 17,
+      height: 22 / 17,
+      color: ZColors.ink,
+    );
+    final valueStyle = number && value.isNotEmpty
+        ? ZFont.roundedBold.copyWith(
+            fontSize: 19,
+            height: 24 / 19,
+            color: ZColors.data,
+          )
+        : ZFont.regular.copyWith(
+            fontSize: 16,
+            height: 21 / 16,
+            color: value.isEmpty ? ZColors.ink2 : ZColors.ink,
+          );
+    Widget words(TextAlign align) => Txt(
+      value.isEmpty ? 'log.add'.tr() : value,
+      maxLines: valueLines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: align,
+      maxScale: 1.3,
+      style: valueStyle,
+    );
+    final arrow = ZIcon('chevron-right', size: 18, color: ZColors.ink3);
     final Widget end;
     if (pill) {
       end = Container(
@@ -157,28 +184,9 @@ class LogAskRow extends StatelessWidget {
       end = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: Txt(
-              value.isEmpty ? 'log.add'.tr() : value,
-              maxLines: valueLines,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              maxScale: 1.3,
-              style: number && value.isNotEmpty
-                  ? ZFont.roundedBold.copyWith(
-                      fontSize: 19,
-                      height: 24 / 19,
-                      color: ZColors.data,
-                    )
-                  : ZFont.regular.copyWith(
-                      fontSize: 16,
-                      height: 21 / 16,
-                      color: value.isEmpty ? ZColors.ink2 : ZColors.ink,
-                    ),
-            ),
-          ),
+          Flexible(child: words(TextAlign.end)),
           const SizedBox(width: ZSpace.xxs),
-          ZIcon('chevron-right', size: 18, color: ZColors.ink3),
+          arrow,
         ],
       );
     }
@@ -198,45 +206,101 @@ class LogAskRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
           // The question is laid out first and takes the room its words need (up to two thirds of the row),
-          // so "What it stopped" is always on one line; her answer has what is left and as many lines as
-          // it needs (up to [valueLines]). Until 19 Dec 2026 the answer was given room first, and a long
-          // answer on a saved entry broke the question over two lines.
+          // so "What it stopped" is always on one line. A short answer sits beside it, at the row's end. An
+          // answer that does not fit on one line there goes UNDER the question, where it has the row's whole
+          // width (see [_under]). Until 19 Dec 2026 a long answer stayed beside the question, in the third
+          // of the row that was left: two things the pain stopped stacked three ragged lines high.
           child: LayoutBuilder(
-            builder: (context, box) => Row(
-              children: [
-                SizedBox(
-                  width: 56,
-                  child: Center(
-                    child: ZIcon(icon, size: 20, color: ZColors.ink2),
-                  ),
+            builder: (context, box) {
+              final tile = SizedBox(
+                width: _tile,
+                child: Center(
+                  child: ZIcon(icon, size: 20, color: ZColors.ink2),
                 ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: (box.maxWidth - 56) * 0.66,
+              );
+              final question = Txt(label, maxScale: 1.4, style: labelStyle);
+              if (_under(context, box.maxWidth, labelStyle, valueStyle)) {
+                return Row(
+                  children: [
+                    tile,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          question,
+                          const SizedBox(height: 2),
+                          words(TextAlign.start),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: ZSpace.xxs),
+                    arrow,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  tile,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: (box.maxWidth - _tile) * 0.66,
+                    ),
+                    child: question,
                   ),
-                  child: Txt(
-                    label,
-                    maxScale: 1.4,
-                    style: ZFont.medium.copyWith(
-                      fontSize: 17,
-                      height: 22 / 17,
-                      color: ZColors.ink,
+                  const SizedBox(width: ZSpace.sm),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: end,
                     ),
                   ),
-                ),
-                const SizedBox(width: ZSpace.sm),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: end,
-                  ),
-                ),
-              ],
-            ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
+  }
+
+  /// The room the row's picture takes at its start.
+  static const double _tile = 56;
+
+  /// Whether her answer goes under the question: when it would not fit on one line in what is left beside
+  /// it. A number, "Add" and the day's pill always stay beside it.
+  bool _under(
+    BuildContext context,
+    double width,
+    TextStyle labelStyle,
+    TextStyle valueStyle,
+  ) {
+    if (pill || number || value.isEmpty) return false;
+    final direction = Directionality.of(context);
+    final scale = MediaQuery.textScalerOf(context);
+    // As Txt draws them: the body style under the row's own.
+    final body = txtStyle(TxtVariant.body);
+    final q = TextPainter(
+      text: TextSpan(text: label, style: body.merge(labelStyle)),
+      textDirection: direction,
+      textScaler: scale.clamp(maxScaleFactor: 1.4),
+      maxLines: 1,
+    )..layout();
+    final asked = math.min(q.width, (width - _tile) * 0.66);
+    q.dispose();
+    // What is left: the row less its picture, the question, the gap after it, and the arrow with its gap.
+    // Two points are kept back, so a measure that is a hair out never leaves a word cut at the row's end.
+    final beside = width - _tile - asked - ZSpace.sm - ZSpace.xxs - 18 - 2;
+    if (beside <= 0) return true;
+    final a = TextPainter(
+      text: TextSpan(text: value, style: body.merge(valueStyle)),
+      textDirection: direction,
+      textScaler: scale.clamp(maxScaleFactor: 1.3),
+      maxLines: 1,
+    )..layout(maxWidth: beside);
+    final over = a.didExceedMaxLines;
+    a.dispose();
+    return over;
   }
 }
 

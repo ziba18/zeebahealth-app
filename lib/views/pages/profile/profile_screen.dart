@@ -239,6 +239,13 @@ class _ProfileViewState extends State<_ProfileView> {
                       ],
                     ),
                   ),
+                ],
+              ),
+              // The words have a card of their own and the rows have theirs, as everywhere else: one card
+              // held a block of words and then three rows under a line (a tester, 19 Dec 2026).
+              const SizedBox(height: ZSpace.sm),
+              Group(
+                children: [
                   const _ExportRow(),
                   GroupRow(
                     icon: 'file-text',

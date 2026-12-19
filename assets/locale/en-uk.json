@@ -955,6 +955,7 @@
     "month_spotting": "Spotting on {days}.",
     "n_day": "{n} day",
     "n_days": "{n} days",
+    "n_of_days": "{n} of {all} days",
     "key_a11y": "Key. Coloured days show the pain number you gave, from low to high. A filled band is bleeding. A ring is spotting. A dot under a day means a note. Tap a day to open it.",
     "key_pain": "Pain, low to high",
     "key_bleeding": "Bleeding",

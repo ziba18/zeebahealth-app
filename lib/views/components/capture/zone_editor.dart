@@ -130,6 +130,23 @@ class ZoneEditor extends StatefulWidget {
 
 class _ZoneEditorState extends State<ZoneEditor> {
   bool _listOpen = false;
+  final _listKey = GlobalKey();
+
+  /// Brings the list into view once it is drawn: it opens under the sheet's edge, where only its first
+  /// label showed over the sheet's button (a tester, 19 Dec 2026). Only the sheet it is in scrolls.
+  void _showList() {
+    final still = MediaQuery.disableAnimationsOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = _listKey.currentContext;
+      final box = at?.findRenderObject();
+      if (!mounted || at == null || box == null) return;
+      Scrollable.maybeOf(at)?.position.ensureVisible(
+        box,
+        duration: still ? Duration.zero : ZMotion.base,
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   bool get _withText => widget.onTextChanged != null;
   String get _escape {
@@ -200,6 +217,7 @@ class _ZoneEditorState extends State<ZoneEditor> {
         // others (it was a bare line of words, which a tester did not read as something to press), in the
         // look of the pills over it.
         Align(
+          key: _listKey,
           alignment: AlignmentDirectional.centerStart,
           child: Semantics(
             hint: 'capture.zone_list_hint'.tr(),
@@ -209,7 +227,10 @@ class _ZoneEditorState extends State<ZoneEditor> {
                           ? 'capture.zone_hide_list'
                           : 'capture.zone_show_list')
                       .tr(),
-              onPressed: () => setState(() => _listOpen = !_listOpen),
+              onPressed: () {
+                setState(() => _listOpen = !_listOpen);
+                if (_listOpen) _showList();
+              },
             ),
           ),
         ),

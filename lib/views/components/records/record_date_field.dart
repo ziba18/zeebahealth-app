@@ -252,15 +252,24 @@ class _RecordDateFieldState extends State<RecordDateField> {
             ),
           )
         else
-          Semantics(
-            liveRegion: true,
-            child: Txt(
-              status,
-              color: shown.isNotEmpty || _mode == _Mode.ongoing
-                  ? ZColors.ink
-                  : ZColors.ink2,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          // The room the pill takes (37 high), so the chips under this line stay where they are when it
+          // turns into the pill, or back ("Around" after an exact day: they jumped up by 11 points; a
+          // tester, 19 Dec 2026).
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 37),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Semantics(
+                liveRegion: true,
+                child: Txt(
+                  status,
+                  color: shown.isNotEmpty || _mode == _Mode.ongoing
+                      ? ZColors.ink
+                      : ZColors.ink2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
           ),
         const SizedBox(height: ZSpace.xs + ZSpace.xxs),
