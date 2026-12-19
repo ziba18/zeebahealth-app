@@ -935,18 +935,22 @@ class _RatePage extends StatelessWidget {
             key: const ValueKey('log-card-pain'),
             picture: ClayIconName.bolt,
             name: 'log.pain'.tr(),
-            child: PainSlider(
-              value: pain,
-              onChanged: bloc.setPain,
-              label: 'log.pain_slider'.tr(),
-              showLabel: false,
-              readout: true,
-              // "Clear" under the slider once a number is chosen, as in a saved entry's "How strong"
-              // sheet (a tester, 19 Dec 2026: the only way back was page 1 and unticking Pain).
-              clearable: true,
-              look: PainSliderLook.dots,
-              minLabel: 'today.min_label'.tr(),
-              maxLabel: 'today.max_label'.tr(),
+            // The card is grey, so the slider's "Clear" pill is white on it (told by OnGrey; without it the
+            // pill was the card's own grey and read as a bare word).
+            child: OnGrey(
+              child: PainSlider(
+                value: pain,
+                onChanged: bloc.setPain,
+                label: 'log.pain_slider'.tr(),
+                showLabel: false,
+                readout: true,
+                // "Clear" under the slider once a number is chosen, as in a saved entry's "How strong"
+                // sheet (a tester, 19 Dec 2026: the only way back was page 1 and unticking Pain).
+                clearable: true,
+                look: PainSliderLook.dots,
+                minLabel: 'today.min_label'.tr(),
+                maxLabel: 'today.max_label'.tr(),
+              ),
             ),
           ),
         if (pickBleed)
