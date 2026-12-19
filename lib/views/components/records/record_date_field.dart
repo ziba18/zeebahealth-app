@@ -109,7 +109,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
           media.viewInsets.bottom -
           media.padding.bottom -
           96;
-      final highest = media.padding.top + 72;
+      final highest = media.padding.top + 88;
       final by = math.min(bottom - lowest, top - highest);
       if (by <= 0) return;
       final to = (position.pixels + by)
@@ -467,16 +467,21 @@ class _RecordDateFieldState extends State<RecordDateField> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Txt('records.jump_year'.tr(), variant: TxtVariant.caption),
-                const SizedBox(height: ZSpace.xs),
-                _YearRow(
-                  years: exactYears,
-                  selected: exactYearSelected,
-                  focus: thisYear,
-                  onPick: jumpTo,
-                  label: 'records.label_year'.tr(namedArgs: {'label': w.label}),
-                ),
-                const SizedBox(height: ZSpace.xs + ZSpace.xs),
+                // With one year to choose from (a treatment started this year) there is nowhere to jump to.
+                if (exactYears.length > 1) ...[
+                  Txt('records.jump_year'.tr(), variant: TxtVariant.caption),
+                  const SizedBox(height: ZSpace.xs),
+                  _YearRow(
+                    years: exactYears,
+                    selected: exactYearSelected,
+                    focus: thisYear,
+                    onPick: jumpTo,
+                    label: 'records.label_year'.tr(
+                      namedArgs: {'label': w.label},
+                    ),
+                  ),
+                  const SizedBox(height: ZSpace.xs + ZSpace.xs),
+                ],
                 DayChooser(
                   key: ValueKey(
                     jump != null ? '${jump.y}-${jump.m0}' : 'start',

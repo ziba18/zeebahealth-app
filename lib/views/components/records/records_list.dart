@@ -35,6 +35,10 @@ class RecordsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
+    // A list for each kind. In a browser, an address changed by hand from one list to another kept the
+    // first list's rows under the second's address, and a row then opened as "This entry isn't here any
+    // more" (seen in the preview, 19 Dec 2026).
+    key: ValueKey(kind),
     create: (_) => locator<RecordsListBloc>(param1: kind),
     child: _RecordsListView(onBack: onBack, onOpen: onOpen, onAdd: onAdd),
   );
