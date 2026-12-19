@@ -1,6 +1,127 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-18, late evening): ChatGPT and Lovable design the pages, Claude copies; Records is one list like a chat history (pushed on `owner/ui-ux`; the owner has NOT seen it yet)
+## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms and a saved entry are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`; the owner has NOT seen it yet)
+The owner, late on 18 Dec, of the log page drawn from ChatGPT's and Lovable's pictures: "It still looks like shit
+and AI slop. It doesn't look like any of the real apps that I told you to copy. I give you a 0 out of 100. Please,
+for the love of God, make it exactly like the apps I told you, man." She then installed Juno on her Mac, signed in
+and handed it over ("Take over the app on my PC"), and stepped away: "make the right decisions and keep working
+… at the end, run agents to test the app and make sure to reiterate until the app gets a 10 outa 10 score".
+**This entry is the app as it is. Where the three 18 Dec entries below say something else, this one is right.**
+- **The rule now:** a page is a copy of the REAL app she named, opened and measured in that app. Juno for logging,
+  Today's list, the forms and every card and sheet; ChatGPT's own list of chats for Records; MyFitnessPal for
+  onboarding (hers, untouched). A picture drawn by ChatGPT or by Lovable is NOT a reference any more: the page
+  built from those got 0 out of 100. Another app's artwork, wording and colours are never copied; its layout,
+  sizes and behaviour are. What is deliberately not copied is written down with the reason, in the file's top
+  comment.
+- **How Juno was measured:** Juno 3.16.1 on her Mac is the iPhone app drawn at 77% of its size, so a Mac
+  measurement divided by 0.77 is the phone's. Its "Log a symptom" pages, its leave-without-saving sheet, its Home,
+  its Symptoms tab and its "Add medication" pages were walked in the app. **Nothing was saved in her Juno account
+  and no setting was changed: keep it that way** (never press its last "Continue" or "Add", never start a trial).
+  Her account is empty, so a filled "Today" list came from Juno's own App Store pictures. Juno's Settings page
+  shows her real name and email: never copy them anywhere. MyFitnessPal has no Mac version (the App Store asked
+  for her Apple password: hers to enter, not ours).
+- **The log pages** (`log/log_sheet.dart`; its top comment is the full list, part by part; logic in
+  `blocs/log_bloc.dart`, `LogStep`): a whole page that comes up over the tab bar; its pages follow each other
+  sideways. Every page has Juno's frame: a round grey back button (none on page 1), the title in bold 26, the
+  count under it ("2 of 4 · Today": from page 2 on it names the day), a round close button, and ONE pinned pill
+  56 high (black; grey with white words while it cannot be pressed, and then its words say what it waits for:
+  "Tick what to log", "Choose a pain number").
+  - Page 1, what to log: the day as a small grey label in ordinary letters ("Thursday 24 September"), then a
+    grey card each for Pain, Bleeding and Note (a white tile with a picture, the name, a circle to tick; a
+    ticked card has a black ring). Under "Something else", three cards with an arrow: a medicine or treatment,
+    an appointment, a test or result.
+  - **Saved bleeding is never ticked for her.** On a day that already has bleeding the card says "On your
+    record for this day: Bleeding, medium. Tick it to change it." and nothing is asked again unless she ticks
+    it. Ticked, page 2 has "No bleeding this day" to take it off, and the button then says so.
+  - Page 2, how strong: a card for each ticked thing. Pain: the dotted slider ("0 to 10" until a number is
+    chosen, then the number alone). Bleeding: how heavy, four answers (Spotting, Light, Medium, Heavy), none
+    required.
+  - Page 3, "When and where?": a white block of rows in the card, the number at the card's end: Day (a grey
+    pill), How long, and above 0 only: Where is it? (the body picture, in a small sheet) and What it stopped.
+  - Page 4, "Anything to add?": the note alone, in a white box 140 high. Save is here. A page with nothing to
+    ask is left out, so the count can read "2 of 3".
+  - Closing asks "Leave without saving?" only about what she did herself (`LogBloc.asksBeforeClosing`).
+  - "Something else" opens that record's form on the day the log page was for. **Left without saving, the log
+    page comes back** (`_openRecordForm` in `shell/main_shell.dart`; the form's page pops with `true` when it
+    saved, and then she is on the tab she started from).
+  - `CaptureOptions.start` (`LogStart.pain | bleeding | note`): a button that already says what she came to log
+    (the period tracker's "Log this day", a widget button) opens the pages with that card ticked, on the page
+    that asks about it. Back still goes to page 1.
+  - **No new kind of data:** the same `symptom` and `period_day` records. Still ONE way to log.
+- **The log's own parts are shared** (`log/log_parts.dart`): `LogCard` (the grey card with a white tile and a
+  name), `LogRows` (the white block), `LogAskRow` (a row ending in its answer or "Add" and an arrow),
+  `LogTickRow`. A saved entry's page is built from them. Do not draw these a second time.
+- **A saved entry's page** (`timeline/entry_detail.dart`): what the log pages saved, in their look. The title
+  is "Pain" when the entry holds a number, else "Note". A "Pain" card (the number at its end) with the rows Day,
+  How strong, How long, Where is it?, What it stopped (When and Tried only when an old entry holds them), then a
+  "Note" card with her words in a white box. A row opens a small sheet with ONE thing to change and a black
+  "Save" pill; the day saves as soon as it is chosen. One slider (an old entry with two numbers keeps its
+  two-number editor). "Delete entry" asks in the small sheet. The pinned pill says "Done". It covers the tab
+  bar. `entry_editors.dart` is deleted.
+- **Forms** (`records/record_detail.dart`; a medicine, an appointment, a test or result): a page of the log.
+  The log's title row (`ScreenLarge(logHead: true)`: the title bold 26 on the round back button's own line),
+  ONE grey card for each question (`FieldGroup` in `records/grouped_rows.dart`; it was one tall card split by
+  lines), white text boxes 52 high, the date as a white pill to tap (`record-date-pill`; it opens the days),
+  and the same pinned pill: "Add a name to save" (no full stop), "Save", "No changes to save". The saved
+  message has Wren beside it, as a save from the log pages has.
+- **Today's log** (`log/today_log_card.dart`): Juno's "Today" list. The heading with a small grey "+ Add" pill;
+  nothing today = a picture, one grey line, a grey pill "+ Log today"; otherwise one card row for each thing on
+  today's record (pain with her number at the end, a note, bleeding, a treatment started today, a test or result
+  dated today). An appointment is not listed twice: "At a glance" already shows her next one.
+- **Records** (`timeline/timeline_screen.dart`, `timeline/history_row.dart`): still ChatGPT's own list of chats,
+  measured in her browser: ONE small label ("Newest first"), then rows that are a title alone. **Her instruction,
+  word for word: "When I say copied like ChatGPT, I mean copied exactly like ChatGPT's UI for showing the text.
+  It looks so scattered and overwhelming. When I say copy from something, I mean exactly copy paste." Do not add
+  a date, a time, a number at the row's end or a label per stretch of time, whoever asks** (the test agents
+  did). What changed on 19 Dec is inside those limits:
+  - A row's title says what it is: "Pain 9/10 · her first sentence" (or where it hurt), a note = her words,
+    "Period · 18–23 Sep", "Bleeding, medium · Wed 23 Sep", "Appointment · Specialist clinic",
+    "Treatment · naproxen 250 mg", "Procedure or surgery · what was done".
+  - **When:** once the list has scrolled, the small bar at the top names the stretch of time of the row under
+    it ("Previous 7 days", "August", "December 2025"), as the Photos app names the days on screen
+    (`ScreenLarge.barTitle`; `_nameTopRow` measures inside the page only).
+  - The calendar behind the header's button is a month, its key, and a plain "Period tracker" row when the
+    tool is on. **Gone from the page:** the five "show" chips (All, Bleeding, Pain, Notes, Cycle: a 9 Dec
+    developer-side addition she never approved). `TimelineBloc.calendarLayers` / `setCalendarShow` are still
+    in the code, used by no page.
+  - The search box's edge is soft grey when in use, not black.
+- **One name:** that record is "Treatment" in Today's list and in Records (`timeline.medicine`); the log's
+  first page says "Medicine or treatment" because that is what she is choosing between.
+- **Kit and shell, the same everywhere:**
+  - One card: a grey fill, no outline, no shadow, white tiles and white controls inside (`OnGrey` in
+    `kit/controls.dart` tells chips, option rows and text boxes they sit on grey). `ZCard(tone:
+    CardTone.sunken)`, `PressableCard(flat: true)`, `FieldGroup`, `TileRow` / `ClayTile` / `TickCircle`
+    (`kit/tile_row.dart`). The report tab ("For my doctor") has it too since 19 Dec.
+  - One question sheet (`kit/ask_sheet.dart`, `AskSheet`): Juno's small sheet, airy on purpose (the tile sits
+    64 under the close button's row, measured in Juno). One wording for leaving: "Leave without saving?".
+  - Every `ZSheet` closes with the round grey button with a cross (`roundClose` is true unless said).
+  - A pinned button has the page fading out over it, not a line (`ScreenLarge.footer`).
+  - One pushed-page frame (`ScreenLarge`): a round grey back button pinned at the top left, no word (a screen
+    reader hears "Back to Records"; tests find it by key `back:<label>`).
+  - **These cover the tab bar** (`_coversBar` and the Profile branch in `shell/main_shell.dart`): the log
+    pages, a form, a saved entry, and Profile with all its pages (Profile is not a tab: with the bar showing,
+    the tab she had come from stayed lit).
+  - The browser draws text boxes at a phone's size (`visualDensity` in `styles/app_theme.dart`: they were 37
+    high in the preview). The preview's "Privacy policy" opens the real public page (`LegalUrls`).
+  - Profile → Tools → "Medicine & appointments" has a clock; the bell is the daily reminder's.
+- **Test agents (three, in the web preview at phone size).** Round 1, on build `6b3ac07`: log pages against
+  Juno 6.5, logging end to end 6, Records and one look 5.5. Nothing crashed and every save reached Today, the
+  calendar, Profile's counts, the report and the tracker. Fixed from it: everything above marked 19 Dec.
+  **Not changed, on purpose:** dates in Records' rows (her instruction, above); an entry logged after midnight
+  in the preview sorts by the real clock on the preview's fixed day (a preview artefact); Spotting among the
+  bleeding answers; Charts and the report count over different stretches of time (hers or the developer's);
+  the period tracker's colours and wheel and the Charts dashboards (hers).
+- **NOT copied yet, and why:** Juno asks for a medicine one question a page (six pages, dots for progress, one
+  pill-shaped box, "Continue"). Our three forms are one page each, with a card for each question: a pager
+  would mean rebuilding `record_detail.dart` and its tests, and it does not suit changing a saved record. If
+  she wants Juno's one-question pages there, that is the next piece of work.
+- **Left alone on purpose** (hers, approved): the tab bar's glass capsule and hexagon +, Today's "At a glance"
+  and the 7-day tile (white cards with an outline), the Charts dashboards and their treatment rows (also
+  Profile → Treatments tried), the report's document, onboarding, Wren, the period tracker's ring and colours.
+- **Not updated:** `integration_test/` still walks the old logging. Not tried on a phone: everything here was
+  seen in the web preview at phone size (393 × 852) and checked by GitHub's tests (437 passed, 2 skipped).
+
+## (2026-12-18, late evening; superseded in part on 19 Dec, see the entry above: their drawings are no longer a reference) ChatGPT and Lovable design the pages, Claude copies; Records is one list like a chat history
 The owner, 18 Dec, with Records → All on her screen: "the pages still look like shitty ai", then "in the records,
 it's too many scattered long list. i want to have a feel, like a chat history from chatgpt. use the chatgpt and the
 lovable for designing everything. your design sucks".
@@ -60,7 +181,7 @@ lovable for designing everything. your design sucks".
   next). Preview: https://ziba18.github.io/zeebahealth-app/ → Records.
 - `new-version` was not touched: the developer builds the phone app from it, and she has not approved this look.
 
-## NEWEST (2026-12-18, evening): no invented UI. Every screen is a copy of a real app's screen (owner's rule)
+## (2026-12-18, evening; the rule stands, the one-page log it describes was replaced on 19 Dec, see the top entry) no invented UI. Every screen is a copy of a real app's screen (owner's rule)
 The owner, 18 Dec, after seeing the first version of the log page: "i dont want to see any AI slop ui design.
 everything should be copied from a real app reference". That first version took its order from Clue and Flo but was
 drawn in our own style. It was rebuilt the same evening (pushed on `owner/ui-ux`; she has not said yes yet).
@@ -98,7 +219,7 @@ drawn in our own style. It was rebuilt the same evening (pushed on `owner/ui-ux`
 - For her: Miro section 8 part I (ours beside the real screens) and the Google Doc "Zeeba Health: the log page,
   copied from real screens (18 Dec 2026, evening)" in the Drive folder "Zeeba UI references".
 
-## NEWEST (2026-12-18): logging rebuilt as ONE log page; white look back, light only (pushed on `owner/ui-ux`; the owner has NOT approved it yet)
+## (2026-12-18; its one way to log, its data rules and its colours stand; the page itself is now Juno's four pages, see the top entry) logging rebuilt as ONE log page; white look back, light only
 The owner, 18 Dec, in her words: she hates how the app logs data and where features sit, "the bleeding log and today
 log"; "Reconstruct the whole thing"; and "fix the colorings and the branding. i hate the colors we have". She also
 asked for a combination of Clue, Flo, Juno and MyFitnessPal. The write-up for her is Miro section 8.

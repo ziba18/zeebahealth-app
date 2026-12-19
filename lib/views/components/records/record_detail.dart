@@ -107,10 +107,13 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
     final bloc = context.read<RecordDetailBloc>();
     if (await bloc.save()) {
       Haptics.success();
+      // Wren beside the words, as on a save from the log pages (one saved message in the app); a save that is
+      // still waiting to be sent has the plain tick there too.
       showToast(
         bloc.savedPending
             ? 'capture.saved_pending'.tr()
             : kindInfo[bloc.kind]!.saved,
+        proud: !bloc.savedPending,
       );
       (widget.onSaved ?? widget.onDone)();
     }

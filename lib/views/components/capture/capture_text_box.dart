@@ -181,11 +181,16 @@ class _CaptureTextBoxState extends State<CaptureTextBox> {
             minHeight: w.minHeight,
             maxHeight: w.maxHeight ?? double.infinity,
           ),
+          // The fill is as tall as the words and the room round them (InputDecoration's own minimum does
+          // not stretch it), so the room under the words is what brings a box of [minLines] lines up to
+          // [minHeight]: the log pages' note box is 140 high, as Juno's is, where it came out at 128.
           contentPadding: EdgeInsets.fromLTRB(
             ZSpace.md,
             ZSpace.md,
             ZSpace.md + w.rightInset,
-            ZSpace.md,
+            w.multiline && w.minHeight - ZSpace.md - w.minLines * 24 > ZSpace.md
+                ? w.minHeight - ZSpace.md - w.minLines * 24
+                : ZSpace.md,
           ),
           enabledBorder: idle,
           focusedBorder: focus,
