@@ -26,8 +26,8 @@ import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/today_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
-import '../timeline/history_row.dart' show titleFromWords;
-import '../timeline/timeline_nav.dart' show openEntry;
+import '../timeline/history_row.dart' show historyLine, titleFromWords;
+import '../timeline/timeline_nav.dart' show openEntry, openRecord;
 
 class TodayLogCard extends StatelessWidget {
   const TodayLogCard({super.key});
@@ -37,7 +37,9 @@ class TodayLogCard extends StatelessWidget {
     final todays = context.select((TodayBloc b) => b.todays);
     final bleed = context.select((TodayBloc b) => b.bleedToday);
     final flow = context.select((TodayBloc b) => b.flowToday);
-    final logged = todays.isNotEmpty || bleed != DayBleed.none;
+    final others = context.select((TodayBloc b) => b.othersToday);
+    final logged =
+        todays.isNotEmpty || bleed != DayBleed.none || others.isNotEmpty;
     final shown = todays.length > 6
         ? todays.sublist(todays.length - 6)
         : todays;
@@ -109,6 +111,7 @@ class TodayLogCard extends StatelessWidget {
           if (bleed != DayBleed.none)
             _BleedRow(bleed: bleed, flow: flow, onPressed: open),
           for (final r in shown) _EntryRow(r, key: ValueKey(r.id)),
+          for (final i in others) _RecordRow(i, key: ValueKey(i.key)),
         ],
       ],
     );
@@ -229,6 +232,33 @@ class _EntryRow extends StatelessWidget {
       valueColor: ZColors.data,
       onPressed: () => openEntry(context, r.id, from: 'Today'),
       semanticsHint: 'timeline.opens_note'.tr(),
+    );
+  }
+}
+
+/// A medicine started today, or a test or result dated today: what kind it is, with her name for it under
+/// it. Opens its own page.
+class _RecordRow extends StatelessWidget {
+  const _RecordRow(this.item, {super.key});
+  final FeedItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = historyLine(item);
+    final medicine = item is MedicineItem;
+    return TileRow(
+      // The same pictures as the "Something else" cards of the log pages.
+      picture: medicine ? ClayIconName.pill : ClayIconName.doctor,
+      name: l.kind,
+      caption: l.title,
+      captionLines: 1,
+      onPressed: () => openRecord(
+        context,
+        medicine ? 'medicines' : 'history',
+        item.rec.id,
+        from: 'Today',
+      ),
+      semanticsHint: l.hint,
     );
   }
 }

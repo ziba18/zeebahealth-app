@@ -31,6 +31,11 @@ class TodayBloc extends BaseBloc {
   DayBleed bleedToday = DayBleed.none;
   String? flowToday;
 
+  /// A medicine she started today or a result dated today (exact dates only), newest first: they are on
+  /// Today's list too, so what she just logged is there to see. An appointment is not: "At a glance" under
+  /// the list already shows her next appointment, today's included.
+  List<FeedItem> othersToday = const [];
+
   bool loggedToday = false;
 
   /// One of today's entries is an 8 or worse (Wren and the line under it get warmer; never confetti).
@@ -82,6 +87,10 @@ class TodayBloc extends BaseBloc {
         ?.data;
     bleedToday = dayBleedOf(bleedDay);
     flowToday = dayFlowOf(bleedDay);
+    othersToday = [
+      for (final i in itemsOnDay(buildFeed(b), today))
+        if (i is MedicineItem || i is HistoryItem) i,
+    ];
     // A day with only bleeding on it is a logged day too.
     loggedToday = todays.isNotEmpty || bleedToday != DayBleed.none;
     hardToday = todays.any((r) => (peakOf(r.data) ?? 0) >= hardDayFrom);

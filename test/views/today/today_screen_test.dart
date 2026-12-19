@@ -11,6 +11,7 @@ import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/save_moment_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
 import 'package:zeebahealth/views/components/dashboards/dash_tiles.dart';
+import 'package:zeebahealth/views/components/kit/kit.dart' show TileRow;
 import 'package:zeebahealth/views/components/log/log_sheet.dart';
 import 'package:zeebahealth/views/pages/today/today_screen.dart';
 
@@ -265,6 +266,55 @@ void main() {
       expect(find.byKey(const ValueKey('today-add')), findsOneWidget);
       // The save moment was handed to the flight (it flies to the Doctor tab in the shell).
       expect(locator<SaveMomentBloc>().flight?.value, 6);
+    },
+  );
+
+  testWidgets(
+    'a medicine started today is on Today\'s list; an appointment today stays in At a glance',
+    (tester) async {
+      reduceMotion(tester);
+      final today = todayKey();
+      await tester.runAsync(
+        () => setUpTestApp(
+          adapter: ScriptedAdapter(
+            (o) => Reply(200, {
+              'records': [
+                {
+                  'id': 'm1',
+                  'kind': 'medicine',
+                  'data': MedicineData(name: 'Naproxen', started: today).toJson(),
+                  'created_at': '',
+                },
+                {
+                  'id': 'a1',
+                  'kind': 'appointment',
+                  'data': AppointmentData(date: today, who: 'Dr Patel').toJson(),
+                  'created_at': '',
+                },
+              ],
+              'next_cursor': null,
+            }),
+          ),
+        ),
+      );
+      await tester.runAsync(() => locator<RecordsBloc>().load('u1'));
+      await tester.runAsync(
+        () => locator<DataManager>().setPref(tourPrefKey, 'seen'),
+      );
+      await tester.runAsync(() async {
+        locator<MilestonesBloc>();
+        locator<TourBloc>();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await pumpInApp(tester, const TodayScreen());
+
+      // The list, not the empty picture: what she logged today is there to see.
+      expect(find.text('Nothing logged yet today.'), findsNothing);
+      expect(find.text('Medicine'), findsOneWidget);
+      expect(find.text('Naproxen'), findsOneWidget);
+      // One card row: her appointment is not a second one (At a glance, under the list, shows it).
+      expect(find.byType(TileRow), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 
