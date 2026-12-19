@@ -221,7 +221,10 @@ class _RecordDateFieldState extends State<RecordDateField> {
               ),
               child: Padding(
                 // 37 high with its one line of words: the day pill of the log pages.
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
