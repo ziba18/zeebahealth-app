@@ -60,6 +60,7 @@ class ScreenLarge extends StatefulWidget {
     this.grouped = false,
     this.rise = true,
     this.barTitle,
+    this.logHead = false,
   });
 
   final String title;
@@ -106,6 +107,11 @@ class ScreenLarge extends StatefulWidget {
   /// Sections fade up in turn when the page opens (scrolling pages only). False where a page does its own.
   final bool rise;
 
+  /// The head of the log pages (Juno's, measured in the app on 18 Dec 2026), for the pages that belong to the
+  /// log: a form opened from it, and a saved entry. The title is on the round back button's own line, bold 26,
+  /// where every other pushed page has a large title on a line of its own under the button. Needs [back].
+  final bool logHead;
+
   @override
   State<ScreenLarge> createState() => _ScreenLargeState();
 }
@@ -138,6 +144,40 @@ class _ScreenLargeState extends State<ScreenLarge> {
 
   Widget _head() {
     final w = widget;
+    if (w.logHead && w.back != null) {
+      return Padding(
+        // The pinned button is 4 under the top edge and 44 across; the title starts 13 after it, as on the
+        // log pages, and 22 lie between this row and the first card.
+        padding: const EdgeInsetsDirectional.only(
+          top: (_backBar - 44) / 2,
+          start: 57,
+          bottom: 22,
+        ),
+        child: SizedBox(
+          height: 44,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            // A long title on a narrow phone is drawn smaller, on one line.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Txt(
+                w.title,
+                header: true,
+                maxLines: 1,
+                maxScale: 1.3,
+                style: ZFont.bold.copyWith(
+                  fontSize: 26,
+                  height: 32 / 26,
+                  letterSpacing: -0.4,
+                  color: ZColors.ink,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: ZSpace.sm, bottom: ZSpace.xl),
       child: Column(
@@ -324,6 +364,28 @@ class _ScreenLargeState extends State<ScreenLarge> {
                         ),
                       ),
                     ),
+                  // The page fades out over its pinned button, as the log pages do (Juno's): no line there.
+                  if (w.footer != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 24,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                ZColors.canvas.withValues(alpha: 0),
+                                ZColors.canvas,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   // The way back: pinned at the top left, over the page and over the small title bar.
                   if (w.back != null)
                     Positioned(
@@ -368,10 +430,7 @@ class _ScreenLargeState extends State<ScreenLarge> {
                       ZLayout.gutter,
                       ZSpace.sm + MediaQuery.paddingOf(context).bottom,
                     ),
-                    decoration: BoxDecoration(
-                      color: ZColors.canvas,
-                      border: Border(top: BorderSide(color: ZColors.hairline)),
-                    ),
+                    color: ZColors.canvas,
                     child: w.footer,
                   ),
                 ),
@@ -828,6 +887,7 @@ class PressableCard extends StatelessWidget {
     required this.onPressed,
     this.chevron = true,
     this.clayEdge = false,
+    this.flat = false,
     this.semanticsLabel,
     this.semanticsHint,
     this.actions = const [],
@@ -838,6 +898,9 @@ class PressableCard extends StatelessWidget {
   final VoidCallback onPressed;
   final bool chevron;
   final bool clayEdge;
+
+  /// The flat grey card of the log pages (Juno's rows): no outline and no shadow.
+  final bool flat;
   final String? semanticsLabel;
   final String? semanticsHint;
 
@@ -852,14 +915,23 @@ class PressableCard extends StatelessWidget {
       onPressed: onPressed,
       semanticsLabel: semanticsLabel,
       semanticsHint: semanticsHint,
-      builder: (context, pressed, child) => _CardBox(
-        bg: pressed ? ZColors.sunken : ZColors.surface,
-        border: ZColors.cardBorder,
-        shadow: _depthCard,
-        clayEdge: clayEdge,
-        padding: padding,
-        child: child!,
-      ),
+      builder: (context, pressed, child) => flat
+          ? _CardBox(
+              bg: pressed ? ZColors.hairline : ZColors.sunken,
+              border: pressed ? ZColors.hairline : ZColors.sunken,
+              shadow: null,
+              clayEdge: clayEdge,
+              padding: padding,
+              child: OnGrey(child: child!),
+            )
+          : _CardBox(
+              bg: pressed ? ZColors.sunken : ZColors.surface,
+              border: ZColors.cardBorder,
+              shadow: _depthCard,
+              clayEdge: clayEdge,
+              padding: padding,
+              child: child!,
+            ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48 - ZSpace.md * 2),
         child: Row(

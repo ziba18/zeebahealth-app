@@ -46,8 +46,13 @@ class Config {
 // Public legal pages, served by the backend (backend/app/routers/legal.py). The privacy URL
 // is also the one to give App Store Connect.
 class LegalUrls {
-  static const privacy = '${Config.apiUrl}/privacy';
-  static const terms = '${Config.apiUrl}/terms';
+  // The design preview is built with no server address, so it opens the real, public pages: on 19 Dec 2026 a
+  // test agent's "Privacy policy" opened http://localhost:8000/privacy, a page that is not there.
+  static const _base = isPreview
+      ? 'https://api.zeebahealth.com'
+      : Config.apiUrl;
+  static const privacy = '$_base/privacy';
+  static const terms = '$_base/terms';
 }
 
 // Where "email us" goes. Set SUPPORT_EMAIL to the support mailbox before launch.

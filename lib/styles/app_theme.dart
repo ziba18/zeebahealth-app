@@ -20,6 +20,9 @@ ThemeData buildAppTheme() {
   );
   return ThemeData(
     colorScheme: scheme,
+    // A phone's sizes everywhere. In a browser (the design preview) Material makes its controls 8 points
+    // shorter by default, so a text box that is 50 high on a phone was 37 there.
+    visualDensity: VisualDensity.standard,
     scaffoldBackgroundColor: ZColors.canvas,
     splashFactory:
         NoSplash.splashFactory, // iOS feel: press states, not ripples

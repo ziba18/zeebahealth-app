@@ -175,11 +175,16 @@ class _RecordDateFieldState extends State<RecordDateField> {
     final jumpedAway =
         jump != null && !(v != null && v.y == jump.y && v.m0 == jump.m0);
 
+    // Inside a grey card the panel is plain white, as the white blocks of the log pages are.
+    final onGrey = OnGrey.of(context);
     final panel = BoxDecoration(
       color: ZColors.surface,
-      borderRadius: BorderRadius.circular(ZRadii.card),
-      border: Border.all(color: ZColors.hairline),
+      borderRadius: BorderRadius.circular(onGrey ? 14 : ZRadii.card),
+      border: onGrey ? null : Border.all(color: ZColors.hairline),
     );
+    // An exact day that is chosen is a pill to tap: it opens the days again (before 19 Dec 2026 the date was
+    // plain text, and the way back to the days was a second tap on "Exact day").
+    final canReopen = _mode == _Mode.exact && w.value.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,17 +198,68 @@ class _RecordDateFieldState extends State<RecordDateField> {
         const SizedBox(height: ZSpace.xs),
         // Always exactly one line (the chosen date, or what's still needed), so picking a chip never pushes the
         // controls below it down.
-        Semantics(
-          liveRegion: true,
-          child: Txt(
-            status,
-            color: shown.isNotEmpty || _mode == _Mode.ongoing
-                ? ZColors.ink
-                : ZColors.ink2,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        if (canReopen)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PressSpring(
+              key: const ValueKey('record-date-pill'),
+              onPressed: () => setState(() => _open = !_open),
+              scale: false,
+              semanticsLabel: '${w.label}: $status',
+              semanticsHint: 'records.change_day'.tr(),
+              builder: (context, pressed, child) => DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _open
+                      ? ZColors.ink
+                      : (pressed ? ZColors.hairline : ZColors.surface),
+                  borderRadius: BorderRadius.circular(ZRadii.pill),
+                  border: onGrey || _open
+                      ? null
+                      : Border.all(color: ZColors.hairline),
+                ),
+                child: child,
+              ),
+              child: Padding(
+                // 37 high with its one line of words: the day pill of the log pages.
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ZIcon(
+                      'calendar',
+                      size: 16,
+                      color: _open ? ZColors.onAccent : ZColors.ink2,
+                    ),
+                    const SizedBox(width: ZSpace.xs),
+                    Flexible(
+                      child: Txt(
+                        status,
+                        maxLines: 1,
+                        maxScale: 1.3,
+                        style: ZFont.medium.copyWith(
+                          fontSize: 16,
+                          height: 21 / 16,
+                          color: _open ? ZColors.onAccent : ZColors.ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        else
+          Semantics(
+            liveRegion: true,
+            child: Txt(
+              status,
+              color: shown.isNotEmpty || _mode == _Mode.ongoing
+                  ? ZColors.ink
+                  : ZColors.ink2,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
         const SizedBox(height: ZSpace.xs + ZSpace.xxs),
         Semantics(
           container: true,

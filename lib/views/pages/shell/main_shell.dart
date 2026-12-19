@@ -135,19 +135,29 @@ class _MainShellViewState extends State<_MainShellView>
     const CaptureOptions(mode: CaptureMode.type),
   );
 
-  // "Something else" on the log page: a medicine, an appointment or a result has a form of its own. It goes
-  // back to the tab she was on, and it opens on the day the log page was for.
+  // "Something else" on the log page: a medicine, an appointment or a result has a form of its own, which
+  // opens on the day the log page was for. Saved, she is on the tab she started from. Left without saving,
+  // the log page comes back for the same day: closing Juno's "Add medication" goes back to where it was
+  // opened, and a test agent landed on Today with no way to choose something else (19 Dec 2026).
   void _openRecordForm(RecordKind kind, String day) {
     const titles = ['Today', 'Records', 'Charts', 'For my doctor'];
     final current = widget.shell.currentIndex;
-    GoRouter.of(context).pushNamed(
-      RouteNames.recordDetail,
-      pathParameters: {'kind': kindInfo[kind]!.slug, 'id': 'new'},
-      queryParameters: {
-        'from': current < _visibleTabs ? titles[current] : 'Profile',
-        'date': day,
-      },
-    );
+    final capture = context.read<CaptureBloc>();
+    GoRouter.of(context)
+        .pushNamed<Object?>(
+          RouteNames.recordDetail,
+          pathParameters: {'kind': kindInfo[kind]!.slug, 'id': 'new'},
+          queryParameters: {
+            'from': current < _visibleTabs ? titles[current] : 'Profile',
+            'date': day,
+          },
+        )
+        .then((saved) {
+          if (saved == true || !mounted) return;
+          capture.openCapture(
+            CaptureOptions(date: day, mode: CaptureMode.type),
+          );
+        });
   }
 
   /// A record's own page (a medicine, an appointment, a test or result) and a saved entry's page cover the
@@ -192,7 +202,10 @@ class _MainShellViewState extends State<_MainShellView>
   }
 
   Widget _shellBody(BuildContext context, int current, bool touring) {
-    final fullPage = _coversBar();
+    // Profile and its pages are not a tab: they cover the bar too, as a full page with a round back button.
+    // With the bar showing, the tab she had come from stayed lit under a page that is not that tab (a test
+    // agent, 19 Dec 2026).
+    final fullPage = _coversBar() || current >= _visibleTabs;
     return ColoredBox(
       color: ZColors.canvas,
       child: Stack(

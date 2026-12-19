@@ -192,14 +192,17 @@ class _AppointmentCard extends StatelessWidget {
     final narrow = MediaQuery.sizeOf(context).width < 240;
     return Padding(
       padding: const EdgeInsets.only(top: ZSpace.xl),
+      // The flat grey card of the log pages on this tab too (19 Dec 2026): a test agent counted its white
+      // cards with an outline and a shadow as a second design.
       child: ZCard(
+        tone: CardTone.sunken,
         child: Row(
           children: [
             if (!narrow) ...[
               ExcludeSemantics(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: ZColors.accentTint,
+                    color: ZColors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(
@@ -359,6 +362,7 @@ class _Options extends StatelessWidget {
     final reduce = reduceMotionOf(context);
 
     final line = ZCard(
+      tone: CardTone.sunken,
       padding: const EdgeInsets.symmetric(
         horizontal: ZSpace.md,
         vertical: ZSpace.sm,
@@ -521,6 +525,7 @@ class _Learn extends StatelessWidget {
     Widget row(String title, String blurb, VoidCallback onPressed) => Padding(
       padding: const EdgeInsets.only(bottom: ZSpace.xs),
       child: PressableCard(
+        flat: true,
         semanticsLabel: title,
         onPressed: onPressed,
         child: Column(

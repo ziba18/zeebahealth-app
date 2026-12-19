@@ -121,7 +121,7 @@ void main() {
       await tapIn(tester, find.text('Add a treatment'));
       expect(find.text('Add a treatment'), findsWidgets); // the title
       expect(
-        find.text('Add a name and when you started to save.'),
+        find.text('Add a name and when you started to save'),
         findsOneWidget,
       );
       // A new treatment opens short: the start date only. Dose, Stopped, Side effects and What I noticed wait
@@ -133,7 +133,7 @@ void main() {
       expect(find.text('Not set yet'), findsNWidgets(2));
 
       await _type(tester, 'Name', ' Naproxen ');
-      expect(find.text('Add when you started to save.'), findsOneWidget);
+      expect(find.text('Add when you started to save'), findsOneWidget);
 
       await tapIn(tester, find.text('Around').first);
       expect(find.text('Choose a year'), findsOneWidget);
@@ -141,7 +141,7 @@ void main() {
       expect(find.text('Around 2025'), findsOneWidget);
       await tapIn(tester, find.text('Apr'));
       expect(find.text('Around April 2025'), findsOneWidget);
-      expect(find.textContaining('to save.'), findsNothing);
+      expect(find.textContaining(' to save'), findsNothing);
 
       await tapIn(tester, find.text('Helped'));
       await tapAndWait(tester, find.text('Save'));
@@ -386,7 +386,7 @@ void main() {
     await setUpProfileApp(tester, FakeServer(), FakePlatform());
     await pumpRouted(tester, '/profile/records/medicines/new?date=2025-02-03');
     // The day she came from is already the start date: only the name is still asked for.
-    expect(find.text('Add a name to save.'), findsOneWidget);
+    expect(find.text('Add a name to save'), findsOneWidget);
   });
 
   testWidgets('urgent words in a record show the 999 / 111 line', (

@@ -527,9 +527,10 @@ class _ToolsGroup extends StatelessWidget {
     final reminders = context.select((RemindersBloc b) => b.state.items.length);
     return Group(
       children: [
-        // Her own alarms for a medicine time or an appointment (this phone only).
+        // Her own alarms for a medicine time or an appointment (this phone only). A clock: the bell is the
+        // daily reminder's, in Settings.
         GroupRow(
-          icon: 'bell',
+          icon: 'clock',
           label: 'reminders.row'.tr(),
           detail: 'reminders.row_detail'.tr(),
           value: reminders > 0

@@ -34,6 +34,7 @@ class RecordDetail extends StatelessWidget {
     required this.id,
     required this.backLabel,
     required this.onDone,
+    this.onSaved,
     this.day,
   });
 
@@ -42,6 +43,10 @@ class RecordDetail extends StatelessWidget {
   final String backLabel;
   final VoidCallback onDone;
 
+  /// Runs after Save, in place of [onDone], where the page that opened this one must know she saved: the log
+  /// page comes back only when she left its form without saving.
+  final VoidCallback? onSaved;
+
   /// For a new record: the day it starts on (YYYY-MM-DD), when she came from a day.
   final String? day;
 
@@ -49,14 +54,23 @@ class RecordDetail extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (_) =>
         locator<RecordDetailBloc>(param1: (kind: kind, id: id), param2: day),
-    child: _RecordDetailView(backLabel: backLabel, onDone: onDone),
+    child: _RecordDetailView(
+      backLabel: backLabel,
+      onDone: onDone,
+      onSaved: onSaved,
+    ),
   );
 }
 
 class _RecordDetailView extends StatefulWidget {
-  const _RecordDetailView({required this.backLabel, required this.onDone});
+  const _RecordDetailView({
+    required this.backLabel,
+    required this.onDone,
+    this.onSaved,
+  });
   final String backLabel;
   final VoidCallback onDone;
+  final VoidCallback? onSaved;
 
   @override
   State<_RecordDetailView> createState() => _RecordDetailViewState();
@@ -98,7 +112,7 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
             ? 'capture.saved_pending'.tr()
             : kindInfo[bloc.kind]!.saved,
       );
-      widget.onDone();
+      (widget.onSaved ?? widget.onDone)();
     }
   }
 
@@ -120,6 +134,7 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
       final loaded = context.select((RecordDetailBloc b) => b.loaded);
       return ScreenLarge(
         title: info.title,
+        logHead: true,
         back: ScreenBack(widget.backLabel, onPressed: widget.onDone),
         children: [if (loaded) EmptyState(message: 'records.gone'.tr())],
       );
@@ -145,6 +160,9 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
       },
       child: ScreenLarge(
         grouped: true,
+        // The log pages' head: a form is a page of the log (Juno's "Add medication" has the same title row
+        // as its log pages).
+        logHead: true,
         title: isNew ? info.newTitle : info.title,
         back: ScreenBack(widget.backLabel, onPressed: _requestBack),
         scrollController: _scroll,

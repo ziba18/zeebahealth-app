@@ -36,11 +36,16 @@ class RecordDetailScreen extends StatelessWidget {
             pathParameters: {'kind': info.slug},
           );
 
+    // Saved: the page that opened this one is told so (see MainShell: the log page comes back only when she
+    // left its form without saving).
+    void saved() => context.canPop() ? context.pop(true) : done();
+
     return RecordDetail(
       kind: k,
       id: id,
       backLabel: backLabel,
       onDone: done,
+      onSaved: saved,
       day: day,
     );
   }

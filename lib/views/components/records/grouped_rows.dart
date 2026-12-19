@@ -293,31 +293,26 @@ class FieldGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One grey card per question, the card of the log pages (26 corners, 16 inside, 12 apart): Juno asks one
+    // thing in one card. Before 19 Dec 2026 a form was one tall card split by hairlines, which a test agent
+    // read as a different design from the log pages.
     // OnGrey: the chips, option rows and text boxes inside are plain white, with no outline.
     return OnGrey(
-      child: Container(
-        decoration: BoxDecoration(
-          color: ZColors.sunken,
-          borderRadius: BorderRadius.circular(ZRadii.card),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < children.length; i++)
-              Container(
-                padding: const EdgeInsets.all(ZSpace.md),
-                decoration: i > 0
-                    ? BoxDecoration(
-                        border: Border(
-                          top: BorderSide(color: ZColors.hairline),
-                        ),
-                      )
-                    : null,
-                child: children[i],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < children.length; i++)
+            Container(
+              margin: EdgeInsets.only(top: i == 0 ? 0 : ZSpace.sm),
+              padding: const EdgeInsets.all(ZSpace.md),
+              decoration: BoxDecoration(
+                color: ZColors.sunken,
+                borderRadius: BorderRadius.circular(26),
               ),
-          ],
-        ),
+              child: children[i],
+            ),
+        ],
       ),
     );
   }

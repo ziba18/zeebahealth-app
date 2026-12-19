@@ -105,6 +105,8 @@ class _EntryDetailState extends State<EntryDetail> {
       final deleting = context.select((EntryBloc b) => b.deleting);
       return ScreenLarge(
         title: 'timeline.note'.tr(),
+        // The log pages' head: this page shows what those pages saved.
+        logHead: true,
         back: back,
         children: [
           if (!deleting) EmptyState(message: 'timeline.note_gone'.tr()),
@@ -114,6 +116,8 @@ class _EntryDetailState extends State<EntryDetail> {
     // The title is what Today and Records call it: "Pain" when it holds a number, "Note" when it is words.
     return ScreenLarge(
       title: (_painOf(rec.data) != null ? 'log.pain' : 'timeline.note').tr(),
+      // The log pages' head: this page shows what those pages saved.
+      logHead: true,
       back: back,
       scrollController: _scroll,
       footer: BigPill(

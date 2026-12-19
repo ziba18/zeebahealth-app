@@ -114,9 +114,11 @@ class _ZTextFieldState extends State<ZTextField> {
     final hasError = w.error != null && w.error!.isNotEmpty;
     // On a grey card the box is plain white with no outline (Juno's boxes on its grey cards, and the note box
     // of the log pages); the 2 pt ring still shows which box she is typing in.
-    final resting = OnGrey.of(context)
-        ? const Color(0x00000000)
-        : ZColors.borderStrong;
+    final onGrey = OnGrey.of(context);
+    final resting = onGrey ? const Color(0x00000000) : ZColors.borderStrong;
+    // One line of words is 22 high: 52 in all on a grey card (the forms: a white box the height of the log
+    // pages' rows), 46 elsewhere, as before.
+    final padV = onGrey ? 15.0 : ZSpace.sm;
     OutlineInputBorder border(Color c, double width) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(ZRadii.input),
       borderSide: BorderSide(color: c, width: width),
@@ -160,9 +162,9 @@ class _ZTextFieldState extends State<ZTextField> {
           ),
           contentPadding: EdgeInsets.fromLTRB(
             ZSpace.md,
-            w.multiline ? 14 : ZSpace.sm,
+            w.multiline ? 14 : padV,
             ZSpace.md,
-            ZSpace.sm,
+            w.multiline ? ZSpace.sm : padV,
           ),
           enabledBorder: hasError
               ? border(ZColors.error, 2)

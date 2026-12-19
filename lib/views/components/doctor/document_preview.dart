@@ -472,22 +472,11 @@ class _ReportCard extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 72),
           padding: const EdgeInsets.all(ZSpace.md),
+          // The flat grey card of the log pages, with a white tile for the paper (19 Dec 2026; it was a white
+          // card with an outline and a deep shadow).
           decoration: BoxDecoration(
-            color: ZColors.surface,
+            color: ZColors.sunken,
             borderRadius: BorderRadius.circular(ZRadii.card),
-            border: Border.all(color: ZColors.cardBorder),
-            boxShadow: const [
-              BoxShadow(
-                offset: Offset(0, 1),
-                blurRadius: 3,
-                color: Color(0x0D101228),
-              ),
-              BoxShadow(
-                offset: Offset(0, 14),
-                blurRadius: 34,
-                color: Color(0x1A101228),
-              ),
-            ],
           ),
           child: child,
         ),
@@ -501,7 +490,6 @@ class _ReportCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: ZColors.white,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: ZColors.borderStrong),
               ),
               alignment: Alignment.center,
               child: ZIcon('file-text', size: 22, color: ZColors.accent),

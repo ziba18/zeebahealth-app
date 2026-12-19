@@ -208,7 +208,9 @@ class _AgendaEditorState extends State<AgendaEditor> {
         ? 'doctor.add_another_question'.tr()
         : 'doctor.add_question'.tr();
 
+    // The flat grey card of the log pages: its chips and boxes are white.
     return ZCard(
+      tone: CardTone.sunken,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -236,7 +238,7 @@ class _AgendaEditorState extends State<AgendaEditor> {
               ExcludeSemantics(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: ZColors.accentTint,
+                    color: ZColors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox.square(
@@ -381,7 +383,7 @@ class _QuestionRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.only(left: ZSpace.sm),
       decoration: BoxDecoration(
-        color: ZColors.sunken,
+        color: OnGrey.of(context) ? ZColors.surface : ZColors.sunken,
         borderRadius: BorderRadius.circular(ZRadii.input),
       ),
       child: Row(

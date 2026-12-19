@@ -53,7 +53,7 @@ class ZSheet extends StatefulWidget {
     this.full = false,
     this.page = false,
     this.bare = false,
-    this.roundClose = false,
+    this.roundClose = true,
     this.scroll = true,
     this.closeLabel,
     this.scrollController,
@@ -94,8 +94,10 @@ class ZSheet extends StatefulWidget {
   /// close). No title row, no padding and no footer are added here; [onClose] is then Android's back only.
   final bool bare;
 
-  /// The small sheets of the log pages, as Juno draws its own ("Log date", "Body location", 18 Dec 2026): a
-  /// round grey button with a cross in place of the "Close" pill, and no line over the footer's button.
+  /// How Juno draws its own small sheets ("Log date", "Body location", 18 Dec 2026): a round grey button with
+  /// a cross, and no line over the footer's button. Every sheet since 19 Dec 2026: before that only the log
+  /// pages' sheets had it and the others had a "Close" pill, which a test agent counted as two designs. False
+  /// brings the pill back.
   final bool roundClose;
 
   /// Set false when children manage their own scrolling.
@@ -283,7 +285,7 @@ class _SheetFrame extends StatefulWidget {
     this.full = false,
     this.page = false,
     this.bare = false,
-    this.roundClose = false,
+    this.roundClose = true,
     this.scroll = true,
     this.closeLabel,
     this.scrollController,
