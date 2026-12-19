@@ -127,11 +127,7 @@ class _TimelineViewState extends State<_TimelineView> {
           (page is RenderBox ? page.localToGlobal(Offset.zero).dy : 0.0) +
           MediaQuery.paddingOf(context).top +
           44;
-      for (
-        var row = list.firstChild;
-        row != null;
-        row = list.childAfter(row)
-      ) {
+      for (var row = list.firstChild; row != null; row = list.childAfter(row)) {
         if (!row.hasSize) continue;
         if (row.localToGlobal(Offset.zero).dy + row.size.height <= edge) {
           continue;
