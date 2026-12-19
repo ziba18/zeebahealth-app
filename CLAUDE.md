@@ -1,6 +1,6 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms, a saved entry and a period are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`, build `2249d2f`; the owner has NOT seen it yet)
+## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms, a saved entry and a period are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`, build `844ff23`; the owner has NOT seen it yet)
 The owner, late on 18 Dec, of the log page drawn from ChatGPT's and Lovable's pictures: "It still looks like shit
 and AI slop. It doesn't look like any of the real apps that I told you to copy. I give you a 0 out of 100. Please,
 for the love of God, make it exactly like the apps I told you, man." She then installed Juno on her Mac, signed in
@@ -27,6 +27,8 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   ticked, because before a tick nobody knows how many pages there will be), a round close button, and ONE pinned pill
   56 high (black "Continue", then "Save" on the last page; grey with white words while it cannot be pressed,
   and then its words say what it waits for: "Tick what to log", "Choose a pain number", "Write your note").
+  The title rows stay put and what scrolls up fades out 10 under the count line (`_StepPage`): on a short
+  phone a card's name showed right against "2 of 4 · Today" (round 7).
   - Page 1, what to log: **the day, as a grey pill to tap** ("Thursday 24 September"; black while its chooser
     is open; key `log-day`), then a grey card each for Pain, Bleeding and Note (a white tile with a picture,
     the name, a circle to tick; a ticked card has a black ring). Under "Something else", three cards with an
@@ -50,7 +52,9 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     was chosen). Bleeding: how heavy, four answers
     (Spotting, Light, Medium, Heavy), none required ("How heavy? · Optional"; "Choose one, or leave it
     empty." on a bleeding-only page; that line is hidden, its room kept, while "No bleeding this day" is
-    ticked). **The title says what the page holds:** "How strong is it?" (pain
+    ticked). Under 360 wide the four answers are a size smaller, with room at the track's two ends
+    (`SegmentedControl`, `snug` in `kit/controls.dart`; "Spotting" and "Heavy" ran to the ends: round 6).
+    **The title says what the page holds:** "How strong is it?" (pain
     alone), "Pain and bleeding" (both), "How heavy is it?" (bleeding alone), "Take bleeding off?" (with "No
     bleeding this day" ticked).
   - Page 3, "About the pain", only for a pain number above 0: the Pain card with her number at its end and
@@ -59,7 +63,12 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     question; one that does not fit on one line there goes UNDER the question, with the row's whole width**
     (`LogAskRow._under` in `log/log_parts.dart`, on the log pages and on a saved entry alike; test
     `test/views/log/log_parts_test.dart`). Until round 5 a long answer stayed in the third of the row
-    beside the question and stacked three ragged lines high. The body picture's "Pick from a list
+    beside the question and stacked three ragged lines high. **Under its question, the question's line is
+    still a row like the others (picture, question, arrow) and the answer runs to the row's end; a list of
+    ticked things breaks after one of them, never inside it** (`LogAskRow(list: true)` on "Where is it?"
+    and "What it stopped"; `_whole` joins the words of one thing with no-break spaces when that thing fits
+    on a line). Until round 6 the answer kept the column between the picture and the arrow and the picture
+    sat in the middle of the block. The body picture's "Pick from a list
     instead" is five short lists by part of the body (Tummy and pelvis, Back, Head and chest, Shoulders and
     arms, Legs and feet; left before right; `_listGroups` in `capture/zone_editor.dart`); the list scrolls
     into view when it opens (it opened under the sheet's edge: round 5).
@@ -114,13 +123,27 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
 - **Forms** (`records/record_detail.dart`; a medicine, an appointment, a test or result): a page of the log.
   The log's title row (`ScreenLarge(logHead: true)`: the title bold 26 on the round back button's own line),
   ONE grey card for each question (`FieldGroup` in `records/grouped_rows.dart`; it was one tall card split by
-  lines), white text boxes 52 high, the date as a white pill to tap (`record-date-pill`; it opens the days),
+  lines), white text boxes 52 high, the date as a white pill to tap (`record-date-pill`),
   and the same pinned pill: "Add a name to save" (no full stop), "Save", "No changes to save". The pill names
   ONE missing thing at a time, the first ("Add a name to save", then "Add when you started to save"): it
   listed all of them in one long sentence (round 4). The date's line keeps the pill's height (37), so
   "Exact day" and "Around" stay where they are when the line turns into the pill or back
-  (`records/record_date_field.dart`; they jumped by 11 points: round 5). The saved
-  message has Wren beside it, as a save from the log pages has. "Told to me by a doctor" cannot be saved
+  (`records/record_date_field.dart`; they jumped by 11 points: round 5). **The date is ONE pill in every
+  state**: "Not set yet", "Choose a day" and "Choose a year" in grey words; a day, "Around June 2020" or
+  "Still using" in black words. A tap opens what the chosen chip asks about (the days; the year and the
+  months), a second tap closes it, and the pill is black while that is open; before a chip is chosen a tap
+  opens the days. Until round 6 it was a pill for an exact day, plain words for "Around …" and grey words
+  for the rest. On "Still using" the line is NOT a button: a tap there chose "Exact day" for her (round 7).
+  **What a chip opens comes into view** (`_showPanel`: the page scrolls just as far as needed and the date's
+  own line stays under the top bar; on a phone the days opened under the pinned button: round 7). A
+  treatment's stop date offers no year before the one it started in (every day there was greyed out), and
+  no row of years at all when there is one year to choose from; leaving "Around March 2020" for "Exact day"
+  opens the days on March 2020, not on this month (`_jump`, `within`). An appointment's date is asked as
+  "When", as a test's is (it said "Date"). **"Around" and back to "Exact day" brings back the day she had, and "Around" again brings
+  back what she had there** (`_keptExact`, `_keptAround`, `_aroundFor`; tests in
+  `test/views/profile/records_test.dart`). Round 6 found the real fault: the day was thrown away, the line
+  said "Choose a day", and leaving then asked "Leave without saving?" about a date she had only looked at.
+  The saved message has Wren beside it, as a save from the log pages has. "Told to me by a doctor" cannot be saved
   empty: the pill says "Add what you were told to save" (`RecordDetailBloc.missingFor`; words in any of its
   three boxes are enough). **Profile → My details** follows the forms: the pill is grey "No changes to save"
   until something changes, and leaving with a change asks "Leave without saving?" (`EditProfileBloc.dirty`,
@@ -189,7 +212,9 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     no room for them). The older tinted `AddButton` is deleted. Profile's section headings are words alone (each had a small icon). The report tab's
     "Print" and "Show" are grey fills beside the black "Save PDF" (they were white with an outline), its
     "Add a question" is a filled box (it was dashed), and a reminder's hour and minute buttons are the round
-    grey button. Still outlined, on purpose: the secondary `Button` (her onboarding and tracker use it; the
+    grey button. The report tab's "Read my report" card has the pages and notes on one line and the dates
+    on the next, and "Report for" keeps the number beside "notes" (`doctor/document_preview.dart`,
+    `doctor_screen.dart`; a date was cut in two at the card's edge and "notes" stood alone: round 6). Still outlined, on purpose: the secondary `Button` (her onboarding and tracker use it; the
     reading pages' links to other sites too).
   - The pinned pill that cannot be pressed is a darker grey than Juno's, so its white words can be read
     (4.5 to 1): not copied, on purpose.
@@ -200,7 +225,9 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     and those sheets had the kit's `Button` (a tick before the words, a shadow under it): that one is now
     only on her onboarding and tracker pages.
   - One question sheet (`kit/ask_sheet.dart`, `AskSheet`): Juno's small sheet, airy on purpose (the tile sits
-    64 under the close button's row, measured in Juno). One wording for leaving: "Leave without saving?".
+    64 under the close button's row, measured in Juno). One wording for leaving: "Leave without saving?",
+    and one sentence under it, "What you entered here will not be kept." (a form said it another way until
+    round 7).
     Its picture is a plain "leave" picture in ink; red (`AskSheet(danger: true)`, a bin) is only for the two
     delete sheets (the leave sheet had a red cross: round 4).
   - Every `ZSheet` closes with the round grey button with a cross (`roundClose` is true unless said).
@@ -221,6 +248,23 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     to its end used to come back lower by that much (the report tab's last rows each open a page). A tab's
     page now ends with exactly the room the bar gave up (`_roomGivenUp` in `kit/layout.dart`; test
     `test/views/kit/screen_large_bar_room_test.dart`).
+  - **The report tab's first cards** (`pages/doctor/doctor_screen.dart`, `doctor/document_preview.dart`): the
+    appointment card and "Read my report" share the app's white tile (44 across, corners of 10; one was
+    round, the other a tall rectangle). "Report for" is one line where it fits (a browser) and otherwise two
+    whole lines, "GP · 30 notes" and the dates under it; "Change" and "Done" keep the same room
+    (`GreyPill(roomFor:)`), so the card has one height open and closed. A date is never cut in two (its
+    spaces are no-break spaces). **"My questions" shows a question ticked on "Questions to ask your GP" the
+    first time**: round 7 found the real fault (`AgendaEditor._emitted` was a late field first read in
+    `didUpdateWidget`, so the first change made elsewhere, or her saved note arriving late, was never
+    shown). **With motion reduced the tab's growing blocks are not wrapped in `AnimatedSize`** (`_Options`,
+    and `_AnimateSize` in `doctor/report_dashboard.dart`): one with no duration trips Flutter's own check
+    the second time it is laid out (GitHub's smoke test found it once the line was measured during layout).
+    Tests in `test/views/doctor/doctor_screen_test.dart`.
+  - The tracker's day lines (`wheelDayLines` in `period/cycle_wheel_tracker.dart`): her words with no
+    quotation marks, as on a saved entry, and no ".," where one of the things that got in the way is her own
+    sentence. Wording only: the ring and the colours are hers.
+  - Each record list keeps its own rows (`RecordsList`'s provider is keyed by kind): in a browser, an
+    address changed by hand from one list to another showed the first list under the second's address.
   - The browser draws text boxes at a phone's size (`visualDensity` in `styles/app_theme.dart`: they were 37
     high in the preview). The preview's "Privacy policy" opens the real public page (`LegalUrls`).
   - Profile → Tools → "Medicine & appointments" has a clock; the bell is the daily reminder's. Terms has its
@@ -268,6 +312,27 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     in when Note was ticked beside pain; "6 days" over seven rows on a period's page; "Exact day" and
     "Around" jumped when the date line changed; Profile's Privacy card mixed a block of words with rows.
     All fixed (build `2249d2f`; GitHub's tests 471 passed) and seen by hand at 393 and 320 wide.
+  - Round 6, ONE agent (her Claude usage is limited), build `2249d2f`: 9.2, 9.0, 9.0 (9.1 overall). Every
+    round-5 complaint was confirmed fixed. It found one real fault (on a form, "Around" and then "Exact
+    day" threw away the day that was set, and leaving then asked about it) and: a form's date drawn three
+    ways; a long answer under its question in a narrow column with the picture in the middle of the block;
+    the four bleeding answers tight against their track at 320 wide; two lines on the report tab that
+    broke badly. All fixed (build `c466bff`; GitHub's tests 474 passed) and seen by hand at 393 and 320
+    wide. One finding was not a defect: every Profile row has its picture in the same white tile (`GroupRow`;
+    the tile is faint on the grey card). It did not test the medicine and appointment forms end to end,
+    "Something else" and back, Profile's pages, the tracker, the reading pages or large text.
+  - Round 7, ONE agent, build `c466bff`: 9.3, 8.9, 9.1 (9.1 overall). All five round-6 fixes were confirmed,
+    and "Something else" passed end to end (a form opened with pain, places and ticks entered; the log came
+    back as left; nothing was saved until the one Save). It found one real fault (a question ticked on the
+    common-questions page did not show under "My questions" the first time) and: dates cut in two on the
+    report tab at 320 wide and a "Report for" card that changed height between "Change" and "Done"; years
+    before the start offered for a treatment's stop date; a tap on "Still using" that chose "Exact day";
+    the days opening under the pinned button; an approximate date that opened this month's days; ".," and
+    quotation marks in the tracker's day lines; a card's name right under the log's count line when
+    scrolled on a short phone; a round tile beside a square one; "Date" on one form and "When" on another.
+    All fixed (builds `10f59cb`, `3293a6b`, `844ff23`; GitHub's tests 480 passed) and seen by hand at 393,
+    320 and a desktop's width. It did not test My details, About you, Pictures to share, reminders, the
+    search box, an appointment's past-visit fields, the Show screen or Charts.
   **Not changed, on purpose:** dates in Records' rows (her instruction, above); an entry logged after midnight
   in the preview sorts by the real clock on the preview's fixed day (a preview artefact); Spotting among the
   bleeding answers; Charts and the report count over different stretches of time (hers or the developer's);
@@ -284,6 +349,15 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   (nothing of hers is lost; a tester wanted the pill to wait for words); the day chooser marks no days
   (Juno's is plain too); the report tab's own pinned bar (Save PDF, Print, Show) over the tab bar and the
   outlined tiles in "Pictures to share" (hers); the sample data has no spotting day to search for.
+  From round 6: the "deleted" message has a tick where the "saved" one has Wren (Wren is for recording
+  only); a delete sheet's confirm button is the black pill under a red picture (Juno's small sheet). **Hers
+  to decide:** a period's row in Records stays where the period BEGAN when a day is added to it
+  (`BleedingRunItem.date` is the first day: the ported rule "N13", pinned by the developer's shared-package
+  test `timeline_period_test.dart`), so bleeding logged today can sit rows below "Today" in a list headed
+  "Newest first". In ChatGPT a chat moves to the top when it is written in. From round 7, left: My goals
+  is chips (her MyFitnessPal copy); the questions list is one grey list with hairlines while "What did it
+  stop?" is separate white rows (two lists on purpose: rows that open or tick on a page, answers in a
+  sheet); "Change" sits at the middle of its card's height.
 - **NOT copied yet, and why:** Juno asks for a medicine one question a page (six pages, dots for progress, one
   pill-shaped box, "Continue"). Our three forms are one page each, with a card for each question: a pager
   would mean rebuilding `record_detail.dart` and its tests, and it does not suit changing a saved record. If
@@ -293,7 +367,7 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
   Profile → Treatments tried), the report's document, onboarding, Wren, the period tracker's ring and colours.
 - **Not updated:** `integration_test/` still walks the old logging. Not tried on a phone: everything here was
   seen in the web preview at phone size (393 × 852) and at a desktop browser's width (the app is a 600-point
-  column there: it is how she sees the preview on her Mac), with passes at 320 and 360 wide, and checked by GitHub's tests (471 passed, 2 skipped).
+  column there: it is how she sees the preview on her Mac), with passes at 320 and 360 wide, and checked by GitHub's tests (480 passed, 2 skipped).
 
 ## (2026-12-18, late evening; superseded in part on 19 Dec, see the entry above: their drawings are no longer a reference) ChatGPT and Lovable design the pages, Claude copies; Records is one list like a chat history
 The owner, 18 Dec, with Records → All on her screen: "the pages still look like shitty ai", then "in the records,
