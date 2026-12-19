@@ -287,6 +287,29 @@ class GroupRow extends StatelessWidget {
 /// A grey rounded group of form fields, a hairline between each, the boxes and chips inside it white. Copied
 /// from Juno's own forms (its "Add medication" pages and the cards of its log pages, seen in the app on
 /// 19 Dec 2026): a grey card with no outline and no shadow. Before that it was a white card with an outline.
+/// A label between a form's cards ("After the appointment"): the log pages' own small grey label ("Something
+/// else": medium 15, 6 in from the cards' edge, 20 over it and 10 under it). [FieldGroup] gives it no card:
+/// until 19 Dec 2026 the words sat in a grey card by themselves and read as a question with nothing to answer.
+class FieldHeading extends StatelessWidget {
+  const FieldHeading(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 6),
+    child: Txt(
+      text,
+      header: true,
+      maxScale: 1.4,
+      style: ZFont.medium.copyWith(
+        fontSize: 15,
+        height: 20 / 15,
+        color: ZColors.ink2,
+      ),
+    ),
+  );
+}
+
 class FieldGroup extends StatelessWidget {
   const FieldGroup({super.key, required this.children});
   final List<Widget> children;
@@ -303,15 +326,25 @@ class FieldGroup extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < children.length; i++)
-            Container(
-              margin: EdgeInsets.only(top: i == 0 ? 0 : ZSpace.sm),
-              padding: const EdgeInsets.all(ZSpace.md),
-              decoration: BoxDecoration(
-                color: ZColors.sunken,
-                borderRadius: BorderRadius.circular(26),
+            if (children[i] is FieldHeading)
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 0 : ZSpace.lg),
+                child: children[i],
+              )
+            else
+              Container(
+                margin: EdgeInsets.only(
+                  top: i == 0
+                      ? 0
+                      : (children[i - 1] is FieldHeading ? 10 : ZSpace.sm),
+                ),
+                padding: const EdgeInsets.all(ZSpace.md),
+                decoration: BoxDecoration(
+                  color: ZColors.sunken,
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                child: children[i],
               ),
-              child: children[i],
-            ),
         ],
       ),
     );

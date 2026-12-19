@@ -634,11 +634,7 @@ class _AppointmentFields extends StatelessWidget {
           onChanged: (v) => _edit<AppointmentData>(context, (d) => d.why = v),
         ),
         if (after) ...[
-          Txt(
-            'records.after'.tr(),
-            variant: TxtVariant.groupLabel,
-            header: true,
-          ),
+          FieldHeading('records.after'.tr()),
           if (showSaid)
             ZTextField(
               label: 'records.what_said'.tr(),
