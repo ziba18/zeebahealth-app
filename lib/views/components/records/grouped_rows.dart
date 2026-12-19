@@ -306,9 +306,7 @@ class FieldGroup extends StatelessWidget {
               padding: const EdgeInsets.all(ZSpace.md),
               decoration: i > 0
                   ? BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: ZColors.hairline),
-                      ),
+                      border: Border(top: BorderSide(color: ZColors.hairline)),
                     )
                   : null,
               child: children[i],
