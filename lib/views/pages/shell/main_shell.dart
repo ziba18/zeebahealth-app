@@ -24,6 +24,7 @@ import '../../components/guide/tour_overlay.dart';
 import '../../components/kit/kit.dart';
 import '../../components/log/log_sheet.dart';
 import '../../components/shell/main_tab_bar.dart';
+import 'tab_arrivals.dart';
 
 /// The tabs scaffold: Today · Evidence · For my doctor (Profile is reached from the avatar), plus the
 /// overlays that sit above every tab (capture sheet, save flight, milestones, tour).
@@ -68,12 +69,18 @@ class _MainShellViewState extends State<_MainShellView>
   /// The last visible tab she was on: Profile keeps it tinted.
   int _origin = 0;
 
+  /// The visible tab whose own page was last on top, and whether the page on top before this move was a
+  /// tab's own page (or Profile's): see [_noteArrival].
+  int _rootTab = todayTab;
+  bool _topWasRoot = true;
+
   @override
   void initState() {
     super.initState();
     _bloc.addListener(_onBloc);
     if (widget.shell.currentIndex < _visibleTabs) {
       _origin = widget.shell.currentIndex;
+      _rootTab = widget.shell.currentIndex;
     }
     QuickActions.pending.addListener(_onQuickAction);
     QuickActions.start();
@@ -108,6 +115,7 @@ class _MainShellViewState extends State<_MainShellView>
         !MediaQuery.disableAnimationsOf(context)) {
       _enter.forward(from: 0);
     }
+    _noteArrival(old.shell.currentIndex);
     if (widget.shell.currentIndex < _visibleTabs) {
       _origin = widget.shell.currentIndex;
     }
@@ -173,12 +181,40 @@ class _MainShellViewState extends State<_MainShellView>
   /// showing, and "Records" lit under it when it had been opened from Profile. The page on top is read the
   /// way AppRouter reads it.
   bool _coversBar() {
+    final name = _topName();
+    return name != null && !_tabPages.contains(name);
+  }
+
+  /// The name of the page on top (null before the router has one).
+  String? _topName() {
     final shown = GoRouter.maybeOf(context)
         ?.routerDelegate
         .currentConfiguration;
-    if (shown == null || shown.isEmpty) return false;
-    final name = shown.last.route.name;
-    return name != null && !_tabPages.contains(name);
+    if (shown == null || shown.isEmpty) return null;
+    return shown.last.route.name;
+  }
+
+  /// Tells Records and Profile when she comes to them from another tab, so they start afresh
+  /// (tab_arrivals.dart). An arrival is a move from one tab's own page to another's. Coming back is not one:
+  /// from a page opened on top (many of those live under another tab's route, so the shell's index changes
+  /// under them: a form opened from the log is under Profile, the period tracker under Records), or to a tab
+  /// from Profile, which was opened over it.
+  void _noteArrival(int was) {
+    final now = widget.shell.currentIndex;
+    final top = _topName();
+    final onRoot =
+        top != null && (_tabPages.contains(top) || top == RouteNames.profile);
+    if (was != now &&
+        onRoot &&
+        _topWasRoot &&
+        (now >= _visibleTabs || now != _rootTab)) {
+      // After this frame: the page she has come to is being built in it.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => tabArrivals.arrive(now),
+      );
+    }
+    if (onRoot && now < _visibleTabs) _rootTab = now;
+    _topWasRoot = onRoot;
   }
 
   /// The pages the bar belongs to.

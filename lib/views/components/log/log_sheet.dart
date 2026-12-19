@@ -234,7 +234,7 @@ class _LogPageState extends State<_LogPage> {
     final bloc = context.read<LogBloc>();
     if (bloc.saving) return;
     final day = bloc.date;
-    final hers = bloc.asksBeforeClosing;
+    final hers = bloc.holdsHers;
     bloc.setAside();
     widget.onMore(kind, day, hers);
   }
@@ -290,6 +290,9 @@ class _LogPageState extends State<_LogPage> {
       // A whole page that comes up over the screen, and draws all of itself (its own title row and button).
       page: true,
       bare: true,
+      // Back from a form opened under "Something else": that form's "saved" message stays up over the
+      // pages as they return.
+      keepToast: context.read<CaptureBloc>().resuming,
       child: Column(
         children: [
           Expanded(
@@ -499,8 +502,8 @@ class _StepPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 7),
                       // "2 of 4", and from the second page on the day beside it: the first page has the
-                      // day in its title, and a page opened part-way (the tracker's "Log this day") must
-                      // name its day as well.
+                      // day in the pill under its title, and a page opened part-way (the tracker's "Log
+                      // this day", a bleeding row) must name its day as well.
                       Row(
                         children: [
                           Txt(
@@ -574,6 +577,7 @@ class _BottomBar extends StatelessWidget {
     );
     final dirty = context.select((LogBloc b) => b.dirty);
     final pickNote = context.select((LogBloc b) => b.pickNote);
+    final onlyRemoves = context.select((LogBloc b) => b.onlyRemovesBleeding);
     final insets = MediaQuery.paddingOf(context);
 
     // "Continue" until the last page there is, then "Save" (Juno's two words). While the button cannot be
@@ -581,7 +585,8 @@ class _BottomBar extends StatelessWidget {
     final String label;
     if (last) {
       label = can || saving || dirty
-          ? 'log.save'.tr()
+          // When all this log does is take the day's bleeding off, the button says so itself.
+          ? (onlyRemoves ? 'log.take_off' : 'log.save').tr()
           // A note she ticked needs words; anything else here is already on her record as it is.
           : step == LogStep.more && pickNote
           ? 'log.write_first'.tr()
@@ -786,7 +791,7 @@ class _PickPage extends StatelessWidget {
       bleedCaption = null;
     } else if (removes) {
       bleedCaption = oldNote.isEmpty
-          ? 'log.bleeding_removes'.tr()
+          ? 'log.bleeding_off'.tr()
           : 'log.bleeding_removes_note'.tr(namedArgs: {'note': oldNote});
     } else if (!bleed) {
       bleedCaption = 'log.bleeding_on_record'.tr(
@@ -801,14 +806,16 @@ class _PickPage extends StatelessWidget {
         namedArgs: {'what': _heavinessWords(now ?? logBleedBleeding)},
       );
     }
-    // The day is in the title, so she sees at once which day this is ("Log yesterday").
+    // The title says at once whether this is today ("Log today", "Log yesterday"). The day itself is in
+    // the pill under it, once: for an earlier day the title used to give the date too ("Log 22 Sep" over
+    // "Tuesday 22 September").
     final String title;
     if (date == todayKey()) {
       title = 'log.title_today'.tr();
     } else if (date == addDays(todayKey(), -1)) {
       title = 'log.title_yesterday'.tr();
     } else {
-      title = 'log.title_day'.tr(namedArgs: {'day': formatShortDate(date)});
+      title = 'log.title_day'.tr();
     }
     return _StepPage(
       place: place,
@@ -924,43 +931,66 @@ class _RatePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Optional, and it says so: a guess must not go into the record. With bleeding alone the
-                // page's title is the question ("How heavy is it?"), so the card does not ask it again.
-                Txt.rich(
-                  TextSpan(
-                    children: pickPain
-                        ? [
-                            TextSpan(text: 'log.flow'.tr()),
-                            TextSpan(text: 'kit.optional'.tr()),
-                          ]
-                        : [TextSpan(text: 'log.flow_optional'.tr())],
-                  ),
-                  textAlign: TextAlign.center,
-                  maxScale: 1.4,
-                  style: ZFont.medium.copyWith(
-                    fontSize: 15,
-                    height: 20 / 15,
-                    color: ZColors.ink2,
-                  ),
-                ),
-                const SizedBox(height: ZSpace.xxs),
-                // Never "started / still going / ended": that is worked out from the days beside this one.
-                // A tap on the chosen answer takes it off again (bleeding, heaviness not said).
-                SegmentedControl<String?>(
-                  semanticsLabel: 'log.flow'.tr(),
-                  tall: true,
-                  // A step darker than the card it sits on.
-                  trackColor: ZColors.hairline,
-                  options: [
-                    SegmentOption(
-                      logBleedSpotting,
-                      'log.bleeding_spotting'.tr(),
+                // With "No bleeding this day" ticked, how heavy is not a question any more: the answers
+                // are pale and cannot be pressed until it is unticked. (They keep their room, so the row
+                // she has just ticked does not move.)
+                IgnorePointer(
+                  ignoring: removes,
+                  child: ExcludeSemantics(
+                    excluding: removes,
+                    child: AnimatedOpacity(
+                      opacity: removes ? 0.35 : 1,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : ZMotion.fast,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Optional, and it says so: a guess must not go into the record. With bleeding
+                          // alone the page's title is the question ("How heavy is it?"), so the card does
+                          // not ask it again.
+                          Txt.rich(
+                            TextSpan(
+                              children: pickPain
+                                  ? [
+                                      TextSpan(text: 'log.flow'.tr()),
+                                      TextSpan(text: 'kit.optional'.tr()),
+                                    ]
+                                  : [TextSpan(text: 'log.flow_optional'.tr())],
+                            ),
+                            textAlign: TextAlign.center,
+                            maxScale: 1.4,
+                            style: ZFont.medium.copyWith(
+                              fontSize: 15,
+                              height: 20 / 15,
+                              color: ZColors.ink2,
+                            ),
+                          ),
+                          const SizedBox(height: ZSpace.xxs),
+                          // Never "started / still going / ended": that is worked out from the days
+                          // beside this one. A tap on the chosen answer takes it off again (bleeding,
+                          // heaviness not said).
+                          SegmentedControl<String?>(
+                            semanticsLabel: 'log.flow'.tr(),
+                            tall: true,
+                            // A step darker than the card it sits on.
+                            trackColor: ZColors.hairline,
+                            options: [
+                              SegmentOption(
+                                logBleedSpotting,
+                                'log.bleeding_spotting'.tr(),
+                              ),
+                              for (final f in logFlows) SegmentOption(f, f),
+                            ],
+                            value: heaviness,
+                            onChanged: bloc.setHeaviness,
+                            onCleared: () => bloc.setHeaviness(null),
+                          ),
+                        ],
+                      ),
                     ),
-                    for (final f in logFlows) SegmentOption(f, f),
-                  ],
-                  value: heaviness,
-                  onChanged: bloc.setHeaviness,
-                  onCleared: () => bloc.setHeaviness(null),
+                  ),
                 ),
                 // A day that already has bleeding on her record: the one way to take it off, and a line that
                 // says what her record holds, or what Save will do to it.
@@ -1017,7 +1047,7 @@ class _WhenPage extends StatelessWidget {
     final past = context.select((LogBloc b) => !b.isToday);
     return _StepPage(
       place: place,
-      title: 'log.when_where_title'.tr(),
+      title: 'log.about_title'.tr(),
       children: [
         // The page is about the pain alone (bleeding and a note have nothing to ask here), so the card is
         // the Pain card, with the number she gave on the page before.
@@ -1131,6 +1161,9 @@ class _MorePage extends StatelessWidget {
                 value: words,
                 onChanged: bloc.setWords,
                 multiline: true,
+                // A note alone: she came to write, so the box is ready to type in (not when she came to
+                // speak: the keyboard would cover the page).
+                autofocus: alone && !bloc.options.startRecording,
                 // A box to write in: 140 high, and it grows to 260.
                 minLines: 4,
                 minHeight: 140,

@@ -110,7 +110,7 @@ class LogAskRow extends StatelessWidget {
     required this.onPressed,
     this.pill = false,
     this.open = false,
-    this.valueLines = 1,
+    this.valueLines = 2,
     this.number = false,
   });
   final IconName icon;
@@ -120,7 +120,8 @@ class LogAskRow extends StatelessWidget {
   /// shows.
   final bool number;
 
-  /// How many lines her answer may take before it is cut (the log pages: one).
+  /// How many lines her answer may take before it is cut. Two, on the log pages and on a saved entry alike:
+  /// "Missed work or study" is whole in both (with one line the log page cut it to "Missed work or…").
   final int valueLines;
 
   /// Her answer in a few words ('' = none yet).

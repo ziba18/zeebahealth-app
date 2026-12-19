@@ -389,11 +389,11 @@ class _Options extends StatelessWidget {
             ),
           ),
           const SizedBox(width: ZSpace.sm),
-          Button(
+          // The small pill of the app (white on this grey card): it was bare words, with little to press.
+          GreyPill(
             label: show ? 'doctor.done'.tr() : 'doctor.change'.tr(),
-            variant: ButtonVariant.text,
-            small: true,
-            semanticsLabel: show
+            plus: false,
+            spoken: show
                 ? 'doctor.close_options_a11y'.tr()
                 : 'doctor.change_options_a11y'.tr(),
             onPressed: context.read<DoctorTabBloc>().toggleOptions,

@@ -23,7 +23,8 @@
 //       a note             her first sentence
 //       a period           "Period · 18–23 Sep"; one day of bleeding "Bleeding, medium · Wed 23 Sep" or
 //                          "Spotting · Sat 12 Sep" (a day by itself is never "Period started" or "Period
-//                          ended": a tester met "Period ended · Medium" on a lone day, 19 Dec 2026)
+//                          ended": a tester met "Period ended · Medium" on a lone day, 19 Dec 2026). In a
+//                          day's own sheet, under that day as its title, it is "Bleeding, medium" alone
 //       an appointment     "Appointment · GP surgery"
 //       a treatment        "Treatment · Naproxen 500 mg"
 //       a test or result   "Test or scan · Ultrasound"; "Told to me by a doctor · " and the first words
@@ -32,6 +33,8 @@
 //   - in the results of a search, a row whose title does not hold the word she typed has her own words
 //     from that word on after the title ("Appointment · Hospital clinic · bleeding since March…"), on the
 //     same one line. (19 Dec 2026, a tester: "bleeding" found an appointment and the row did not say why.)
+//     A period is found as a whole, and its row says which day held the word ("Period · 18–23 Sep · heavy
+//     on Sun 20 Sep"): it is never shown as a piece of itself.
 //   - WHEN the rest happened is not in a row. The small bar at the top of the page names the stretch of time
 //     of the row under it as the list scrolls ("Previous 7 days", "August": pages/timeline/timeline_screen.dart),
 //     the day is on the entry's own page, in the search box ("24 Sep", "Thursday") and on the calendar.
@@ -230,10 +233,15 @@ class HistoryRow extends StatelessWidget {
     required this.item,
     required this.onPressed,
     this.search = '',
+    this.inDay = false,
   });
 
   final ListItem item;
   final VoidCallback onPressed;
+
+  /// The row is in a day's own sheet (the calendar), under that day as the sheet's title: a day of bleeding
+  /// is then "Bleeding, medium", without the day a second time.
+  final bool inDay;
 
   /// What she typed in the search box, when this row is one of its results ('' otherwise). A row whose title
   /// does not hold the word has her own words from that word on after the title, on the same line.
@@ -243,14 +251,31 @@ class HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = historyLine(item);
     final it = item;
-    final found = search.trim().isEmpty || it is! FeedItem
-        ? ''
-        : searchSnippet(it, search, line.title);
-    final HistoryLine l = found.isEmpty
+    var found = '';
+    if (search.trim().isNotEmpty) {
+      if (it is FeedItem) {
+        found = searchSnippet(it, search, line.title);
+      } else if (it is BleedingRunItem) {
+        // A period is found as a whole (shared `searchFeed`): the row says which of its days held the
+        // word, "Period · 18–23 Sep · heavy on Sun 20 Sep".
+        final why = searchRunReason(it, search, line.title);
+        if (why != null) {
+          found = why.words.isNotEmpty
+              ? why.words
+              : 'timeline.found_on'.tr(
+                  namedArgs: {'what': why.what, 'day': formatDay(why.day)},
+                );
+        }
+      }
+    }
+    final title = inDay && it is BleedingItem
+        ? line.name
+        : joinFacts([line.title, if (found.isNotEmpty) curly(found)]);
+    final HistoryLine l = title == line.title
         ? line
         : (
             kind: line.kind,
-            title: joinFacts([line.title, curly(found)]),
+            title: title,
             name: line.name,
             when: line.when,
             pain: line.pain,

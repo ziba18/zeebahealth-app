@@ -25,6 +25,7 @@ import '../../components/kit/kit.dart';
 import '../../components/records/grouped_rows.dart';
 import '../../components/records/records_list.dart';
 import '../onboarding/about_screen.dart' show AboutFields;
+import '../shell/tab_arrivals.dart';
 import 'data_location.dart';
 
 /// Visible tab title (the `from` param HeaderAvatar passes) → the tab's route NAME and shell branch index.
@@ -73,6 +74,27 @@ class _ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<_ProfileView> {
   final _signOutKey = GlobalKey();
   final _deleteKey = GlobalKey();
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    tabArrivals.addListener(_onArrived);
+  }
+
+  @override
+  void dispose() {
+    tabArrivals.removeListener(_onArrived);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Opened from a tab's avatar: from its top. (The page is kept alive between visits, and came back
+  /// scrolled to wherever she had left it. Coming back from one of its own pages keeps her place.)
+  void _onArrived() {
+    if (tabArrivals.tab != profileTab || !mounted) return;
+    if (_scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
+  }
 
   String get _from {
     String? raw;
@@ -145,19 +167,20 @@ class _ProfileViewState extends State<_ProfileView> {
       title: 'profile.title'.tr(),
       // Profile staggers its own groups: no second fade on top of them.
       rise: false,
+      scrollController: _scroll,
       back: ScreenBack(_from, onPressed: _goBack),
       children: [
         // Who is signed in: one big, obvious card.
         const Rise(index: 0, child: _MeCard()),
 
-        // Settings: where every other app keeps them, named and marked with the gear.
+        // Settings: where every other app keeps them. The headings are plain words, as on Settings,
+        // Reminders and the tracker (they had an icon each, here alone; the rows under them have theirs).
         Rise(
           index: 1,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GroupHeading(
-                icon: 'settings',
                 title: 'profile.settings'.tr(),
                 top: ZSpace.xl,
               ),
@@ -176,7 +199,6 @@ class _ProfileViewState extends State<_ProfileView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GroupHeading(
-                icon: 'sparkles',
                 title: 'profile.tools'.tr(),
                 top: ZSpace.xl,
               ),
@@ -194,7 +216,6 @@ class _ProfileViewState extends State<_ProfileView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GroupHeading(
-                icon: 'clipboard-list',
                 title: 'profile.my_records'.tr(),
                 top: ZSpace.xl,
               ),
@@ -209,7 +230,6 @@ class _ProfileViewState extends State<_ProfileView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GroupHeading(
-                icon: 'shield',
                 title: 'profile.privacy'.tr(),
                 top: ZSpace.xl,
               ),
@@ -255,7 +275,6 @@ class _ProfileViewState extends State<_ProfileView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               GroupHeading(
-                icon: 'user',
                 title: 'profile.account'.tr(),
                 top: ZSpace.xl,
               ),

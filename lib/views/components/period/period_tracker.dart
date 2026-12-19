@@ -126,7 +126,8 @@ class _PeriodTrackerState extends State<PeriodTracker> {
         child: ScreenLarge(
           title: title,
           back: back,
-          right: ZIconButton(
+          // The round grey button at the end of the title row, where the log pages have theirs.
+          right: RoundIconButton(
             icon: 'help',
             label: 'period.guide_open'.tr(),
             onPressed: _startGuide,

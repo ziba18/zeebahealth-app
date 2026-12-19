@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/views/components/capture/body_map.dart';
+import 'package:zeebahealth/views/components/capture/zone_editor.dart';
 
 import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
@@ -83,6 +84,56 @@ void main() {
       // Same lookup as RN regionAt.
       final p = _centreOf('Pelvis', 'front');
       expect(bodyRegionNameAt(p.dx, p.dy), 'Pelvis');
+    },
+  );
+
+  testWidgets(
+    'the same places as a list: the front, then the back, each under its own label',
+    (tester) async {
+      tester.view.physicalSize = const Size(400, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => setUpTestApp());
+      var chosen = <String>[];
+      await pumpInApp(
+        tester,
+        SingleChildScrollView(
+          child: StatefulBuilder(
+            builder: (context, setState) => ZoneEditor(
+              value: chosen,
+              onChanged: (v) => setState(() => chosen = v),
+            ),
+          ),
+        ),
+      );
+      // Closed until asked for: the picture is the first way.
+      expect(find.text('Front'), findsNothing);
+      expect(find.text('Lower back'), findsNothing);
+      await tester.tap(find.text('Pick from a list instead'));
+      await tester.pumpAndSettle();
+      expect(find.text('Front'), findsOneWidget);
+      expect(find.text('Back'), findsOneWidget);
+      // The front's places come first, and a place that is only on the back is under "Back".
+      expect(
+        tester.getTopLeft(find.text('Pelvis')).dy,
+        lessThan(tester.getTopLeft(find.text('Back')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Lower back')).dy,
+        greaterThan(tester.getTopLeft(find.text('Back')).dy),
+      );
+      // One answer, whichever list a place is chosen from.
+      await tester.tap(find.text('Lower back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pelvis'));
+      await tester.pumpAndSettle();
+      expect(chosen, ['Lower back', 'Pelvis']);
+      await tester.tap(find.text('Hide the list'));
+      await tester.pumpAndSettle();
+      expect(find.text('Front'), findsNothing);
+      // What was chosen from the list is still chosen, and the line under the picture says so.
+      expect(find.text('Lower back · Pelvis'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 

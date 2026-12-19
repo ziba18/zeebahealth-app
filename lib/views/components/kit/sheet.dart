@@ -58,9 +58,15 @@ class ZSheet extends StatefulWidget {
     this.closeLabel,
     this.scrollController,
     this.titleIcon,
+    this.keepToast = false,
   });
 
   final bool visible;
+
+  /// A sheet that opens puts away the app's one message ("Saved."), so it never sits over the sheet. True
+  /// leaves it: the log pages coming back after a form opened from them was saved must not take that
+  /// form's "saved" message away (19 Dec 2026, a tester: the pages came back in silence).
+  final bool keepToast;
 
   /// Called on Close, Android back, scrim tap and swipe-down on the grabber/header. Set visible=false in it.
   final VoidCallback onClose;
@@ -168,6 +174,7 @@ class _ZSheetState extends State<ZSheet> {
                 closeLabel: widget.closeLabel,
                 scrollController: widget.scrollController,
                 titleIcon: widget.titleIcon,
+                keepToast: widget.keepToast,
                 child: widget.child,
               ),
         child: const SizedBox.shrink(),
@@ -290,9 +297,11 @@ class _SheetFrame extends StatefulWidget {
     this.closeLabel,
     this.scrollController,
     this.titleIcon,
+    this.keepToast = false,
   });
 
   final bool visible;
+  final bool keepToast;
   final VoidCallback onClose;
   final VoidCallback onHidden;
   final Widget child;
@@ -344,7 +353,7 @@ class _SheetFrameState extends State<_SheetFrame>
   void _open() {
     _opened = true;
     _fallback?.cancel();
-    dismissToast();
+    if (!widget.keepToast) dismissToast();
     _drag.value = 0;
     _scrolled.value = false;
     // Settles with a gentle spring (no overshoot, so the sheet never lifts off the bottom edge); a plain fade

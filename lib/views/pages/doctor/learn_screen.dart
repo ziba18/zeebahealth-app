@@ -110,6 +110,8 @@ class _LearnView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenLarge(
       title: page.title,
+      // A reading page: its title is a sentence, on its own lines under the back button.
+      logHead: false,
       back: ScreenBack(
         'doctor.title'.tr(),
         onPressed: () => backToDoctor(context),

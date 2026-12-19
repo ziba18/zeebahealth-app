@@ -171,7 +171,7 @@ void main() {
 
       // Page 3: about the pain she gave a number for (the day is beside the count): how long it has been
       // going on in her words, where it is and what it stopped. The day is not asked again.
-      expect(find.text('When and where?'), findsOneWidget);
+      expect(find.text('About the pain'), findsOneWidget);
       expect(find.text('3 of 4'), findsOneWidget);
       expect(find.text(' · Today'), findsOneWidget);
       expect(find.byKey(const ValueKey('log-day')), findsNothing);
@@ -294,13 +294,13 @@ void main() {
       await start(tester, const CaptureOptions(start: LogStart.pain));
       await tapPainNumber(tester, 5);
       await primary(tester);
-      expect(find.text('When and where?'), findsOneWidget);
+      expect(find.text('About the pain'), findsOneWidget);
       await tapKey(tester, 'log-stopped');
       expect(find.text('What did it stop?'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('What did it stop?'), findsNothing);
-      expect(find.text('When and where?'), findsOneWidget);
+      expect(find.text('About the pain'), findsOneWidget);
     },
   );
 
@@ -467,7 +467,7 @@ void main() {
       await primary(tester);
       expect(find.text('Anything to add?'), findsOneWidget);
       expect(find.text('3 of 3'), findsOneWidget);
-      expect(find.text('When and where?'), findsNothing);
+      expect(find.text('About the pain'), findsNothing);
       expect(find.text('Where is it?'), findsNothing);
       expect(find.text('What it stopped'), findsNothing);
       await primary(tester);
@@ -486,7 +486,7 @@ void main() {
       },
     ]);
     expect(
-      find.text('On your record for this day: Light. Tick it to change it.'),
+      find.text('Logged: Light. Tick to change.'),
       findsOneWidget,
     );
     // Nothing is ticked for her.
@@ -498,19 +498,28 @@ void main() {
     await tick(tester, 'note');
 
     await tick(tester, 'bleeding');
-    expect(find.text('On your record for this day: Light.'), findsOneWidget);
+    expect(find.text('Logged: Light.'), findsOneWidget);
     await primary(tester);
     expect(find.text('How heavy is it?'), findsOneWidget);
     // It is logged already, and she has changed nothing: the button says so.
     expect(onButton('Nothing new to save'), findsOneWidget);
 
-    // The one way to take it off, and it says what Save will do.
+    // The one way to take it off: the page says what will happen, the button is named for it, and how
+    // heavy can no longer be answered (it would contradict "no bleeding").
     await tapKey(tester, 'log-no-bleeding');
     expect(
-      find.text('Save will take the bleeding off this day.'),
+      find.text('This day will have no bleeding on your record.'),
       findsOneWidget,
     );
-    expect(onButton('Save'), findsOneWidget);
+    expect(onButton('Take bleeding off this day'), findsOneWidget);
+    expect(onButton('Save'), findsNothing);
+    await tester.tap(find.text('Heavy'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(onButton('Take bleeding off this day'), findsOneWidget);
+    // On the first page the card says the same.
+    await tapKey(tester, 'log-back');
+    expect(find.text('Will be taken off this day.'), findsOneWidget);
+    await primary(tester);
     // Leaving now says what happens to the bleeding.
     await tapKey(tester, 'log-close');
     expect(
@@ -521,11 +530,42 @@ void main() {
     // Unticked: the bleeding stays as her record holds it.
     await tapKey(tester, 'log-no-bleeding');
     expect(
-      find.text('Save will take the bleeding off this day.'),
+      find.text('This day will have no bleeding on your record.'),
       findsNothing,
     );
     expect(onButton('Nothing new to save'), findsOneWidget);
     // Nothing of hers would be lost now: closing just closes.
+    await tapKey(tester, 'log-close');
+    expect(find.text('Leave without saving?'), findsNothing);
+    expect(locator<CaptureBloc>().open, isFalse);
+    expect(posted, isEmpty);
+  });
+
+  testWidgets('an earlier day: the title does not say the date the pill under it gives', (
+    tester,
+  ) async {
+    final day = addDays(todayKey(), -5);
+    await start(tester, CaptureOptions(date: day));
+    expect(find.text('Log an earlier day'), findsOneWidget);
+    expect(find.byKey(const ValueKey('log-day')), findsOneWidget);
+    await tick(tester, 'bleeding');
+    await primary(tester);
+    await primary(tester);
+    expect(dataOf(posted.single)['date'], day);
+  });
+
+  testWidgets('a note alone: the box is ready to type in, and a tick with nothing written is not '
+      'something to lose', (tester) async {
+    await start(tester);
+    await tick(tester, 'note');
+    await primary(tester);
+    expect(find.text('Your note'), findsOneWidget);
+    // The cursor is in the box without a tap.
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+    // Nothing written: closing just closes.
     await tapKey(tester, 'log-close');
     expect(find.text('Leave without saving?'), findsNothing);
     expect(locator<CaptureBloc>().open, isFalse);

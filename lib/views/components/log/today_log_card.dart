@@ -109,7 +109,17 @@ class TodayLogCard extends StatelessWidget {
           )
         else ...[
           if (bleed != DayBleed.none)
-            _BleedRow(bleed: bleed, flow: flow, onPressed: open),
+            // The row is about today's bleeding: the pages open on it ("How heavy is it?").
+            _BleedRow(
+              bleed: bleed,
+              flow: flow,
+              onPressed: () => context.read<CaptureBloc>().openCapture(
+                const CaptureOptions(
+                  mode: CaptureMode.type,
+                  start: LogStart.bleeding,
+                ),
+              ),
+            ),
           for (final r in shown) _EntryRow(r, key: ValueKey(r.id)),
           for (final i in others) _RecordRow(i, key: ValueKey(i.key)),
         ],

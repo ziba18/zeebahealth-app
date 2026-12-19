@@ -63,7 +63,15 @@ class _RecordsListView extends StatelessWidget {
       title: info.listTitle,
       subtitle: n > 0 ? savedLabel(n) : null,
       back: ScreenBack('profile.title'.tr(), onPressed: onBack),
-      right: n > 0 ? AddButton(label: info.addLabel, onPressed: onAdd) : null,
+      // The small grey "+" pill of Today's list and of Medicine & appointments (it was a tinted pill of its
+      // own here).
+      right: n > 0
+          ? GreyPill(
+              label: 'kit.add'.tr(),
+              spoken: info.addLabel,
+              onPressed: onAdd,
+            )
+          : null,
       slivers: [
         if (n > 0 && kind == RecordKind.medicine) ...[
           // Treatments (owner, 14 Dec 2026): each one a row of the "Treatments" dashboard: name, kind, the month

@@ -98,6 +98,29 @@ class TimelineBloc extends BaseBloc {
     mode == TimelineMode.month ? TimelineMode.list : TimelineMode.month,
   );
 
+  /// She has come to Records from another tab: the list, from its newest entry, with no search left in the
+  /// box, and the calendar back on this month for when she opens it. (The page is kept alive while she is on
+  /// the other tabs. 19 Dec 2026, a tester: after logging an entry, Records opened on the calendar, on a
+  /// month browsed to earlier, and the new entry was nowhere to be seen.)
+  void startAfresh() {
+    final t = parseKey(todayKey());
+    final unchanged =
+        _session.mode == TimelineMode.list &&
+        _session.query.isEmpty &&
+        monthYear == t.y &&
+        month0 == t.m0 &&
+        day == null;
+    if (unchanged) return;
+    _session
+      ..mode = TimelineMode.list
+      ..query = '';
+    _groups = null;
+    monthYear = t.y;
+    month0 = t.m0;
+    day = null;
+    notify();
+  }
+
   /// The search over the list: a date ("24 Sep", "24/09") or words from a record.
   String get query => _session.query;
 

@@ -122,6 +122,11 @@ and handed it over ("Take over the app on my PC"), and stepped away: "make the r
     purpose: the secondary `Button` (her onboarding and tracker use it; the report's Print and Show).
   - The pinned pill that cannot be pressed is a darker grey than Juno's, so its white words can be read
     (4.5 to 1): not copied, on purpose.
+  - **One Save button:** the flat black pill, 56 high, words alone (`BigPill`), pinned on a page
+    (`ScreenLarge.footer`: the log, the forms, a saved entry, a period, Profile → My details) and last in a
+    sheet (My goals, About you, a reminder, a calendar day's "Log this day"). Until 19 Dec the Profile pages
+    and those sheets had the kit's `Button` (a tick before the words, a shadow under it): that one is now
+    only on her onboarding and tracker pages.
   - One question sheet (`kit/ask_sheet.dart`, `AskSheet`): Juno's small sheet, airy on purpose (the tile sits
     64 under the close button's row, measured in Juno). One wording for leaving: "Leave without saving?".
   - Every `ZSheet` closes with the round grey button with a cross (`roundClose` is true unless said).

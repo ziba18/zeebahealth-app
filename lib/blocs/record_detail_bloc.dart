@@ -90,6 +90,10 @@ String recordSignature(RecordKind kind, RecordData d) {
   return jsonEncode({for (final k in keys) k: out[k]});
 }
 
+/// The kind of health history that is her own account of what she was told (a stored value, one of the
+/// shared `historyTypes`).
+const _toldByDoctor = 'Told to me by a doctor';
+
 /// What's still needed before Save is enabled, as records.json keys ([] = ready). Joined by the view:
 /// "Add a name and when you started to save."
 List<String> missingFor(RecordKind kind, RecordData d) {
@@ -109,6 +113,14 @@ List<String> missingFor(RecordKind kind, RecordData d) {
   return [
     if (h.type.isEmpty) 'records.need_what',
     if (h.date.isEmpty) 'records.need_when',
+    // "Told to me by a doctor" with nothing written down says nothing: its row in Records would be those
+    // five words and its line in the report would be empty (19 Dec 2026, a tester saved one). A test, a
+    // procedure or an emergency visit is a fact by itself, on its date.
+    if (h.type == _toldByDoctor &&
+        h.told.trim().isEmpty &&
+        h.done.trim().isEmpty &&
+        h.result.trim().isEmpty)
+      'records.need_told',
   ];
 }
 

@@ -66,6 +66,8 @@ class _DaySheetState extends State<DaySheet> {
             for (var i = 0; i < _items.length; i++)
               HistoryRow(
                 item: _items[i],
+                // The sheet's title is the day: a row does not say it again.
+                inDay: true,
                 onPressed: () => widget.onOpenItem(_items[i]),
               ),
           if (key != null && !future) ...[

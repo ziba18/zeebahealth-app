@@ -229,7 +229,7 @@ class Button extends StatelessWidget {
 }
 
 /// 48×48 icon-only button. Interactive glyphs are ink (or pass `color`). `filled` (accent circle) is
-/// deprecated for header "+" — use `AddButton` (review 1, V16: one add treatment).
+/// deprecated for header "+" — use `GreyPill`, the one "+ Add" pill (review 1, V16: one add treatment).
 class ZIconButton extends StatelessWidget {
   const ZIconButton({
     super.key,
@@ -272,56 +272,6 @@ class ZIconButton extends StatelessWidget {
             icon,
             size: size,
             color: color ?? (filled ? ZColors.onAccent : ZColors.ink),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// THE header "add" affordance (Evidence, every records list): a soft pill with a plus AND the word "Add"
-/// (an icon alone is a guess for someone new to phones). 44 tall inside a 48 touch area. `label` is the full
-/// spoken name ("Add a note"). Hide it while an EmptyState shows its own primary for the same action.
-class AddButton extends StatelessWidget {
-  const AddButton({super.key, required this.label, required this.onPressed});
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressSpring(
-      onPressed: () {
-        KitHaptics.selection();
-        onPressed();
-      },
-      semanticsLabel: label,
-      builder: (context, pressed, child) =>
-          Opacity(opacity: pressed ? 0.8 : 1, child: child),
-      child: Padding(
-        // RN hitSlop 2: the 44 pill sits in a 48 touch area.
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Container(
-          height: 44,
-          padding: const EdgeInsets.only(left: ZSpace.sm, right: ZSpace.md),
-          decoration: BoxDecoration(
-            color: ZColors.accentTint,
-            borderRadius: BorderRadius.circular(ZRadii.pill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ZIcon('plus', size: 20, color: ZColors.accent),
-              const SizedBox(width: 4),
-              Txt(
-                'kit.add'.tr(),
-                maxScale: 1.4,
-                style: ZFont.semibold.copyWith(
-                  fontSize: 16,
-                  height: 21 / 16,
-                  color: ZColors.accent,
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -1289,9 +1239,14 @@ class GreyPill extends StatelessWidget {
     this.spoken,
     this.large = false,
     this.disabled = false,
+    this.plus = true,
   });
   final String label;
   final VoidCallback onPressed;
+
+  /// The "+" before the words (a pill that adds something). False for one that does something else
+  /// ("Change", "Done").
+  final bool plus;
 
   /// Cannot be pressed just now: paler.
   final bool disabled;
@@ -1331,13 +1286,15 @@ class GreyPill extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ZIcon(
-          'plus',
-          size: large ? 16 : 14,
-          color: ZColors.ink,
-          strokeWidth: 2,
-        ),
-        SizedBox(width: large ? 8 : 5),
+        if (plus) ...[
+          ZIcon(
+            'plus',
+            size: large ? 16 : 14,
+            color: ZColors.ink,
+            strokeWidth: 2,
+          ),
+          SizedBox(width: large ? 8 : 5),
+        ],
         Txt(
           label,
           maxLines: 1,

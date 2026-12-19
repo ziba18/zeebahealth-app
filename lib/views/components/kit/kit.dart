@@ -6,7 +6,6 @@ export 'ask_sheet.dart' show AskSheet;
 export 'clay_icon.dart' show ClayIcon, ClayIconName;
 export 'controls.dart'
     show
-        AddButton,
         AddFieldChip,
         BigPill,
         Button,

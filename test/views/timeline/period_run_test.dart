@@ -64,6 +64,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(locator<CaptureBloc>().open, isTrue);
     expect(locator<CaptureBloc>().options.date, '2026-09-19');
+    // Straight to the question about that day's bleeding, not to the page that asks what to log.
+    expect(locator<CaptureBloc>().options.start, LogStart.bleeding);
   });
 
   testWidgets('a spotting day says so, and old words stay under their day', (

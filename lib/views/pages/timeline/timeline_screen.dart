@@ -43,6 +43,7 @@ import '../../components/timeline/history_row.dart';
 import '../../components/timeline/month_calendar.dart';
 import '../../components/timeline/search_field.dart';
 import '../../components/timeline/timeline_nav.dart';
+import '../shell/tab_arrivals.dart';
 
 class TimelineScreen extends StatelessWidget {
   const TimelineScreen({super.key});
@@ -96,15 +97,24 @@ class _TimelineViewState extends State<_TimelineView> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    tabArrivals.addListener(_onArrived);
   }
 
   @override
   void dispose() {
+    tabArrivals.removeListener(_onArrived);
     _scroll
       ..removeListener(_onScroll)
       ..dispose();
     _barTitle.dispose();
     super.dispose();
+  }
+
+  /// She has come to Records from another tab: the list, from the top (shell/tab_arrivals.dart).
+  void _onArrived() {
+    if (tabArrivals.tab != recordsTab || !mounted) return;
+    context.read<TimelineBloc>().startAfresh();
+    if (_scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
   /// Once the frame that follows a scroll is laid out, name the row under the bar.

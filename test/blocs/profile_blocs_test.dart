@@ -51,6 +51,53 @@ void main() {
       ]);
     });
 
+    test('what a doctor told her needs her words; a test or a procedure is a fact on its date', () {
+      const day = '2026-09-01';
+      expect(
+        missingFor(
+          RecordKind.history,
+          HistoryData(type: 'Told to me by a doctor', date: day),
+        ),
+        ['records.need_told'],
+      );
+      expect(
+        missingFor(
+          RecordKind.history,
+          HistoryData(type: 'Told to me by a doctor', date: day, told: '  '),
+        ),
+        ['records.need_told'],
+      );
+      expect(
+        missingFor(
+          RecordKind.history,
+          HistoryData(
+            type: 'Told to me by a doctor',
+            date: day,
+            told: 'It is probably IBS',
+          ),
+        ),
+        isEmpty,
+      );
+      // An older record that holds its words in another box can still be saved.
+      expect(
+        missingFor(
+          RecordKind.history,
+          HistoryData(
+            type: 'Told to me by a doctor',
+            date: day,
+            result: 'Referred on',
+          ),
+        ),
+        isEmpty,
+      );
+      for (final type in ['Test or scan', 'Procedure or surgery', 'Emergency visit']) {
+        expect(
+          missingFor(RecordKind.history, HistoryData(type: type, date: day)),
+          isEmpty,
+        );
+      }
+    });
+
     test('a new record opened from a day starts on that day', () {
       const day = '2026-09-21';
       expect(

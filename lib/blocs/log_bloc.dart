@@ -647,17 +647,29 @@ class LogBloc extends BaseBloc {
     _capture.suspendCapture();
   }
 
-  /// Closing asks first when something of hers would be lost: what she ticked, chose or wrote in this
-  /// opening, or the words she came in with. What a button chose for her on the way in is not hers yet, so
-  /// closing straight away just closes (19 Dec 2026, a tester: the tracker's "Log this day" asked "Leave
-  /// without saving?" before anything had been entered). Neither is a tick on bleeding her record already
-  /// holds, with nothing about it changed: the button says "Nothing new to save", and there is nothing to
-  /// lose.
-  bool get asksBeforeClosing =>
+  /// Something of hers is on these pages: what she ticked, chose or wrote in this opening, or the words she
+  /// came in with. A form opened from "Something else" brings the pages back after it is saved while this is
+  /// true, so a tick is still there for her to go on from. What a button chose for her on the way in is not
+  /// hers yet; neither is a tick on bleeding her record already holds, with nothing about it changed.
+  bool get holdsHers =>
       (_acted && (pickPain || _pickNote || dirty)) || words.trim().isNotEmpty;
 
-  /// The close button, and the phone's Back on the first page. With something of hers on the pages: ask first
-  /// (the small "Leave without saving?" sheet); asked again while that is up = keep editing.
+  /// Closing asks first when something she ENTERED would be lost: a pain number, an answer about the
+  /// bleeding, how long, where, what it stopped, or words (those she came in with too). A tick alone is not
+  /// asked about: one tap puts it back. (Found by the test agents on 19 Dec 2026, a round at a time: the
+  /// tracker's "Log this day" asked "Leave without saving?" before anything had been entered; so did a tick
+  /// on bleeding her record already held; so did a tick on Note with nothing written.)
+  bool get asksBeforeClosing =>
+      words.trim().isNotEmpty ||
+      (_acted &&
+          (pain != null ||
+              (_bleedTouched && bleedingChanged) ||
+              zones.isNotEmpty ||
+              impacts.isNotEmpty ||
+              howLong.trim().isNotEmpty));
+
+  /// The close button, and the phone's Back on the first page. With something she entered on the pages: ask
+  /// first (the small "Leave without saving?" sheet); asked again while that is up = keep editing.
   void requestClose() {
     if (saving) return;
     if (confirmClose) {

@@ -23,12 +23,22 @@ void openEntry(BuildContext context, String id, {String from = 'Records'}) =>
       queryParameters: _q(from),
     );
 
-/// A saved bleeding day → the log page for that day: the one place a day's bleeding is changed or taken off
+/// A saved bleeding day → the log pages for that day: the one place a day's bleeding is changed or taken off
 /// (18 Dec 2026). Before, it opened a page of its own, "Bleeding", which asked other questions in other words
 /// (started / still going / ended, a flow of "None", a note of its own).
-void openLogDay(BuildContext context, String date) => context
-    .read<CaptureBloc>()
-    .openCapture(CaptureOptions(date: date, mode: CaptureMode.type));
+///
+/// They open on the page about the bleeding ("How heavy is it?"), with what her record holds for that day
+/// there to change and the way to take it off under it: the row she pressed was about bleeding. Back is the
+/// first page, "what to log". (19 Dec 2026, a tester: a day pressed in a period's page opened the first page
+/// with Bleeding unticked, and it had to be ticked and "Continue" pressed to reach what the row was about.)
+void openLogDay(BuildContext context, String date) =>
+    context.read<CaptureBloc>().openCapture(
+      CaptureOptions(
+        date: date,
+        mode: CaptureMode.type,
+        start: LogStart.bleeding,
+      ),
+    );
 
 /// The period tracker tool (opened from Profile, Today and the Evidence calendar).
 void openPeriodTracker(BuildContext context, {String from = 'Records'}) =>

@@ -25,8 +25,16 @@ class PicturesScreen extends StatelessWidget {
       grouped: true,
       title: 'guide.pictures_title'.tr(),
       back: ScreenBack('profile.title'.tr()),
-      subtitle: 'guide.pictures_intro'.tr(),
       children: [
+        // A sentence, so it has the page's whole width (under the title it would be a narrow column).
+        Padding(
+          padding: const EdgeInsets.only(bottom: ZSpace.lg),
+          child: Txt(
+            'guide.pictures_intro'.tr(),
+            variant: TxtVariant.body,
+            color: ZColors.ink2,
+          ),
+        ),
         Wrap(
           runSpacing: ZSpace.lg,
           children: [

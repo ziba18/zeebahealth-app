@@ -718,12 +718,39 @@ void main() {
       expect(b.asksBeforeClosing, isTrue);
       b.dispose();
 
-      // A tick alone is hers too; unticked, there is nothing to ask about.
+      // A tick alone is not asked about (one tap puts it back), but it is hers: a form opened from
+      // "Something else" brings the pages back with it.
       b = bloc()..togglePain();
       expect(b.dirty, isFalse);
-      expect(b.asksBeforeClosing, isTrue);
-      b.togglePain();
       expect(b.asksBeforeClosing, isFalse);
+      expect(b.holdsHers, isTrue);
+      // A number is something she entered.
+      b
+        ..next()
+        ..setPain(4);
+      expect(b.asksBeforeClosing, isTrue);
+      b
+        ..back()
+        ..togglePain();
+      expect(b.asksBeforeClosing, isFalse);
+      expect(b.holdsHers, isFalse);
+      b.dispose();
+
+      // A tick on Note with nothing written: nothing to lose. Her words are.
+      b = bloc()..toggleNote();
+      expect(b.asksBeforeClosing, isFalse);
+      expect(b.holdsHers, isTrue);
+      b.setWords('Woke at 3am');
+      expect(b.asksBeforeClosing, isTrue);
+      b.dispose();
+
+      // A tick on Bleeding for a day with none on record: not asked about until she says how heavy.
+      b = bloc()..toggleBleed();
+      expect(b.dirty, isTrue);
+      expect(b.asksBeforeClosing, isFalse);
+      expect(b.holdsHers, isTrue);
+      b.setHeaviness('Light');
+      expect(b.asksBeforeClosing, isTrue);
       b.dispose();
 
       // Words she came in with would be lost.

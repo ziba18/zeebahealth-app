@@ -2,6 +2,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../blocs/edit_profile_bloc.dart';
@@ -38,12 +39,55 @@ class _EditProfileView extends StatelessWidget {
     final periodToolOn = context.select((PeriodToolBloc b) => b.isOn);
     final error = context.select((EditProfileBloc b) => b.error);
     final saving = context.select((EditProfileBloc b) => b.saving);
+    final dirty = context.select((EditProfileBloc b) => b.dirty);
+    final leaving = context.select((EditProfileBloc b) => b.leaving);
+    final asking = context.select((EditProfileBloc b) => b.asking);
+    void leave() {
+      if (context.canPop()) context.pop();
+    }
+
+    // The phone's Back, or a swipe: held while something is changed, and asked about first.
+    return PopScope(
+      canPop: !dirty || leaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || asking) return;
+        bloc.requestBack();
+      },
+      child: _page(
+        context,
+        bloc: bloc,
+        periodToolOn: periodToolOn,
+        error: error,
+        saving: saving,
+        dirty: dirty,
+        asking: asking,
+        leave: leave,
+      ),
+    );
+  }
+
+  Widget _page(
+    BuildContext context, {
+    required EditProfileBloc bloc,
+    required bool periodToolOn,
+    required String error,
+    required bool saving,
+    required bool dirty,
+    required bool asking,
+    required VoidCallback leave,
+  }) {
     return ScreenLarge(
       grouped: true,
       title: 'profile.my_details'.tr(),
-      back: ScreenBack('profile.title'.tr()),
+      back: ScreenBack(
+        'profile.title'.tr(),
+        onPressed: () {
+          if (bloc.requestBack()) leave();
+        },
+      ),
       // The one wide pill of the log pages and the forms, pinned (19 Dec 2026: it was a button with a tick and
-      // a shadow under the last card, the only Save on the signed-in pages that looked like that).
+      // a shadow under the last card, the only Save on the signed-in pages that looked like that). Grey, and
+      // saying why, while nothing is changed: as on a saved record's form.
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,9 +97,24 @@ class _EditProfileView extends StatelessWidget {
             const SizedBox(height: ZSpace.xs),
           ],
           BigPill(
-            label: 'profile.save_details'.tr(),
+            key: const ValueKey('details-save'),
+            label: (dirty ? 'profile.save_details' : 'records.no_changes').tr(),
+            enabled: dirty,
             loading: saving,
             onPressed: () => _save(context),
+          ),
+          // Leaving with something changed: the one question sheet, in the one wording.
+          AskSheet(
+            visible: asking,
+            title: 'records.discard_title'.tr(),
+            message: 'log.discard_text'.tr(),
+            keepLabel: 'records.keep_editing'.tr(),
+            onKeep: bloc.keepEditing,
+            actLabel: 'records.discard'.tr(),
+            onAct: () {
+              bloc.discard();
+              leave();
+            },
           ),
         ],
       ),

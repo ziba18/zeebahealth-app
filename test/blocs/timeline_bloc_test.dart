@@ -86,6 +86,43 @@ void main() {
     expect(b.mode, TimelineMode.list);
   });
 
+  test('coming to Records from another tab starts it afresh: the list, no search, this month', () {
+    final records = seeded();
+    final session = TimelineSession();
+    final b = TimelineBloc(
+      dm,
+      records,
+      UserBloc(dm),
+      PeriodToolBloc(dm, records),
+      session,
+    );
+    var heard = 0;
+    b.addListener(() => heard++);
+    // As it opens there is nothing to put back, and nothing is rebuilt.
+    b.startAfresh();
+    expect(heard, 0);
+
+    // She searched, went to the calendar, back two months and opened a day; then left for another tab.
+    b
+      ..setQuery('appointment')
+      ..toggleCalendar()
+      ..shiftMonth(-2)
+      ..openDay('2026-07-14');
+    expect(b.month0, 6);
+    final all = heard;
+    b.startAfresh();
+    expect(heard, all + 1);
+    expect(b.mode, TimelineMode.list);
+    expect(session.mode, TimelineMode.list);
+    expect(b.query, '');
+    expect(b.day, isNull);
+    // Today is Thu 24 Sep 2026.
+    expect((b.monthYear, b.month0), (2026, 8));
+    // Everything is in the list again, newest first.
+    expect(b.groups.first.label, 'Today');
+    expect(b.groups.expand((g) => g.items).length, greaterThan(5));
+  });
+
   test('calendar marks: bleeding, none-flow, notes and worst', () {
     final records = seeded();
     records.records = records.records.withKind(RecordKind.periodDay, [

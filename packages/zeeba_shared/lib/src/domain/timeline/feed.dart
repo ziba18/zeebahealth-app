@@ -389,7 +389,12 @@ String searchText(FeedItem item) {
   }
   out.write(switch (item) {
     SymptomItem() => ' note symptom',
-    BleedingItem() => ' bleeding period',
+    // A spotting day is found by its own name too: its row says "Spotting", and how it is stored (`status`)
+    // is not searched.
+    BleedingItem(:final rec) =>
+      bleedingStatus(rec.data) == 'spotting'
+          ? ' bleeding period spotting'
+          : ' bleeding period',
     AppointmentItem() => ' appointment',
     MedicineItem() => ' medicine treatment',
     HistoryItem() => ' health history',
@@ -464,6 +469,11 @@ String searchSnippet(
       if (texts == null) {
         texts = <String>[];
         _texts(item.rec.data.toJson(), texts);
+        // What a spotting day is called (see [searchText]).
+        if (item is BleedingItem &&
+            bleedingStatus(item.rec.data) == 'spotting') {
+          texts.add('Spotting');
+        }
       }
       final at = RegExp('(^|[^a-z0-9À-￿])${RegExp.escape(bit)}');
       for (final raw in texts) {
@@ -499,10 +509,59 @@ String searchSnippet(
 
 /// The feed narrowed to the records that match [query] (a date, or words from the record). An empty query
 /// returns the feed as it is.
+///
+/// A period is found as a whole. Its days are one row of the list ("Period · 18–23 Sep": [mergeBleedingRuns]),
+/// so they are searched as one thing: when the days of a run hold what she typed between them (a date inside
+/// it, "heavy" on one of its days), every day of the run stays in, and the list shows the period as it does
+/// with no search. (19 Dec 2026, a tester: "medium" kept three of a period's six days, and the list showed
+/// "Period · 21–23 Sep" and a lone "Bleeding, medium · Fri 18 Sep", neither of which is on her record.)
 List<FeedItem> searchFeed(List<FeedItem> feed, String query) {
   if (query.trim().isEmpty) return feed;
+  final found = <String>{};
+  final runs = bleedingRuns([
+    for (final i in feed)
+      if (i is BleedingItem) i.rec,
+  ]);
+  for (final run in runs) {
+    if (run.length < 2) continue;
+    final text = [for (final d in run) searchText(BleedingItem(d))].join(' ');
+    if (matchesSearch(text, query)) found.addAll(run.map((d) => d.id));
+  }
+  final inRun = <String>{
+    for (final run in runs)
+      if (run.length > 1)
+        for (final d in run) d.id,
+  };
   return [
     for (final i in feed)
-      if (matchesSearch(searchText(i), query)) i,
+      if (i is BleedingItem && inRun.contains(i.rec.id)
+          ? found.contains(i.rec.id)
+          : matchesSearch(searchText(i), query))
+        i,
   ];
+}
+
+/// Why a search found a period, when its row's [title] ("Period · 18–23 Sep") does not show it: the first of
+/// its days that holds a word she typed. `what` is that day's own answer in lower case ("heavy", "spotting")
+/// with `day` the day it is on, for the row to say "heavy on Sun 20 Sep"; or `words` is what she wrote with
+/// that day, from the matched word on (see [searchSnippet]). Null when the title already holds the words, or
+/// what matched was a date.
+({String what, String day, String words})? searchRunReason(
+  BleedingRunItem run,
+  String query,
+  String title,
+) {
+  for (final d in run.days) {
+    final s = searchSnippet(BleedingItem(d), query, title);
+    if (s.isEmpty) continue;
+    final bare = s.replaceAll('…', '').trim().toLowerCase();
+    final answer = bleedingStatus(d.data) == 'spotting'
+        ? 'spotting'
+        : (d.data.flow ?? '').toLowerCase();
+    if (answer.isNotEmpty && bare == answer) {
+      return (what: answer, day: d.data.date, words: '');
+    }
+    return (what: '', day: d.data.date, words: s);
+  }
+  return null;
 }

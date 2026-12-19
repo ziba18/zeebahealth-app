@@ -55,6 +55,9 @@ class _FriendsViewState extends State<_FriendsView> {
     return ScreenLarge(
       grouped: true,
       title: 'profile.friends'.tr(),
+      // Friends is switched off (lib/features), so this page is not reached: left in its older frame, whose
+      // sentence under the title has the page's whole width.
+      logHead: false,
       back: ScreenBack('profile.title'.tr()),
       subtitle: 'profile.friends_subtitle'.tr(),
       children: [

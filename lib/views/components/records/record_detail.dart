@@ -215,6 +215,8 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
             // The same link on every saved appointment, whatever she ticked: a fixed reading page, never chosen
             // by her data.
             PressableCard(
+              // The grey card of this page's questions (it was the one white card with an outline here).
+              flat: true,
               onPressed: () => context.pushNamed(
                 RouteNames.learn,
                 pathParameters: {'page': 'next-steps'},

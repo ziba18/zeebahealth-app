@@ -33,6 +33,7 @@ class EditProfileBloc extends BaseBloc {
     year = parts != null ? '${parts.y}' : '';
     cycle = '${p?.averageCycleLength ?? 28}';
     period = '${p?.averagePeriodLength ?? 5}';
+    _saved = _now;
   }
 
   final UserBloc _user;
@@ -42,6 +43,40 @@ class EditProfileBloc extends BaseBloc {
   /// Key in profile.json, '' when none.
   String error = '';
   bool saving = false;
+
+  /// What the boxes held when the page opened, or when they were last saved.
+  late String _saved;
+  String get _now => [name.trim(), day, month, year, cycle, period].join('\n');
+
+  /// Something in the boxes differs from what is saved. The Save pill is grey without it ("No changes to
+  /// save"), and leaving with it asks first, as a form does (19 Dec 2026, a tester: Back threw away what
+  /// had been typed without a word, and Save could be pressed with nothing changed).
+  bool get dirty => _now != _saved;
+
+  /// "Leave without saving?" is up.
+  bool asking = false;
+
+  /// She chose to leave without saving: Back goes through.
+  bool leaving = false;
+
+  /// Back was pressed. True when the page can go; false when it asked first.
+  bool requestBack() {
+    if (!dirty || leaving) return true;
+    asking = true;
+    notify();
+    return false;
+  }
+
+  void keepEditing() {
+    asking = false;
+    notify();
+  }
+
+  void discard() {
+    asking = false;
+    leaving = true;
+    notify();
+  }
 
   void _touch(void Function() change) {
     change();
@@ -91,6 +126,7 @@ class EditProfileBloc extends BaseBloc {
       );
       if (saved == null) return false; // page closed
       _user.setProfile(saved);
+      _saved = _now;
       return true;
     } catch (_) {
       error = 'profile.err_save';

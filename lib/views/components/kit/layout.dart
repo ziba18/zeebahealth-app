@@ -60,7 +60,7 @@ class ScreenLarge extends StatefulWidget {
     this.grouped = false,
     this.rise = true,
     this.barTitle,
-    this.logHead = false,
+    this.logHead = true,
   });
 
   final String title;
@@ -107,9 +107,13 @@ class ScreenLarge extends StatefulWidget {
   /// Sections fade up in turn when the page opens (scrolling pages only). False where a page does its own.
   final bool rise;
 
-  /// The head of the log pages (Juno's, measured in the app on 18 Dec 2026), for the pages that belong to the
-  /// log: a form opened from it, and a saved entry. The title is on the round back button's own line, bold 26,
-  /// where every other pushed page has a large title on a line of its own under the button. Needs [back].
+  /// The head of the log pages (Juno's, measured in the app on 18 Dec 2026): the title is on the round back
+  /// button's own line, in bold 26, with [subtitle] under it in the grey of the log's "2 of 4" and [right] at
+  /// the row's end, where the log pages have their round close button. EVERY page with a way [back] has it
+  /// since 19 Dec 2026: before that only a form, a saved entry and a period's days did, and Profile, its
+  /// pages and the period tracker had a large title on a line of its own under the button (a tester counted
+  /// two frames). False keeps that large title, for a reading page whose title is a sentence ("Endometriosis:
+  /// what doctors look for" would be drawn very small on one line).
   final bool logHead;
 
   @override
@@ -117,10 +121,17 @@ class ScreenLarge extends StatefulWidget {
 }
 
 class _ScreenLargeState extends State<ScreenLarge> {
-  // A pushed page: the small title bar is 52 high so the 44 pt back button sits inside it, and the page's
-  // own head starts 48 lower to leave the button its room.
-  static const double _backBar = 52;
-  static const double _backRoom = 48;
+  // A pushed page: the round back button is 44 across; the small title bar ends 8 under it.
+  static const double _backSize = 44;
+  static const double _backBelow = 8;
+
+  /// Where a pushed page's title row starts, under the status bar: where the log pages' does (10 under the
+  /// status bar; 26 under the top edge of a window that has none), so a form opened from the log pages has
+  /// its back button and its title where theirs were. Until 19 Dec 2026 it was 4, and the title jumped.
+  double get _backTop {
+    final inset = MediaQuery.paddingOf(context).top;
+    return (inset > 16 ? 0 : 16 - inset) + 10;
+  }
 
   final ValueNotifier<double> _barOpacity = ValueNotifier(0);
   final ValueNotifier<double> _pull = ValueNotifier(0);
@@ -145,36 +156,72 @@ class _ScreenLargeState extends State<ScreenLarge> {
   Widget _head() {
     final w = widget;
     if (w.logHead && w.back != null) {
+      // Under the title, in the grey of the log pages' "2 of 4" ("3 saved").
+      final Widget? under =
+          w.subtitleChild ??
+          (w.subtitle == null
+              ? null
+              : Txt(
+                  w.subtitle!,
+                  maxScale: 1.4,
+                  style: ZFont.regular.copyWith(
+                    fontSize: 16,
+                    height: 20 / 16,
+                    color: ZColors.ink2,
+                  ),
+                ));
       return Padding(
-        // The pinned button is 4 under the top edge and 44 across; the title starts 13 after it, as on the
-        // log pages, and 22 lie between this row and the first card.
-        padding: const EdgeInsetsDirectional.only(
-          top: (_backBar - 44) / 2,
-          start: 57,
-          bottom: 22,
-        ),
-        child: SizedBox(
-          height: 44,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            // A long title on a narrow phone is drawn smaller, on one line.
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Txt(
-                w.title,
-                header: true,
-                maxLines: 1,
-                maxScale: 1.3,
-                style: ZFont.bold.copyWith(
-                  fontSize: 26,
-                  height: 32 / 26,
-                  letterSpacing: -0.4,
-                  color: ZColors.ink,
-                ),
+        // The pinned button is 4 nearer the edge than the page's cards, as on the log pages; the title
+        // starts 13 after it, and 22 lie between this row and the first card.
+        padding: EdgeInsetsDirectional.only(top: _backTop, bottom: 22),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(width: _backSize - 4 + 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: _backSize,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      // A long title on a narrow phone is drawn smaller, on one line.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Txt(
+                          w.title,
+                          header: true,
+                          maxLines: 1,
+                          maxScale: 1.3,
+                          style: ZFont.bold.copyWith(
+                            fontSize: 26,
+                            height: 32 / 26,
+                            letterSpacing: -0.4,
+                            color: ZColors.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (under != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: under,
+                    ),
+                ],
               ),
             ),
-          ),
+            if (w.right != null) ...[
+              const SizedBox(width: ZSpace.xs),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _backSize),
+                child: Center(widthFactor: 1, heightFactor: 1, child: w.right),
+              ),
+            ],
+          ],
         ),
       );
     }
@@ -185,7 +232,7 @@ class _ScreenLargeState extends State<ScreenLarge> {
         mainAxisSize: MainAxisSize.min,
         children: [
           // The way back is pinned over the page (see build): this is its room.
-          if (w.back != null) const SizedBox(height: _backRoom),
+          if (w.back != null) SizedBox(height: _backTop + _backSize),
           if (w.brand)
             ExcludeSemantics(
               child: Padding(
@@ -262,6 +309,9 @@ class _ScreenLargeState extends State<ScreenLarge> {
   Widget build(BuildContext context) {
     final w = widget;
     final maxW = w.wide && kIsWeb ? 1040.0 : ZLayout.maxContentWidth;
+    final backTop = _backTop;
+    // The small bar's title is centred on the back button's own line.
+    final barTop = w.back != null ? backTop - _backBelow : 0.0;
     final pad =
         w.padding ??
         const EdgeInsets.fromLTRB(
@@ -345,7 +395,9 @@ class _ScreenLargeState extends State<ScreenLarge> {
                       left: 0,
                       right: 0,
                       // Taller on a pushed page, so the round back button fits inside the bar.
-                      height: w.back != null ? _backBar : 44,
+                      height: w.back != null
+                          ? backTop + _backSize + _backBelow
+                          : 44,
                       child: ExcludeSemantics(
                         child: IgnorePointer(
                           child: ValueListenableBuilder<double>(
@@ -354,11 +406,11 @@ class _ScreenLargeState extends State<ScreenLarge> {
                                 ? const SizedBox.shrink()
                                 : Opacity(opacity: o, child: child),
                             child: w.barTitle == null
-                                ? _NavBar(title: w.title)
+                                ? _NavBar(title: w.title, top: barTop)
                                 : ValueListenableBuilder<String?>(
                                     valueListenable: w.barTitle!,
                                     builder: (context, t, _) =>
-                                        _NavBar(title: t ?? w.title),
+                                        _NavBar(title: t ?? w.title, top: barTop),
                                   ),
                           ),
                         ),
@@ -386,10 +438,11 @@ class _ScreenLargeState extends State<ScreenLarge> {
                         ),
                       ),
                     ),
-                  // The way back: pinned at the top left, over the page and over the small title bar.
+                  // The way back: pinned at the top left, over the page and over the small title bar. It
+                  // sits 4 nearer the edge than the page's cards, as the log pages' round buttons do.
                   if (w.back != null)
                     Positioned(
-                      top: (_backBar - 44) / 2,
+                      top: backTop,
                       left: 0,
                       right: 0,
                       child: Align(
@@ -398,7 +451,7 @@ class _ScreenLargeState extends State<ScreenLarge> {
                           constraints: BoxConstraints(maxWidth: maxW),
                           child: Padding(
                             padding: EdgeInsets.only(
-                              left: pad.left,
+                              left: pad.left > 4 ? pad.left - 4 : 0,
                               right: pad.right,
                             ),
                             child: Align(
@@ -517,8 +570,11 @@ class _KeyboardPadState extends State<_KeyboardPad> {
 /// every screen (the costliest paint in the app at 120 Hz), to tint a 44 pt strip over a near-white page. The
 /// tab bar dropped its blur for the same reason (shell/main_tab_bar.dart).
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.title});
+  const _NavBar({required this.title, this.top = 0});
   final String title;
+
+  /// Room over the title (a pushed page's bar starts above the back button's line).
+  final double top;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -528,14 +584,17 @@ class _NavBar extends StatelessWidget {
         bottom: BorderSide(color: ZColors.borderStrong, width: 0.5),
       ),
     ),
-    child: Center(
-      child: FractionallySizedBox(
-        widthFactor: 0.6,
-        child: Txt(
-          title,
-          variant: TxtVariant.headline,
-          maxLines: 1,
-          textAlign: TextAlign.center,
+    child: Padding(
+      padding: EdgeInsets.only(top: top),
+      child: Center(
+        child: FractionallySizedBox(
+          widthFactor: 0.6,
+          child: Txt(
+            title,
+            variant: TxtVariant.headline,
+            maxLines: 1,
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
     ),

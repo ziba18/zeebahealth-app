@@ -19,6 +19,18 @@ import 'capture_text_box.dart';
 /// Answer VALUES saved as `whereText`.
 const _escapes = ['Not sure', 'It varies'];
 
+/// The picture's places as words, in two lists: those on the front figure, then those that are only on the
+/// back one. (Until 19 Dec 2026 "Pick from a list" put all of them in one block of chips: a tester called it
+/// a wall.)
+final List<String> _frontNames = [
+  for (final n in bodyMapNames)
+    if (bodyRegions.any((r) => r.name == n && r.view == 'front')) n,
+];
+final List<String> _backNames = [
+  for (final n in bodyMapNames)
+    if (!_frontNames.contains(n)) n,
+];
+
 class ZoneEditor extends StatefulWidget {
   const ZoneEditor({
     super.key,
@@ -73,11 +85,7 @@ class _ZoneEditorState extends State<ZoneEditor> {
     final older = value
         .where((z) => !bodyMapNames.contains(z) && !offMapZones.contains(z))
         .toList();
-    final chipZones = [
-      ...offMapZones,
-      ...older,
-      if (_listOpen) ...bodyMapNames,
-    ];
+    final chipZones = [...offMapZones, ...older];
     final escape = _escape;
     final t = widget.text ?? '';
     return Column(
@@ -116,7 +124,8 @@ class _ZoneEditorState extends State<ZoneEditor> {
           onChanged: _change,
         ),
         // The same body parts as a list, for anyone who cannot use the picture: one more pill under the
-        // others (it was a bare line of words, which a tester did not read as something to press).
+        // others (it was a bare line of words, which a tester did not read as something to press), in the
+        // look of the pills over it.
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Semantics(
@@ -127,11 +136,34 @@ class _ZoneEditorState extends State<ZoneEditor> {
                           ? 'capture.zone_hide_list'
                           : 'capture.zone_show_list')
                       .tr(),
-              ghost: true,
               onPressed: () => setState(() => _listOpen = !_listOpen),
             ),
           ),
         ),
+        // The list: the front of the body, then the back, each under its own small label.
+        if (_listOpen)
+          for (final (label, names) in [
+            ('capture.zone_front'.tr(), _frontNames),
+            ('capture.zone_back'.tr(), _backNames),
+          ])
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: ZSpace.xs,
+              children: [
+                Txt(label, variant: TxtVariant.caption, header: true),
+                ChipGroup.multi(
+                  semanticsLabel: '${'capture.zone_group'.tr()}: $label',
+                  options: [
+                    for (final z in names)
+                      ChipOption(z, label: bodyZoneLabels[z] ?? z),
+                  ],
+                  ghosts: const [],
+                  exclusive: const [],
+                  values: value,
+                  onChanged: _change,
+                ),
+              ],
+            ),
         if (_withText) ...[
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
