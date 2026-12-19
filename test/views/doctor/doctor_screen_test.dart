@@ -22,8 +22,9 @@ List<String> allText(WidgetTester tester) => tester
     .toList();
 
 /// "0 days", "0 notes"… (a zero count) anywhere in [texts]; digits before the 0 ("10 days") don't count.
+/// The space may be the one a line does not break at ("31 notes" on the "Report for" line is written so).
 final _zeroCount = RegExp(
-  r'(?<![\d.,/])0 (day|days|night|nights|note|notes|time|times)\b',
+  r'(?<![\d.,/])0[ \u00A0](day|days|night|nights|note|notes|time|times)\b',
 );
 
 /// Scrolls [f] into view, lets the scroll settle, then taps it.

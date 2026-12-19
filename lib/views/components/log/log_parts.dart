@@ -114,9 +114,14 @@ class LogAskRow extends StatelessWidget {
     this.open = false,
     this.valueLines = 6,
     this.number = false,
+    this.list = false,
   });
   final IconName icon;
   final String label;
+
+  /// Her answer is a list of things she ticked, with ", " between them (where it is, what it stopped). Under
+  /// the question, a line then ends after one of them and never inside it (see [_whole]).
+  final bool list;
 
   /// Her answer is her pain number ("7/10"): it is drawn in the data colour, as the number is wherever it
   /// shows.
@@ -151,8 +156,8 @@ class LogAskRow extends StatelessWidget {
             height: 21 / 16,
             color: value.isEmpty ? ZColors.ink2 : ZColors.ink,
           );
-    Widget words(TextAlign align) => Txt(
-      value.isEmpty ? 'log.add'.tr() : value,
+    Widget words(TextAlign align, [String? text]) => Txt(
+      text ?? (value.isEmpty ? 'log.add'.tr() : value),
       maxLines: valueLines,
       overflow: TextOverflow.ellipsis,
       textAlign: align,
@@ -207,9 +212,12 @@ class LogAskRow extends StatelessWidget {
           padding: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
           // The question is laid out first and takes the room its words need (up to two thirds of the row),
           // so "What it stopped" is always on one line. A short answer sits beside it, at the row's end. An
-          // answer that does not fit on one line there goes UNDER the question, where it has the row's whole
-          // width (see [_under]). Until 19 Dec 2026 a long answer stayed beside the question, in the third
-          // of the row that was left: two things the pain stopped stacked three ragged lines high.
+          // answer that does not fit on one line there goes UNDER the question (see [_under]): the
+          // question's line stays a row like the others (its picture, its words, the arrow) and the answer
+          // has everything under it, from the question's edge to the row's end. Until 19 Dec 2026 a long
+          // answer stayed beside the question, in the third of the row that was left: two things the pain
+          // stopped stacked three ragged lines high. In the first version of "under" the picture and the
+          // arrow were centred on the whole block and the answer stopped short of the arrow (a tester).
           child: LayoutBuilder(
             builder: (context, box) {
               final tile = SizedBox(
@@ -220,22 +228,27 @@ class LogAskRow extends StatelessWidget {
               );
               final question = Txt(label, maxScale: 1.4, style: labelStyle);
               if (_under(context, box.maxWidth, labelStyle, valueStyle)) {
-                return Row(
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    tile,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          question,
-                          const SizedBox(height: 2),
-                          words(TextAlign.start),
-                        ],
+                    Row(
+                      children: [
+                        tile,
+                        Expanded(child: question),
+                        const SizedBox(width: ZSpace.xxs),
+                        arrow,
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: _tile),
+                      child: words(
+                        TextAlign.start,
+                        _whole(context, box.maxWidth - _tile, valueStyle),
                       ),
                     ),
-                    const SizedBox(width: ZSpace.xxs),
-                    arrow,
                   ],
                 );
               }
@@ -301,6 +314,35 @@ class LogAskRow extends StatelessWidget {
     final over = a.didExceedMaxLines;
     a.dispose();
     return over;
+  }
+
+  /// Her answer for the line under the question, [line] wide. A list of ticked things is written so that a
+  /// line ends after one of them and never inside it ("Missed work or study, / Cancelled plans, Broken
+  /// sleep"; it read "…, Cancelled / plans, Broken sleep": a tester, 19 Dec 2026): the spaces inside a
+  /// thing become ones a line does not break at. A thing too long for a line by itself keeps its plain
+  /// spaces and wraps as words do. One thing alone, and words she wrote herself, are left as they are.
+  String _whole(BuildContext context, double line, TextStyle valueStyle) {
+    if (!list) return value;
+    final parts = value.split(', ');
+    if (parts.length < 2) return value;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+      maxLines: 1,
+    );
+    // As Txt draws them: the body style under the row's own.
+    final style = txtStyle(TxtVariant.body).merge(valueStyle);
+    for (var i = 0; i < parts.length; i++) {
+      // Measured with its comma, which stays on the thing's own line.
+      final piece = i == parts.length - 1 ? parts[i] : '${parts[i]},';
+      painter.text = TextSpan(text: piece, style: style);
+      painter.layout();
+      if (painter.width <= line - 2) {
+        parts[i] = parts[i].replaceAll(' ', '\u00A0');
+      }
+    }
+    painter.dispose();
+    return parts.join(', ');
   }
 }
 

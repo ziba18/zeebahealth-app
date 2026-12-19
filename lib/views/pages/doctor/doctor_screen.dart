@@ -382,7 +382,9 @@ class _Options extends StatelessWidget {
                   joinFacts([
                     audienceLabel[audience],
                     rangeNote.isNotEmpty ? rangeNote : rangeLabelText,
-                    notesLabel(entries),
+                    // The number stays with its word: the line ended "· 31" and "notes" stood alone under
+                    // it (a tester, 19 Dec 2026). The space between them is one a line does not break at.
+                    notesLabel(entries).replaceAll(' ', '\u00A0'),
                   ]),
                 ),
               ],

@@ -478,4 +478,95 @@ void main() {
     await tapIn(tester, find.text('Exact day'));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'a form\'s date: "Around" and back to "Exact day" brings the day back, and leaving asks nothing',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer(
+        rows: [
+          row(
+            'a1',
+            RecordKind.appointment,
+            AppointmentData(date: '2025-02-03', who: 'Dr Patel'),
+          ),
+        ],
+      );
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/appointments');
+      await tapIn(tester, find.text('Dr Patel'));
+
+      final day = formatRecordDate('2025-02-03');
+      final pill = find.byKey(const ValueKey('record-date-pill'));
+      Finder inPill(String words) =>
+          find.descendant(of: pill, matching: find.text(words));
+      expect(inPill(day), findsOneWidget);
+      expect(find.text('No changes to save'), findsOneWidget);
+
+      // "Around" keeps her month, and the year and the months open under the pill.
+      await tapIn(tester, find.text('Around'));
+      expect(inPill('Around February 2025'), findsOneWidget);
+      expect(find.text('Feb'), findsOneWidget);
+      expect(find.text('No changes to save'), findsNothing);
+
+      // Back to "Exact day": the day she had is there again, with nothing open under it. (It was thrown
+      // away: the line said "Choose a day", and leaving asked about a date she had only looked at.)
+      await tapIn(tester, find.text('Exact day'));
+      expect(inPill(day), findsOneWidget);
+      expect(find.text('Choose a day'), findsNothing);
+      expect(find.text('Feb'), findsNothing);
+      expect(find.text('No changes to save'), findsOneWidget);
+
+      // And "Around" again brings back what she had there.
+      await tapIn(tester, find.text('Around'));
+      await tapIn(tester, find.text('2024').first);
+      expect(inPill('Around February 2024'), findsOneWidget);
+      await tapIn(tester, find.text('Exact day'));
+      expect(inPill(day), findsOneWidget);
+      await tapIn(tester, find.text('Around'));
+      expect(inPill('Around February 2024'), findsOneWidget);
+      await tapIn(tester, find.text('Exact day'));
+      expect(find.text('No changes to save'), findsOneWidget);
+
+      await tapIn(tester, find.byKey(const Key('back:Appointments')));
+      expect(find.text('Leave without saving?'), findsNothing);
+      expect(server.calls('PUT', '/records/a1'), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'a form\'s date is one pill in every state: a tap opens what it asks about, and closes it',
+    (tester) async {
+      setWindow(tester, 400);
+      final server = FakeServer();
+      await setUpProfileApp(tester, server, FakePlatform());
+      await pumpRouted(tester, '/profile/records/medicines');
+      await tapIn(tester, find.text('Add a treatment'));
+
+      final pill = find.byKey(const ValueKey('record-date-pill'));
+      Finder inPill(String words) =>
+          find.descendant(of: pill, matching: find.text(words));
+      // Nothing chosen yet: the pill says so. A tap on it opens the days, as "Exact day" does.
+      expect(inPill('Not set yet'), findsOneWidget);
+      expect(find.text('Jump to a year'), findsNothing);
+      await tapIn(tester, pill);
+      expect(inPill('Choose a day'), findsOneWidget);
+      expect(find.text('Jump to a year'), findsOneWidget);
+      // A second tap closes them.
+      await tapIn(tester, pill);
+      expect(find.text('Jump to a year'), findsNothing);
+      expect(inPill('Choose a day'), findsOneWidget);
+
+      // "Around": the same pill, with the year and the months under it. A tap closes those too.
+      await tapIn(tester, find.text('Around'));
+      expect(inPill('Choose a year'), findsOneWidget);
+      expect(find.text('Month, if you know it'), findsOneWidget);
+      await tapIn(tester, find.text('2025').first);
+      expect(inPill('Around 2025'), findsOneWidget);
+      await tapIn(tester, pill);
+      expect(find.text('Month, if you know it'), findsNothing);
+      expect(inPill('Around 2025'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

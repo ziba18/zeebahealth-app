@@ -280,11 +280,12 @@ class _DocumentPreviewState extends State<DocumentPreview> {
             title: widget.compact
                 ? 'doctor.read_my_report'.tr()
                 : 'doctor.see_full_page'.tr(),
-            subtitle: joinFacts([
-              _pagesText(capital: true),
-              notes,
+            // Two lines, each whole: how much there is, then the dates. As one run of facts the dates were
+            // cut in two at the card's edge ("24 Jun–24 / Sep 2026": a tester, 19 Dec 2026).
+            subtitle: [
+              joinFacts([_pagesText(capital: true), notes]),
               doc.rangeLabel,
-            ]),
+            ].where((t) => t.trim().isNotEmpty).join('\n'),
             semanticsLabel: 'doctor.report_card_a11y'.tr(
               namedArgs: {
                 'pages': _pagesText(),

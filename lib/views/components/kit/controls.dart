@@ -911,6 +911,10 @@ class SegmentedControl<T> extends StatelessWidget {
     final narrow = w < 270;
     final tiny =
         w < 220; // 200% text on a 390 phone: "Patterns" must not truncate
+    // On a phone under 360 wide the four answers of the log's bleeding card ran to the very ends of their
+    // segments ("Spotting" and "Heavy" all but touched the track's ends: a tester, 19 Dec 2026). There the
+    // words of a tall control are a size smaller, all of them, and keep a little room at each side.
+    final snug = tall && !narrow && w < 360;
     // RN hitSlop top/bottom 4: the 40 track sits in a 48 touch area.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -938,6 +942,7 @@ class SegmentedControl<T> extends StatelessWidget {
                     selected: o.value == value,
                     narrow: narrow,
                     tiny: tiny,
+                    snug: snug,
                     fit: tall,
                     onChanged: onChanged,
                     onCleared: onCleared,
@@ -958,11 +963,15 @@ class _Segment<T> extends StatelessWidget {
     required this.narrow,
     required this.tiny,
     required this.onChanged,
+    this.snug = false,
     this.fit = false,
     this.onCleared,
   });
   final SegmentOption<T> option;
   final bool selected, narrow, tiny;
+
+  /// A narrow phone: the words a size smaller, with a little room at each side of the segment.
+  final bool snug;
 
   /// Draw a word that is too long for the segment smaller (not cut short).
   final bool fit;
@@ -977,8 +986,8 @@ class _Segment<T> extends StatelessWidget {
       maxLines: 1,
       maxScale: 1.6,
       style: ZFont.medium.copyWith(
-        fontSize: narrow ? (tiny ? 10.5 : 12) : 16,
-        height: narrow ? null : 21 / 16,
+        fontSize: narrow ? (tiny ? 10.5 : 12) : (snug ? 14 : 16),
+        height: narrow ? null : (snug ? 19 / 14 : 21 / 16),
         color: selected ? ZColors.ink : ZColors.ink2,
       ),
     );
@@ -1009,7 +1018,7 @@ class _Segment<T> extends StatelessWidget {
           boxShadow: selected ? ZShadows.thumb : null,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 1),
+          padding: EdgeInsets.symmetric(horizontal: snug ? 4 : 1),
           child: Center(
             child: fit ? FittedBox(fit: BoxFit.scaleDown, child: words) : words,
           ),

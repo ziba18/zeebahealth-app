@@ -1128,6 +1128,7 @@ class _WhenPage extends StatelessWidget {
                   icon: 'map-pin',
                   label: 'log.where'.tr(),
                   value: zones.join(', '),
+                  list: true,
                   onPressed: bloc.toggleWhere,
                 ),
                 LogAskRow(
@@ -1136,6 +1137,7 @@ class _WhenPage extends StatelessWidget {
                   label: 'log.stopped_label'.tr(),
                   value: [for (final v in impacts) impactLabel(v, past)]
                       .join(', '),
+                  list: true,
                   onPressed: bloc.toggleStopped,
                 ),
               ],

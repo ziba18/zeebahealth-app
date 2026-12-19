@@ -243,12 +243,14 @@ class _Cards extends StatelessWidget {
       String value,
       EntryField field, {
       bool number = false,
+      bool list = false,
     }) => LogAskRow(
       key: ValueKey('entry-$key'),
       icon: icon,
       label: label,
       value: value,
       number: number,
+      list: list,
       onPressed: () => bloc.start(field),
     );
 
@@ -283,7 +285,14 @@ class _Cards extends StatelessWidget {
           EntryField.duration,
         ),
         if (asksAboutPain || where.isNotEmpty)
-          row('where', 'map-pin', 'log.where'.tr(), where, EntryField.where),
+          row(
+            'where',
+            'map-pin',
+            'log.where'.tr(),
+            where,
+            EntryField.where,
+            list: true,
+          ),
         if (asksAboutPain || stopped.isNotEmpty)
           row(
             'stopped',
@@ -291,6 +300,7 @@ class _Cards extends StatelessWidget {
             'log.stopped_label'.tr(),
             stopped,
             EntryField.impacts,
+            list: true,
           ),
         if (when.isNotEmpty)
           row(

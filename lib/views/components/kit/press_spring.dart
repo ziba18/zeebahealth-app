@@ -106,6 +106,7 @@ class PressSpring extends StatefulWidget {
     this.button = true,
     this.excludeChildSemantics,
     this.role,
+    this.liveRegion,
   }) : assert(child != null || builder != null);
 
   final Widget? child;
@@ -127,6 +128,10 @@ class PressSpring extends StatefulWidget {
 
   /// A specific semantics role (e.g. SemanticsRole.tab for tab bars and segmented controls).
   final SemanticsRole? role;
+
+  /// True for a button whose words change by themselves (a form's date pill): a screen reader says the new
+  /// words.
+  final bool? liveRegion;
 
   @override
   State<PressSpring> createState() => _PressSpringState();
@@ -194,6 +199,7 @@ class _PressSpringState extends State<PressSpring>
       selected: widget.selected,
       checked: widget.checked,
       inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup,
+      liveRegion: widget.liveRegion,
       onTap: _enabled ? _activate : null,
       excludeSemantics:
           widget.excludeChildSemantics ?? widget.semanticsLabel != null,

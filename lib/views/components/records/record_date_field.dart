@@ -19,6 +19,9 @@ enum _Mode { exact, around, ongoing }
 ///  - Around → a year row, then optional month chips. Year only = precision 'year' ("Around 2019"); with a
 ///    month = 'month' ("Around April 2019").
 /// No native picker anywhere — chips and the kit month grid only.
+///
+/// The line over the chips is ONE pill to tap in every state (the date, or what is still needed): the day
+/// pill of the log pages. It is black while what it opens is showing.
 class RecordDateField extends StatefulWidget {
   const RecordDateField({
     super.key,
@@ -58,9 +61,22 @@ class RecordDateField extends StatefulWidget {
 class _RecordDateFieldState extends State<RecordDateField> {
   _Mode? _mode;
 
-  /// Exact mode: the year row and day grid are showing. They close once she picks a day (the date is written
-  /// above the chips); tapping "Exact day" again opens them to change it.
+  /// What the chosen chip asks about is showing: the year row and day grid ("Exact day"), or the year and
+  /// month ("Around"). The days close once she picks a day (the date is written in the pill over the chips);
+  /// a tap on the pill, or on the chosen chip again, opens and closes them.
   bool _open = false;
+
+  /// The exact day she had when she left "Exact day", and the approximate date she had when she left
+  /// "Around": going back to either brings its date back. Before 19 Dec 2026 it was thrown away ("Around",
+  /// then "Exact day", and the day was gone), and the form then asked "Leave without saving?" about a date
+  /// she had only looked at (a tester).
+  String? _keptExact;
+  ({String value, DatePrecision precision})? _keptAround;
+
+  /// The exact day that was showing when [_keptAround] was kept. While that day is still the one set, going
+  /// to "Around" brings back what she had there; a different day means she chose a new one, and "Around"
+  /// then starts from its month.
+  String? _aroundFor;
 
   /// Year Sam jumped to in exact mode (the day grid then opens on it).
   ({int y, int m0})? _jump;
@@ -80,28 +96,48 @@ class _RecordDateFieldState extends State<RecordDateField> {
 
   void _choose(_Mode next) {
     if (next == _mode) {
-      if (next == _Mode.exact) setState(() => _open = !_open);
+      if (next != _Mode.ongoing) setState(() => _open = !_open);
       return;
     }
     final w = widget;
     final v = w.value.isNotEmpty ? parseKey(w.value) : null;
+    // What she is leaving is kept, so that coming back to it brings it back.
+    if (w.value.isNotEmpty) {
+      if (_mode == _Mode.exact && w.precision == 'exact') {
+        _keptExact = w.value;
+      } else if (_mode == _Mode.around && w.precision != 'exact') {
+        _keptAround = (value: w.value, precision: w.precision);
+        _aroundFor = _keptExact;
+      }
+    }
+    final backExact = next == _Mode.exact ? _keptExact : null;
     setState(() {
       _jump = null;
       _mode = next;
-      _open = next == _Mode.exact;
+      // A day that comes back is shown in the pill, closed. Otherwise the chip opens what it asks about.
+      _open =
+          next == _Mode.around || (next == _Mode.exact && backExact == null);
     });
     if (next == _Mode.ongoing) {
       w.onChanged('', 'exact');
     } else if (next == _Mode.around) {
-      // Keep the month/year Sam already gave as an exact day; otherwise nothing yet.
-      if (w.value.isNotEmpty && w.precision == 'exact' && v != null) {
+      final kept = _keptAround;
+      if (kept != null && (w.value.isEmpty || w.value == _aroundFor)) {
+        // What she had under "Around" before, while nothing new was chosen since.
+        w.onChanged(kept.value, kept.precision);
+      } else if (w.value.isNotEmpty && w.precision == 'exact' && v != null) {
+        // Keep the month/year Sam already gave as an exact day.
         w.onChanged(toKey(v.y, v.m0, 1), 'month');
       } else if (w.value.isEmpty) {
         w.onChanged('', 'month');
       }
     } else {
-      // An approximate date has no day: start again.
-      if (w.precision != 'exact' || w.value.isEmpty) w.onChanged('', 'exact');
+      if (backExact != null) {
+        w.onChanged(backExact, 'exact');
+      } else if (w.precision != 'exact' || w.value.isEmpty) {
+        // An approximate date has no day: start again.
+        w.onChanged('', 'exact');
+      }
     }
   }
 
@@ -182,9 +218,24 @@ class _RecordDateFieldState extends State<RecordDateField> {
       borderRadius: BorderRadius.circular(onGrey ? 14 : ZRadii.card),
       border: onGrey ? null : Border.all(color: ZColors.hairline),
     );
-    // An exact day that is chosen is a pill to tap: it opens the days again (before 19 Dec 2026 the date was
-    // plain text, and the way back to the days was a second tap on "Exact day").
-    final canReopen = _mode == _Mode.exact && w.value.isNotEmpty;
+    // The line over the chips is one pill to tap in every state: the date, or what is still needed. Until
+    // 19 Dec 2026 it was a pill for an exact day, plain words for an approximate one and grey words for
+    // none: three looks of one thing under her finger (a tester). A tap opens what the chosen chip asks
+    // about (the days, or the year and month) or closes it; before a chip is chosen, and on "Still using",
+    // it opens the days.
+    final hasWords = shown.isNotEmpty || _mode == _Mode.ongoing;
+    final picking = _open && (_mode == _Mode.exact || _mode == _Mode.around);
+    void tapPill() {
+      if (_mode == _Mode.exact || _mode == _Mode.around) {
+        setState(() => _open = !_open);
+      } else {
+        _choose(_Mode.exact);
+      }
+    }
+
+    final pillHint = _mode == _Mode.around
+        ? 'records.change_around'
+        : (shown.isNotEmpty ? 'records.change_day' : 'records.open_days');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,82 +247,61 @@ class _RecordDateFieldState extends State<RecordDateField> {
           margin: EdgeInsets.zero,
         ),
         const SizedBox(height: ZSpace.xs),
-        // Always exactly one line (the chosen date, or what's still needed), so picking a chip never pushes the
-        // controls below it down.
-        if (canReopen)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: PressSpring(
-              key: const ValueKey('record-date-pill'),
-              onPressed: () => setState(() => _open = !_open),
-              scale: false,
-              semanticsLabel: '${w.label}: $status',
-              semanticsHint: 'records.change_day'.tr(),
-              builder: (context, pressed, child) => DecoratedBox(
-                decoration: BoxDecoration(
-                  color: _open
-                      ? ZColors.ink
-                      : (pressed ? ZColors.hairline : ZColors.surface),
-                  borderRadius: BorderRadius.circular(ZRadii.pill),
-                  border: onGrey || _open
-                      ? null
-                      : Border.all(color: ZColors.hairline),
-                ),
-                child: child,
+        // Always exactly one line, 37 high, so picking a chip never pushes the controls below it down.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PressSpring(
+            key: const ValueKey('record-date-pill'),
+            onPressed: tapPill,
+            scale: false,
+            liveRegion: true,
+            semanticsLabel: '${w.label}: $status',
+            semanticsHint: pillHint.tr(),
+            builder: (context, pressed, child) => DecoratedBox(
+              decoration: BoxDecoration(
+                color: picking
+                    ? ZColors.ink
+                    : (pressed ? ZColors.hairline : ZColors.surface),
+                borderRadius: BorderRadius.circular(ZRadii.pill),
+                border: onGrey || picking
+                    ? null
+                    : Border.all(color: ZColors.hairline),
               ),
-              child: Padding(
-                // 37 high with its one line of words: the day pill of the log pages.
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ZIcon(
-                      'calendar',
-                      size: 16,
-                      color: _open ? ZColors.onAccent : ZColors.ink2,
-                    ),
-                    const SizedBox(width: ZSpace.xs),
-                    Flexible(
-                      child: Txt(
-                        status,
-                        maxLines: 1,
-                        maxScale: 1.3,
-                        style: ZFont.medium.copyWith(
-                          fontSize: 16,
-                          height: 21 / 16,
-                          color: _open ? ZColors.onAccent : ZColors.ink,
-                        ),
+              child: child,
+            ),
+            child: Padding(
+              // 37 high with its one line of words: the day pill of the log pages.
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ZIcon(
+                    'calendar',
+                    size: 16,
+                    color: picking ? ZColors.onAccent : ZColors.ink2,
+                  ),
+                  const SizedBox(width: ZSpace.xs),
+                  Flexible(
+                    child: Txt(
+                      status,
+                      maxLines: 1,
+                      maxScale: 1.3,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZFont.medium.copyWith(
+                        fontSize: 16,
+                        height: 21 / 16,
+                        // Grey words while there is no date yet, as an empty box's hint is.
+                        color: picking
+                            ? ZColors.onAccent
+                            : (hasWords ? ZColors.ink : ZColors.ink2),
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          )
-        else
-          // The room the pill takes (37 high), so the chips under this line stay where they are when it
-          // turns into the pill, or back ("Around" after an exact day: they jumped up by 11 points; a
-          // tester, 19 Dec 2026).
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 37),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Semantics(
-                liveRegion: true,
-                child: Txt(
-                  status,
-                  color: shown.isNotEmpty || _mode == _Mode.ongoing
-                      ? ZColors.ink
-                      : ZColors.ink2,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                  ),
+                ],
               ),
             ),
           ),
+        ),
         const SizedBox(height: ZSpace.xs + ZSpace.xxs),
         Semantics(
           container: true,
@@ -302,7 +332,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
             ],
           ),
         ),
-        if (_mode == _Mode.around) ...[
+        if (_mode == _Mode.around && _open) ...[
           const SizedBox(height: ZSpace.xs * 2),
           Container(
             padding: const EdgeInsets.all(ZSpace.md),
@@ -344,7 +374,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
             ),
           ),
         ],
-        if (_mode == _Mode.exact && (_open || w.value.isEmpty)) ...[
+        if (_mode == _Mode.exact && _open) ...[
           const SizedBox(height: ZSpace.xs * 2),
           Container(
             padding: const EdgeInsets.all(ZSpace.md),
