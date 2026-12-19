@@ -586,7 +586,10 @@ void main() {
       );
       await setUpProfileApp(tester, server, FakePlatform());
       await pumpRouted(tester, '/profile/records/medicines/m1');
-      expect(find.text('Still using'), findsNWidgets(2)); // the line and its chip
+      expect(
+        find.text('Still using'),
+        findsNWidgets(2),
+      ); // the line and its chip
       expect(find.text('No changes to save'), findsOneWidget);
 
       // A tap on the line that says "Still using" changes nothing. (It chose "Exact day" for her: her
@@ -659,7 +662,9 @@ void main() {
       expect(find.text('Jump to a year'), findsOneWidget);
       expect(
         tester.getBottomLeft(find.byType(DayChooser)).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.text('Add a name to save')).dy),
+        lessThanOrEqualTo(
+          tester.getTopLeft(find.text('Add a name to save')).dy,
+        ),
       );
       // And the line she tapped is still on the page, over the days.
       expect(tester.getTopLeft(pill).dy, greaterThan(0));

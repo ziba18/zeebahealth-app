@@ -395,9 +395,8 @@ class _Options extends StatelessWidget {
                       maxLines: 1,
                     );
                     // As Txt draws them: the page's text style with the body style over it.
-                    final style = DefaultTextStyle.of(
-                      context,
-                    ).style.merge(txtStyle(TxtVariant.body));
+                    final style = DefaultTextStyle.of(context).style
+                        .merge(txtStyle(TxtVariant.body));
                     bool fits(String words) {
                       painter.text = TextSpan(text: words, style: style);
                       painter.layout();

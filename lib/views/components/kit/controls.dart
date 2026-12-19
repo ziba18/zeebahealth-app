@@ -1290,9 +1290,9 @@ class GreyPill extends StatelessWidget {
       final painter = TextPainter(
         text: TextSpan(
           text: other,
-          style: DefaultTextStyle.of(
-            context,
-          ).style.merge(txtStyle(TxtVariant.body)).merge(words),
+          style: DefaultTextStyle.of(context).style
+              .merge(txtStyle(TxtVariant.body))
+              .merge(words),
         ),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
