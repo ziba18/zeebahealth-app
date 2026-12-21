@@ -684,7 +684,8 @@ class _MedicineFields extends StatelessWidget {
     Widget kindField() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FieldLabel(label: 'records.what_kind'.tr(), optional: true),
+        // On its own page the title asks it: the card holds the answers alone.
+        if (!paged) FieldLabel(label: 'records.what_kind'.tr(), optional: true),
         ChipGroup.single(
           options: _opts(treatmentCategories),
           ghosts: const [],
@@ -738,7 +739,7 @@ class _MedicineFields extends StatelessWidget {
     Widget helpedField() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FieldLabel(label: 'records.did_help'.tr()),
+        if (!paged) FieldLabel(label: 'records.did_help'.tr()),
         ChipGroup.single(
           rows: true,
           options: _opts(_helpedOptions),
@@ -857,7 +858,7 @@ class _AppointmentFields extends StatelessWidget {
     Widget seenByField() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FieldLabel(label: 'records.who_saw'.tr()),
+        if (!paged) FieldLabel(label: 'records.who_saw'.tr()),
         ChipGroup.single(
           rows: true,
           options: _opts(seenByOptions),
@@ -1028,7 +1029,7 @@ class _HistoryFields extends StatelessWidget {
     Widget typeField() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FieldLabel(label: 'records.what_was'.tr()),
+        if (!paged) FieldLabel(label: 'records.what_was'.tr()),
         ChipGroup.single(
           rows: true,
           options: _opts(historyTypes),
