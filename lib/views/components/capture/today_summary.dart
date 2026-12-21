@@ -1,7 +1,9 @@
 // The lower half of Today. 14 Dec 2026 (owner's Miro note: "summarise the Today page"): ONE card, "At a
 // glance", in place of the row of shortcut pills, the three-number "Your record" card and the two "For your
 // doctor" rows. 15 Dec 2026 (developer): the lines stand side by side as circles with a caption under each,
-// one of the clay icons the owner approved in every circle. The full sentence is still read out by a screen
+// one of the clay icons the owner approved in every circle. 21 Dec 2026 (owner: "Cards like Juno, keep tab
+// bar"): the card is Juno's grey card with no outline, and each picture sits in Juno's white tile (56 across,
+// corners of 13, the log pages' tile) where it sat in a pink circle. The full sentence is still read out by a screen
 // reader; the caption is the short form of it:
 //   Your record     how many days it holds and the strongest pain number of the last four weeks → Records
 //   My report       how many notes are ready → For my doctor
@@ -249,7 +251,9 @@ class _TodayGlanceState extends State<TodayGlance> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TodayHeading('today.glance_heading'.tr()),
+        // Juno's grey card with white tiles in it (its Home and Pacing cards), no outline, no shadow.
         ZCard(
+          tone: CardTone.sunken,
           padding: const EdgeInsets.symmetric(
             horizontal: ZSpace.xs,
             vertical: ZSpace.md,
@@ -269,7 +273,7 @@ class _TodayGlanceState extends State<TodayGlance> {
   }
 }
 
-/// One circle of the glance card: a clay icon in a soft disc, what it is, and a short caption under it (in the
+/// One part of the glance card: a clay icon in Juno's white tile, what it is, and a short caption under it (in the
 /// accent colour when the caption names an action, "Add").
 class _GlanceItem extends StatelessWidget {
   const _GlanceItem({
@@ -300,16 +304,8 @@ class _GlanceItem extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ZColors.accentTint,
-              shape: BoxShape.circle,
-            ),
-            child: ClayIcon(icon, size: 40),
-          ),
+          // Juno's white tile on its grey card: 56 across, corners of 13 (kit/tile_row.dart).
+          ClayTile(icon, size: 56, radius: 13),
           const SizedBox(height: ZSpace.xs),
           Txt(
             title,

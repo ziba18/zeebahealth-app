@@ -129,12 +129,17 @@ class DashTile extends StatelessWidget {
     required this.child,
     this.trailing,
     this.frosted = false,
+    this.grey = false,
     this.titleLines,
     this.onTap,
   });
 
   final String title;
   final String a11y;
+
+  /// Juno's grey card (no outline, corners of 20), on Today since 21 Dec 2026 (owner: "Cards like Juno, keep
+  /// tab bar"). The welcome photos keep the frosted tile and Charts the white one: those are her dashboards.
+  final bool grey;
   final Widget child;
 
   /// Small raspberry words at the end of the title line ("Last 12 weeks").
@@ -147,7 +152,7 @@ class DashTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(ZRadii.row);
+    final radius = BorderRadius.circular(grey ? 20 : ZRadii.row);
     final titleStyle = _style(13.5, base: ZFont.medium, height: 17 / 13.5);
     Widget heading = Txt(
       title,
@@ -164,11 +169,15 @@ class DashTile extends StatelessWidget {
     }
     Widget box = DecoratedBox(
       decoration: BoxDecoration(
-        color: frosted ? DashColors.glass : ZColors.surface,
+        color: frosted
+            ? DashColors.glass
+            : (grey ? ZColors.sunken : ZColors.surface),
         borderRadius: radius,
-        border: Border.all(
-          color: frosted ? DashColors.glassEdge : ZColors.hairline,
-        ),
+        border: grey
+            ? null
+            : Border.all(
+                color: frosted ? DashColors.glassEdge : ZColors.hairline,
+              ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -269,12 +278,16 @@ class WeekLinesTile extends StatelessWidget {
     super.key,
     required this.week,
     this.frosted = false,
+    this.grey = false,
     this.chartHeight = 150,
     this.onTap,
   });
 
   final DashWeek week;
   final bool frosted;
+
+  /// Juno's grey card: see [DashTile.grey].
+  final bool grey;
   final double chartHeight;
   final VoidCallback? onTap;
 
@@ -318,6 +331,7 @@ class WeekLinesTile extends StatelessWidget {
       title: 'dashboards.week_title'.tr(),
       a11y: a11y,
       frosted: frosted,
+      grey: grey,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

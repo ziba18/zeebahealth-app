@@ -111,7 +111,10 @@ class HistoryItem extends FeedItem {
 }
 
 /// List-only: consecutive bleeding days shown as one card ("Period · 21–26 Aug"). `date` = the
-/// FIRST day, so the run sits under the week it started in (N13), not the week it ended.
+/// NEWEST day, so a period she is still logging stays at the top of a list headed "Newest first", the way a
+/// chat moves to the top of ChatGPT's list when it is written in (owner, 21 Dec 2026: "Move to the top
+/// (ChatGPT)"). Until then it was the first day (the ported rule N13), and bleeding logged today could sit
+/// rows below "Today". `start` is still the first day: the period's own page opens on it.
 class BleedingRunItem extends ListItem {
   final String start;
 
@@ -121,7 +124,7 @@ class BleedingRunItem extends ListItem {
     : start = days.first.data.date,
       super(
         key: 'r-${days.first.id}',
-        date: days.first.data.date,
+        date: days.last.data.date,
         precision: 'exact',
         sort: '',
       );
@@ -173,7 +176,7 @@ List<List<Rec<PeriodDayData>>> bleedingRuns(List<Rec<PeriodDayData>> days) {
   return runs;
 }
 
-/// List view: replaces runs of 2+ consecutive bleeding days with one run item at the run's first day.
+/// List view: replaces runs of 2+ consecutive bleeding days with one run item at the run's newest day.
 List<ListItem> mergeBleedingRuns(List<FeedItem> feed) {
   final runs = bleedingRuns([
     for (final i in feed)
@@ -198,8 +201,8 @@ List<ListItem> mergeBleedingRuns(List<FeedItem> feed) {
       out.add(item);
       continue;
     }
-    // Shown once, at its first day: the feed is newest first, so it lands where the period began.
-    if (item.rec.id != run.first.id) continue;
+    // Shown once, at its newest day: the feed is newest first, so it lands where she last logged it.
+    if (item.rec.id != run.last.id) continue;
     out.add(BleedingRunItem(run));
   }
   return out;
