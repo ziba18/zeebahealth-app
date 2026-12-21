@@ -68,7 +68,9 @@ List<_Page> _pagesFor(RecordData d) {
   if (d is AppointmentData) {
     final ahead =
         d.date.isEmpty ||
-        isUpcoming(AppointmentData(date: d.date, datePrecision: d.datePrecision));
+        isUpcoming(
+          AppointmentData(date: d.date, datePrecision: d.datePrecision),
+        );
     return [
       const _Page('who', 'records.page_who', ['records.need_who']),
       _Page(
@@ -240,12 +242,7 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
     );
     final isNew = bloc.isNew;
     if (isNew) {
-      return _pager(
-        context,
-        dirty: dirty,
-        leaving: leaving,
-        asking: asking,
-      );
+      return _pager(context, dirty: dirty, leaving: leaving, asking: asking);
     }
 
     // Swipe-back / system back: hold it and ask first.
@@ -448,10 +445,7 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
                 opacity: animation,
                 child: SlideTransition(
                   position: Tween(
-                    begin: Offset(
-                      (coming == _forward) ? 0.25 : -0.25,
-                      0,
-                    ),
+                    begin: Offset((coming == _forward) ? 0.25 : -0.25, 0),
                     end: Offset.zero,
                   ).animate(animation),
                   child: IgnorePointer(ignoring: !coming, child: child),
@@ -870,7 +864,8 @@ class _AppointmentFields extends StatelessWidget {
           ghosts: const [],
           allowDeselect: true,
           value: seenBy,
-          onChanged: (v) => _edit<AppointmentData>(context, (d) => d.seenBy = v),
+          onChanged: (v) =>
+              _edit<AppointmentData>(context, (d) => d.seenBy = v),
           semanticsLabel: 'records.who_saw'.tr(),
         ),
       ],
@@ -1039,7 +1034,8 @@ class _HistoryFields extends StatelessWidget {
           options: _opts(historyTypes),
           ghosts: const [],
           value: type.isEmpty ? null : type,
-          onChanged: (v) => _edit<HistoryData>(context, (d) => d.type = v ?? ''),
+          onChanged: (v) =>
+              _edit<HistoryData>(context, (d) => d.type = v ?? ''),
           semanticsLabel: 'records.what_was'.tr(),
         ),
       ],
