@@ -34,6 +34,5 @@ jobs:
       # The shared package's timeline test (not part of `flutter test` above).
       - name: Shared timeline test
         if: github.ref_name == 'owner/ui-ux-next'
-        continue-on-error: true
         working-directory: packages/zeeba_shared
-        run: flutter test test/domain/timeline_period_test.dart test/domain/_dump_groups_test.dart
+        run: flutter test test/domain/timeline_period_test.dart
