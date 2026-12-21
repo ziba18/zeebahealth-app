@@ -136,27 +136,40 @@ void main() {
     );
   });
 
-  test('a period still being logged today sits under Today, not where it began', () {
-    final feed = buildFeed(
-      Buckets(
-        symptom: [_note('older', '2026-09-20')],
-        periodDay: [
-          for (final d in ['16', '17', '18', '19', '20', '21', '22', '23', '24'])
-            _bleeding('b$d', '2026-09-$d'),
-        ],
-      ),
-    );
-    final groups = groupFeedByRecency(mergeBleedingRuns(feed), today);
-    expect(
-      {
-        for (final g in groups) g.label: [for (final i in g.items) _id(i)],
-      },
-      {
-        'Today': ['run:b16-b24'],
-        'Previous 7 days': ['older'],
-      },
-    );
-  });
+  test(
+    'a period still being logged today sits under Today, not where it began',
+    () {
+      final feed = buildFeed(
+        Buckets(
+          symptom: [_note('older', '2026-09-20')],
+          periodDay: [
+            for (final d in [
+              '16',
+              '17',
+              '18',
+              '19',
+              '20',
+              '21',
+              '22',
+              '23',
+              '24',
+            ])
+              _bleeding('b$d', '2026-09-$d'),
+          ],
+        ),
+      );
+      final groups = groupFeedByRecency(mergeBleedingRuns(feed), today);
+      expect(
+        {
+          for (final g in groups) g.label: [for (final i in g.items) _id(i)],
+        },
+        {
+          'Today': ['run:b16-b24'],
+          'Previous 7 days': ['older'],
+        },
+      );
+    },
+  );
 
   test('nothing recorded: no groups', () {
     expect(groupFeedByRecency(const [], today), isEmpty);
