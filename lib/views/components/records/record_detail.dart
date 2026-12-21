@@ -1,4 +1,19 @@
 // Port of rn_legacy/components/zeeba/records/RecordDetail.tsx (state in blocs/record_detail_bloc.dart).
+//
+// A NEW record is asked ONE QUESTION A PAGE, as Juno's "Add medication" asks (owner, 21 Dec 2026: "Yes, copy
+// Juno exactly"). The pages are the log pages' frame (log/log_sheet.dart, measured in Juno 3.16.1): the
+// question as the title in bold 26, Juno's dots for how far she is under it, one grey card holding the one
+// question, and ONE pinned pill: black "Continue", then "Save" on the last page; grey while the page still
+// needs something, and its words then say what ("Add a name"). Back goes to the page before; on the first
+// page it leaves, as before. The pages follow each other sideways. A page is never left out because it is
+// optional: "Continue" passes it, as in Juno.
+//   - Medicine or treatment: what it is called, what kind, how much, when she started, still using or when
+//     she stopped, did it help, anything to add (side effects, what she noticed).
+//   - Appointment: who she saw (and their name or the place), when, what it is for (why she went, once it
+//     is past), what happened (only once it is today or past), anything to add.
+//   - Test or result: what it was, when, what she was told, anything to add (what was done, the result).
+// A SAVED record still opens as one page with a card for each question: a page per question does not suit
+// changing one answer (the owner was told so when she chose this).
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +36,64 @@ const _helpedOptions = ['Helped', 'A little', 'No', 'Not sure'];
 List<ChipOption> _opts(Iterable<String> values) => [
   for (final v in values) ChipOption(v),
 ];
+
+/// One page of a new record: which question it asks, its title, and what must be there before "Continue".
+class _Page {
+  const _Page(this.id, this.title, [this.needs = const []]);
+  final String id;
+
+  /// records.json key of the question, as the page's title.
+  final String title;
+
+  /// `missingFor` keys this page answers: "Continue" waits for them.
+  final List<String> needs;
+}
+
+const _toldByDoctorType = 'Told to me by a doctor';
+
+/// The pages of a new record, in order. An appointment's "What happened" page is there only once its date
+/// is today or past (as on the one-page form).
+List<_Page> _pagesFor(RecordData d) {
+  if (d is MedicineData) {
+    return const [
+      _Page('name', 'records.page_name', ['records.need_name']),
+      _Page('kind', 'records.page_kind'),
+      _Page('dose', 'records.page_dose'),
+      _Page('started', 'records.page_started', ['records.need_started']),
+      _Page('stopped', 'records.page_stopped'),
+      _Page('helped', 'records.page_helped'),
+      _Page('more', 'records.page_more'),
+    ];
+  }
+  if (d is AppointmentData) {
+    final ahead =
+        d.date.isEmpty ||
+        isUpcoming(AppointmentData(date: d.date, datePrecision: d.datePrecision));
+    return [
+      const _Page('who', 'records.page_who', ['records.need_who']),
+      _Page(
+        'when',
+        ahead ? 'records.page_when_ahead' : 'records.page_when_past',
+        const ['records.need_date'],
+      ),
+      _Page('why', ahead ? 'records.page_why_ahead' : 'records.page_why_past'),
+      if (!ahead) const _Page('after', 'records.page_after'),
+      const _Page('notes', 'records.page_more'),
+    ];
+  }
+  final h = d as HistoryData;
+  return [
+    const _Page('what', 'records.page_what', ['records.need_what']),
+    const _Page('when', 'records.page_when_past', ['records.need_when']),
+    _Page(
+      'told',
+      h.type == _toldByDoctorType
+          ? 'records.page_told_doctor'
+          : 'records.page_told',
+    ),
+    const _Page('more', 'records.page_more'),
+  ];
+}
 
 /// Medicine / appointment / health-history detail + editor. Used by Profile → Records (back → the list) and by
 /// records opened from Evidence (back → Evidence). `id == 'new'` adds a record. `onDone` runs after Back, Save
@@ -78,6 +151,21 @@ class _RecordDetailView extends StatefulWidget {
 
 class _RecordDetailViewState extends State<_RecordDetailView> {
   final _scroll = ScrollController();
+
+  /// A new record's page (one question a page), counted from 0.
+  int _page = 0;
+
+  /// The last move went forward (the next page comes in from the right) or back.
+  bool _forward = true;
+
+  void _go(int page) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _forward = page > _page;
+      _page = page;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   @override
   void dispose() {
@@ -151,6 +239,14 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
       (RecordDetailBloc b) => b.busy && b.confirming,
     );
     final isNew = bloc.isNew;
+    if (isNew) {
+      return _pager(
+        context,
+        dirty: dirty,
+        leaving: leaving,
+        asking: asking,
+      );
+    }
 
     // Swipe-back / system back: hold it and ask first.
     return PopScope(
@@ -249,6 +345,169 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
       ),
     );
   }
+
+  /// A new record: one question a page (see the top of this file).
+  Widget _pager(
+    BuildContext context, {
+    required bool dirty,
+    required bool leaving,
+    required bool asking,
+  }) {
+    final bloc = context.read<RecordDetailBloc>();
+    final kind = bloc.kind;
+    // The pages depend on the draft (an appointment's date decides whether "What happened" is asked).
+    context.select((RecordDetailBloc b) => b.revision);
+    final pages = _pagesFor(bloc.draft!);
+    final at = _page.clamp(0, pages.length - 1);
+    final page = pages[at];
+    final last = at == pages.length - 1;
+    final missing = bloc.missing;
+    final need = page.needs.where(missing.contains).toList();
+    final field = switch (kind) {
+      RecordKind.medicine => _MedicineFields(only: page.id),
+      RecordKind.appointment => _AppointmentFields(only: page.id),
+      _ => _HistoryFields(only: page.id),
+    };
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return PopScope(
+      canPop: (!dirty && at == 0) || leaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (asking) return;
+        // A swipe or the phone's Back goes to the page before, as the round button does.
+        if (at > 0) {
+          _go(at - 1);
+        } else {
+          context.read<RecordDetailBloc>().holdPop();
+        }
+      },
+      child: ScreenLarge(
+        grouped: true,
+        logHead: true,
+        rise: false,
+        title: page.title.tr(),
+        subtitleChild: PageDots(count: pages.length, at: at),
+        // Back: the page before; on the first page, where she came from. The cross at the end of the title
+        // row leaves from any page (the log pages' close button).
+        back: at == 0
+            ? ScreenBack(widget.backLabel, onPressed: _requestBack)
+            : ScreenBack(
+                'records.previous_page'.tr(),
+                onPressed: () => _go(at - 1),
+              ),
+        right: at == 0
+            ? null
+            : RoundIconButton(
+                key: const ValueKey('record-close'),
+                icon: 'x',
+                label: 'capture.close'.tr(),
+                onPressed: _requestBack,
+              ),
+        scrollController: _scroll,
+        footer: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (last)
+              _SaveBlock(onSave: _save)
+            else
+              BigPill(
+                key: const ValueKey('record-continue'),
+                label: need.isEmpty
+                    ? 'records.continue'.tr()
+                    : 'records.add_need'.tr(
+                        namedArgs: {'need': need.first.tr()},
+                      ),
+                enabled: need.isEmpty && bloc.rangeError.isEmpty,
+                onPressed: () => _go(at + 1),
+              ),
+            AskSheet(
+              visible: asking,
+              title: 'records.discard_title'.tr(),
+              message: 'records.discard_message'.tr(),
+              keepLabel: 'records.keep_editing'.tr(),
+              onKeep: () => context.read<RecordDetailBloc>().keepEditing(),
+              actLabel: 'records.discard'.tr(),
+              onAct: _discard,
+            ),
+          ],
+        ),
+        children: [
+          // The pages follow each other sideways, as the log pages do: the next one comes in from the right.
+          AnimatedSwitcher(
+            duration: reduce ? Duration.zero : ZMotion.base,
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            layoutBuilder: (current, previous) => Stack(
+              alignment: Alignment.topCenter,
+              children: [...previous, ?current],
+            ),
+            transitionBuilder: (child, animation) {
+              final coming = child.key == ValueKey(page.id);
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: Offset(
+                      (coming == _forward) ? 0.25 : -0.25,
+                      0,
+                    ),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: IgnorePointer(ignoring: !coming, child: child),
+                ),
+              );
+            },
+            child: KeyedSubtree(
+              key: ValueKey(page.id),
+              child: ChangeNotifierProvider(
+                create: (_) => _Reveal(),
+                child: field,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Juno's dots under a new record's question: one for each page, the page she is on in ink, the rest pale.
+/// A screen reader hears "Question 2 of 6".
+class PageDots extends StatelessWidget {
+  const PageDots({super.key, required this.count, required this.at});
+  final int count, at;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'records.page_of'.tr(
+      namedArgs: {'n': '${at + 1}', 'count': '$count'},
+    ),
+    child: ExcludeSemantics(
+      child: SizedBox(
+        key: const ValueKey('record-dots'),
+        height: 20,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < count; i++)
+              AnimatedContainer(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : ZMotion.fast,
+                margin: const EdgeInsetsDirectional.only(end: 6),
+                width: i == at ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i <= at ? ZColors.ink : ZColors.borderStrong,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Range error, save error, Save, and what's still needed.
@@ -391,8 +650,15 @@ class _Reveal extends ChangeNotifier {
   }
 }
 
+/// One page of a new record: its question's card(s), with the urgent line over them where her words need it.
+/// Every question on the page is shown (nothing waits behind a "+" chip: the page is the question).
+Widget _onePage(List<Widget> fields) => _WithUrgent(fields: fields);
+
 class _MedicineFields extends StatelessWidget {
-  const _MedicineFields();
+  const _MedicineFields({this.only});
+
+  /// A new record's page ([_Page.id]); null = the whole form, for a saved record.
+  final String? only;
 
   @override
   Widget build(BuildContext context) {
@@ -419,6 +685,107 @@ class _MedicineFields extends StatelessWidget {
     // Only read when the field first builds: an existing record with no stop date opens on "Still using".
     final initiallyOngoing = !isNew && stopped.isEmpty;
     final reveal = context.watch<_Reveal>();
+    final paged = only != null;
+
+    Widget kindField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(label: 'records.what_kind'.tr(), optional: true),
+        ChipGroup.single(
+          options: _opts(treatmentCategories),
+          ghosts: const [],
+          allowDeselect: true,
+          value: category,
+          onChanged: (v) => _edit<MedicineData>(context, (d) => d.category = v),
+          semanticsLabel: 'records.what_kind_a11y'.tr(),
+        ),
+      ],
+    );
+    Widget nameField() => ZTextField(
+      label: 'records.name'.tr(),
+      hint: 'records.name_hint'.tr(),
+      autofocus: paged,
+      value: name,
+      onChanged: (v) => _edit<MedicineData>(context, (d) => d.name = v),
+    );
+    Widget doseField() => ZTextField(
+      label: 'records.dose'.tr(),
+      optional: true,
+      autofocus: paged || reveal.just == 'dose',
+      value: dose,
+      onChanged: (v) => _edit<MedicineData>(context, (d) => d.dose = v),
+    );
+    Widget startedField() => RecordDateField(
+      label: 'records.started'.tr(),
+      value: started,
+      precision: startedPrecision,
+      onChanged: (v, p) => _edit<MedicineData>(
+        context,
+        (d) => d
+          ..started = v
+          ..startedPrecision = p,
+      ),
+    );
+    Widget stoppedField() => RecordDateField(
+      label: 'records.stopped'.tr(),
+      optional: true,
+      ongoingLabel: 'records.still_using'.tr(),
+      initiallyOngoing: initiallyOngoing,
+      value: stopped,
+      precision: stoppedPrecision,
+      min: started.isNotEmpty && startedPrecision == 'exact' ? started : null,
+      onChanged: (v, p) => _edit<MedicineData>(
+        context,
+        (d) => d
+          ..stopped = v
+          ..stoppedPrecision = p,
+      ),
+    );
+    Widget helpedField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(label: 'records.did_help'.tr()),
+        ChipGroup.single(
+          rows: true,
+          options: _opts(_helpedOptions),
+          allowDeselect: true,
+          value: helped,
+          onChanged: (v) => _edit<MedicineData>(context, (d) => d.helped = v),
+          semanticsLabel: 'records.did_help'.tr(),
+        ),
+      ],
+    );
+    Widget sideField() => ZTextField(
+      label: 'records.side_effects'.tr(),
+      optional: true,
+      autofocus: !paged && reveal.just == 'side',
+      hint: 'records.own_words'.tr(),
+      multiline: true,
+      value: sideEffects,
+      onChanged: (v) => _edit<MedicineData>(context, (d) => d.sideEffects = v),
+    );
+    Widget noticedField() => ZTextField(
+      label: 'records.noticed'.tr(),
+      optional: paged,
+      autofocus: !paged && reveal.just == 'noticed',
+      hint: 'records.own_words'.tr(),
+      multiline: true,
+      value: happened,
+      onChanged: (v) => _edit<MedicineData>(context, (d) => d.happened = v),
+    );
+
+    if (paged) {
+      return _onePage(switch (only) {
+        'name' => [nameField()],
+        'kind' => [kindField()],
+        'dose' => [doseField()],
+        'started' => [startedField()],
+        'stopped' => [stoppedField()],
+        'helped' => [helpedField()],
+        _ => [sideField(), noticedField()],
+      });
+    }
+
     final showDose = reveal.has('dose', filled: dose.isNotEmpty);
     // A saved treatment keeps its "Still using" answer in view; a new one asks only when she wants to say.
     final showStopped = reveal.has(
@@ -435,100 +802,14 @@ class _MedicineFields extends StatelessWidget {
         if (!showNoticed) ('noticed', 'records.noticed'.tr()),
       ],
       fields: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FieldLabel(label: 'records.what_kind'.tr(), optional: true),
-            ChipGroup.single(
-              options: _opts(treatmentCategories),
-              ghosts: const [],
-              allowDeselect: true,
-              value: category,
-              onChanged: (v) =>
-                  _edit<MedicineData>(context, (d) => d.category = v),
-              semanticsLabel: 'records.what_kind_a11y'.tr(),
-            ),
-          ],
-        ),
-        ZTextField(
-          label: 'records.name'.tr(),
-          hint: 'records.name_hint'.tr(),
-          value: name,
-          onChanged: (v) => _edit<MedicineData>(context, (d) => d.name = v),
-        ),
-        if (showDose)
-          ZTextField(
-            label: 'records.dose'.tr(),
-            optional: true,
-            autofocus: reveal.just == 'dose',
-            value: dose,
-            onChanged: (v) => _edit<MedicineData>(context, (d) => d.dose = v),
-          ),
-        RecordDateField(
-          label: 'records.started'.tr(),
-          value: started,
-          precision: startedPrecision,
-          onChanged: (v, p) => _edit<MedicineData>(
-            context,
-            (d) => d
-              ..started = v
-              ..startedPrecision = p,
-          ),
-        ),
-        if (showStopped)
-          RecordDateField(
-            label: 'records.stopped'.tr(),
-            optional: true,
-            ongoingLabel: 'records.still_using'.tr(),
-            initiallyOngoing: initiallyOngoing,
-            value: stopped,
-            precision: stoppedPrecision,
-            min: started.isNotEmpty && startedPrecision == 'exact'
-                ? started
-                : null,
-            onChanged: (v, p) => _edit<MedicineData>(
-              context,
-              (d) => d
-                ..stopped = v
-                ..stoppedPrecision = p,
-            ),
-          ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FieldLabel(label: 'records.did_help'.tr()),
-            ChipGroup.single(
-              rows: true,
-              options: _opts(_helpedOptions),
-              allowDeselect: true,
-              value: helped,
-              onChanged: (v) =>
-                  _edit<MedicineData>(context, (d) => d.helped = v),
-              semanticsLabel: 'records.did_help'.tr(),
-            ),
-          ],
-        ),
-        if (showSide)
-          ZTextField(
-            label: 'records.side_effects'.tr(),
-            optional: true,
-            autofocus: reveal.just == 'side',
-            hint: 'records.own_words'.tr(),
-            multiline: true,
-            value: sideEffects,
-            onChanged: (v) =>
-                _edit<MedicineData>(context, (d) => d.sideEffects = v),
-          ),
-        if (showNoticed)
-          ZTextField(
-            label: 'records.noticed'.tr(),
-            autofocus: reveal.just == 'noticed',
-            hint: 'records.own_words'.tr(),
-            multiline: true,
-            value: happened,
-            onChanged: (v) =>
-                _edit<MedicineData>(context, (d) => d.happened = v),
-          ),
+        kindField(),
+        nameField(),
+        if (showDose) doseField(),
+        startedField(),
+        if (showStopped) stoppedField(),
+        helpedField(),
+        if (showSide) sideField(),
+        if (showNoticed) noticedField(),
       ],
     );
   }
@@ -538,7 +819,10 @@ class _MedicineFields extends StatelessWidget {
 /// prescriptions / What happens next" appear under "After the appointment" once the date is today or past — or
 /// whenever Sam already wrote something in them.
 class _AppointmentFields extends StatelessWidget {
-  const _AppointmentFields();
+  const _AppointmentFields({this.only});
+
+  /// A new record's page ([_Page.id]); null = the whole form, for a saved record.
+  final String? only;
 
   @override
   Widget build(BuildContext context) {
@@ -574,6 +858,125 @@ class _AppointmentFields extends StatelessWidget {
         outcomeList.isNotEmpty;
     final after = !ahead || hasAfter;
     final reveal = context.watch<_Reveal>();
+    final paged = only != null;
+
+    Widget seenByField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(label: 'records.who_saw'.tr()),
+        ChipGroup.single(
+          rows: true,
+          options: _opts(seenByOptions),
+          ghosts: const [],
+          allowDeselect: true,
+          value: seenBy,
+          onChanged: (v) => _edit<AppointmentData>(context, (d) => d.seenBy = v),
+          semanticsLabel: 'records.who_saw'.tr(),
+        ),
+      ],
+    );
+    Widget whoField() => ZTextField(
+      label: 'records.name_place'.tr(),
+      optional: true,
+      autofocus: !paged && reveal.just == 'who',
+      hint: 'records.name_place_hint'.tr(),
+      value: who,
+      onChanged: (v) => _edit<AppointmentData>(context, (d) => d.who = v),
+    );
+    Widget dateField() => RecordDateField(
+      label: 'records.when'.tr(),
+      allowFuture: true,
+      value: date,
+      precision: datePrecision,
+      onChanged: (v, p) => _edit<AppointmentData>(
+        context,
+        (d) => d
+          ..date = v
+          ..datePrecision = p,
+      ),
+    );
+    Widget whyField() => ZTextField(
+      label: ahead ? 'records.what_for'.tr() : 'records.why_went'.tr(),
+      optional: true,
+      autofocus: paged,
+      multiline: true,
+      value: why,
+      onChanged: (v) => _edit<AppointmentData>(context, (d) => d.why = v),
+    );
+    Widget saidField() => ZTextField(
+      label: 'records.what_said'.tr(),
+      optional: true,
+      autofocus: !paged && reveal.just == 'said',
+      hint: 'records.own_words'.tr(),
+      multiline: true,
+      value: said,
+      onChanged: (v) => _edit<AppointmentData>(context, (d) => d.said = v),
+    );
+    Widget toldField() => ZTextField(
+      label: 'records.they_said'.tr(),
+      hint: 'records.own_words'.tr(),
+      optional: true,
+      multiline: true,
+      value: told,
+      onChanged: (v) => _edit<AppointmentData>(context, (d) => d.told = v),
+    );
+    Widget outcomesField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(label: 'records.happened_next'.tr(), optional: true),
+        ChipGroup.multi(
+          options: _opts(outcomeOptions),
+          ghosts: const [],
+          // "Nothing offered" cannot be true together with a scan or a referral.
+          exclusive: const ['Nothing offered'],
+          values: outcomeList,
+          onChanged: (v) =>
+              _edit<AppointmentData>(context, (d) => d.outcomes = v),
+          semanticsLabel: 'records.happened_next'.tr(),
+        ),
+      ],
+    );
+    Widget testsField() => ZTextField(
+      label: 'records.tests'.tr(),
+      optional: true,
+      autofocus: !paged && reveal.just == 'tests',
+      multiline: true,
+      value: tests,
+      onChanged: (v) => _edit<AppointmentData>(context, (d) => d.tests = v),
+    );
+    Widget nextField() => ZTextField(
+      label: 'records.next_steps'.tr(),
+      optional: true,
+      autofocus: !paged && reveal.just == 'next',
+      multiline: true,
+      value: next,
+      onChanged: (v) => _edit<AppointmentData>(context, (d) => d.next = v),
+    );
+    Widget notesField() => ZTextField(
+      label: 'records.anything_else'.tr(),
+      optional: true,
+      autofocus: paged || reveal.just == 'notes',
+      multiline: true,
+      value: notes,
+      onChanged: (v) => _edit<AppointmentData>(context, (d) => d.notes = v),
+    );
+
+    if (paged) {
+      return _onePage(switch (only) {
+        'who' => [seenByField(), whoField()],
+        'when' => [dateField()],
+        'why' => [whyField()],
+        'after' => [
+          toldField(),
+          outcomesField(),
+          saidField(),
+          testsField(),
+          nextField(),
+        ],
+        _ => [notesField()],
+      });
+    }
+
     final showWho = reveal.has('who', filled: who.isNotEmpty);
     final showNotes = reveal.has('notes', filled: notes.isNotEmpty);
     final showSaid = reveal.has('said', filled: said.isNotEmpty);
@@ -589,126 +992,29 @@ class _AppointmentFields extends StatelessWidget {
         if (!showNotes) ('notes', 'records.anything_else'.tr()),
       ],
       fields: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FieldLabel(label: 'records.who_saw'.tr()),
-            ChipGroup.single(
-              rows: true,
-              options: _opts(seenByOptions),
-              ghosts: const [],
-              allowDeselect: true,
-              value: seenBy,
-              onChanged: (v) =>
-                  _edit<AppointmentData>(context, (d) => d.seenBy = v),
-              semanticsLabel: 'records.who_saw'.tr(),
-            ),
-          ],
-        ),
-        if (showWho)
-          ZTextField(
-            label: 'records.name_place'.tr(),
-            optional: true,
-            autofocus: reveal.just == 'who',
-            hint: 'records.name_place_hint'.tr(),
-            value: who,
-            onChanged: (v) => _edit<AppointmentData>(context, (d) => d.who = v),
-          ),
-        RecordDateField(
-          label: 'records.when'.tr(),
-          allowFuture: true,
-          value: date,
-          precision: datePrecision,
-          onChanged: (v, p) => _edit<AppointmentData>(
-            context,
-            (d) => d
-              ..date = v
-              ..datePrecision = p,
-          ),
-        ),
-        ZTextField(
-          label: ahead ? 'records.what_for'.tr() : 'records.why_went'.tr(),
-          optional: true,
-          multiline: true,
-          value: why,
-          onChanged: (v) => _edit<AppointmentData>(context, (d) => d.why = v),
-        ),
+        seenByField(),
+        if (showWho) whoField(),
+        dateField(),
+        whyField(),
         if (after) ...[
           FieldHeading('records.after'.tr()),
-          if (showSaid)
-            ZTextField(
-              label: 'records.what_said'.tr(),
-              optional: true,
-              autofocus: reveal.just == 'said',
-              hint: 'records.own_words'.tr(),
-              multiline: true,
-              value: said,
-              onChanged: (v) =>
-                  _edit<AppointmentData>(context, (d) => d.said = v),
-            ),
-          ZTextField(
-            label: 'records.they_said'.tr(),
-            hint: 'records.own_words'.tr(),
-            optional: true,
-            multiline: true,
-            value: told,
-            onChanged: (v) =>
-                _edit<AppointmentData>(context, (d) => d.told = v),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FieldLabel(label: 'records.happened_next'.tr(), optional: true),
-              ChipGroup.multi(
-                options: _opts(outcomeOptions),
-                ghosts: const [],
-                // "Nothing offered" cannot be true together with a scan or a referral.
-                exclusive: const ['Nothing offered'],
-                values: outcomeList,
-                onChanged: (v) =>
-                    _edit<AppointmentData>(context, (d) => d.outcomes = v),
-                semanticsLabel: 'records.happened_next'.tr(),
-              ),
-            ],
-          ),
-          if (showTests)
-            ZTextField(
-              label: 'records.tests'.tr(),
-              optional: true,
-              autofocus: reveal.just == 'tests',
-              multiline: true,
-              value: tests,
-              onChanged: (v) =>
-                  _edit<AppointmentData>(context, (d) => d.tests = v),
-            ),
-          if (showNext)
-            ZTextField(
-              label: 'records.next_steps'.tr(),
-              optional: true,
-              autofocus: reveal.just == 'next',
-              multiline: true,
-              value: next,
-              onChanged: (v) =>
-                  _edit<AppointmentData>(context, (d) => d.next = v),
-            ),
+          if (showSaid) saidField(),
+          toldField(),
+          outcomesField(),
+          if (showTests) testsField(),
+          if (showNext) nextField(),
         ],
-        if (showNotes)
-          ZTextField(
-            label: 'records.anything_else'.tr(),
-            optional: true,
-            autofocus: reveal.just == 'notes',
-            multiline: true,
-            value: notes,
-            onChanged: (v) =>
-                _edit<AppointmentData>(context, (d) => d.notes = v),
-          ),
+        if (showNotes) notesField(),
       ],
     );
   }
 }
 
 class _HistoryFields extends StatelessWidget {
-  const _HistoryFields();
+  const _HistoryFields({this.only});
+
+  /// A new record's page ([_Page.id]); null = the whole form, for a saved record.
+  final String? only;
 
   @override
   Widget build(BuildContext context) {
@@ -722,6 +1028,68 @@ class _HistoryFields extends StatelessWidget {
     final done = _sel<HistoryData, String>(context, (d) => d.done);
     final result = _sel<HistoryData, String>(context, (d) => d.result);
     final reveal = context.watch<_Reveal>();
+    final paged = only != null;
+
+    Widget typeField() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(label: 'records.what_was'.tr()),
+        ChipGroup.single(
+          rows: true,
+          options: _opts(historyTypes),
+          ghosts: const [],
+          value: type.isEmpty ? null : type,
+          onChanged: (v) => _edit<HistoryData>(context, (d) => d.type = v ?? ''),
+          semanticsLabel: 'records.what_was'.tr(),
+        ),
+      ],
+    );
+    Widget dateField() => RecordDateField(
+      label: 'records.when'.tr(),
+      value: date,
+      precision: datePrecision,
+      onChanged: (v, p) => _edit<HistoryData>(
+        context,
+        (d) => d
+          ..date = v
+          ..datePrecision = p,
+      ),
+    );
+    Widget toldField() => ZTextField(
+      label: 'records.told'.tr(),
+      hint: 'records.own_words'.tr(),
+      autofocus: paged,
+      multiline: true,
+      value: told,
+      onChanged: (v) => _edit<HistoryData>(context, (d) => d.told = v),
+    );
+    Widget doneField() => ZTextField(
+      label: 'records.done'.tr(),
+      optional: true,
+      autofocus: !paged && reveal.just == 'done',
+      multiline: true,
+      value: done,
+      onChanged: (v) => _edit<HistoryData>(context, (d) => d.done = v),
+    );
+    Widget resultField() => ZTextField(
+      label: 'records.result'.tr(),
+      optional: true,
+      autofocus: !paged && reveal.just == 'result',
+      hint: 'records.result_hint'.tr(),
+      multiline: true,
+      value: result,
+      onChanged: (v) => _edit<HistoryData>(context, (d) => d.result = v),
+    );
+
+    if (paged) {
+      return _onePage(switch (only) {
+        'what' => [typeField()],
+        'when' => [dateField()],
+        'told' => [toldField()],
+        _ => [doneField(), resultField()],
+      });
+    }
+
     final showDone = reveal.has('done', filled: done.isNotEmpty);
     final showResult = reveal.has('result', filled: result.isNotEmpty);
     return _WithUrgent(
@@ -730,58 +1098,11 @@ class _HistoryFields extends StatelessWidget {
         if (!showResult) ('result', 'records.result'.tr()),
       ],
       fields: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FieldLabel(label: 'records.what_was'.tr()),
-            ChipGroup.single(
-              rows: true,
-              options: _opts(historyTypes),
-              ghosts: const [],
-              value: type.isEmpty ? null : type,
-              onChanged: (v) =>
-                  _edit<HistoryData>(context, (d) => d.type = v ?? ''),
-              semanticsLabel: 'records.what_was'.tr(),
-            ),
-          ],
-        ),
-        RecordDateField(
-          label: 'records.when'.tr(),
-          value: date,
-          precision: datePrecision,
-          onChanged: (v, p) => _edit<HistoryData>(
-            context,
-            (d) => d
-              ..date = v
-              ..datePrecision = p,
-          ),
-        ),
-        ZTextField(
-          label: 'records.told'.tr(),
-          hint: 'records.own_words'.tr(),
-          multiline: true,
-          value: told,
-          onChanged: (v) => _edit<HistoryData>(context, (d) => d.told = v),
-        ),
-        if (showDone)
-          ZTextField(
-            label: 'records.done'.tr(),
-            optional: true,
-            autofocus: reveal.just == 'done',
-            multiline: true,
-            value: done,
-            onChanged: (v) => _edit<HistoryData>(context, (d) => d.done = v),
-          ),
-        if (showResult)
-          ZTextField(
-            label: 'records.result'.tr(),
-            optional: true,
-            autofocus: reveal.just == 'result',
-            hint: 'records.result_hint'.tr(),
-            multiline: true,
-            value: result,
-            onChanged: (v) => _edit<HistoryData>(context, (d) => d.result = v),
-          ),
+        typeField(),
+        dateField(),
+        toldField(),
+        if (showDone) doneField(),
+        if (showResult) resultField(),
       ],
     );
   }

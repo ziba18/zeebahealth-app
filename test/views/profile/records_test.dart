@@ -30,6 +30,14 @@ Future<void> _type(WidgetTester tester, String label, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// A new record asks one question a page (Juno's "Add medication"): "Continue" until the page titled [title].
+Future<void> _toPage(WidgetTester tester, String title) async {
+  for (var i = 0; i < 8 && find.text(title).evaluate().isEmpty; i++) {
+    await tapIn(tester, find.byKey(const ValueKey('record-continue')));
+  }
+  expect(find.text(title), findsOneWidget);
+}
+
 double _y(WidgetTester tester, String text) =>
     tester.getTopLeft(find.text(text)).dy;
 
@@ -112,7 +120,7 @@ void main() {
   );
 
   testWidgets(
-    'add a treatment: Save waits for name and start, "Around" saves month precision',
+    'add a treatment: one question a page, Continue waits for the name and the start, "Around" saves month precision',
     (tester) async {
       setWindow(tester, 400);
       final server = FakeServer();
@@ -120,19 +128,22 @@ void main() {
       await pumpRouted(tester, '/profile/records/medicines');
 
       await tapIn(tester, find.text('Add a treatment'));
-      expect(find.text('Add a treatment'), findsWidgets); // the title
-      // The pill names one thing at a time: the first that is missing.
-      expect(find.text('Add a name to save'), findsOneWidget);
-      // A new treatment opens short: the start date only. Dose, Stopped, Side effects and What I noticed wait
-      // behind their chips.
-      expect(find.text('Not set yet'), findsOneWidget);
-      expect(find.text('Add more, if you want'), findsOneWidget);
-      expect(find.text('Dose · Optional'), findsNothing);
-      await tapIn(tester, find.text('Stopped'));
-      expect(find.text('Not set yet'), findsNWidgets(2));
-
+      // Juno's first page: the question as the title, the dots under it, one box.
+      expect(find.text('What is it called?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('record-dots')), findsOneWidget);
+      // The pill names what this page still needs.
+      expect(find.text('Add a name'), findsOneWidget);
       await _type(tester, 'Name', ' Naproxen ');
-      expect(find.text('Add when you started to save'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+
+      // An optional page is passed with Continue, as in Juno.
+      await _toPage(tester, 'How much do you take?');
+      await _toPage(tester, 'When did you start?');
+      expect(find.text('Add when you started'), findsOneWidget);
+      // Back goes to the page before, and Continue returns.
+      await tapIn(tester, find.byKey(const Key('back:the question before')));
+      expect(find.text('How much do you take?'), findsOneWidget);
+      await _toPage(tester, 'When did you start?');
 
       await tapIn(tester, find.text('Around').first);
       expect(find.text('Choose a year'), findsOneWidget);
@@ -140,9 +151,11 @@ void main() {
       expect(find.text('Around 2025'), findsOneWidget);
       await tapIn(tester, find.text('Apr'));
       expect(find.text('Around April 2025'), findsOneWidget);
-      expect(find.textContaining(' to save'), findsNothing);
+      expect(find.text('Continue'), findsOneWidget);
 
+      await _toPage(tester, 'Did it help?');
       await tapIn(tester, find.text('Helped'));
+      await _toPage(tester, 'Anything to add?');
       await tapAndWait(tester, find.text('Save'));
 
       final post = server.calls('POST', '/records').single.$3 as Map;
@@ -384,8 +397,13 @@ void main() {
     setWindow(tester, 400);
     await setUpProfileApp(tester, FakeServer(), FakePlatform());
     await pumpRouted(tester, '/profile/records/medicines/new?date=2025-02-03');
-    // The day she came from is already the start date: only the name is still asked for.
-    expect(find.text('Add a name to save'), findsOneWidget);
+    expect(find.text('Add a name'), findsOneWidget);
+    await _type(tester, 'Name', 'Physio');
+    // The day she came from is already the start date: its page lets her go on.
+    await _toPage(tester, 'When did you start?');
+    expect(find.text('Continue'), findsOneWidget);
+    await _toPage(tester, 'Anything to add?');
+    expect(find.text('Save'), findsOneWidget);
   });
 
   testWidgets('urgent words in a record show the 999 / 111 line', (
@@ -393,7 +411,9 @@ void main() {
   ) async {
     setWindow(tester, 400);
     await setUpProfileApp(tester, FakeServer(), FakePlatform());
-    await pumpRouted(tester, '/profile/records/history/new');
+    await pumpRouted(tester, '/profile/records/history/new?date=2025-02-03');
+    await tapIn(tester, find.text('Told to me by a doctor'));
+    await _toPage(tester, 'What did they tell you?');
     expect(find.textContaining('999'), findsNothing);
     await _type(
       tester,
@@ -543,6 +563,8 @@ void main() {
       await setUpProfileApp(tester, server, FakePlatform());
       await pumpRouted(tester, '/profile/records/medicines');
       await tapIn(tester, find.text('Add a treatment'));
+      await _type(tester, 'Name', 'Naproxen');
+      await _toPage(tester, 'When did you start?');
 
       final pill = find.byKey(const ValueKey('record-date-pill'));
       Finder inPill(String words) =>
@@ -651,6 +673,8 @@ void main() {
       await setUpProfileApp(tester, server, FakePlatform());
       await pumpRouted(tester, '/profile/records/medicines');
       await tapIn(tester, find.text('Add a treatment'));
+      await _type(tester, 'Name', 'Naproxen');
+      await _toPage(tester, 'When did you start?');
 
       // The date's line at the very end of what shows, as far as the page lets it go: on a phone the
       // days then opened under the pinned button, where nothing seemed to have happened.
@@ -663,7 +687,7 @@ void main() {
       expect(
         tester.getBottomLeft(find.byType(DayChooser)).dy,
         lessThanOrEqualTo(
-          tester.getTopLeft(find.text('Add a name to save')).dy,
+          tester.getTopLeft(find.text('Add when you started')).dy,
         ),
       );
       // And the line she tapped is still on the page, over the days.
