@@ -62,9 +62,7 @@ class LookOutCard extends StatelessWidget {
                     },
                   ),
                   detail:
-                      from == null ||
-                          next!.later ||
-                          next!.daysToEarliest <= 0
+                      from == null || next!.later || next!.daysToEarliest <= 0
                       ? 'path.look_own_d'.tr()
                       : 'path.look_own_from'.tr(
                           namedArgs: {
@@ -179,8 +177,10 @@ class _Sign extends StatelessWidget {
         Uri.parse(url!),
         mode: LaunchMode.externalApplication,
       ).catchError((_) => false),
-      builder: (context, pressed, child) =>
-          ColoredBox(color: pressed ? ZColors.sunken : ZColors.surface, child: child),
+      builder: (context, pressed, child) => ColoredBox(
+        color: pressed ? ZColors.sunken : ZColors.surface,
+        child: child,
+      ),
       child: body,
     );
   }

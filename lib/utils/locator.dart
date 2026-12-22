@@ -57,11 +57,8 @@ class GetItLocator {
       ..registerLazySingleton<SaveMomentBloc>(() => SaveMomentBloc(dataManager))
       ..registerLazySingleton<TourBloc>(() => TourBloc(dataManager))
       ..registerLazySingleton<PathBloc>(
-        () => PathBloc(
-          dataManager,
-          locator<UserBloc>(),
-          locator<RecordsBloc>(),
-        ),
+        () =>
+            PathBloc(dataManager, locator<UserBloc>(), locator<RecordsBloc>()),
       )
       ..registerLazySingleton<MilestonesBloc>(
         () => MilestonesBloc(

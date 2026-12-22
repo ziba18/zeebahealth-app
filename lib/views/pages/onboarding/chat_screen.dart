@@ -246,7 +246,9 @@ class _ChatState extends State<_Chat> {
         backgroundColor: ZColors.canvas,
         body: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: ZLayout.maxContentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: ZLayout.maxContentWidth,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -401,7 +403,9 @@ class _Says extends StatelessWidget {
           Container(
             padding: const EdgeInsets.only(left: 14),
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: ZColors.hairline, width: 2)),
+              border: Border(
+                left: BorderSide(color: ZColors.hairline, width: 2),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -60,9 +60,8 @@ class PathBloc extends BaseBloc {
   );
 
   /// The estimate is for people who said they have periods, or whose record shows them.
-  bool get showsNextPeriod => has
-      ? plan.hasPeriods
-      : _records.records.periodDay.isNotEmpty;
+  bool get showsNextPeriod =>
+      has ? plan.hasPeriods : _records.records.periodDay.isNotEmpty;
 
   List<PathPattern>? _patterns;
   List<PathPattern> get patterns => _patterns ??= buildPathPatterns(
@@ -221,7 +220,9 @@ class PathBloc extends BaseBloc {
       final raw = dataManager.hive.cache.get(key);
       if (raw == null) return null;
       final j = jsonDecode(raw);
-      return j is Map && j['owner'] == _owner ? j.cast<String, dynamic>() : null;
+      return j is Map && j['owner'] == _owner
+          ? j.cast<String, dynamic>()
+          : null;
     } catch (_) {
       return null;
     }

@@ -319,9 +319,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final day = when.length < 10
-        ? when
-        : formatShortDate(when, YearMode.never);
+    final day = when.length < 10 ? when : formatShortDate(when, YearMode.never);
     final small = ZFont.regular.copyWith(
       fontSize: 14,
       height: 18 / 14,
@@ -335,8 +333,10 @@ class _Row extends StatelessWidget {
         if (day.isNotEmpty) day,
       ].join('. '),
       onPressed: onPressed,
-      builder: (context, pressed, child) =>
-          ColoredBox(color: pressed ? ZColors.sunken : ZColors.surface, child: child),
+      builder: (context, pressed, child) => ColoredBox(
+        color: pressed ? ZColors.sunken : ZColors.surface,
+        child: child,
+      ),
       child: IntrinsicHeight(
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
@@ -406,8 +406,10 @@ class _AddRow extends StatelessWidget {
     scale: false,
     semanticsLabel: label,
     onPressed: onPressed,
-    builder: (context, pressed, child) =>
-        ColoredBox(color: pressed ? ZColors.sunken : ZColors.surface, child: child),
+    builder: (context, pressed, child) => ColoredBox(
+      color: pressed ? ZColors.sunken : ZColors.surface,
+      child: child,
+    ),
     child: Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

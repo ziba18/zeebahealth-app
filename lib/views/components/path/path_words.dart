@@ -32,8 +32,7 @@ String listWords(List<String> words) => words.length < 2
 
 /// The name of something she tracks: the app's word, or her own.
 String trackName(String id) =>
-    ownTrackerName(id) ??
-    (id == painSubject ? 'path.pain' : 'path.t_$id').tr();
+    ownTrackerName(id) ?? (id == painSubject ? 'path.pain' : 'path.t_$id').tr();
 
 String trackNames(List<String> ids) => ids.map(trackName).join(', ');
 

@@ -117,7 +117,10 @@ class PathScreen extends StatelessWidget {
             next: b.next,
           ),
           PathPatternsCard(patterns: b.patterns),
-          _Tracks(b.tracks, onOpen: () => openTracking(context, from: 'Your path')),
+          _Tracks(
+            b.tracks,
+            onOpen: () => openTracking(context, from: 'Your path'),
+          ),
           if (!reveal)
             LogCard(
               picture: ClayIconName.pencil,

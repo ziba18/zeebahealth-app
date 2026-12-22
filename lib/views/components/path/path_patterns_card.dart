@@ -13,8 +13,7 @@ import '../kit/kit.dart';
 import '../log/log_parts.dart';
 import 'path_words.dart';
 
-String _subject(String id) =>
-    ownTrackerName(id) ?? 'path.p_$id'.tr();
+String _subject(String id) => ownTrackerName(id) ?? 'path.p_$id'.tr();
 
 /// The block at the top of Charts: nothing at all until there is a pattern to show.
 class PathPatternsBlock extends StatelessWidget {
@@ -121,9 +120,7 @@ class _Pattern extends StatelessWidget {
               Expanded(child: Txt(label, variant: TxtVariant.secondary)),
               const SizedBox(width: ZSpace.xs),
               Txt(
-                'path.n_of_days'.tr(
-                  namedArgs: {'n': '$high', 'days': '$days'},
-                ),
+                'path.n_of_days'.tr(namedArgs: {'n': '$high', 'days': '$days'}),
                 style: ZFont.semibold.copyWith(
                   fontSize: 15,
                   height: 20 / 15,

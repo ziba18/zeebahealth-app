@@ -114,7 +114,9 @@ class NextPeriodCard extends StatelessWidget {
                 LogAskRow(
                   icon: 'eye',
                   label: 'path.watch_for'.tr(
-                    namedArgs: {'what': listWords(before.map(focusWord).toList())},
+                    namedArgs: {
+                      'what': listWords(before.map(focusWord).toList()),
+                    },
                   ),
                   value: inWeek
                       ? 'path.this_week'.tr()
@@ -242,7 +244,9 @@ class _StripPainter extends CustomPainter {
       );
       final logged = n.bleeding.contains(d);
       final estimated =
-          !logged && d.compareTo(n.earliest!) >= 0 && d.compareTo(n.latest!) <= 0;
+          !logged &&
+          d.compareTo(n.earliest!) >= 0 &&
+          d.compareTo(n.latest!) <= 0;
       final week =
           !logged &&
           d.compareTo(n.weekBeforeFrom!) >= 0 &&

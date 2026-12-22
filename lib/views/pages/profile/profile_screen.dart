@@ -671,9 +671,7 @@ class _TrackingRow extends StatelessWidget {
     return GroupRow(
       icon: 'list',
       label: 'path.tracking_title'.tr(),
-      detail: tracks.isEmpty
-          ? 'path.tracking_none'.tr()
-          : trackNames(tracks),
+      detail: tracks.isEmpty ? 'path.tracking_none'.tr() : trackNames(tracks),
       onPressed: () => openTracking(context, from: 'Profile'),
     );
   }
