@@ -266,8 +266,15 @@ class _ChatState extends State<_Chat> {
                             onPressed: _back,
                           ),
                         const SizedBox(width: ZSpace.xs),
-                        const Wren(size: 30, decorative: true, animated: false),
-                        const SizedBox(width: ZSpace.xs),
+                        // Not beside the large Wren of the first message: one of her on screen at a time.
+                        if (b.answered.isNotEmpty) ...[
+                          const Wren(
+                            size: 30,
+                            decorative: true,
+                            animated: false,
+                          ),
+                          const SizedBox(width: ZSpace.xs),
+                        ],
                         Expanded(
                           child: Txt(
                             'path.chat_name'.tr(),

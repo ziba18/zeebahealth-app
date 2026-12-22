@@ -126,9 +126,13 @@ class _ZSheetState extends State<ZSheet> {
   final _portal = OverlayPortalController();
   late bool _mounted = widget.visible;
 
+  // It waits until its page is really on screen. A page opened by its own address (a browser refresh, a link)
+  // has the tab under it built but never laid out, and a portal attached there stopped every tap and scroll on
+  // the page on top (22 Dec 2026: "What you track", opened over Today). A covered page has its tickers off.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_portal.isShowing || !TickerMode.valuesOf(context).enabled) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !_portal.isShowing) _portal.show();
     });

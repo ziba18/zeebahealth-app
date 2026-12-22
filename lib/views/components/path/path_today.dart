@@ -68,7 +68,7 @@ class PathToday extends StatelessWidget {
           ),
           TileRow(
             key: const ValueKey('open-tracking'),
-            picture: ClayIconName.record,
+            picture: ClayIconName.heart,
             name: 'path.tracking_title'.tr(),
             caption: b.tracks.isEmpty
                 ? 'path.tracking_none'.tr()

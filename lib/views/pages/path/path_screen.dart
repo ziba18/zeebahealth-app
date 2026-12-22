@@ -116,7 +116,8 @@ class PathScreen extends StatelessWidget {
             before: plan.beforePeriod,
             next: b.next,
           ),
-          PathPatternsCard(patterns: b.patterns),
+          // Straight after the conversation she has logged nothing yet: there is no pattern to show.
+          if (!reveal) PathPatternsCard(patterns: b.patterns),
           _Tracks(
             b.tracks,
             onOpen: () => openTracking(context, from: 'Your path'),
@@ -170,7 +171,7 @@ class _Tracks extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: ZSpace.xxs),
     child: TileRow(
       key: const ValueKey('path-tracking'),
-      picture: ClayIconName.record,
+      picture: ClayIconName.heart,
       name: 'path.tracking_title'.tr(),
       caption: tracks.isEmpty
           ? 'path.tracking_none'.tr()

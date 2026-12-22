@@ -34,7 +34,13 @@ String listWords(List<String> words) => words.length < 2
 String trackName(String id) =>
     ownTrackerName(id) ?? (id == painSubject ? 'path.pain' : 'path.t_$id').tr();
 
-String trackNames(List<String> ids) => ids.map(trackName).join(', ');
+/// A list of them as one line of words: "Tiredness, coffee and tea, sleep". Her own words stay as she typed them.
+String trackNames(List<String> ids) => [
+  for (final (i, id) in ids.indexed)
+    i == 0 || ownTrackerName(id) != null
+        ? trackName(id)
+        : trackName(id).toLowerCase(),
+].join(', ');
 
 /// One of its four answers (0 to 3).
 String trackLevel(String id, int level) =>
