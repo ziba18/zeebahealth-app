@@ -143,20 +143,20 @@ class TrackingScreen extends StatelessWidget {
               ),
               // Always here: with the tracker switched off this row is the way back to it (it is not in Profile).
               _Row(
-                  key: const ValueKey('board-period'),
-                  name: 'path.period'.tr(),
-                  status: bleed == null
-                      ? ''
-                      : bleedingStatus(bleed.data) == 'spotting'
-                      ? 'period.strip_spotting'.tr()
-                      : 'path.period_day'.tr(),
-                  colors: bleed == null
-                      ? null
-                      : (fill: ZColors.clayTint, ink: ZColors.ink),
-                  when: bleed?.data.date ?? '',
-                  onPressed: () =>
-                      openPeriodTracker(context, from: 'What you track'),
-                ),
+                key: const ValueKey('board-period'),
+                name: 'path.period'.tr(),
+                status: bleed == null
+                    ? ''
+                    : bleedingStatus(bleed.data) == 'spotting'
+                    ? 'period.strip_spotting'.tr()
+                    : 'path.period_day'.tr(),
+                colors: bleed == null
+                    ? null
+                    : (fill: ZColors.clayTint, ink: ZColors.ink),
+                when: bleed?.data.date ?? '',
+                onPressed: () =>
+                    openPeriodTracker(context, from: 'What you track'),
+              ),
               _Row(
                 key: const ValueKey('board-notes'),
                 name: 'path.notes'.tr(),
