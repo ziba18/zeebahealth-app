@@ -105,42 +105,42 @@ class NextPeriodCard extends StatelessWidget {
           // Logging a period and the tracker are HERE, on Today: they were a row in Profile's tools, where nobody
           // looks for them (owner, 22 Dec 2026).
           if (actions) ...[
-          const SizedBox(height: ZSpace.md),
-          LogRows(
-            children: [
-              if (watch && onMore != null)
-                LogAskRow(
-                  icon: 'eye',
-                  label: 'path.watch_for'.tr(
-                    namedArgs: {
-                      'what': listWords(before.map(focusWord).toList()),
-                    },
+            const SizedBox(height: ZSpace.md),
+            LogRows(
+              children: [
+                if (watch && onMore != null)
+                  LogAskRow(
+                    icon: 'eye',
+                    label: 'path.watch_for'.tr(
+                      namedArgs: {
+                        'what': listWords(before.map(focusWord).toList()),
+                      },
+                    ),
+                    value: inWeek
+                        ? 'path.this_week'.tr()
+                        : 'path.from_day'.tr(
+                            namedArgs: {
+                              'day': formatShortDate(from, YearMode.never),
+                            },
+                          ),
+                    onPressed: onMore!,
                   ),
-                  value: inWeek
-                      ? 'path.this_week'.tr()
-                      : 'path.from_day'.tr(
-                          namedArgs: {
-                            'day': formatShortDate(from, YearMode.never),
-                          },
-                        ),
-                  onPressed: onMore!,
+                LogAskRow(
+                  key: const ValueKey('next-log-period'),
+                  icon: 'droplet',
+                  label: 'path.log_period'.tr(),
+                  value: '',
+                  onPressed: () => openLogDay(context, n.today),
                 ),
-              LogAskRow(
-                key: const ValueKey('next-log-period'),
-                icon: 'droplet',
-                label: 'path.log_period'.tr(),
-                value: '',
-                onPressed: () => openLogDay(context, n.today),
-              ),
-              LogAskRow(
-                key: const ValueKey('next-period-tracker'),
-                icon: 'calendar-days',
-                label: 'period.title'.tr(),
-                value: '',
-                onPressed: () => openPeriodTracker(context, from: this.from),
-              ),
-            ],
-          ),
+                LogAskRow(
+                  key: const ValueKey('next-period-tracker'),
+                  icon: 'calendar-days',
+                  label: 'period.title'.tr(),
+                  value: '',
+                  onPressed: () => openPeriodTracker(context, from: this.from),
+                ),
+              ],
+            ),
           ],
         ],
       ),
