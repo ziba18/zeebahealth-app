@@ -30,7 +30,16 @@ is right.
 - **Logging them:** ONE more card on the log's first page ("How your day was", `log-pick-path`), then a line of four
   answers for each on page 2. Still one way to log, one Save.
 - **Daily answers and the conversation stay on the phone** (`PathBloc`, encrypted `cache` box, emptied at sign-out;
-  lost with the phone; not in the report). Sending them needs the consent, privacy page and DPIA change first.
+  lost with the phone). Sending them to the server needs the consent, privacy page and DPIA change first.
+- **The daily answers ARE in the doctor's report** (same day; the owner: "yes"). The report is made on the phone, so
+  nothing is sent: section "What I track each day" (`DailySection`, shared `domain/path/daily_report.dart`), counts of
+  each answer and her days before a period beside her other days. Mood is not in it: it is the report's private Mood
+  section, off until she switches it on. Also a fourth file in Profile → Export (`dailyToCsv`), her only backup.
+  `legal.py` and the DPIA say so on this branch; **the privacy page is NOT deployed: deploy it before a build with
+  these features ships.**
+- **The period tracker is NOT in Profile** (owner, 22 Dec, angry that it was: "I want it in the main app"). It is on
+  Today: the "Next period" card ends in "Log a period day" and "Period tracker". Also the Period row of "What you
+  track" and the calendar in Records. Never put it back in Profile or settings; older entries that say so are history.
 - "My goals" and "About you" are gone from Profile: "Your path" and "What you track" took their place.
 - `checks.yml` runs the tests in three parts side by side.
 
