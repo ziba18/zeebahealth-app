@@ -16,7 +16,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/path_bloc.dart';
-import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
@@ -53,8 +52,6 @@ class TrackingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final path = context.watch<PathBloc>();
     final rec = context.watch<RecordsBloc>().records;
-    final periods =
-        context.watch<PeriodToolBloc>().isOn || rec.periodDay.isNotEmpty;
     final from = fromLabelOf(context);
 
     T? newest<T>(List<T> all, String Function(T) date) => all.isEmpty
@@ -144,8 +141,8 @@ class TrackingScreen extends StatelessWidget {
                 when: pain?.data.date ?? '',
                 onPressed: () => log(LogStart.pain),
               ),
-              if (periods)
-                _Row(
+              // Always here: with the tracker switched off this row is the way back to it (it is not in Profile).
+              _Row(
                   key: const ValueKey('board-period'),
                   name: 'path.period'.tr(),
                   status: bleed == null

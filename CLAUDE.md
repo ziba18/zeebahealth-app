@@ -39,7 +39,7 @@ is right.
   these features ships.**
 - **The period tracker is NOT in Profile** (owner, 22 Dec, angry that it was: "I want it in the main app"). It is on
   Today: the "Next period" card ends in "Log a period day" and "Period tracker". Also the Period row of "What you
-  track" and the calendar in Records. Never put it back in Profile or settings; older entries that say so are history.
+  track" (always there: the way back when the tracker is switched off) and the calendar in Records. Never put it back in Profile or settings; older entries that say so are history.
 - "My goals" and "About you" are gone from Profile: "Your path" and "What you track" took their place.
 - `checks.yml` runs the tests in three parts side by side.
 
