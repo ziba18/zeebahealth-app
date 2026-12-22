@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
@@ -89,5 +90,7 @@ Future<({FakeDoctorPdf pdf, SpyMilestones milestones})> setUpDoctor({
   locator<RecordsBloc>()
     ..records = seed ? seedWithSensitive() : const Buckets()
     ..loadedFor = 'preview-sam';
+  // The preview's made-up daily answers are in the report too: without them, nothing at all is recorded.
+  if (!seed) await locator<PathBloc>().clear();
   return (pdf: pdf, milestones: spy);
 }

@@ -215,8 +215,10 @@ void main() {
 
       await tester.tap(find.text('Export my records'));
       await tester.pumpAndSettle();
-      // No treatments, appointments or history: that file says so and makes nothing.
-      expect(find.text('Nothing to export yet'), findsOneWidget);
+      // No treatments, appointments or history, and nothing she tracks: those files say so and make nothing.
+      expect(find.text('Nothing to export yet'), findsNWidgets(2));
+      await tester.tap(find.byKey(const ValueKey('export-daily')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('export-care')));
       await tester.pumpAndSettle();
       expect(platform.csvs, isEmpty);
