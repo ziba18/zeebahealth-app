@@ -167,6 +167,9 @@ Json sectionJson(DocSection s) => switch (s) {
     'spotting': s.spotting,
     'details': s.details,
   },
+  DailySection() => {
+      'rows': [for (final r in s.rows) r.counts],
+    },
   CountSection() => {
     'id': s.id.name,
     'title': s.title,

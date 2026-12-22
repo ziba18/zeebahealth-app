@@ -3,7 +3,7 @@
 // like the rest of the report: no average, no cause, no percentage. The report is made on the phone, so nothing here
 // is sent to the server.
 import '../../models/records.dart';
-import '../records/dates.dart';
+import '../records/counts.dart';
 import 'path_patterns.dart';
 import 'path_plan.dart';
 
