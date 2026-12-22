@@ -1,6 +1,40 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-19): logging is Juno's pages, measured in the app; forms, a saved entry and a period are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`, build `8c92c5c`; the owner has NOT seen it yet)
+## NEWEST (2026-12-22): the first conversation, her path, and a board of anything she wants to track (owner's direction; NOT yet approved)
+The owner, 22 Dec: onboarding "is gonna be like monday.com … it's like a chat bot" (a text box, four or five answers,
+each question following from the answers before), then the app on a personal path; NOT a named condition ("it will be
+diagnosis, what we don't want to do") but "I want to be able to predict when my period might be coming and what to
+look out for and the patterns I want to see"; and "it's like a CRM, but for women's health … manage and track
+everything and anything they want". Where older entries differ (MyFitnessPal onboarding, "no predictions"), this one
+is right.
+- **The conversation** (`pages/onboarding/chat_screen.dart`, `blocs/path_chat_bloc.dart`, `/onboarding/chat`; to change
+  the answers `/path/change`): copied from monday's assistant (monday.com/w/sidekick and /w/vibe; the file's top
+  comment has the parts). It replaced the name, goals, encouragement, About you, periods, reminder and "all set"
+  pages: all deleted. A tap on one of her answers asks from there again. One `PATCH /me` at the end.
+- **It is rules, not a live AI**, and the app never says otherwise. All of it is in shared `domain/path/`:
+  `path_questions.dart` (which question comes next; reading typed words), `path_plan.dart` (`buildPathPlan`: what comes
+  first, what to track, what to look out for), `next_period.dart`, `path_patterns.dart`. A server model could replace
+  `buildPathPlan` alone; consent wording, privacy page, DPIA and `CONSENT_VERSION` come first.
+- **The next period may be estimated, and nothing else.** A range, called an estimate, outlined where logged days are
+  filled. From at least two gaps she logged (the last six), else the usual gap she told us, else no dates. Never
+  ovulation, a fertile window, "regular" or a due date. The "don't use it to plan or avoid pregnancy" line is on
+  the path page and the tracker. No estimate on Today when the period tracker is off.
+- **What to look out for** (`components/path/look_out_card.dart`): first what SHE said comes before a period, then NHS
+  signs (pages read on 22 Dec 2026, linked) picked by what she chose to track, never by what she logs: an automatic
+  flag would make this a medical device. The card says so.
+- **Patterns** (`path_patterns_card.dart`; the path page and the top of Charts): counts of her own days in two groups.
+  No percentage, no cause.
+- **What you track** (`pages/path/tracking_screen.dart`, `/today/tracking`; from Today, the path and Profile): monday CRM's
+  board, copied from monday.com/crm. Every daily tracker, pain, periods, notes, treatments, appointments and tests as
+  rows with the last answer. "+ Add" takes the app's own thirteen or anything she names (`own:<name>`).
+- **Logging them:** ONE more card on the log's first page ("How your day was", `log-pick-path`), then a line of four
+  answers for each on page 2. Still one way to log, one Save.
+- **Daily answers and the conversation stay on the phone** (`PathBloc`, encrypted `cache` box, emptied at sign-out;
+  lost with the phone; not in the report). Sending them needs the consent, privacy page and DPIA change first.
+- "My goals" and "About you" are gone from Profile: "Your path" and "What you track" took their place.
+- `checks.yml` runs the tests in three parts side by side.
+
+## (older) (2026-12-19): logging is Juno's pages, measured in the app; forms, a saved entry and a period are pages of the log; a Records row says what it is (pushed on `owner/ui-ux`, build `8c92c5c`; the owner has NOT seen it yet)
 The owner, late on 18 Dec, of the log page drawn from ChatGPT's and Lovable's pictures: "It still looks like shit
 and AI slop. It doesn't look like any of the real apps that I told you to copy. I give you a 0 out of 100. Please,
 for the love of God, make it exactly like the apps I told you, man." She then installed Juno on her Mac, signed in
