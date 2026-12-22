@@ -11,7 +11,6 @@ import '../../../blocs/path_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
 import '../log/log_parts.dart';
-import 'path_words.dart';
 
 String _subject(String id) => ownTrackerName(id) ?? 'path.p_$id'.tr();
 

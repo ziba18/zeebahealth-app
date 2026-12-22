@@ -7,7 +7,10 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
-import 'package:zeebahealth/blocs/onboarding_reminders_bloc.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
+import 'package:zeebahealth/blocs/path_chat_bloc.dart';
+import 'package:zeebahealth/blocs/records_bloc.dart';
+import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/material_app_child.dart';
 import 'package:zeebahealth/router/go_router.dart';
@@ -65,11 +68,15 @@ Future<GoRouter> launchApp(
     if (tourSeen) await dm.setPref(tourPrefKey, '1');
     if (!signedIn) await dm.tokens.clear();
     // No real notification scheduling (on a phone that would raise the system permission prompt mid-test).
-    locator.unregister<OnboardingRemindersBloc>();
-    locator.registerFactory<OnboardingRemindersBloc>(
-      () => OnboardingRemindersBloc(
+    locator.unregister<PathChatBloc>();
+    locator.registerFactoryParam<PathChatBloc, bool, void>(
+      (edit, _) => PathChatBloc(
         locator(),
         locator<UserBloc>(),
+        locator<RecordsBloc>(),
+        locator<PeriodToolBloc>(),
+        locator<PathBloc>(),
+        edit: edit,
         sync: (on, at) async => reminderSyncs.add((on, at)),
       ),
     );

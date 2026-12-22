@@ -35,7 +35,7 @@ void main() {
   }
 
   testWidgets(
-    'Today never shows a next period, with the period tracker on or off',
+    'Today estimates the next period as a range, and not at all with the period tracker off',
     (tester) async {
       reduceMotion(tester);
       tester.view.physicalSize = const Size(400 * 3, 900 * 3);
@@ -49,9 +49,11 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await pumpInApp(tester, const TodayScreen());
-      // Seed: three even 28-day cycles, last start 18 Sep. No prediction is made from them (owner, 12 Dec 2026).
-      expect(find.textContaining('Next period'), findsNothing);
-      expect(find.textContaining('estimated'), findsNothing);
+      // Owner, 22 Dec 2026: the next period may be estimated (nothing else may).
+      expect(find.text('Next period'), findsOneWidget);
+      expect(find.textContaining('Estimated'), findsWidgets);
+      expect(find.textContaining('ertile'), findsNothing);
+      expect(find.textContaining('vulation'), findsNothing);
       expect(find.textContaining('Pregnancy'), findsNothing);
 
       await tester.runAsync(() async {

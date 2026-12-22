@@ -30,9 +30,24 @@ jobs:
             git push
           fi
       - run: flutter analyze
-      - run: flutter test
-      # The shared package's timeline test (not part of `flutter test` above).
+      # The shared package's timeline test (not part of `flutter test` below).
       - name: Shared timeline and path tests
         if: github.ref_name != 'owner/ui-ux'
         working-directory: packages/zeeba_shared
         run: flutter test test/domain/timeline_period_test.dart test/domain/path/path_test.dart
+
+  # Every test, in three parts that run side by side.
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --total-shards=3 --shard-index=${{ matrix.part }}

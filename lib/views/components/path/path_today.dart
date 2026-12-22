@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../blocs/path_bloc.dart';
+import '../../../blocs/period_tool_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
@@ -31,7 +32,7 @@ class PathNow extends StatelessWidget {
               caption: 'path.start_d'.tr(),
               onPressed: () => context.pushNamed(RouteNames.pathChange),
             )
-          : b.showsNextPeriod
+          : b.showsNextPeriod && context.watch<PeriodToolBloc>().isOn
           ? NextPeriodCard(
               next: b.next,
               before: b.plan.beforePeriod,

@@ -107,7 +107,7 @@ void main() {
       );
       expect(
         find.text(
-          'This shows the days you logged. It doesn’t predict your next period.',
+          'The estimate comes from the days you log. Don’t use it to plan or avoid pregnancy.',
         ),
         findsOneWidget,
       );

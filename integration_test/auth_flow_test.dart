@@ -63,57 +63,38 @@ void main() {
         'version': consentVersion,
       });
 
-      // 1 of 5: name.
-      await expectPath(tester, router, Routes.onboardingName);
-      expect(find.text('Hello, I’m Wren.'), findsOneWidget);
-      await tapText(tester, 'Let’s start');
+      // The first conversation: her name typed, the rest chosen.
+      await expectPath(tester, router, Routes.onboardingChat);
       expect(find.text('What should I call you?'), findsOneWidget);
       await typeInto(tester, 0, '  Sam ');
-      await tapText(tester, 'Continue');
-      expect(server.profile['display_name'], 'Sam');
-
-      // 2 of 5: what to track first.
-      await expectPath(tester, router, Routes.onboardingBasics);
-      await tapText(tester, 'Keep a dated record of my pain');
-      await tapText(tester, 'Keep a record of every appointment');
-      expect(
-        find.text('Got it. You can change these later in Settings.'),
-        findsOneWidget,
-      );
-      await tapText(tester, 'Continue');
-      expect(server.profile['average_cycle_length'], 28);
-
-      // 3 of 5: a little about her (optional; kept on the phone).
-      await expectPath(tester, router, Routes.onboardingAbout);
-      expect(find.text('A little about you'), findsOneWidget);
-      await tapText(tester, 'Skip');
-
-      // 4 of 5: periods (yes, last one started today).
-      await expectPath(tester, router, Routes.onboardingLastPeriod);
-      expect(find.text('Do you have periods?'), findsOneWidget);
-      await tapText(tester, 'Yes');
-      await tapText(tester, 'Continue');
-      expect(find.text('When did your last period start?'), findsOneWidget);
+      await tapOn(tester, find.byKey(const ValueKey('chat-send')));
+      for (final o in [
+        '18_25',
+        'yes',
+        '4_5',
+        'pain',
+        'before',
+        'none',
+        'long_hours',
+        '1_2',
+        'predict',
+      ]) {
+        await tapOn(tester, find.byKey(ValueKey('option-$o')));
+      }
+      await tapOn(tester, find.byKey(const ValueKey('chat-send')));
+      await tapOn(tester, find.byKey(const ValueKey('option-choose_day')));
       await tapOn(tester, find.text('${parseKey(todayKey()).d}').last);
-      expect(find.textContaining('First day: '), findsOneWidget);
-      await tapText(tester, 'Continue');
+      await tapOn(tester, find.byKey(const ValueKey('option-09:00')));
+
+      await expectPath(tester, router, Routes.onboardingPath);
+      expect(server.profile['display_name'], 'Sam');
+      expect(server.profile['onboarding_complete'], true);
+      expect(reminderSyncs, [(true, '09:00')]);
       expect(locator<PeriodToolBloc>().isOn, isTrue);
       final period = server.records.single;
       expect(period['kind'], 'period_day');
       expect((period['data'] as Map)['date'], todayKey());
-
-      // 5 of 5: a morning reminder.
-      await expectPath(tester, router, Routes.onboardingReminders);
-      expect(find.text('Shall I remind you once a day, Sam?'), findsOneWidget);
-      await tapText(tester, 'Morning');
-      await tapText(tester, 'Turn on reminder');
-      expect(reminderSyncs, [(true, '09:00')]);
-      expect(server.profile['onboarding_complete'], true);
-
-      // Ready → Today with the typing sheet open.
-      await expectPath(tester, router, Routes.onboardingReady);
-      expect(find.text('You’re all set, Sam.'), findsOneWidget);
-      await tapText(tester, 'Log my first day');
+      await tapText(tester, 'Go to Today');
       await expectPath(tester, router, Routes.today);
       expectNoErrors(tester, 'sign-up flow');
     },
@@ -124,23 +105,25 @@ void main() {
   ) async {
     final server = FakeServer(profile: {'id': 'u1', 'display_name': 'Sam'});
     final router = await launchApp(tester, server);
-    await expectPath(tester, router, Routes.onboardingBasics);
-    await tapText(tester, 'Let’s start');
-    await tapText(tester, 'Keep a dated record of my pain');
-    await tapText(tester, 'Continue');
-    await expectPath(tester, router, Routes.onboardingLastPeriod);
-    await tapText(tester, 'No');
-    expect(
-      find.text('That’s fine. Everything else works the same.'),
-      findsOneWidget,
-    );
-    await tapText(tester, 'Continue');
-    await expectPath(tester, router, Routes.onboardingReminders);
+    await expectPath(tester, router, Routes.onboardingChat);
+    for (final o in [
+      '18_25',
+      'stopped',
+      'tired',
+      'all_time',
+      'none',
+      'home',
+      'none',
+      'patterns',
+    ]) {
+      await tapOn(tester, find.byKey(ValueKey('option-$o')));
+    }
+    await tapOn(tester, find.byKey(const ValueKey('chat-send')));
+    await tapOn(tester, find.byKey(const ValueKey('option-no')));
+    await expectPath(tester, router, Routes.onboardingPath);
     expect(locator<PeriodToolBloc>().isOn, isFalse);
     expect(server.records, isEmpty);
-    await tapText(tester, 'Not now');
     expect(reminderSyncs, [(false, '20:00')]);
-    await expectPath(tester, router, Routes.onboardingReady);
     expectNoErrors(tester);
   });
 

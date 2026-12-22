@@ -88,8 +88,8 @@ class LogBloc extends BaseBloc {
     this._saveMoment,
     this.options, {
     DictationController? dictation,
-    PathBloc? path,
-  }) : _path = path {
+    this._path,
+  }) {
     _dictation = dictation ?? DictationController(onTranscript: _onTranscript);
     _dictation.onTranscript = _onTranscript;
     _dictation.addListener(_onDictation);
