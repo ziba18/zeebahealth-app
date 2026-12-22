@@ -37,6 +37,8 @@ class TrackQuestions extends StatelessWidget {
         SegmentedControl<int>(
           key: ValueKey('track-$id'),
           tall: true,
+          // The card under it is grey: the track is a step darker, as the Bleeding card's is.
+          trackColor: ZColors.hairline,
           semanticsLabel: trackName(id),
           options: [
             for (var n = 0; n < 4; n++) SegmentOption(n, trackLevel(id, n)),
