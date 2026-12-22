@@ -20,8 +20,7 @@ Future<AppRouter> _pump(WidgetTester tester, String initial) async {
       _r(Routes.login, RouteNames.login),
       _r(Routes.register, RouteNames.register),
       _r(Routes.forgotPassword, RouteNames.forgotPassword),
-      _r(Routes.onboardingName, RouteNames.onboardingName),
-      _r(Routes.onboardingBasics, RouteNames.onboardingBasics),
+      _r(Routes.onboardingChat, RouteNames.onboardingChat),
       _r(Routes.today, RouteNames.today),
       _r(Routes.reminders, RouteNames.reminders),
       _r('/timeline/entry/:id', RouteNames.entry),
@@ -86,19 +85,14 @@ void main() {
     expect(router.state.uri.path, Routes.reminders);
   });
 
-  testWidgets(
-    'the second onboarding step: on top after the first, a landing otherwise',
-    (tester) async {
-      final router = await _pump(tester, Routes.welcome);
-      await _open(tester, router, RouteNames.login);
-      await _open(tester, router, RouteNames.onboardingBasics);
-      expect(router.canPop(), isFalse);
-
-      await _open(tester, router, RouteNames.onboardingName);
-      await _open(tester, router, RouteNames.onboardingBasics);
-      expect(router.canPop(), isTrue);
-    },
-  );
+  testWidgets('the first conversation is a landing: nothing behind it', (
+    tester,
+  ) async {
+    final router = await _pump(tester, Routes.welcome);
+    await _open(tester, router, RouteNames.login);
+    await _open(tester, router, RouteNames.onboardingChat);
+    expect(router.canPop(), isFalse);
+  });
 
   testWidgets('path and query values travel by name', (tester) async {
     final router = await _pump(tester, Routes.today);

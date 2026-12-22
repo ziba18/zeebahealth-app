@@ -89,6 +89,8 @@ import '../capture/capture_text_box.dart';
 import '../capture/waveform.dart';
 import '../capture/zone_editor.dart';
 import '../kit/kit.dart';
+import '../path/path_words.dart';
+import '../path/track_questions.dart';
 import 'log_parts.dart';
 
 /// Juno's page margin.
@@ -621,6 +623,8 @@ class _BottomBar extends StatelessWidget {
       (LogBloc b) => b.pickPain && b.pain == null,
     );
     final dirty = context.select((LogBloc b) => b.dirty);
+    final pickPath = context.select((LogBloc b) => b.pickPath);
+    final hadPath = context.select((LogBloc b) => b.hadLevels);
     final pickNote = context.select((LogBloc b) => b.pickNote);
     final onlyRemoves = context.select((LogBloc b) => b.onlyRemovesBleeding);
     final insets = MediaQuery.paddingOf(context);
@@ -635,6 +639,8 @@ class _BottomBar extends StatelessWidget {
           // A note she ticked needs words; anything else here is already on her record as it is.
           : step == LogStep.more && pickNote
           ? 'log.write_first'.tr()
+          : pickPath && !hadPath
+          ? 'path.log_first'.tr()
           : 'log.nothing_new'.tr();
     } else {
       label = switch (step) {
@@ -824,6 +830,8 @@ class _PickPage extends StatelessWidget {
     final pain = context.select((LogBloc b) => b.pickPain);
     final bleed = context.select((LogBloc b) => b.pickBleed);
     final note = context.select((LogBloc b) => b.pickNote);
+    final path = context.select((LogBloc b) => b.pickPath);
+    final hadPath = context.select((LogBloc b) => b.hadLevels);
     final saved = context.select((LogBloc b) => b.savedHeaviness);
     final asSaved = context.select((LogBloc b) => b.bleedingAsSaved);
     final now = context.select((LogBloc b) => b.heaviness);
@@ -890,6 +898,20 @@ class _PickPage extends StatelessWidget {
           captionStrong: removes || (bleed && saved != null && !asSaved),
           onPressed: bloc.toggleBleed,
         ),
+        // Everything else she tracks each day, as ONE card (22 Dec 2026): a card for each would push the
+        // note and the longer forms off the page.
+        if (bloc.tracks.isNotEmpty)
+          TileRow(
+            key: const ValueKey('log-pick-path'),
+            picture: ClayIconName.sparkle,
+            name: 'path.log_card'.tr(),
+            caption: hadPath && !path
+                ? 'path.log_saved'.tr()
+                : trackNames(bloc.tracks),
+            captionLines: 2,
+            ticked: path,
+            onPressed: bloc.togglePath,
+          ),
         TileRow(
           key: const ValueKey('log-pick-note'),
           picture: ClayIconName.pencil,
@@ -932,6 +954,8 @@ class _RatePage extends StatelessWidget {
     final bloc = context.read<LogBloc>();
     final pickPain = context.select((LogBloc b) => b.pickPain);
     final pickBleed = context.select((LogBloc b) => b.pickBleed);
+    final pickPath = context.select((LogBloc b) => b.pickPath);
+    final levels = context.select((LogBloc b) => b.levels);
     final pain = context.select((LogBloc b) => b.pain);
     final heaviness = context.select((LogBloc b) => b.heaviness);
     final saved = context.select((LogBloc b) => b.savedHeaviness);
@@ -955,7 +979,9 @@ class _RatePage extends StatelessWidget {
       // a tester: "How strong is it?" sat over a card about how heavy, and "How heavy is it?" over "No
       // bleeding this day".)
       title:
-          (pickPain && pickBleed
+          (pickPath
+                  ? 'path.log_title'
+                  : pickPain && pickBleed
                   ? 'log.rate_title_both'
                   : pickPain
                   ? 'log.rate_title'
@@ -1097,6 +1123,17 @@ class _RatePage extends StatelessWidget {
                   ],
                 ],
               ],
+            ),
+          ),
+        if (pickPath)
+          LogCard(
+            key: const ValueKey('log-card-path'),
+            picture: ClayIconName.sparkle,
+            name: 'path.log_card'.tr(),
+            child: TrackQuestions(
+              tracks: bloc.tracks,
+              levels: levels,
+              onChanged: bloc.setLevel,
             ),
           ),
       ],

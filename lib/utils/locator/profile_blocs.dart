@@ -1,6 +1,5 @@
 // GetIt registrations for the profile feature's blocs (page blocs: registerFactory / registerFactoryParam;
 // app-wide ones: registerLazySingleton + add to main_providers.dart). Called from GetItLocator.setUp().
-// FocusBloc (app-wide) is registered in locator.dart.
 import 'package:get_it/get_it.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 

@@ -3,15 +3,11 @@
 import 'package:get_it/get_it.dart';
 
 import '../../blocs/consent_bloc.dart';
-import '../../blocs/focus_bloc.dart';
 import '../../blocs/forgot_password_bloc.dart';
 import '../../blocs/intro_bloc.dart';
 import '../../blocs/login_bloc.dart';
-import '../../blocs/onboarding_basics_bloc.dart';
-import '../../blocs/onboarding_last_period_bloc.dart';
-import '../../blocs/onboarding_name_bloc.dart';
-import '../../blocs/onboarding_ready_bloc.dart';
-import '../../blocs/onboarding_reminders_bloc.dart';
+import '../../blocs/path_bloc.dart';
+import '../../blocs/path_chat_bloc.dart';
 import '../../blocs/period_tool_bloc.dart';
 import '../../blocs/records_bloc.dart';
 import '../../blocs/register_bloc.dart';
@@ -40,23 +36,14 @@ void registerAuthBlocs(GetIt locator) {
     ..registerFactory<SocialAuthBloc>(
       () => SocialAuthBloc(locator(), locator<UserBloc>()),
     )
-    ..registerFactory<OnboardingNameBloc>(
-      () => OnboardingNameBloc(locator(), locator<UserBloc>()),
-    )
-    ..registerFactory<OnboardingBasicsBloc>(
-      () => OnboardingBasicsBloc(locator(), locator<FocusBloc>()),
-    )
-    ..registerFactory<OnboardingLastPeriodBloc>(
-      () => OnboardingLastPeriodBloc(
+    ..registerFactoryParam<PathChatBloc, bool, void>(
+      (edit, _) => PathChatBloc(
         locator(),
+        locator<UserBloc>(),
         locator<RecordsBloc>(),
         locator<PeriodToolBloc>(),
+        locator<PathBloc>(),
+        edit: edit,
       ),
-    )
-    ..registerFactory<OnboardingRemindersBloc>(
-      () => OnboardingRemindersBloc(locator(), locator<UserBloc>()),
-    )
-    ..registerFactory<OnboardingReadyBloc>(
-      () => OnboardingReadyBloc(locator(), locator<UserBloc>()),
     );
 }

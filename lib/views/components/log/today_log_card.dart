@@ -23,9 +23,11 @@ import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
+import '../../../blocs/path_bloc.dart';
 import '../../../blocs/today_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
+import '../path/path_words.dart';
 import '../timeline/history_row.dart' show historyLine, titleFromWords;
 import '../timeline/timeline_nav.dart' show openEntry, openRecord;
 
@@ -38,8 +40,17 @@ class TodayLogCard extends StatelessWidget {
     final bleed = context.select((TodayBloc b) => b.bleedToday);
     final flow = context.select((TodayBloc b) => b.flowToday);
     final others = context.select((TodayBloc b) => b.othersToday);
+    // What she answered today about the things she tracks (kept on this phone).
+    final day = context.select((PathBloc b) => b.day(todayKey()));
+    final answers = [
+      for (final id in context.select((PathBloc b) => b.tracks))
+        if (day[id] != null) '${trackName(id)}: ${trackLevel(id, day[id]!)}',
+    ];
     final logged =
-        todays.isNotEmpty || bleed != DayBleed.none || others.isNotEmpty;
+        todays.isNotEmpty ||
+        bleed != DayBleed.none ||
+        others.isNotEmpty ||
+        answers.isNotEmpty;
     final shown = todays.length > 6
         ? todays.sublist(todays.length - 6)
         : todays;
@@ -117,6 +128,20 @@ class TodayLogCard extends StatelessWidget {
                 const CaptureOptions(
                   mode: CaptureMode.type,
                   start: LogStart.bleeding,
+                ),
+              ),
+            ),
+          if (answers.isNotEmpty)
+            TileRow(
+              key: const ValueKey('today-path'),
+              picture: ClayIconName.sparkle,
+              name: 'path.log_card'.tr(),
+              caption: answers.join(' · '),
+              captionLines: 2,
+              onPressed: () => context.read<CaptureBloc>().openCapture(
+                const CaptureOptions(
+                  mode: CaptureMode.type,
+                  start: LogStart.path,
                 ),
               ),
             ),

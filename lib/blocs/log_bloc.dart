@@ -27,6 +27,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../utils/platform/dictation.dart';
 import '../utils/platform/haptics.dart';
 import 'capture_bloc.dart';
+import 'path_bloc.dart';
 import 'records_bloc.dart';
 import 'save_moment_bloc.dart';
 
@@ -57,7 +58,7 @@ typedef LogSaved = ({
   /// The day it was saved for.
   String date,
 
-  /// An entry (a number, a note, or both) was written.
+  /// An entry (a number, a note, or both) or her daily answers were written.
   bool entry,
 
   /// The pain number on that entry, if it has one.
@@ -87,7 +88,8 @@ class LogBloc extends BaseBloc {
     this._saveMoment,
     this.options, {
     DictationController? dictation,
-  }) {
+    PathBloc? path,
+  }) : _path = path {
     _dictation = dictation ?? DictationController(onTranscript: _onTranscript);
     _dictation.onTranscript = _onTranscript;
     _dictation.addListener(_onDictation);
@@ -109,6 +111,9 @@ class LogBloc extends BaseBloc {
   final RecordsBloc _records;
   final CaptureBloc _capture;
   final SaveMomentBloc _saveMoment;
+
+  /// Her path: the other things she tracks each day (null in tests that are not about them).
+  final PathBloc? _path;
 
   /// The options the page was opened with (frozen for this opening).
   final CaptureOptions options;
@@ -153,7 +158,28 @@ class LogBloc extends BaseBloc {
   /// Note is ticked: she asked for one, or there are words already.
   bool get pickNote => _pickNote || words.trim().isNotEmpty;
 
-  bool get anyPicked => pickPain || pickBleed || pickNote;
+  /// "How you've been" is ticked: the things she tracks beside pain and bleeding (22 Dec 2026).
+  bool pickPath = false;
+
+  /// What that card asks about (tracker ids, in her order). Empty: there is no card.
+  List<String> get tracks => _path?.tracks ?? const [];
+
+  /// Her answers for this day, tracker id → 0 to 3.
+  Map<String, int> levels = const {};
+  Map<String, int> _savedLevels = const {};
+  bool _levelsTouched = false;
+
+  /// The answers that differ from what is saved for this day (null = taken off).
+  Map<String, int?> get _levelChanges => {
+    for (final id in {...levels.keys, ..._savedLevels.keys})
+      if (levels[id] != _savedLevels[id]) id: levels[id],
+  };
+  bool get levelsChanged => _levelChanges.isNotEmpty;
+
+  /// This day already has answers.
+  bool get hadLevels => tracks.any(_savedLevels.containsKey);
+
+  bool get anyPicked => pickPain || pickBleed || pickPath || pickNote;
 
   /// The pages of this log: the first, then only those with something to ask about what she ticked. Save is
   /// on the last of them. With nothing ticked yet the count is the full four. (19 Dec 2026, two testers:
@@ -162,7 +188,7 @@ class LogBloc extends BaseBloc {
   List<LogStep> get steps => [
     LogStep.pick,
     // How strong, how heavy. Nothing to rate for a note alone.
-    if (pickPain || pickBleed || !anyPicked) LogStep.rate,
+    if (pickPain || pickBleed || pickPath || !anyPicked) LogStep.rate,
     // About the pain itself: how long, where, what it stopped. 0 is her saying "no pain": there is nothing
     // more to ask about it.
     if ((pickPain && pain != 0) || !anyPicked) LogStep.when,
@@ -178,7 +204,8 @@ class LogBloc extends BaseBloc {
 
   /// All she is doing is taking this day's saved bleeding off ("No bleeding this day", on the page that asks
   /// how heavy).
-  bool get onlyRemovesBleeding => removesBleeding && !pickPain && !pickNote;
+  bool get onlyRemovesBleeding =>
+      removesBleeding && !pickPain && !pickPath && !pickNote;
 
   /// The button at the bottom of the page is on.
   bool get canContinue {
@@ -264,6 +291,30 @@ class LogBloc extends BaseBloc {
     notify();
   }
 
+  /// Unticked: what is saved for the day stays as it is.
+  void togglePath() {
+    pickPath = !pickPath;
+    if (!pickPath) {
+      levels = _savedLevels;
+      _levelsTouched = false;
+    }
+    _acted = true;
+    notify();
+  }
+
+  /// One of the four answers; null takes it off again.
+  void setLevel(String id, int? level) {
+    levels = {
+      for (final e in levels.entries)
+        if (e.key != id) e.key: e.value,
+      id: ?level,
+    };
+    pickPath = true;
+    _levelsTouched = true;
+    _acted = true;
+    notify();
+  }
+
   /// Unticked: her words go with it.
   void toggleNote() {
     if (pickNote) {
@@ -290,6 +341,10 @@ class LogBloc extends BaseBloc {
         // change, with the way to take it off under it.
         _pickBleed = true;
         if (_savedBleed == DayBleed.none) bleed = DayBleed.bleeding;
+        step = LogStep.rate;
+      case LogStart.path:
+        if (tracks.isEmpty) return;
+        pickPath = true;
         step = LogStep.rate;
       case LogStart.note:
         _pickNote = true;
@@ -406,7 +461,7 @@ class LogBloc extends BaseBloc {
       words.trim().isNotEmpty;
 
   /// Anything Save would write.
-  bool get dirty => hasEntry || bleedingChanged;
+  bool get dirty => hasEntry || bleedingChanged || levelsChanged;
 
   bool get canSave => dirty && !recording && !saving;
 
@@ -503,6 +558,8 @@ class LogBloc extends BaseBloc {
     _savedBleed = dayBleedOf(existing);
     _savedFlow = dayFlowOf(existing);
     _savedNote = existing?.note.trim() ?? '';
+    _savedLevels = _path?.day(date) ?? const {};
+    if (!_levelsTouched) levels = _savedLevels;
   }
 
   void toggleChoosingDate() {
@@ -664,6 +721,7 @@ class LogBloc extends BaseBloc {
       (_acted &&
           (pain != null ||
               (_bleedTouched && bleedingChanged) ||
+              (_levelsTouched && levelsChanged) ||
               zones.isNotEmpty ||
               impacts.isNotEmpty ||
               howLong.trim().isNotEmpty));
@@ -782,10 +840,13 @@ class LogBloc extends BaseBloc {
               (r) => r.data.date == date && r.pending,
             );
       }
+      // Kept on this phone, so it cannot fail; last, once the rest is on her record.
+      final answered = levelsChanged;
+      if (answered) _path?.setDay(date, _levelChanges);
       final value = entry == null ? null : worstOf(entry);
       final saved = (
         date: date,
-        entry: entry != null,
+        entry: entry != null || answered,
         pain: value,
         bleeding: changedTo,
         pending: pending,

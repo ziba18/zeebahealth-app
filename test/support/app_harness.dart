@@ -12,14 +12,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/reminders_bloc.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/blocs/chat_bloc.dart';
-import 'package:zeebahealth/blocs/about_bloc.dart';
-import 'package:zeebahealth/blocs/focus_bloc.dart';
 import 'package:zeebahealth/blocs/save_moment_bloc.dart';
 import 'package:zeebahealth/blocs/subscription_bloc.dart';
 import 'package:zeebahealth/blocs/capture_bloc.dart';
@@ -53,8 +52,7 @@ Future<DataManager> setUpTestApp({
     () => locator<MilestonesBloc>(),
     () => locator<TourBloc>(),
     () => locator<ChatBloc>(),
-    () => locator<FocusBloc>(),
-    () => locator<AboutBloc>(),
+    () => locator<PathBloc>(),
     () => locator<SaveMomentBloc>(),
     () => locator<CaptureBloc>(),
     () => locator<SubscriptionBloc>(),

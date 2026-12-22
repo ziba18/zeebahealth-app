@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/edit_profile_bloc.dart';
-import 'package:zeebahealth/blocs/focus_bloc.dart';
 import 'package:zeebahealth/blocs/record_detail_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/records_list_bloc.dart';
@@ -203,27 +202,6 @@ void main() {
       );
     });
     tearDown(disposeTestStorage);
-
-    test('FocusBloc keeps her areas on the phone', () async {
-      final bloc = FocusBloc(dm);
-      expect(bloc.areas, isEmpty);
-      bloc.set(['serious', 'bleeding']);
-      await Future<void>.delayed(Duration.zero);
-      expect(jsonDecode(dm.pref(focusPrefKey)!), ['serious', 'bleeding']);
-      expect(FocusBloc(dm).areas, ['serious', 'bleeding']);
-      // A goal about one topic puts it first on Today; the other goal adds nothing.
-      expect(bloc.topics(['Pain', 'Bleeding', 'Tired', 'Mood']), [
-        'Bleeding',
-        'Pain',
-        'Tired',
-        'Mood',
-      ]);
-    });
-
-    test('FocusBloc reads an unreadable value as none chosen', () async {
-      await dm.setPref(focusPrefKey, '{oops');
-      expect(FocusBloc(dm).areas, isEmpty);
-    });
 
     test(
       'RecordsListBloc sorts newest first and follows RecordsBloc',

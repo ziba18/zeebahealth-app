@@ -10,7 +10,7 @@ enum CaptureMode { speak, type }
 /// What she came to log, when the button she pressed already says it (the period tracker's "Log this day", a
 /// button on the home-screen widget). The log pages then open with that row ticked, on the page that asks
 /// about it, in place of the first page. Back still goes to the first page.
-enum LogStart { pain, bleeding, note }
+enum LogStart { pain, bleeding, path, note }
 
 class CaptureOptions {
   /// Date key the note is about (YYYY-MM-DD). Defaults to todayKey().

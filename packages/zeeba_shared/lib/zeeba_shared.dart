@@ -14,6 +14,7 @@ export 'src/models/records.dart';
 export 'src/network/api_client.dart';
 export 'src/network/api_error.dart';
 export 'src/network/token_store.dart';
+export 'src/preview/path_seed.dart';
 export 'src/preview/seed.dart';
 
 // domain/ exports are added as the domain files land (see docs/FLUTTER_PORTING.md).
@@ -45,7 +46,10 @@ export 'src/domain/focus.dart';
 export 'src/domain/human_name.dart';
 export 'src/domain/learn/pages.dart';
 export 'src/domain/milestones.dart';
-export 'src/domain/onboarding/flow.dart';
+export 'src/domain/path/next_period.dart';
+export 'src/domain/path/path_patterns.dart';
+export 'src/domain/path/path_plan.dart';
+export 'src/domain/path/path_questions.dart';
 export 'src/domain/period/day_log.dart';
 export 'src/domain/period/periods.dart';
 export 'src/domain/reminder_times.dart';

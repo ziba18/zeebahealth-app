@@ -8,8 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
-import '../../../blocs/about_bloc.dart';
-import '../../../blocs/focus_bloc.dart';
+import '../../../blocs/path_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/profile_bloc.dart';
 import '../../../blocs/records_bloc.dart';
@@ -22,9 +21,9 @@ import '../../../utils/config.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/app_appearance.dart';
 import '../../components/kit/kit.dart';
+import '../../components/path/path_words.dart';
 import '../../components/records/grouped_rows.dart';
 import '../../components/records/records_list.dart';
-import '../onboarding/about_screen.dart' show AboutFields;
 import '../shell/tab_arrivals.dart';
 import 'data_location.dart';
 
@@ -455,8 +454,8 @@ class _SettingsGroup extends StatelessWidget {
     }
     return Group(
       children: [
-        const _FocusRow(),
-        const _AboutRow(),
+        const _PathRow(),
+        const _TrackingRow(),
         GroupRow(
           icon: 'bell',
           label: 'profile.reminders'.tr(),
@@ -642,166 +641,40 @@ class _DeleteCard extends StatelessWidget {
   }
 }
 
-/// Settings → "My goals" (9 Dec 2026; goals since 14 Dec): the answer she gave to onboarding's goals question,
-/// up to three, changeable here without running onboarding again. Same store as onboarding (FocusBloc: kept on
-/// this phone). Her name and date of birth are under her
-/// card at the top; "Do you have periods?" is Tools → Period tracker; the daily reminder is the next row.
-class _FocusRow extends StatelessWidget {
-  const _FocusRow();
+/// Settings → "Your path" (22 Dec 2026): what the first conversation set up, and the way to have it again. It took
+/// the place of "My goals" and "About you", which asked the same things a second way.
+class _PathRow extends StatelessWidget {
+  const _PathRow();
 
   @override
   Widget build(BuildContext context) {
-    final areas = context.select((FocusBloc b) => b.areas);
-    final chosen = [
-      for (final a in focusAreas)
-        if (areas.contains(a.value)) a.label,
-    ];
+    final has = context.select((PathBloc b) => b.has);
+    final title = pathTitle(context.select((PathBloc b) => b.plan));
     return GroupRow(
-      icon: 'heart',
-      label: 'profile.focus'.tr(),
-      // A goal is a whole phrase: the first one, then a count of the others.
-      detail: chosen.isEmpty
-          ? 'profile.focus_none'.tr()
-          : chosen.length == 1
-          ? chosen.first
-          : 'profile.focus_more'.tr(
-              namedArgs: {'first': chosen.first, 'n': '${chosen.length - 1}'},
-            ),
-      onPressed: () => _open(context),
-    );
-  }
-
-  void _open(BuildContext context) {
-    final focus = context.read<FocusBloc>();
-    // Only goals the list still has (an older choice may hold values it no longer does).
-    var picked = [
-      for (final a in focusAreas)
-        if (focus.areas.contains(a.value)) a.value,
-    ];
-    // What is saved now, to tell whether anything changed: the pill is grey "No changes to save" until
-    // something does, as on "My details" and the forms (19 Dec 2026, a tester: a black "Save" with
-    // nothing to save).
-    final before = {...picked};
-    showZSheet(
-      context,
-      title: 'profile.focus'.tr(),
-      builder: (sheetContext, close) => StatefulBuilder(
-        builder: (_, setState) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Txt('profile.focus_lede'.tr(), variant: TxtVariant.secondary),
-            const SizedBox(height: ZSpace.md),
-            ChipGroup.multi(
-              semanticsLabel: 'profile.focus'.tr(),
-              options: [
-                for (final a in focusAreas) ChipOption(a.value, label: a.label),
-              ],
-              values: picked,
-              exclusive: const [],
-              // Up to three: a fourth tap changes nothing until one is taken off.
-              onChanged: (v) => setState(() {
-                if (v.length <= maxGoals) picked = v;
-              }),
-            ),
-            const SizedBox(height: ZSpace.xl),
-            BigPill(
-              key: const ValueKey('focus-save'),
-              label:
-                  (picked.length == before.length && before.containsAll(picked)
-                          ? 'records.no_changes'
-                          : 'profile.focus_save')
-                      .tr(),
-              enabled:
-                  !(picked.length == before.length &&
-                      before.containsAll(picked)),
-              onPressed: () {
-                // In the order of the list, as onboarding saves them.
-                focus.set([
-                  for (final a in focusAreas)
-                    if (picked.contains(a.value)) a.value,
-                ]);
-                close();
-                showToast('profile.focus_saved'.tr());
-              },
-            ),
-          ],
-        ),
-      ),
+      icon: 'sparkles',
+      label: 'path.title'.tr(),
+      detail: has ? title : 'path.none'.tr(),
+      onPressed: () => has
+          ? openPath(context, from: 'Profile')
+          : context.pushNamed(RouteNames.pathChange),
     );
   }
 }
 
-/// Settings → "About you" (11 Dec 2026): her life stage, gender and age group from onboarding, changeable here.
-/// Same store as onboarding (AboutBloc: kept on this phone, sent nowhere).
-class _AboutRow extends StatelessWidget {
-  const _AboutRow();
+/// Settings → "What you track": everything she follows, on one page.
+class _TrackingRow extends StatelessWidget {
+  const _TrackingRow();
 
   @override
   Widget build(BuildContext context) {
-    final about = context.watch<AboutBloc>();
-    final chosen = [
-      for (final v in [about.lifeStage, about.gender, about.ageGroup])
-        if (v != null) 'about.${aboutKey(v)}'.tr(),
-    ];
+    final tracks = context.select((PathBloc b) => b.tracks);
     return GroupRow(
-      icon: 'user',
-      label: 'about.title'.tr(),
-      detail: chosen.isEmpty ? 'about.none'.tr() : chosen.join(', '),
-      onPressed: () => _open(context, about),
-    );
-  }
-
-  void _open(BuildContext context, AboutBloc about) {
-    var lifeStage = about.lifeStage;
-    var gender = about.gender;
-    var ageGroup = about.ageGroup;
-    showZSheet(
-      context,
-      title: 'about.title'.tr(),
-      builder: (sheetContext, close) => StatefulBuilder(
-        builder: (_, setState) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Txt('about.hint'.tr(), variant: TxtVariant.secondary),
-            const SizedBox(height: ZSpace.md),
-            AboutFields(
-              lifeStage: lifeStage,
-              gender: gender,
-              ageGroup: ageGroup,
-              onLifeStage: (v) => setState(() => lifeStage = v),
-              onGender: (v) => setState(() => gender = v),
-              onAgeGroup: (v) => setState(() => ageGroup = v),
-            ),
-            const SizedBox(height: ZSpace.xl),
-            // Grey "No changes to save" until an answer is different, as the goals sheet and "My details".
-            BigPill(
-              key: const ValueKey('about-save'),
-              label:
-                  (lifeStage == about.lifeStage &&
-                              gender == about.gender &&
-                              ageGroup == about.ageGroup
-                          ? 'records.no_changes'
-                          : 'about.save')
-                      .tr(),
-              enabled:
-                  !(lifeStage == about.lifeStage &&
-                      gender == about.gender &&
-                      ageGroup == about.ageGroup),
-              onPressed: () {
-                about.set(
-                  lifeStage: lifeStage,
-                  gender: gender,
-                  ageGroup: ageGroup,
-                );
-                close();
-                showToast('about.saved'.tr());
-              },
-            ),
-          ],
-        ),
-      ),
+      icon: 'list',
+      label: 'path.tracking_title'.tr(),
+      detail: tracks.isEmpty
+          ? 'path.tracking_none'.tr()
+          : trackNames(tracks),
+      onPressed: () => openTracking(context, from: 'Profile'),
     );
   }
 }
@@ -919,7 +792,7 @@ class _ReplayOnboarding extends StatelessWidget {
         key: const ValueKey('dev-onboarding-questions'),
         label: 'profile.dev_onboarding_questions'.tr(),
         variant: ButtonVariant.text,
-        onPressed: () => context.pushNamed(RouteNames.onboardingName),
+        onPressed: () => context.pushNamed(RouteNames.onboardingChat),
       ),
     ],
   );

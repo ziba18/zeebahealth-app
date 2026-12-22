@@ -6,12 +6,13 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../utils/config.dart';
 import 'routes.dart';
 
-/// The NAME of the route (RouteNames) where a signed-in user should land: verify email → consent → the first onboarding step she still needs → Today.
+/// The NAME of the route (RouteNames) where a signed-in user should land: verify email → consent → the first conversation → Today.
 String routeForSignIn(Profile? profile, AuthUser? user) =>
     switch (routeAfterSignIn(profile, user, consentVersion: consentVersion)) {
       SignInStep.verifyEmail => RouteNames.verifyEmail,
       SignInStep.consent => RouteNames.consent,
       SignInStep.today => RouteNames.today,
-      SignInStep.onboardingName => RouteNames.onboardingName,
-      SignInStep.onboardingBasics => RouteNames.onboardingBasics,
+      // One conversation: it asks her name first when there is none.
+      SignInStep.onboardingName ||
+      SignInStep.onboardingBasics => RouteNames.onboardingChat,
     };

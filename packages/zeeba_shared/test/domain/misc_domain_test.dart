@@ -274,15 +274,6 @@ void main() {
     },
   );
 
-  test('onboarding flow counts the name step only when asked', () {
-    resetOnboardingFlow();
-    expect(questionStep(QuestionKey.focus), (step: 1, total: 4, first: true));
-    markNameAsked();
-    expect(questionStep(QuestionKey.focus), (step: 2, total: 5, first: false));
-    expect(questionTotal(), 5);
-    resetOnboardingFlow();
-  });
-
   test('body map lookups', () {
     expect(bodyRegions.length, 49);
     expect(bodyGrid.length, gridH);

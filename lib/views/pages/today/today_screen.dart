@@ -35,6 +35,7 @@ import '../../components/capture/today_summary.dart';
 import '../../components/dashboards/dash_tiles.dart';
 import '../../components/kit/kit.dart';
 import '../../components/log/today_log_card.dart';
+import '../../components/path/path_today.dart';
 import '../../components/reminders/reminder_words.dart';
 
 /// "Wednesday 24 September": the date under the title, so "today" is never in doubt.
@@ -160,10 +161,12 @@ class _TodayViewState extends State<_TodayView> {
           const SizedBox(height: ZSpace.md),
         ],
         _Greeting(short: short, hour: hour),
+        // Her path first (owner, 22 Dec 2026): when her period might come and what to look out for.
+        const Rise(index: 1, child: PathNow()),
         Padding(
           padding: const EdgeInsets.only(top: ZSpace.md),
           child: Rise(
-            index: 1,
+            index: 2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -175,6 +178,7 @@ class _TodayViewState extends State<_TodayView> {
             ),
           ),
         ),
+        const Rise(index: 3, child: PathToday()),
         if (loading && loadedFor == null)
           Padding(
             padding: const EdgeInsets.only(top: ZSpace.lg),
@@ -183,11 +187,11 @@ class _TodayViewState extends State<_TodayView> {
         else if (loadedFor != null) ...[
           const Padding(
             padding: EdgeInsets.only(top: ZSpace.lg),
-            child: Rise(index: 2, child: _Glance()),
+            child: Rise(index: 4, child: _Glance()),
           ),
           // The "Home" dashboard's line tile (owner, 14 Dec 2026): her highest pain number each day, the last 7
           // days against the 7 before. Only when the last 7 days hold a pain number; otherwise nothing is drawn.
-          const Rise(index: 3, child: _WeekPain()),
+          const Rise(index: 5, child: _WeekPain()),
         ],
         Padding(
           padding: const EdgeInsets.only(

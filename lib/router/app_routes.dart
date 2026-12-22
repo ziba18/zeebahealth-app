@@ -16,13 +16,9 @@ import '../views/pages/doctor/doctor_screen.dart';
 import '../views/pages/doctor/learn_screen.dart';
 import '../views/pages/doctor/questions_screen.dart';
 import '../views/pages/doctor/show_screen.dart';
-import '../views/pages/onboarding/about_screen.dart';
-import '../views/pages/onboarding/basics_screen.dart';
-import '../views/pages/onboarding/encourage_screen.dart';
-import '../views/pages/onboarding/last_period_screen.dart';
-import '../views/pages/onboarding/name_screen.dart';
-import '../views/pages/onboarding/ready_screen.dart';
-import '../views/pages/onboarding/reminders_screen.dart';
+import '../views/pages/onboarding/chat_screen.dart';
+import '../views/pages/path/path_screen.dart';
+import '../views/pages/path/tracking_screen.dart';
 import '../views/pages/profile/edit_profile_screen.dart';
 import '../views/pages/profile/friends_screen.dart';
 import '../views/pages/profile/pictures_screen.dart';
@@ -85,40 +81,20 @@ List<RouteBase> get appRoutes => [
   ),
   _r(Routes.consent, RouteNames.consent, (_) => const ConsentScreen()),
   _r(
-    Routes.onboardingName,
-    RouteNames.onboardingName,
-    (_) => const OnboardingNameScreen(),
+    Routes.onboardingChat,
+    RouteNames.onboardingChat,
+    (_) => const OnboardingChatScreen(),
   ),
   _r(
-    Routes.onboardingBasics,
-    RouteNames.onboardingBasics,
-    (_) => const OnboardingBasicsScreen(),
-  ),
-  _r(
-    Routes.onboardingEncourage,
-    RouteNames.onboardingEncourage,
-    (_) => const OnboardingEncourageScreen(),
-  ),
-  _r(
-    Routes.onboardingAbout,
-    RouteNames.onboardingAbout,
-    (_) => const OnboardingAboutScreen(),
-  ),
-  _r(
-    Routes.onboardingLastPeriod,
-    RouteNames.onboardingLastPeriod,
-    (_) => const OnboardingLastPeriodScreen(),
-  ),
-  _r(
-    Routes.onboardingReminders,
-    RouteNames.onboardingReminders,
-    (_) => const OnboardingRemindersScreen(),
-  ),
-  _r(
-    Routes.onboardingReady,
-    RouteNames.onboardingReady,
-    (_) => const OnboardingReadyScreen(),
+    Routes.onboardingPath,
+    RouteNames.onboardingPath,
+    (_) => const PathScreen(reveal: true),
     fade: true,
+  ),
+  _r(
+    Routes.pathChange,
+    RouteNames.pathChange,
+    (_) => const OnboardingChatScreen(edit: true),
   ),
   StatefulShellRoute.indexedStack(
     // The tabs always REPLACE what was there (the opening screen, sign-in, "You're all set"), so they fade in
@@ -146,7 +122,15 @@ List<RouteBase> get appRoutes => [
             Routes.today,
             RouteNames.today,
             (_) => const TodayScreen(),
-            routes: [_r('chat', RouteNames.chat, (_) => const ChatScreen())],
+            routes: [
+              _r('chat', RouteNames.chat, (_) => const ChatScreen()),
+              _r('path', RouteNames.path_, (_) => const PathScreen()),
+              _r(
+                'tracking',
+                RouteNames.tracking,
+                (_) => const TrackingScreen(),
+              ),
+            ],
           ),
         ],
       ),

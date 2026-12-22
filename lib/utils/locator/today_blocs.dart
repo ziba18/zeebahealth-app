@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import '../../blocs/add_appointment_bloc.dart';
 import '../../blocs/capture_bloc.dart';
 import '../../blocs/log_bloc.dart';
+import '../../blocs/path_bloc.dart';
 import '../../blocs/records_bloc.dart';
 import '../../blocs/save_moment_bloc.dart';
 import '../../blocs/today_bloc.dart';
@@ -24,6 +25,7 @@ void registerTodayBlocs(GetIt locator) {
         locator<CaptureBloc>(),
         locator<SaveMomentBloc>(),
         options,
+        path: locator<PathBloc>(),
       ),
     )
     ..registerFactory<AddAppointmentBloc>(

@@ -9,11 +9,10 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../blocs/capture_bloc.dart';
 import '../blocs/save_moment_bloc.dart';
 import '../blocs/tour_bloc.dart';
-import '../blocs/about_bloc.dart';
-import '../blocs/focus_bloc.dart';
 import '../blocs/milestones_bloc.dart';
 import '../blocs/chat_bloc.dart';
 import '../blocs/main_shell_bloc.dart';
+import '../blocs/path_bloc.dart';
 import '../blocs/period_tool_bloc.dart';
 import '../blocs/records_bloc.dart';
 import '../blocs/reminders_bloc.dart';
@@ -57,9 +56,12 @@ class GetItLocator {
       )
       ..registerLazySingleton<SaveMomentBloc>(() => SaveMomentBloc(dataManager))
       ..registerLazySingleton<TourBloc>(() => TourBloc(dataManager))
-      ..registerLazySingleton<FocusBloc>(() => FocusBloc(dataManager))
-      ..registerLazySingleton<AboutBloc>(
-        () => AboutBloc(dataManager, locator<UserBloc>()),
+      ..registerLazySingleton<PathBloc>(
+        () => PathBloc(
+          dataManager,
+          locator<UserBloc>(),
+          locator<RecordsBloc>(),
+        ),
       )
       ..registerLazySingleton<MilestonesBloc>(
         () => MilestonesBloc(
@@ -86,6 +88,7 @@ class GetItLocator {
           ..signOutHooks.addAll([
             (_) => locator<PeriodToolBloc>().clear(),
             (_) => locator<RemindersBloc>().clear(),
+            (_) => locator<PathBloc>().clear(),
             (id) async =>
                 id == null ? null : locator<ChatBloc>().clearLocalChats(id),
             (_) => deleteLastSharedPdf(),

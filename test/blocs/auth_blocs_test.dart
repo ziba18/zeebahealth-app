@@ -3,9 +3,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/consent_bloc.dart';
 import 'package:zeebahealth/blocs/forgot_password_bloc.dart';
 import 'package:zeebahealth/blocs/login_bloc.dart';
-import 'package:zeebahealth/blocs/onboarding_last_period_bloc.dart';
-import 'package:zeebahealth/blocs/onboarding_ready_bloc.dart';
-import 'package:zeebahealth/blocs/onboarding_reminders_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/register_bloc.dart';
@@ -74,14 +71,14 @@ void main() {
           const Profile({'display_name': 'a1b2'}),
           const AuthUser(_me),
         ),
-        RouteNames.onboardingName,
+        RouteNames.onboardingChat,
       );
       expect(
         routeForSignIn(
           const Profile({'display_name': 'Sam'}),
           const AuthUser(_me),
         ),
-        RouteNames.onboardingBasics,
+        RouteNames.onboardingChat,
       );
     });
   });
@@ -258,61 +255,5 @@ void main() {
       await ok.signIn(SocialProvider.apple, previewNote: note, failed: failed),
       RouteNames.today,
     );
-  });
-
-  test('OnboardingLastPeriodBloc: "No" turns the tool off and moves on; "Yes" asks for the date', () async {
-    await start((_, _) => null);
-    final records = RecordsBloc(dm);
-    final tool = PeriodToolBloc(dm, records);
-    final b = OnboardingLastPeriodBloc(dm, records, tool);
-    expect(b.answered(), isFalse, reason: 'nothing chosen yet');
-    b.setAnswer(PeriodAnswer.no);
-    expect(b.answered(), isTrue);
-    expect(tool.choice, 'off');
-    b.setAnswer(PeriodAnswer.yes);
-    expect(b.answered(), isFalse);
-    expect(b.askDate, isTrue);
-    expect(tool.choice, 'on');
-    b.choose('2999-01-01');
-    expect(b.selected, isNull);
-    expect(b.error, 'onboarding.future_day');
-  });
-
-  test('OnboardingRemindersBloc: saves the chosen time, syncs the reminder, finishes onboarding', () async {
-    final user = await start((_, _) => null);
-    final synced = <String>[];
-    final b = OnboardingRemindersBloc(
-      dm,
-      user,
-      sync: (on, at) async => synced.add('$on $at'),
-    )..toggleTime('14:00');
-    expect(await b.finish(true), isTrue);
-    expect(log.firstWhere((r) => r.method == 'PATCH').body, {
-      'notifications_enabled': true,
-      'daily_log_reminder_enabled': true,
-      'daily_log_reminder_time': '14:00',
-      'onboarding_complete': true,
-    });
-    expect(synced, ['true 14:00']);
-    b.toggleTime('14:00');
-    expect(
-      b.time,
-      isNull,
-      reason: 'tapping the chosen time again un-chooses it',
-    );
-  });
-
-  test('OnboardingReadyBloc: three ticks, then one celebration (Reduce Motion: at once)', () async {
-    final user = await start((_, _) => null);
-    final reduced = OnboardingReadyBloc(dm, user)..start(reduceMotion: true);
-    expect((reduced.ticked, reduced.done, reduced.fire), (3, true, 1));
-
-    final b = OnboardingReadyBloc(dm, user)..start(reduceMotion: false);
-    expect(b.done, isFalse);
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    expect(b.ticked, 1);
-    await Future<void>.delayed(const Duration(milliseconds: 1700));
-    expect((b.ticked, b.done, b.fire), (3, true, 1));
-    b.dispose();
   });
 }

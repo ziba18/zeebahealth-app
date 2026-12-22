@@ -43,6 +43,11 @@ abstract final class CacheKeys {
 
   /// One kind of record; [kindWire] is RecordKind.wire.
   static String records(String kindWire) => 'records.v1.$kindWire';
+
+  /// Her first conversation (JSON: owner + answers) and her daily answers. Health information: kept in this
+  /// encrypted box, on this phone only, and removed with it at sign-out (app: blocs/path_bloc.dart).
+  static const path = 'path.v1';
+  static const dayChecks = 'dayChecks.v1';
 }
 
 /// Keys inside the [HiveBoxes.prefs] box.

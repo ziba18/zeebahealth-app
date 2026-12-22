@@ -18,16 +18,14 @@ abstract final class Routes {
   static const forgotPassword = '/forgot-password';
   static const verifyEmail = '/verify-email';
   static const consent = '/consent';
-  static const onboardingName = '/onboarding/name';
-  static const onboardingBasics = '/onboarding/basics';
-  static const onboardingEncourage = '/onboarding/encourage';
-  static const onboardingAbout = '/onboarding/about';
-  static const onboardingLastPeriod = '/onboarding/last-period';
-  static const onboardingReminders = '/onboarding/reminders';
-  static const onboardingReady = '/onboarding/ready';
+  static const onboardingChat = '/onboarding/chat';
+  static const onboardingPath = '/onboarding/path';
   // Tabs (was app/(tabs)/…)
   static const today = '/today';
   static const chat = '/today/chat';
+  static const path = '/today/path';
+  static const tracking = '/today/tracking';
+  static const pathChange = '/path/change';
   static const timeline = '/timeline';
   // Its own tab since 8 Dec 2026 (flow D): Home · Records · + · Charts · Report.
   static const charts = '/charts';
@@ -65,15 +63,15 @@ abstract final class RouteNames {
   static const forgotPassword = 'forgotPassword';
   static const verifyEmail = 'verifyEmail';
   static const consent = 'consent';
-  static const onboardingName = 'onboardingName';
-  static const onboardingBasics = 'onboardingBasics';
-  static const onboardingEncourage = 'onboardingEncourage';
-  static const onboardingAbout = 'onboardingAbout';
-  static const onboardingLastPeriod = 'onboardingLastPeriod';
-  static const onboardingReminders = 'onboardingReminders';
-  static const onboardingReady = 'onboardingReady';
+  static const onboardingChat = 'onboardingChat';
+  static const onboardingPath = 'onboardingPath';
   static const today = 'today';
   static const chat = 'chat';
+
+  /// (`path_`: the parameter of [forPath] is called path.)
+  static const path_ = 'path';
+  static const tracking = 'tracking';
+  static const pathChange = 'pathChange';
   static const timeline = 'timeline';
   static const charts = 'charts';
   static const periodTracker = 'periodTracker';
@@ -104,13 +102,11 @@ abstract final class RouteNames {
     Routes.forgotPassword: forgotPassword,
     Routes.verifyEmail: verifyEmail,
     Routes.consent: consent,
-    Routes.onboardingName: onboardingName,
-    Routes.onboardingBasics: onboardingBasics,
-    Routes.onboardingEncourage: onboardingEncourage,
-    Routes.onboardingAbout: onboardingAbout,
-    Routes.onboardingLastPeriod: onboardingLastPeriod,
-    Routes.onboardingReminders: onboardingReminders,
-    Routes.onboardingReady: onboardingReady,
+    Routes.onboardingChat: onboardingChat,
+    Routes.onboardingPath: onboardingPath,
+    Routes.path: path_,
+    Routes.pathChange: pathChange,
+    Routes.tracking: tracking,
     Routes.today: today,
     Routes.chat: chat,
     Routes.timeline: timeline,

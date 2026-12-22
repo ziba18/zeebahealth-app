@@ -79,12 +79,12 @@ void main() {
           'no real name → name question': (
             _me,
             {'id': 'u1', 'display_name': 'zjj7zv89nt'},
-            Routes.onboardingName,
+            Routes.onboardingChat,
           ),
           'name but onboarding unfinished → first question': (
             _me,
             {'id': 'u1', 'display_name': 'Sam'},
-            Routes.onboardingBasics,
+            Routes.onboardingChat,
           ),
           'onboarding complete → Today': (_me, _done, Routes.today),
         };
@@ -291,7 +291,7 @@ void main() {
       await tester.enterText(find.byType(TextField).at(1), 'password1');
       await tester.pump();
       await tapAndWait(tester, find.text('Create account'));
-      expect(location(router), Routes.onboardingName);
+      expect(location(router), Routes.onboardingChat);
     });
   });
 
@@ -330,7 +330,7 @@ void main() {
         await tester.pumpAndSettle();
         await tapAndWait(tester, find.text('Agree and continue'));
         expect(posted, {'version': consentVersion});
-        expect(location(router), Routes.onboardingBasics);
+        expect(location(router), Routes.onboardingChat);
       },
     );
 

@@ -4,7 +4,7 @@ name: Checks (owner/ui-ux)
 
 on:
   push:
-    branches: [owner/ui-ux, owner/ui-ux-next]
+    branches: [owner/ui-ux, owner/ui-ux-next, owner/guided-path]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       # The shared package's timeline test (not part of `flutter test` above).
-      - name: Shared timeline test
-        if: github.ref_name == 'owner/ui-ux-next'
+      - name: Shared timeline and path tests
+        if: github.ref_name != 'owner/ui-ux'
         working-directory: packages/zeeba_shared
-        run: flutter test test/domain/timeline_period_test.dart
+        run: flutter test test/domain/timeline_period_test.dart test/domain/path/path_test.dart

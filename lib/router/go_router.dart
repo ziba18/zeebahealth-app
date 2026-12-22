@@ -45,8 +45,8 @@ class AppRouter extends GoRouter {
     RouteNames.welcome,
     RouteNames.verifyEmail,
     RouteNames.consent,
-    RouteNames.onboardingName,
-    RouteNames.onboardingReady,
+    RouteNames.onboardingChat,
+    RouteNames.onboardingPath,
     RouteNames.today,
     RouteNames.timeline,
     RouteNames.charts,
@@ -70,11 +70,6 @@ class AppRouter extends GoRouter {
   bool _replacesStack(String name, String? top, Map<String, dynamic> query) {
     if (_roots.contains(name)) return true;
     if (top == null || top == RouteNames.splash) return true;
-    // The second onboarding step is also where a half-finished sign-up lands: only the step before it
-    // puts it on top.
-    if (name == RouteNames.onboardingBasics) {
-      return top != RouteNames.onboardingName;
-    }
     // The tracker lives in the Records tab: from Profile it is a tab switch, and its back button names Profile.
     if (name == RouteNames.periodTracker) return query['from'] == 'Profile';
     return false;

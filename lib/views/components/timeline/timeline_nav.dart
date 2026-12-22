@@ -87,6 +87,8 @@ const _knownLabels = {
   'Timeline',
   'For my doctor',
   'Profile',
+  'Your path',
+  'What you track',
   'Period',
   'Period tracker',
   'Spotting',

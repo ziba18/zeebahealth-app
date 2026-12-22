@@ -64,7 +64,6 @@ Future<GoRouter> launchApp(
     final dm = locator<DataManager>();
     if (tourSeen) await dm.setPref(tourPrefKey, '1');
     if (!signedIn) await dm.tokens.clear();
-    resetOnboardingFlow();
     // No real notification scheduling (on a phone that would raise the system permission prompt mid-test).
     locator.unregister<OnboardingRemindersBloc>();
     locator.registerFactory<OnboardingRemindersBloc>(

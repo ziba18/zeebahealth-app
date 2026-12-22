@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
-import 'package:zeebahealth/blocs/focus_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
@@ -297,35 +296,4 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Delete your account?'), findsOneWidget);
   });
-
-  testWidgets(
-    'Settings → "My goals" changes her onboarding answer and saves it on the phone',
-    (tester) async {
-      final server = FakeServer();
-      await setUpProfileApp(tester, server, FakePlatform());
-      await pumpRouted(tester, '/profile');
-      expect(find.text('Not chosen yet'), findsOneWidget);
-      await tester.tap(find.text('My goals'));
-      await tester.pumpAndSettle();
-      // Nothing changed yet: the pill says so and cannot be pressed.
-      expect(find.text('No changes to save'), findsOneWidget);
-      await tester.tap(find.text('Get ready for an appointment'));
-      await tester.pumpAndSettle();
-      expect(find.text('No changes to save'), findsNothing);
-      await tester.tap(find.text('Keep track of treatments I’ve tried'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('focus-save')));
-      // Saving writes to the phone's store: on the real clock (else tearDown hangs), then let the toast go.
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const ValueKey('focus-save')));
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
-      await tester.pumpAndSettle(const Duration(seconds: 5));
-      expect(locator<FocusBloc>().areas, ['appointment', 'treatments']);
-      expect(
-        find.text('Get ready for an appointment and 1 more'),
-        findsOneWidget,
-      );
-    },
-  );
 }
