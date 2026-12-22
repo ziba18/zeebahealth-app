@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/capture_bloc.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
@@ -113,6 +114,38 @@ void main() {
   /// The words on the pinned button.
   Finder onButton(String words) =>
       find.descendant(of: primaryButton, matching: find.text(words));
+
+  testWidgets('what she tracks each day: one card, one tap each, kept on the phone', (
+    tester,
+  ) async {
+    await start(tester);
+    final path = locator<PathBloc>();
+    await tester.runAsync(() async {
+      path
+        ..addTrack('tired')
+        ..addTrack(ownTracker('Sore knees'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    locator<CaptureBloc>().openCapture(
+      const CaptureOptions(start: LogStart.path),
+    );
+    await tester.pumpAndSettle();
+    if (find.byKey(const ValueKey('log-card-path')).evaluate().isEmpty) {
+      await tick(tester, 'path');
+      await primary(tester);
+    }
+    expect(find.text('How was your day?'), findsOneWidget);
+    expect(find.text('Sore knees'), findsOneWidget);
+    // Nothing answered: the button says what it waits for, and saves nothing.
+    expect(onButton('Choose at least one answer'), findsOneWidget);
+    await tapAndWait(tester, 'Worn out');
+    await primary(tester);
+    expect(path.day(todayKey()), {'tired': 3});
+    // Not one of the server's records.
+    expect(posted, isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'four pages for a day: what to log, how strong, when, anything to add; one Save writes it all',

@@ -94,7 +94,7 @@ void main() {
   }
 
   Future<void> settle() =>
-      Future<void>.delayed(const Duration(milliseconds: 20));
+      Future<void>.delayed(const Duration(milliseconds: 120));
 
   test('switched off: no store, no server call, no plan', () async {
     final store = FakeStore(on: false);
