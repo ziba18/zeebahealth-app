@@ -578,7 +578,11 @@ class _SectionBody extends StatelessWidget {
                     TextSpan(
                       children: [
                         TextSpan(text: r.name, style: st.strong),
-                        TextSpan(text: ' · ${r.counts}'),
+                        // A line ends between two answers, never inside one.
+                        TextSpan(
+                          text:
+                              ' · ${r.counts.split(' · ').map((c) => c.replaceAll(' ', '\u00a0')).join(' · ')}',
+                        ),
                       ],
                     ),
                     style: st.body,

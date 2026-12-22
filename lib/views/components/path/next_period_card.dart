@@ -136,7 +136,7 @@ class NextPeriodCard extends StatelessWidget {
                   key: const ValueKey('next-period-tracker'),
                   icon: 'calendar-days',
                   label: 'period.title'.tr(),
-                  value: '',
+                  value: 'today.row_open'.tr(),
                   onPressed: () => openPeriodTracker(context, from: this.from),
                 ),
               ],

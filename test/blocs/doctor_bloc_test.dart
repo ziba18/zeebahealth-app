@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/doctor_bloc.dart';
 import 'package:zeebahealth/blocs/doctor_tab_bloc.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
 import 'package:zeebahealth/blocs/questions_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
@@ -48,6 +49,9 @@ void main() {
       records.records = const Buckets();
       records.notifyListeners();
       expect(identical(bloc.doc, cached), isFalse);
+      // What she tracks each day makes a report by itself; with that gone too, there is none.
+      expect(bloc.doc.sections.single, isA<DailySection>());
+      await locator<PathBloc>().clear();
       expect(bloc.doc.empty, isTrue);
     },
   );
