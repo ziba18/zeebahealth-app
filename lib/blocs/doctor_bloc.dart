@@ -7,13 +7,31 @@
 // One model feeds the dashboard, the page preview, Show on screen, the plain-text share and the PDF, so they can
 // never say different things. buildDoctorDoc runs only when records, her name, the builder choices or the day
 // change (RN useMemo), never on every build.
+import 'package:easy_localization/easy_localization.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import 'path_bloc.dart';
 import 'records_bloc.dart';
 import 'user_bloc.dart';
 
+/// What she tracks, with its words and her answers, for the report and the exported file. Nothing for an account
+/// that tracks nothing.
+List<DailyTrack> dailyTracksOf(PathBloc path) => [
+  for (final id in path.tracks)
+    DailyTrack(
+      id: id,
+      name: ownTrackerName(id) ?? 'path.t_$id'.tr(),
+      answers: [
+        for (var n = 0; n < 4; n++)
+          'path.l_${ownTrackerName(id) == null ? id : 'own'}_$n'.tr(),
+      ],
+      days: {for (final e in path.checks.entries) e.key: ?e.value[id]},
+    ),
+];
+
 class DoctorBloc extends BaseBloc {
-  DoctorBloc(super.dataManager, this._records, this._user) {
+  DoctorBloc(super.dataManager, this._records, this._user, this._path) {
+    _path.addListener(_onPath);
     _records.addListener(_onRecords);
     _user.addListener(_onUser);
     _userId = _user.user?.id;
@@ -22,6 +40,9 @@ class DoctorBloc extends BaseBloc {
 
   final RecordsBloc _records;
   final UserBloc _user;
+
+  /// What she tracks each day: kept on this phone, and printed by it.
+  final PathBloc _path;
 
   DoctorBuilderState _state = const DoctorBuilderState();
   DoctorBuilderState get builder => _state;
@@ -35,6 +56,8 @@ class DoctorBloc extends BaseBloc {
   String? _forName;
   DoctorBuilderState? _forState;
   String? _forToday;
+  List<String>? _forTracks;
+  DayChecks? _forChecks;
 
   /// Today's key (pinned in design preview).
   String get today => todayKey();
@@ -48,14 +71,24 @@ class DoctorBloc extends BaseBloc {
         identical(records, _forRecords) &&
         name == _forName &&
         identical(_state, _forState) &&
-        day == _forToday) {
+        day == _forToday &&
+        identical(_path.tracks, _forTracks) &&
+        identical(_path.checks, _forChecks)) {
       return cached;
     }
     _forRecords = records;
     _forName = name;
     _forState = _state;
     _forToday = day;
-    final r = buildDoctorDoc(records, name, _state, day);
+    _forTracks = _path.tracks;
+    _forChecks = _path.checks;
+    final r = buildDoctorDoc(
+      records,
+      name,
+      _state,
+      day,
+      daily: dailyTracksOf(_path),
+    );
     final from = r.doc.from;
     _olderData =
         records.symptom.any((x) => x.data.date.compareTo(from) < 0) ||
@@ -116,6 +149,8 @@ class DoctorBloc extends BaseBloc {
     notify();
   }
 
+  void _onPath() => notify();
+
   void _onUser() {
     final id = _user.user?.id;
     if (id != _userId) {
@@ -133,6 +168,7 @@ class DoctorBloc extends BaseBloc {
   void dispose() {
     _records.removeListener(_onRecords);
     _user.removeListener(_onUser);
+    _path.removeListener(_onPath);
     super.dispose();
   }
 }

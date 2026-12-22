@@ -52,6 +52,9 @@ void main() {
       // Owner, 22 Dec 2026: the next period may be estimated (nothing else may).
       expect(find.text('Next period'), findsOneWidget);
       expect(find.textContaining('Estimated'), findsWidgets);
+      // Logging a period and the tracker are on Today, not in Profile (owner, 22 Dec 2026).
+      expect(find.text('Log a period day'), findsOneWidget);
+      expect(find.text('Period tracker'), findsOneWidget);
       expect(find.textContaining('ertile'), findsNothing);
       expect(find.textContaining('vulation'), findsNothing);
       expect(find.textContaining('Pregnancy'), findsNothing);

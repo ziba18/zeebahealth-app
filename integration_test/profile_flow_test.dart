@@ -199,10 +199,10 @@ void main() {
     expect(platform.lockOn, isTrue);
   });
 
-  flow('Tools → period tracker: switch on, then off again', (tester) async {
+  flow('period tracker: switch on, then off again', (tester) async {
     final router = await openProfile(tester, samServer());
-    expect(find.text('For when you have periods. Off for now'), findsOneWidget);
-    await tapText(tester, 'Period tracker');
+    router.go(Routes.periodTracker);
+    await tester.pumpAndSettle();
     await expectPath(tester, router, Routes.periodTracker);
     expect(find.text('This tool is off'), findsOneWidget);
 

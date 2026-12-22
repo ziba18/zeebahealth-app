@@ -40,7 +40,7 @@ void openLogDay(BuildContext context, String date) =>
       ),
     );
 
-/// The period tracker tool (opened from Profile, Today and the Evidence calendar).
+/// The period tracker tool (opened from Today, What you track and the Records calendar).
 void openPeriodTracker(BuildContext context, {String from = 'Records'}) =>
     context.pushNamed(RouteNames.periodTracker, queryParameters: _q(from));
 

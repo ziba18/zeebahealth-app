@@ -34,7 +34,7 @@ jobs:
       - name: Shared timeline and path tests
         if: github.ref_name != 'owner/ui-ux'
         working-directory: packages/zeeba_shared
-        run: flutter test test/domain/timeline_period_test.dart test/domain/path/path_test.dart
+        run: flutter test test/domain/timeline_period_test.dart test/domain/path test/domain/summary_test.dart
 
   # Every test, in three parts that run side by side.
   tests:

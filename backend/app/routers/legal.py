@@ -107,6 +107,11 @@ Information Commission (still known as the ICO), number {ico}.</p>
   in the phone's secure storage.</li>
   <li>Small choices that only matter on that phone: whether the period tracker tool is on (and your
   answer to "Do you have periods?"), app lock, and which tips you have seen.</li>
+  <li>What you tell Zeeba in the first conversation, and what you track each day (for example tiredness,
+  sleep, mood, coffee or anything you name yourself). They are never sent to us. Your daily answers are
+  added to the report and the files you make on your phone, and leave it only when you share one. Mood is
+  left out of the report unless you switch it on. They are not backed up, so they do not come back on a
+  new phone.</li>
   <li>Reminders are scheduled on your phone; we don't send them from our servers, and they never
   contain advertising.</li>
   <li>Medicine and appointment reminders you set yourself (the time, the day, and a name if you

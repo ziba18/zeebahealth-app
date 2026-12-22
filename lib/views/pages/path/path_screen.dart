@@ -110,7 +110,12 @@ class PathScreen extends StatelessWidget {
             const SizedBox(height: ZSpace.md),
           ],
           if (b.showsNextPeriod)
-            NextPeriodCard(next: b.next, before: plan.beforePeriod),
+            NextPeriodCard(
+              next: b.next,
+              before: plan.beforePeriod,
+              from: 'Your path',
+              actions: !reveal,
+            ),
           LookOutCard(
             signs: plan.lookOuts,
             before: plan.beforePeriod,

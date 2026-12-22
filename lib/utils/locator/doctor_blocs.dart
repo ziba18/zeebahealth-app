@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import '../../blocs/doctor_bloc.dart';
 import '../../blocs/doctor_tab_bloc.dart';
 import '../../blocs/milestones_bloc.dart';
+import '../../blocs/path_bloc.dart';
 import '../../blocs/questions_bloc.dart';
 import '../../blocs/records_bloc.dart';
 import '../../blocs/show_bloc.dart';
@@ -18,7 +19,12 @@ void registerDoctorBlocs(GetIt locator) {
   locator
     ..registerLazySingleton<DoctorPdf>(() => const DoctorPdf())
     ..registerLazySingleton<DoctorBloc>(
-      () => DoctorBloc(locator(), locator<RecordsBloc>(), locator<UserBloc>()),
+      () => DoctorBloc(
+        locator(),
+        locator<RecordsBloc>(),
+        locator<UserBloc>(),
+        locator<PathBloc>(),
+      ),
     )
     ..registerFactory<DoctorTabBloc>(
       () => DoctorTabBloc(

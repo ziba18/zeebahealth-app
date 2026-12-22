@@ -1,8 +1,8 @@
 // App-wide. Her path (22 Dec 2026): what she said in the first conversation, the path worked out from it, what she
 // tracks each day, and her daily answers. The logic is in shared domain/path/.
 //
-// EVERYTHING HERE STAYS ON THIS PHONE (the encrypted `cache` box): it is not sent to the server and not in the
-// report. Coffee, working hours, mood and sleep are new kinds of health information; sending any of it first needs
+// EVERYTHING HERE STAYS ON THIS PHONE (the encrypted `cache` box): it is not sent to the server. The report, which
+// is made on the phone too, prints the daily answers (DoctorBloc), and she can export them as a file. Coffee, working hours, mood and sleep are new kinds of health information; sending any of it first needs
 // the consent wording, privacy page, DPIA and CONSENT_VERSION changed in the same change (CLAUDE.md). Signing out or
 // deleting the account empties the box; another account on this phone never sees it. The price: it does not come
 // back on a new phone.

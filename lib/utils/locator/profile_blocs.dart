@@ -5,6 +5,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../blocs/edit_profile_bloc.dart';
 import '../../blocs/friends_bloc.dart';
+import '../../blocs/path_bloc.dart';
 import '../../blocs/period_tool_bloc.dart';
 import '../../blocs/profile_bloc.dart';
 import '../../blocs/profile_platform.dart';
@@ -27,6 +28,7 @@ void registerProfileBlocs(GetIt locator) {
         locator<PeriodToolBloc>(),
         locator<TourBloc>(),
         locator<ProfilePlatform>(),
+        locator<PathBloc>(),
       ),
     )
     ..registerFactory<SettingsBloc>(

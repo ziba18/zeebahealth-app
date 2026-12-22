@@ -566,6 +566,30 @@ class _SectionBody extends StatelessWidget {
             ),
           );
         }
+      case DailySection():
+        for (final r in s.rows) {
+          children.add(
+            Padding(
+              padding: EdgeInsets.only(bottom: st.s.item),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: r.name, style: st.strong),
+                        TextSpan(text: ' · ${r.counts}'),
+                      ],
+                    ),
+                    style: st.body,
+                  ),
+                  if (r.beforePeriod.isNotEmpty)
+                    Text(r.beforePeriod, style: st.meta),
+                ],
+              ),
+            ),
+          );
+        }
       case CountSection():
         if (s.items.isNotEmpty) {
           children.add(

@@ -46,6 +46,7 @@ export 'src/domain/focus.dart';
 export 'src/domain/human_name.dart';
 export 'src/domain/learn/pages.dart';
 export 'src/domain/milestones.dart';
+export 'src/domain/path/daily_report.dart';
 export 'src/domain/path/next_period.dart';
 export 'src/domain/path/path_patterns.dart';
 export 'src/domain/path/path_plan.dart';

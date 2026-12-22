@@ -30,6 +30,7 @@ const _sectionIcon = <SectionId, IconName>{
   SectionId.sex: 'heart',
   SectionId.mood: 'brain',
   SectionId.eating: 'leaf',
+  SectionId.daily: 'sparkles',
 };
 
 /// RN animateLayout (LayoutAnimation easeInEaseOut): the card grows / shrinks instead of jumping.
@@ -687,6 +688,24 @@ class _SectionBody extends StatelessWidget {
                   runSpacing: ZSpace.xs,
                   children: [for (final d in s.details) _FactPill(d)],
                 ),
+              ]),
+            ),
+        ]);
+      case DailySection():
+        return _gapColumn(ZSpace.sm, [
+          for (final (i, r) in s.rows.indexed)
+            Container(
+              padding: EdgeInsets.only(top: i > 0 ? ZSpace.sm : 0),
+              decoration: i > 0
+                  ? BoxDecoration(
+                      border: Border(top: BorderSide(color: ZColors.hairline)),
+                    )
+                  : null,
+              child: _gapColumn(4, [
+                Txt(r.name, variant: TxtVariant.headline),
+                Txt(r.counts, variant: TxtVariant.secondary),
+                if (r.beforePeriod.isNotEmpty)
+                  Txt(r.beforePeriod, variant: TxtVariant.caption),
               ]),
             ),
         ]);

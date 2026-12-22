@@ -6,6 +6,7 @@
 // ([recordsToCsv]), her logged periods ([periodsToCsv]) and her care records ([careToCsv]: treatments,
 // appointments, health history, which can have approximate dates).
 import '../../models/records.dart';
+import '../path/daily_report.dart';
 import '../period/periods.dart';
 import 'format.dart';
 
@@ -232,5 +233,18 @@ String careToCsv(Buckets records) {
         '',
         '',
       ],
+  ]);
+}
+
+const dailyCsvColumns = ['date', 'what', 'my_answer'];
+
+/// What she tracks each day: one row for each answer, oldest first, in her order within a day. These answers are
+/// kept on her phone only, so this file is also the one copy she can keep somewhere else.
+String dailyToCsv(List<DailyTrack> tracks) {
+  final dates = {for (final t in tracks) ...t.days.keys}.toList()..sort();
+  return _csv(dailyCsvColumns, [
+    for (final d in dates)
+      for (final t in tracks)
+        if (t.days[d] != null) [d, t.name, t.answers[t.days[d]!]],
   ]);
 }

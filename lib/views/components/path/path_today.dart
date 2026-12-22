@@ -22,29 +22,39 @@ class PathNow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = context.watch<PathBloc>();
+    // With the period tracker on, the card is here whether or not she has had the conversation: it is where
+    // periods are logged and where the tracker opens.
+    final periods =
+        context.watch<PeriodToolBloc>().isOn && (!b.has || b.showsNextPeriod);
     return Padding(
       padding: const EdgeInsets.only(top: ZSpace.md),
-      child: !b.has
-          ? TileRow(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!b.has)
+            TileRow(
               key: const ValueKey('path-start'),
               picture: ClayIconName.sparkle,
               name: 'path.start'.tr(),
               caption: 'path.start_d'.tr(),
               onPressed: () => context.pushNamed(RouteNames.pathChange),
-            )
-          : b.showsNextPeriod && context.watch<PeriodToolBloc>().isOn
-          ? NextPeriodCard(
+            ),
+          if (periods)
+            NextPeriodCard(
               next: b.next,
               before: b.plan.beforePeriod,
               onMore: () => openPath(context),
             )
-          : TileRow(
+          else if (b.has)
+            TileRow(
               key: const ValueKey('path-open'),
               picture: ClayIconName.sparkle,
               name: 'path.title'.tr(),
               caption: pathTitle(b.plan),
               onPressed: () => openPath(context),
             ),
+        ],
+      ),
     );
   }
 }

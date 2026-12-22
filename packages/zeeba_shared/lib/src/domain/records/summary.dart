@@ -15,6 +15,8 @@ import 'dart:math' as math;
 
 import '../../models/records.dart';
 import '../js.dart';
+import '../path/daily_report.dart';
+import '../path/path_plan.dart' show DayTrack;
 import 'counts.dart';
 import 'dates.dart';
 import 'fields.dart';
@@ -116,6 +118,7 @@ enum SectionId {
   sex,
   mood,
   eating,
+  daily,
 }
 
 /// Who the report is for. Only changes the ORDER of what she recorded (a gynaecology history starts with
@@ -149,6 +152,7 @@ const sectionMeta = <SectionMeta>[
   SectionMeta(SectionId.appointments, 'Appointments', false),
   SectionMeta(SectionId.frequency, 'How often and how strong', false),
   SectionMeta(SectionId.periods, 'Periods logged', false),
+  SectionMeta(SectionId.daily, 'What I track each day', false),
   SectionMeta(SectionId.bowelBladder, 'Bowel and bladder', false),
   SectionMeta(SectionId.sex, 'Sex & intimacy', true),
   SectionMeta(SectionId.mood, 'Mood', true),
@@ -260,6 +264,7 @@ const _gynaeOrder = <SectionId>[
   SectionId.appointments,
   SectionId.periods,
   SectionId.frequency,
+  SectionId.daily,
   SectionId.sex,
   SectionId.bowelBladder,
   SectionId.impacts,
@@ -551,6 +556,13 @@ class PeriodsSection extends DocSection {
   }) : super(SectionId.periods, title);
 }
 
+/// Her daily answers (tiredness, sleep, coffee, anything she named), counted. Mood is not here: see [CountSection].
+class DailySection extends DocSection {
+  final List<DailyRow> rows;
+  const DailySection({required String title, required this.rows})
+    : super(SectionId.daily, title);
+}
+
 /// impacts | sex | mood | eating | bowelBladder
 class CountSection extends DocSection {
   final List<CountItem> items;
@@ -716,6 +728,9 @@ class SummaryInput {
   /// about first-degree relatives). Shown verbatim in her words; omitted when empty.
   final String? familyHistory;
 
+  /// What she tracks each day, kept on her phone (domain/path/daily_report.dart).
+  final List<DailyTrack> daily;
+
   const SummaryInput({
     required this.symptoms,
     required this.periodDays,
@@ -726,6 +741,7 @@ class SummaryInput {
     this.onset,
     this.fertility,
     this.familyHistory,
+    this.daily = const [],
   });
 
   /// From the records store's buckets.
@@ -1048,6 +1064,14 @@ List<DomainLine> _domainLines(
         : '',
     OnsetGroup.pain,
   );
+  // Days she answered one of her daily questions, by tracker id.
+  int answered(String id) => input.daily
+      .where((t) => t.id == id)
+      .fold(0, (n, t) => n + t.within(from, to).length);
+  final dailyTired = answered(DayTrack.tired.name);
+  final dailySleep = answered(DayTrack.sleep.name);
+  final dailyMood = answered(DayTrack.mood.name);
+  final dailySkin = answered(DayTrack.skin.name);
   // Tiredness and sleep.
   final tiredDays = of((s) => s.fatigue != null);
   final sleepDays = of((s) => realImpacts(s).contains('Sleep'));
@@ -1058,6 +1082,8 @@ List<DomainLine> _domainLines(
           ? 'Tiredness given on ${dayText(tiredDays)} (${_spread(tired)})'
           : '',
       sleepDays > 0 ? 'sleep affected on ${_plural(sleepDays, 'day')}' : '',
+      dailyTired > 0 ? 'tiredness answered on ${dayText(dailyTired)}' : '',
+      dailySleep > 0 ? 'sleep answered on ${dayText(dailySleep)}' : '',
     ]),
     OnsetGroup.fatigue,
   );
@@ -1114,7 +1140,10 @@ List<DomainLine> _domainLines(
   );
   final moodNotes = of((s) => _clean(s.mood).isNotEmpty);
   facts[DomainId.mood] = _Fact(
-    moodNotes > 0 ? '${_plural(moodNotes, 'note')} in my words' : '',
+    joinFacts([
+      moodNotes > 0 ? '${_plural(moodNotes, 'note')} in my words' : '',
+      dailyMood > 0 ? 'mood answered on ${dayText(dailyMood)}' : '',
+    ]),
     OnsetGroup.mood,
   );
   final skin = <String, Set<String>>{};
@@ -1127,6 +1156,7 @@ List<DomainLine> _domainLines(
     joinFacts([
       for (final e in skin.entries)
         '${e.key} · ${_plural(e.value.length, 'day')}',
+      if (dailySkin > 0) 'skin answered on ${dayText(dailySkin)}',
     ]),
     OnsetGroup.skinHair,
   );
@@ -1212,6 +1242,14 @@ String summaryToText(DoctorDoc doc) {
       if (h != null && h.family.isNotEmpty) {
         lines.add('  $familyHistoryLabel: "${h.family}"');
       }
+    }
+  }
+  final daily = doc.section<DailySection>();
+  if (daily != null) {
+    lines.addAll(['', daily.title.toUpperCase()]);
+    for (final r in daily.rows) {
+      lines.add('${r.name}: ${r.counts}');
+      if (r.beforePeriod.isNotEmpty) lines.add('  ${r.beforePeriod}');
     }
   }
   final words = doc.section<WordsSection>();
@@ -1693,6 +1731,27 @@ DoctorDoc buildDoctorSummary(SummaryInput input, SummaryOptions options) {
         SectionId.sex,
         'Sex & intimacy',
         items: sexItems,
+        quotes: const [],
+      ),
+    );
+  }
+
+  // 9. What she tracks each day (kept on her phone; the report is made there too). Mood keeps its own switch.
+  final daily = dailyRows(input.daily, from, to, input.periodDays);
+  if (daily.isNotEmpty) {
+    all.add(DailySection(title: 'What I track each day', rows: daily));
+  }
+  final moodCounts = [
+    for (final t in input.daily)
+      if (t.isMood)
+        for (final c in dailyCounts(t, from, to)) CountItem(c.answer, c.days),
+  ];
+  if (moodCounts.isNotEmpty) {
+    all.add(
+      CountSection(
+        SectionId.mood,
+        'Mood',
+        items: moodCounts,
         quotes: const [],
       ),
     );
@@ -2217,6 +2276,15 @@ String _sectionInner(DocSection s) {
           )
           .join();
       return '<section>$head$runs${s.spotting.isNotEmpty ? '<p>${_esc(s.spotting)}</p>' : ''}${s.details.isNotEmpty ? '<p class="item"><span class="muted">From my notes:</span> ${s.details.map(_esc).join('<span class="sep"> · </span>')}</p>' : ''}</section>';
+    case DailySection():
+      // The widths are on the cells: the page's own table styles are for the four-column notes table.
+      final rows = s.rows
+          .map(
+            (r) =>
+                '<tr><td class="strong">${_esc(r.name)}</td><td>${_esc(r.counts)}${r.beforePeriod.isNotEmpty ? '<div class="muted">${_esc(r.beforePeriod)}</div>' : ''}</td></tr>',
+          )
+          .join();
+      return '<section>$head<table class="notes"><thead><tr><th style="width:120pt">Each day</th><th style="width:auto">My answers</th></tr></thead><tbody>$rows</tbody></table></section>';
     case CountSection():
       return '<section>$head${s.items.isNotEmpty ? '<p class="item">${s.items.map((c) => _esc(countText(c))).join('<span class="sep"> · </span>')}</p>' : ''}${s.quotes.map(_quoteHtml).join()}</section>';
     case TriedSection():

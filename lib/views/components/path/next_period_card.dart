@@ -14,7 +14,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
 import '../log/log_parts.dart';
-import '../timeline/timeline_nav.dart' show openLogDay;
+import '../timeline/timeline_nav.dart' show openLogDay, openPeriodTracker;
 import 'path_words.dart';
 
 class NextPeriodCard extends StatelessWidget {
@@ -23,6 +23,8 @@ class NextPeriodCard extends StatelessWidget {
     required this.next,
     this.before = const [],
     this.onMore,
+    this.from = 'Today',
+    this.actions = true,
   });
   final NextPeriod next;
 
@@ -31,6 +33,12 @@ class NextPeriodCard extends StatelessWidget {
 
   /// Opens her path. Null on the path itself.
   final VoidCallback? onMore;
+
+  /// The page this card is on: what the period tracker's back button goes to.
+  final String from;
+
+  /// False straight after the first conversation: the only way on from there is into the app.
+  final bool actions;
 
   String get _headline {
     final n = next;
@@ -94,23 +102,13 @@ class NextPeriodCard extends StatelessWidget {
             const SizedBox(height: ZSpace.md),
             _Strip(next: n),
           ],
-          if (n.lastStart == null || n.later) ...[
-            const SizedBox(height: ZSpace.sm),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OnGrey(
-                child: GreyPill(
-                  label: 'path.log_period'.tr(),
-                  large: true,
-                  onPressed: () => openLogDay(context, n.today),
-                ),
-              ),
-            ),
-          ],
-          if (watch && onMore != null) ...[
-            const SizedBox(height: ZSpace.md),
-            LogRows(
-              children: [
+          // Logging a period and the tracker are HERE, on Today: they were a row in Profile's tools, where nobody
+          // looks for them (owner, 22 Dec 2026).
+          if (actions) ...[
+          const SizedBox(height: ZSpace.md),
+          LogRows(
+            children: [
+              if (watch && onMore != null)
                 LogAskRow(
                   icon: 'eye',
                   label: 'path.watch_for'.tr(
@@ -127,8 +125,22 @@ class NextPeriodCard extends StatelessWidget {
                         ),
                   onPressed: onMore!,
                 ),
-              ],
-            ),
+              LogAskRow(
+                key: const ValueKey('next-log-period'),
+                icon: 'droplet',
+                label: 'path.log_period'.tr(),
+                value: '',
+                onPressed: () => openLogDay(context, n.today),
+              ),
+              LogAskRow(
+                key: const ValueKey('next-period-tracker'),
+                icon: 'calendar-days',
+                label: 'period.title'.tr(),
+                value: '',
+                onPressed: () => openPeriodTracker(context, from: this.from),
+              ),
+            ],
+          ),
           ],
         ],
       ),

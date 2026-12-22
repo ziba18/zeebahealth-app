@@ -679,9 +679,6 @@
     "show_around": "Show me around again",
     "show_around_detail": "Wren points out where things are",
     "tools": "Tools",
-    "period_tracker": "Period tracker",
-    "period_on_detail": "Your period dates in one place",
-    "period_off_detail": "For when you have periods. Off for now",
     "my_records": "My records",
     "none": "None",
     "privacy": "Privacy",
@@ -701,6 +698,9 @@
     "export_care": "Treatments, appointments and health history",
     "export_care_detail": "One row for each, as you entered them (CSV)",
     "export_care_title": "Zeeba Health care records",
+    "export_daily": "What you track each day",
+    "export_daily_detail": "One row for each answer. These are only on this phone, so keep a copy (CSV)",
+    "export_daily_title": "Zeeba Health daily answers",
     "export_pdf": "Report for my doctor (PDF)",
     "export_pdf_detail": "Opens the Report tab, where you can check it and share it",
     "export_none": "Nothing to export yet",
@@ -1793,7 +1793,7 @@
     "tracking_title": "What you track",
     "tracking_none": "Add anything you want to follow",
     "each_day": "Each day: {what}",
-    "tracking_footer": "What you log each day is kept on this phone only. Pain, bleeding, notes, treatments, appointments and tests are on your record.",
+    "tracking_footer": "What you log each day is kept on this phone, and your report prints it. Pain, bleeding, notes, treatments, appointments and tests are on your record.",
     "add": "Add",
     "add_row": "Add anything",
     "g_day": "Each day",
@@ -1838,6 +1838,6 @@
     "log_saved": "Logged. Tick to change.",
     "log_title": "How was your day?",
     "log_first": "Choose at least one answer",
-    "phone_only": "Answer only what you want to. Kept on this phone only."
+    "phone_only": "Answer only what you want to. Kept on this phone, and printed in your report."
   }
 }

@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
-import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/user_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
 
@@ -48,11 +47,8 @@ void main() {
       expect(find.text('Evening'), findsOneWidget); // reminder on at 20:00
       expect(find.text('Show me around again'), findsOneWidget);
       expect(find.text('Tools'), findsOneWidget);
-      expect(find.text('Period tracker'), findsOneWidget);
-      expect(
-        find.text('For when you have periods. Off for now'),
-        findsOneWidget,
-      );
+      // It is on Today, not in Profile (owner, 22 Dec 2026).
+      expect(find.text('Period tracker'), findsNothing);
       expect(find.text('Treatments tried'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.text('None'), findsNWidgets(2));
@@ -65,29 +61,6 @@ void main() {
       // Friends is off for launch.
       expect(find.text('Friends'), findsNothing);
       expect(find.text('Delete account'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'the period tracker row follows PeriodToolBloc and opens the tracker',
-    (tester) async {
-      setWindow(tester, 400);
-      await setUpProfileApp(tester, FakeServer(), FakePlatform());
-      await pumpRouted(tester, '/profile');
-      expect(
-        find.text('For when you have periods. Off for now'),
-        findsOneWidget,
-      );
-
-      await tester.runAsync(() async {
-        locator<PeriodToolBloc>().set(true);
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
-      await tester.pumpAndSettle();
-      expect(find.text('Your period dates in one place'), findsOneWidget);
-
-      await tapIn(tester, find.text('Period tracker'));
-      expect(find.text('STUB tracker from Profile'), findsOneWidget);
     },
   );
 

@@ -5,6 +5,7 @@
 // [DoctorBuilderState] (in memory, not persisted) and caches [buildDoctorDoc]'s result until its inputs change.
 import '../../models/records.dart';
 import '../human_name.dart';
+import '../path/daily_report.dart';
 import '../records/summary.dart';
 
 class DoctorBuilderState {
@@ -121,8 +122,9 @@ DoctorDocResult buildDoctorDoc(
   Buckets records,
   String? rawName,
   DoctorBuilderState b,
-  String today,
-) {
+  String today, {
+  List<DailyTrack> daily = const [],
+}) {
   final anchors = appointmentAnchors(records.appointment, today);
   final upcoming = anchors.upcoming;
   final last = anchors.last;
@@ -149,6 +151,7 @@ DoctorDocResult buildDoctorDoc(
       history: records.history,
       appointments: records.appointment,
       name: isHumanName(rawName) ? rawName!.trim() : null,
+      daily: daily,
     ),
     SummaryOptions(
       from: from,

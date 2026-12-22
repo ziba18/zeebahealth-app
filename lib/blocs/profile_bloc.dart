@@ -5,6 +5,8 @@ import 'dart:async';
 
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import 'doctor_bloc.dart' show dailyTracksOf;
+import 'path_bloc.dart';
 import 'period_tool_bloc.dart';
 import 'profile_platform.dart';
 import 'records_bloc.dart';
@@ -17,11 +19,12 @@ bool _previewCleared = false;
 
 enum CsvExport { shared, copied }
 
-/// The three files she can export (shared records_csv.dart).
+/// The four files she can export (shared records_csv.dart).
 enum CsvFile {
   notes('records'),
   periods('periods'),
-  care('care');
+  care('care'),
+  daily('daily');
 
   const CsvFile(this.slug);
 
@@ -37,6 +40,7 @@ class ProfileBloc extends BaseBloc {
     this._periodTool,
     this._tour,
     this._platform,
+    this._path,
   ) {
     unawaited(_loadLock());
   }
@@ -46,6 +50,7 @@ class ProfileBloc extends BaseBloc {
   final PeriodToolBloc _periodTool;
   final TourBloc _tour;
   final ProfilePlatform _platform;
+  final PathBloc _path;
 
   bool confirmingSignOut = false;
   bool confirmingDelete = false;
@@ -122,6 +127,8 @@ class ProfileBloc extends BaseBloc {
   /// The file being made, if any (its row shows "Making…").
   CsvFile? exporting;
 
+  List<DailyTrack> get _daily => dailyTracksOf(_path);
+
   /// How many rows each file would hold: 0 = nothing to export, the row says so.
   int exportRows(CsvFile f) {
     final r = _records.records;
@@ -130,6 +137,7 @@ class ProfileBloc extends BaseBloc {
       CsvFile.periods => loggedPeriods(r.periodDay, r.symptom).length,
       CsvFile.care =>
         r.medicine.length + r.appointment.length + r.history.length,
+      CsvFile.daily => _daily.fold(0, (n, t) => n + t.days.length),
     };
   }
 
@@ -147,6 +155,7 @@ class ProfileBloc extends BaseBloc {
           CsvFile.notes => recordsToCsv(r),
           CsvFile.periods => periodsToCsv(r),
           CsvFile.care => careToCsv(r),
+          CsvFile.daily => dailyToCsv(_daily),
         },
         'zeeba-health-${file.slug}-${todayKey()}.csv',
         title,

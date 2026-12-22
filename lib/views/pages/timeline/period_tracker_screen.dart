@@ -1,5 +1,5 @@
-// The period tracker tool — /timeline/period-tracker?from=<screen title>. An optional tool: reached from
-// Profile → Tools and from a button on Evidence → Calendar when it is on; never on Today or the tab bar.
+// The period tracker — /timeline/period-tracker?from=<screen title>. Opened from the "Next period" card on Today,
+// the Period row of "What you track" and the calendar in Records; not from Profile (owner, 22 Dec 2026).
 // Port of rn_legacy/app/(tabs)/timeline/period-tracker.tsx.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';

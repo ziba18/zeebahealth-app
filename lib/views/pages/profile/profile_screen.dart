@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/path_bloc.dart';
-import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/profile_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
@@ -188,7 +187,7 @@ class _ProfileViewState extends State<_ProfileView> {
           ),
         ),
 
-        // Optional tools. The period tracker is off for women who don't have periods.
+        // Optional tools. The period tracker is on Today, not here (owner, 22 Dec 2026).
         Rise(
           index: 2,
           child: Column(
@@ -534,7 +533,6 @@ class _ToolsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final on = context.select((PeriodToolBloc b) => b.isOn);
     final reminders = context.select((RemindersBloc b) => b.state.items.length);
     return Group(
       children: [
@@ -548,19 +546,6 @@ class _ToolsGroup extends StatelessWidget {
               ? 'reminders.row_count'.tr(namedArgs: {'n': '$reminders'})
               : null,
           onPressed: () => context.pushNamed(RouteNames.reminders),
-        ),
-        GroupRow(
-          icon: 'droplet',
-          label: 'profile.period_tracker'.tr(),
-          detail: on
-              ? 'profile.period_on_detail'.tr()
-              : 'profile.period_off_detail'.tr(),
-          value: on ? 'profile.on'.tr() : 'profile.off'.tr(),
-          // The tracker lives under Evidence; its back button names Profile (a route value, not display text).
-          onPressed: () => context.pushNamed(
-            RouteNames.periodTracker,
-            queryParameters: {'from': 'Profile'},
-          ),
         ),
         // Designs her record unlocks as it grows (the count of days and the brand only, never what she recorded).
         GroupRow(
@@ -716,6 +701,7 @@ class _ExportRow extends StatelessWidget {
                       CsvFile.notes => 'pen-line',
                       CsvFile.periods => 'droplet',
                       CsvFile.care => 'stethoscope',
+                      CsvFile.daily => 'sparkles',
                     },
                     label: 'profile.export_${f.name}'.tr(),
                     detail: bloc.exporting == f
