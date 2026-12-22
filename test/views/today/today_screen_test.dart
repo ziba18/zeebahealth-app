@@ -322,7 +322,9 @@ void main() {
       expect(find.text('Treatment'), findsOneWidget);
       expect(find.text('Naproxen'), findsOneWidget);
       // One card row: her appointment is not a second one (At a glance, under the list, shows it).
-      expect(find.byType(TileRow), findsOneWidget);
+      // (The other one starts the first conversation: this account has not had it.)
+      expect(find.byKey(const ValueKey('path-start')), findsOneWidget);
+      expect(find.byType(TileRow), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     },
   );

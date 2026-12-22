@@ -12,6 +12,7 @@ import 'package:zeebahealth/blocs/path_chat_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
 import 'package:zeebahealth/utils/locator.dart';
+import 'package:zeebahealth/utils/main_providers.dart';
 import 'package:zeebahealth/views/pages/onboarding/chat_screen.dart';
 import 'package:zeebahealth/views/pages/path/path_screen.dart';
 import 'package:zeebahealth/views/pages/path/tracking_screen.dart';

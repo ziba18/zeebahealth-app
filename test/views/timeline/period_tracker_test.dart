@@ -96,8 +96,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // No predictions (owner, 12 Dec 2026): the seed has three even 28-day cycles, and still nothing is
-      // estimated from them.
+      // The estimate is on Today and her path (owner, 22 Dec 2026); this page keeps to the days she logged.
       expect(find.textContaining('estimated'), findsNothing);
       expect(find.text('Estimates'), findsNothing);
       expect(find.textContaining('Next period'), findsNothing);
@@ -107,7 +106,7 @@ void main() {
       );
       expect(
         find.text(
-          'The estimate comes from the days you log. Don’t use it to plan or avoid pregnancy.',
+          'The estimate of your next period, on Today, comes from the days you log here.',
         ),
         findsOneWidget,
       );

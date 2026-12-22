@@ -601,7 +601,7 @@
     "pain_up_to": "Pain up to {n}/10",
     "in_report": "These dates are already in the report for your doctor.",
     "switch_detail": "Turn it off if you don’t have periods. Days you have saved stay on your record.",
-    "no_predict": "The estimate comes from the days you log. Don’t use it to plan or avoid pregnancy.",
+    "no_predict": "The estimate of your next period, on Today, comes from the days you log here.",
     "n_day": "{n} day",
     "n_days": "{n} days",
     "phase_period": "Period",
