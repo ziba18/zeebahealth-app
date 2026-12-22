@@ -61,6 +61,9 @@ typedef LogSaved = ({
   /// An entry (a number, a note, or both) or her daily answers were written.
   bool entry,
 
+  /// Only her daily answers were written: they stay on this phone, so "your record" would not be true.
+  bool phoneOnly,
+
   /// The pain number on that entry, if it has one.
   num? pain,
 
@@ -847,6 +850,7 @@ class LogBloc extends BaseBloc {
       final saved = (
         date: date,
         entry: entry != null || answered,
+        phoneOnly: answered && entry == null && changedTo == null,
         pain: value,
         bleeding: changedTo,
         pending: pending,

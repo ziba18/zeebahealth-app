@@ -219,7 +219,7 @@ class _LogPageState extends State<_LogPage> {
           : 'log.removed_day'.tr(namedArgs: {'day': formatDay(r.date)});
     } else {
       final saved = today
-          ? 'log.saved'.tr()
+          ? (r.phoneOnly ? 'path.saved' : 'log.saved').tr()
           : 'log.saved_day'.tr(namedArgs: {'day': formatDay(r.date)});
       message = r.hard ? '$saved ${'log.saved_hard'.tr()}' : saved;
     }
