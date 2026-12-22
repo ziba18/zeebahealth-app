@@ -140,7 +140,7 @@ void main() {
       await primary(tester);
       expect(path.day(todayKey()), {'tired': 3});
       expect(find.text('Saved on this phone.'), findsOneWidget);
-    // Not one of the server's records.
+      // Not one of the server's records.
       expect(posted, isEmpty);
       await tester.pumpAndSettle(const Duration(seconds: 5));
       expect(tester.takeException(), isNull);
