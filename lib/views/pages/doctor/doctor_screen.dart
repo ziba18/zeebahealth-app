@@ -192,7 +192,7 @@ class _AppointmentCard extends StatelessWidget {
     final today = context.select((DoctorBloc b) => b.today);
     final narrow = MediaQuery.sizeOf(context).width < 240;
     return Padding(
-      padding: const EdgeInsets.zero,
+      padding: EdgeInsets.zero,
       // A line of its own over the cover, no card (Lovable's C3, kit/marble.dart).
       child: SizedBox(
         width: double.infinity,
