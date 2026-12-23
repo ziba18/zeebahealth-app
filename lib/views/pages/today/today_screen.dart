@@ -23,6 +23,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/doctor_bloc.dart';
 import '../../../blocs/milestones_bloc.dart';
+import '../../../blocs/path_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../blocs/reminders_bloc.dart';
 import '../../../blocs/today_bloc.dart';
@@ -221,8 +222,15 @@ class _Greeting extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = context.select((TodayBloc b) => b.name);
     final loaded = context.select((TodayBloc b) => b.loadedFor != null);
-    final firstRun = context.select((TodayBloc b) => b.firstRun);
-    final loggedToday = context.select((TodayBloc b) => b.loggedToday);
+    // Someone who only gives the daily answers is not new here, and has logged today (23 Dec 2026).
+    final answers = context.select((PathBloc b) => b.checks.isNotEmpty);
+    final answered = context.select(
+      (PathBloc b) => b.day(todayKey()).isNotEmpty,
+    );
+    final firstRun =
+        context.select((TodayBloc b) => b.firstRun) && !answers;
+    final loggedToday =
+        context.select((TodayBloc b) => b.loggedToday) || answered;
     final hardToday = context.select((TodayBloc b) => b.hardToday);
     final away = context.select((TodayBloc b) => b.away);
     final days = context.select((TodayBloc b) => b.days.length);
@@ -241,6 +249,8 @@ class _Greeting extends StatelessWidget {
         ? 'today.state_first'.tr()
         : loggedToday
         ? (hardToday ? 'today.state_logged_hard' : 'today.state_logged').tr()
+        : days == 0
+        ? ''
         : away >= 7
         ? 'today.state_back'.tr(namedArgs: {'holds': _holds(days)})
         : 'today.state_add'.tr(namedArgs: {'holds': _holds(days)});

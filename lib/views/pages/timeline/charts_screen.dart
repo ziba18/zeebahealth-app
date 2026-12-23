@@ -20,6 +20,7 @@ import '../../components/dashboards/last_twelve_weeks.dart';
 import '../../components/dashboards/my_record.dart';
 import '../../components/kit/kit.dart';
 import '../../components/path/path_patterns_card.dart';
+import '../../components/path/week_answers_card.dart';
 import '../../components/timeline/overview_charts.dart';
 
 class ChartsScreen extends StatefulWidget {
@@ -159,6 +160,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
       children: [
         // The patterns she asked to see in the first conversation (22 Dec 2026), from her own answers.
         const PathPatternsBlock(),
+        // Her daily answers this week, from the first one on.
+        const WeekAnswersBlock(),
         // Owner, 14 Dec 2026: the "Highlights" dashboard first. Counts of her own entries, 12 weeks beside 12.
         if (!_d!.empty)
           Padding(

@@ -107,11 +107,10 @@ void main() {
       await tapIn(tester, find.text('Sign out'));
       expect(find.text('Sign out of Zeeba Health?'), findsOneWidget);
       expect(
-        find.text(
-          'Your information stays saved. You can sign in again any time.',
-        ),
+        find.textContaining('only on this phone, and signing out deletes them'),
         findsOneWidget,
       );
+      expect(find.text('Export my records first'), findsOneWidget);
 
       await tapAndWait(tester, find.text('Sign out').last);
       expect(find.text('STUB welcome'), findsOneWidget);

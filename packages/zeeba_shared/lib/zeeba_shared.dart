@@ -51,6 +51,7 @@ export 'src/domain/path/next_period.dart';
 export 'src/domain/path/path_patterns.dart';
 export 'src/domain/path/path_plan.dart';
 export 'src/domain/path/path_questions.dart';
+export 'src/domain/path/week_answers.dart';
 export 'src/domain/period/day_log.dart';
 export 'src/domain/period/periods.dart';
 export 'src/domain/reminder_times.dart';

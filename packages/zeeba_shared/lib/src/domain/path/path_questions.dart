@@ -9,14 +9,10 @@
 
 enum PathQ {
   name,
-  age,
   periods,
   cycle,
   main,
   painWhen,
-  heavyLike,
-  timingHard,
-  flushWhen,
 
   /// When she notices the main problem (tiredness, mood, bloating).
   mainWhen,
@@ -26,7 +22,6 @@ enum PathQ {
   alsoWhen,
   days,
   drinks,
-  goals,
   lastPeriod,
   reminder,
 }
@@ -75,7 +70,7 @@ typedef PathAnswers = Map<PathQ, PathAnswer>;
 const pathNone = 'none';
 
 /// Questions where she can pick more than one.
-const pathMulti = {PathQ.also, PathQ.goals};
+const pathMulti = {PathQ.also};
 
 /// True unless she said her periods have stopped or that she has none now.
 bool pathHasPeriods(PathAnswers a) {
@@ -127,6 +122,11 @@ PathFocus? pathWhenAbout(PathQ q, PathAnswers a) {
 
 /// Every question of this conversation, in order, given what she has said so far. Later ones appear, change or
 /// go as she answers: the next question is the first one here without an answer.
+///
+/// Every question here CHANGES something in the app (what she tracks, what to look out for, the estimate, the
+/// reminder). On 23 Dec 2026 the owner had those that changed nothing taken out: age, what she wants from the app,
+/// the hardest part of heavy periods, what is hard about the timing, when flushes come, and, for someone without
+/// periods, when the problem comes. Do not ask for health information the app does not use.
 List<PathQ> pathRoute(
   PathAnswers a, {
   bool askName = false,
@@ -137,23 +137,19 @@ List<PathQ> pathRoute(
   final main = a[PathQ.main] == null || all.isEmpty ? null : all.first;
   return [
     if (askName) PathQ.name,
-    PathQ.age,
     PathQ.periods,
     if (periods) PathQ.cycle,
     PathQ.main,
-    if (main == PathFocus.pain) PathQ.painWhen,
-    if (main == PathFocus.heavy) PathQ.heavyLike,
-    if (main == PathFocus.timing) PathQ.timingHard,
-    if (main == PathFocus.flushes) PathQ.flushWhen,
-    if (pathWhenAbout(PathQ.mainWhen, a) != null) PathQ.mainWhen,
+    if (periods && main == PathFocus.pain) PathQ.painWhen,
+    if (periods && pathWhenAbout(PathQ.mainWhen, a) != null) PathQ.mainWhen,
     PathQ.also,
     // Not asked twice: once she has said when the main one comes, the others are followed the same way.
-    if (pathWhenAbout(PathQ.mainWhen, a) == null &&
+    if (periods &&
+        pathWhenAbout(PathQ.mainWhen, a) == null &&
         pathWhenAbout(PathQ.alsoWhen, a) != null)
       PathQ.alsoWhen,
     PathQ.days,
     PathQ.drinks,
-    PathQ.goals,
     if (askSetUp && periods) PathQ.lastPeriod,
     if (askSetUp) PathQ.reminder,
   ];
@@ -165,8 +161,6 @@ List<String> pathOptions(PathQ q, PathAnswers a) {
   switch (q) {
     case PathQ.name:
       return const [];
-    case PathQ.age:
-      return const ['16_17', '18_25', '26_35', '36_45', '46_plus'];
     case PathQ.periods:
       return const ['yes', 'on_off', 'not_now', 'stopped'];
     case PathQ.cycle:
@@ -176,20 +170,10 @@ List<String> pathOptions(PathQ q, PathAnswers a) {
           ? const ['pain', 'timing', 'heavy', 'tired', 'mood']
           : const ['pain', 'tired', 'flushes', 'mood', 'bloating'];
     case PathQ.painWhen:
-      return periods
-          ? const ['before', 'during', 'both', 'any']
-          : const ['most_days', 'comes_goes', 'moving', 'eating'];
-    case PathQ.heavyLike:
-      return const ['often', 'long', 'clots', 'leaks', 'stops_me'];
-    case PathQ.timingHard:
-      return const ['never_know', 'skips', 'too_often', 'between'];
-    case PathQ.flushWhen:
-      return const ['day', 'night', 'both', 'comes_goes'];
+      return const ['before', 'during', 'both', 'any'];
     case PathQ.mainWhen:
     case PathQ.alsoWhen:
-      return periods
-          ? const ['before', 'during', 'all_time', 'bad_night', 'no_pattern']
-          : const ['morning', 'evening', 'all_time', 'bad_night', 'no_pattern'];
+      return const ['before', 'during', 'all_time', 'bad_night', 'no_pattern'];
     case PathQ.also:
       final main = pathFocuses({PathQ.main: ?a[PathQ.main]});
       final list = periods
@@ -203,10 +187,6 @@ List<String> pathOptions(PathQ q, PathAnswers a) {
       return const ['long_hours', 'on_feet', 'shifts', 'home', 'varies'];
     case PathQ.drinks:
       return const ['none', '1_2', '3_4', '5_plus'];
-    case PathQ.goals:
-      return periods
-          ? const ['predict', 'lookout', 'patterns', 'doctor', 'work']
-          : const ['lookout', 'patterns', 'doctor', 'work'];
     case PathQ.lastPeriod:
       return const ['choose_day', 'not_sure'];
     case PathQ.reminder:
@@ -335,29 +315,6 @@ final _words = <PathQ, List<(String, RegExp)>>{
         r'\b(any ?time|all the time|always|random\w*|every ?day|constant\w*|whenever)\b',
       ),
     ),
-    ('most_days', RegExp(r'\b(most days|every ?day|always|all the time)\b')),
-    ('comes_goes', RegExp(r'\b(comes and goes|on and off|sometimes)\b')),
-    ('moving', RegExp(r'\b(mov\w*|walk\w*|exercis\w*|stand\w*|sit\w*)\b')),
-    ('eating', RegExp(r'\b(eat\w*|food|meals?)\b')),
-  ],
-  PathQ.heavyLike: [
-    ('clots', RegExp(r'\bclots?\b')),
-    ('leaks', RegExp(r'\b(leak\w*|flood\w*|through my|sheets|clothes)\b')),
-    ('long', RegExp(r'\b(long|weeks?|days|goes on)\b')),
-    ('often', RegExp(r'\b(chang\w*|every (?:hour|two)|pads?|tampons?)\b')),
-    ('stops_me', RegExp(r"\b(stops?|work|school|can'?t|cancel\w*)\b")),
-  ],
-  PathQ.timingHard: [
-    ('between', RegExp(r'\b(between|spotting|in the middle)\b')),
-    ('skips', RegExp(r'\b(skip\w*|miss\w*|months without|disappear\w*)\b')),
-    ('too_often', RegExp(r'\b(too often|twice a month|every two weeks)\b')),
-    ('never_know', RegExp(r'\b(never know|surpris\w*|predict\w*|random\w*)\b')),
-  ],
-  PathQ.flushWhen: [
-    ('both', RegExp(r'\b(both|day and night|all the time)\b')),
-    ('night', RegExp(r'\b(nights?|bed|sleep\w*)\b')),
-    ('day', RegExp(r'\b(days?|work|morning|afternoon)\b')),
-    ('comes_goes', RegExp(r'\b(comes and goes|on and off|sometimes|weeks)\b')),
   ],
   PathQ.mainWhen: _whenWords,
   PathQ.alsoWhen: _whenWords,
@@ -384,13 +341,6 @@ final _words = <PathQ, List<(String, RegExp)>>{
       RegExp(r"\b(not sure|unsure|don'?t (?:know|remember)|no idea|ages ago)\b"),
     ),
   ],
-  PathQ.goals: [
-    ('predict', RegExp(r'\b(predict\w*|when (?:it|my|the)\b|coming|next)\b')),
-    ('lookout', RegExp(r'\b(look out|watch|warning|signs?|worr\w*)\b')),
-    ('patterns', RegExp(r'\b(patterns?|why|triggers?|understand)\b')),
-    ('doctor', RegExp(r'\b(doctor|gp|appointment|evidence|proof|serious\w*)\b')),
-    ('work', RegExp(r'\b(work|school|uni\w*|job|boss|life)\b')),
-  ],
 };
 
 final _whenWords = <(String, RegExp)>[
@@ -406,8 +356,6 @@ final _whenWords = <(String, RegExp)>[
     'all_time',
     RegExp(r'\b(all the time|always|every ?day|constant\w*|the whole time)\b'),
   ),
-  ('morning', RegExp(r'\b(mornings?|wake|waking)\b')),
-  ('evening', RegExp(r'\b(evenings?|afternoons?|nights?)\b')),
   (
     'no_pattern',
     RegExp(r"\b(random\w*|no pattern|don'?t know|not sure|varies)\b"),
@@ -426,21 +374,6 @@ PathAnswer readTyped(PathQ q, String text, PathAnswers a) {
   switch (q) {
     case PathQ.name:
       break;
-    case PathQ.age:
-      final n = _number(t);
-      if (n != null && n < 120) {
-        picks = only(
-          n < 18
-              ? '16_17'
-              : n <= 25
-              ? '18_25'
-              : n <= 35
-              ? '26_35'
-              : n <= 45
-              ? '36_45'
-              : '46_plus',
-        );
-      }
     case PathQ.main:
       // All of them count: the first she names is the main one, the rest are followed too.
       picks = [for (final f in focusesIn(t)) f.name];
@@ -468,7 +401,7 @@ PathAnswer readTyped(PathQ q, String text, PathAnswers a) {
         picks = only('5_plus');
       }
     case PathQ.cycle:
-      picks = _matched(q, t, options, many: false);
+      picks = _matched(q, t, options);
       final n = _number(t);
       if (picks.isEmpty && n != null) {
         final days = n <= 8 ? n * 7 : n;
@@ -483,36 +416,24 @@ PathAnswer readTyped(PathQ q, String text, PathAnswers a) {
         picks = only('4_5');
       }
     case PathQ.reminder:
-      picks = _no.hasMatch(t) ? only('no') : _matched(q, t, options, many: false);
-    case PathQ.goals:
-      picks = _matched(q, t, options, many: true);
+      picks = _no.hasMatch(t) ? only('no') : _matched(q, t, options);
     case PathQ.periods:
     case PathQ.painWhen:
-    case PathQ.heavyLike:
-    case PathQ.timingHard:
-    case PathQ.flushWhen:
     case PathQ.mainWhen:
     case PathQ.alsoWhen:
     case PathQ.days:
     case PathQ.lastPeriod:
-      picks = _matched(q, t, options, many: false);
+      picks = _matched(q, t, options);
   }
   return PathAnswer(picks: picks, words: words);
 }
 
-List<String> _matched(
-  PathQ q,
-  String t,
-  List<String> options, {
-  required bool many,
-}) {
-  final out = <String>[];
+/// The first choice whose words are in [t].
+List<String> _matched(PathQ q, String t, List<String> options) {
   for (final (o, re) in _words[q] ?? const <(String, RegExp)>[]) {
-    if (!options.contains(o) || !re.hasMatch(t)) continue;
-    out.add(o);
-    if (!many) break;
+    if (options.contains(o) && re.hasMatch(t)) return [o];
   }
-  return out;
+  return const [];
 }
 
 const _months = [

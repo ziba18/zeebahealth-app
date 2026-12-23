@@ -20,18 +20,21 @@ List<Rec<PeriodDayData>> periodsAt(List<String> starts) => [
 void main() {
   group('the conversation', () {
     test('what she says decides what is asked next', () {
-      PathAnswers a = {PathQ.age: pick('18_25'), PathQ.periods: pick('stopped')};
+      PathAnswers a = {PathQ.periods: pick('stopped')};
       expect(pathRoute(a), isNot(contains(PathQ.cycle)));
       expect(pathOptions(PathQ.main, a), contains('flushes'));
-      expect(pathOptions(PathQ.goals, a), isNot(contains('predict')));
+      // Without periods nothing depends on when it comes, so it is not asked.
+      a[PathQ.main] = pick('tired');
+      a[PathQ.also] = pick('pain');
+      expect(pathRoute(a), isNot(contains(PathQ.mainWhen)));
+      expect(pathRoute(a), isNot(contains(PathQ.alsoWhen)));
 
-      a = {PathQ.age: pick('18_25'), PathQ.periods: pick('yes')};
+      a = {PathQ.periods: pick('yes')};
       expect(pathRoute(a), contains(PathQ.cycle));
-      a[PathQ.main] = pick('heavy');
-      expect(pathRoute(a), contains(PathQ.heavyLike));
-      expect(pathRoute(a), isNot(contains(PathQ.timingHard)));
+      a[PathQ.main] = pick('pain');
+      expect(pathRoute(a), contains(PathQ.painWhen));
       a[PathQ.main] = pick('timing');
-      expect(pathRoute(a), contains(PathQ.timingHard));
+      expect(pathRoute(a), isNot(contains(PathQ.painWhen)));
       expect(pathRoute(a), isNot(contains(PathQ.alsoWhen)));
       a[PathQ.also] = pick('tired');
       expect(pathRoute(a), contains(PathQ.alsoWhen));
@@ -71,14 +74,31 @@ void main() {
     });
   });
 
+  test('her week: from the first answer, beside the week before', () {
+    const today = '2026-09-24';
+    final w = buildWeekAnswers(
+      ['tired', 'mood', 'own:Knees'],
+      {
+        today: {'tired': 3},
+        '2026-09-18': {'tired': 0},
+        '2026-09-17': {'tired': 2, 'mood': 3},
+      },
+      today,
+    );
+    // Mood was not answered in these seven days, her own not at all.
+    expect(w.map((r) => r.id), ['tired']);
+    expect(w.single.levels, [0, null, null, null, null, null, 3]);
+    expect((w.single.high, w.single.days), (1, 2));
+    expect((w.single.highBefore, w.single.daysBefore), (1, 1));
+    expect(buildWeekAnswers(['tired'], const {}, today), isEmpty);
+  });
+
   group('typing', () {
     final yes = {PathQ.periods: pick('yes')};
     List<String> read(PathQ q, String t, [PathAnswers? a]) =>
         readTyped(q, t, a ?? yes).picks;
 
-    test('ages, cups and gaps are read as numbers', () {
-      expect(read(PathQ.age, 'I’m 23'), ['18_25']);
-      expect(read(PathQ.age, '46'), ['46_plus']);
+    test('cups and gaps are read as numbers', () {
       expect(read(PathQ.drinks, 'about four coffees'), ['3_4']);
       expect(read(PathQ.drinks, 'none'), ['none']);
       expect(read(PathQ.drinks, 'way too much'), ['5_plus']);

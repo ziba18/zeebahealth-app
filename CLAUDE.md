@@ -14,6 +14,12 @@ Where an older entry says black buttons, grey cards on Today, a glass tab bar or
   lined rows with no cards. **Charts** open with the marble heading and thin bars. **Report:** an arch cover
   ("My health, in my words."), then lined rows. **Tab bar:** flat, a round black +.
 - Forms, the log pages, Profile and Records keep their layout and take the colours and headings. The PDF is unchanged.
+- **Same day, "yes, fix all three":** (1) signing out says what it deletes (daily answers, what she tracks, medicine
+  reminders: phone only) and offers the export first. (2) The conversation asks only what the app uses: age, goals and
+  the follow-ups on heavy periods, timing and flushes are gone, and "when does it come?" is asked only of someone with
+  periods. (3) "Your week" on Charts (`week_answers_card.dart`, shared `week_answers.dart`): a bar a day for each thing
+  she tracks, from the first answer, beside the week before; Today no longer greets someone who only gives daily
+  answers as new. Not changed: stopping a tracker takes its past answers out of the report until it is added again.
 - Light only. Try a change on `owner/ui-ux-next` first (it runs the same checks), then move it to `owner/ui-ux`.
 
 ## (older) (2026-12-22): the first conversation, her path, and a board of anything she wants to track (owner's direction; NOT yet approved)

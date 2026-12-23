@@ -310,6 +310,12 @@ class _ProfileViewState extends State<_ProfileView> {
                   variant: ButtonVariant.primary,
                   onPressed: _signOut,
                 ),
+                // What is on this phone alone goes when she signs out: a copy first (23 Dec 2026).
+                ConfirmAction(
+                  label: 'profile.sign_out_export'.tr(),
+                  variant: ButtonVariant.secondary,
+                  onPressed: () => _openExport(context),
+                ),
                 ConfirmAction(
                   label: 'profile.cancel'.tr(),
                   variant: ButtonVariant.text,
@@ -674,10 +680,11 @@ class _ExportRow extends StatelessWidget {
     icon: 'share-2',
     label: 'profile.export'.tr(),
     detail: 'profile.export_detail'.tr(),
-    onPressed: () => _open(context),
+    onPressed: () => _openExport(context),
   );
+}
 
-  void _open(BuildContext context) {
+void _openExport(BuildContext context) {
     final bloc = context.read<ProfileBloc>();
     final router = GoRouter.of(context);
     var toReport = false;
@@ -746,7 +753,6 @@ class _ExportRow extends StatelessWidget {
     ).then((_) {
       if (toReport) router.pushNamed(RouteNames.doctor);
     });
-  }
 }
 
 /// Development builds only: see the first-run flow again while signed in. "From the welcome screen" shows

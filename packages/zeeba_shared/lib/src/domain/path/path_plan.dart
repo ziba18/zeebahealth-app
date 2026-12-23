@@ -86,7 +86,6 @@ class PathPlan {
     required this.focuses,
     required this.ownWords,
     required this.hasPeriods,
-    required this.goals,
     required this.tracks,
     required this.lookOuts,
     required this.beforePeriod,
@@ -98,9 +97,6 @@ class PathPlan {
   /// Her own words for what bothers her, when they matched none of the choices.
   final String ownWords;
   final bool hasPeriods;
-
-  /// What she wants from it ([PathQ.goals] choices), in the order of the list.
-  final List<String> goals;
 
   /// Tracker ids to start with: what the log asks each day, beside pain, bleeding and a note.
   final List<String> tracks;
@@ -210,10 +206,6 @@ PathPlan buildPathPlan(PathAnswers a) {
     focuses: focuses,
     ownWords: own,
     hasPeriods: periods,
-    goals: [
-      for (final g in pathOptions(PathQ.goals, a))
-        if (a[PathQ.goals]?.has(g) == true) g,
-    ],
     tracks: [
       // Something the app has no word for is tracked under hers, when it is short enough to be a name.
       if (own.isNotEmpty && own.length <= 40) ownTracker(own),

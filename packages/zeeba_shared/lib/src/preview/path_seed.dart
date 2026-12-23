@@ -9,16 +9,13 @@ import '../domain/records/dates.dart';
 import '../models/records.dart';
 
 const PathAnswers previewPathAnswers = {
-  PathQ.age: PathAnswer(picks: ['18_25']),
   PathQ.periods: PathAnswer(picks: ['yes']),
   PathQ.cycle: PathAnswer(picks: ['changes']),
   PathQ.main: PathAnswer(picks: ['timing']),
-  PathQ.timingHard: PathAnswer(picks: ['never_know']),
   PathQ.also: PathAnswer(picks: ['tired', 'pain']),
   PathQ.alsoWhen: PathAnswer(picks: ['before']),
   PathQ.days: PathAnswer(picks: ['long_hours']),
   PathQ.drinks: PathAnswer(picks: ['3_4']),
-  PathQ.goals: PathAnswer(picks: ['predict', 'lookout', 'patterns']),
 };
 
 /// The same rows every time (fixed arithmetic): about two answers in three days, tired more often in the week

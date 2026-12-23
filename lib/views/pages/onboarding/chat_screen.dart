@@ -50,10 +50,8 @@ String _question(PathChatBloc b, PathQ q) {
   final periods = pathHasPeriods(b.answers);
   final about = pathWhenAbout(q, b.answers);
   return switch (q) {
-    PathQ.painWhen => periods ? 'path.q_painWhen' : 'path.q_painWhen_none',
     PathQ.main => periods ? 'path.q_main' : 'path.q_main_none',
     PathQ.lastPeriod when b.dayNotRead => 'path.q_lastPeriod_again',
-    PathQ.age when b.edit => 'path.q_age_edit',
     _ => 'path.q_${q.name}',
   }.tr(
     namedArgs: {
@@ -88,8 +86,6 @@ String? _reply(PathChatBloc b, PathQ q) {
       return a.has('long_hours') || a.has('shifts') ? 'path.r_days'.tr() : null;
     case PathQ.drinks:
       return a.has('3_4') || a.has('5_plus') ? 'path.r_drinks'.tr() : null;
-    case PathQ.goals:
-      return a.has('predict') ? 'path.r_predict'.tr() : null;
     default:
       return null;
   }

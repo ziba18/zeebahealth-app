@@ -97,7 +97,6 @@ void main() {
         await routed(tester);
         await type(tester, 'I’m Ana');
         expect(find.text('Nice to meet you, Ana.'), findsOneWidget);
-        await tap(tester, 'option-18_25');
         await tap(tester, 'option-yes');
         await type(tester, 'they are irregular');
         // Typed: tiredness is matched, so the next question is about when.
@@ -112,8 +111,6 @@ void main() {
         await tap(tester, 'chat-send');
         await tap(tester, 'option-long_hours');
         await tap(tester, 'option-3_4');
-        await tap(tester, 'option-predict');
-        await tap(tester, 'chat-send');
         await tap(tester, 'option-not_sure');
         await tester.runAsync(() async {
           await tester.tap(find.byKey(const ValueKey('option-no')));
@@ -145,7 +142,6 @@ void main() {
     await start(tester, const Size(393, 852));
     await routed(tester);
     await type(tester, 'Ana');
-    await tap(tester, 'option-18_25');
     await tap(tester, 'option-stopped');
     // No periods: other choices for what bothers her.
     expect(find.byKey(const ValueKey('option-flushes')), findsOneWidget);

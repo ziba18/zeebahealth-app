@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/utils/locator.dart';
@@ -17,8 +18,8 @@ import '../../support/app_harness.dart';
 import '../../support/fakes.dart';
 import 'timeline_harness.dart';
 
-Future<void> _pump(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(390, 6000);
+Future<void> _pump(WidgetTester tester, {double width = 390}) async {
+  tester.view.physicalSize = Size(width, 6000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await pumpInApp(
@@ -39,6 +40,33 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
   tearDown(disposeTestStorage);
+
+  for (final width in const [390.0, 320.0]) {
+    testWidgets('her week shows from one daily answer at ${width.toInt()}', (
+      tester,
+    ) async {
+      await setUpTimeline(tester, records: Buckets());
+      final path = locator<PathBloc>();
+      await tester.runAsync(() async {
+        await path.clear();
+        path
+          ..addTrack('tired')
+          ..addTrack('hours');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await _pump(tester, width: width);
+      expect(find.byKey(const ValueKey('week-answers')), findsNothing);
+      await tester.runAsync(() async {
+        path.setDay('2026-09-24', {'tired': 2, 'hours': 2});
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Your week'), findsOneWidget);
+      expect(find.text('1 of 1 day'), findsOneWidget);
+      expect(find.text('0 of 1 day'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets(
     'cycle history: her logged periods as bars, by the day each started, with no average or next date',

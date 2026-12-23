@@ -24,14 +24,12 @@ import '../../components/path/path_words.dart';
 import '../../components/timeline/timeline_nav.dart';
 
 const _icons = <PathQ, IconName>{
-  PathQ.age: 'user',
   PathQ.periods: 'droplet',
   PathQ.cycle: 'calendar',
   PathQ.main: 'heart',
   PathQ.also: 'heart-pulse',
   PathQ.days: 'clock',
   PathQ.drinks: 'activity',
-  PathQ.goals: 'star',
 };
 
 class PathScreen extends StatelessWidget {
