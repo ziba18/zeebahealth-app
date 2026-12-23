@@ -4,7 +4,7 @@
 // The NHS signs are chosen by the problems she named, NOT by what her record holds: the same list for everyone
 // with the same path, and the card says so. Nothing here reads her entries and says "this is you" (that would be
 // a medical device). A sign that needs help the same day is first and says so.
-// Look: the log pages' grey card and white rows (Juno's).
+// Look: a serif heading and lined rows, no card (Lovable's C3, kit/marble.dart).
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,7 +12,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
-import '../log/log_parts.dart';
 import 'path_words.dart';
 
 String _capital(String s) =>
@@ -42,14 +41,22 @@ class LookOutCard extends StatelessWidget {
     final shown = limit == null ? signs : signs.take(limit!).toList();
     final from = next?.weekBeforeFrom;
     if (shown.isEmpty && before.isEmpty) return const SizedBox.shrink();
-    return LogCard(
+    Widget lined(Widget row) => DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: ZColors.hairline)),
+      ),
+      child: Padding(padding: const EdgeInsets.only(top: 1), child: row),
+    );
+    return Padding(
       key: const ValueKey('look-out'),
-      picture: ClayIconName.bell,
-      name: 'path.look'.tr(),
+      padding: const EdgeInsets.only(top: ZSpace.md, bottom: ZSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LogRows(
+          Txt('path.look'.tr(), variant: TxtVariant.title, header: true),
+          const SizedBox(height: ZSpace.sm),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (before.isNotEmpty)
                 _Sign(
@@ -79,13 +86,12 @@ class LookOutCard extends StatelessWidget {
                   url: s.url,
                 ),
               if (onMore != null)
-                LogAskRow(
-                  icon: 'list',
+                LineRow(
                   label: 'path.look_all'.tr(),
                   value: '${signs.length}',
                   onPressed: onMore!,
                 ),
-            ],
+            ].map((w) => w is LineRow ? w : lined(w)).toList(),
           ),
           if (shown.isNotEmpty) ...[
             const SizedBox(height: ZSpace.sm),
@@ -114,7 +120,7 @@ class _Sign extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+      padding: const EdgeInsets.symmetric(vertical: 13),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -126,7 +132,7 @@ class _Sign extends StatelessWidget {
               color: tag == null ? ZColors.ink : ZColors.error,
             ),
           ),
-          const SizedBox(width: 18),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

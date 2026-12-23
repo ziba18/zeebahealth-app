@@ -1,6 +1,22 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-22): the first conversation, her path, and a board of anything she wants to track (owner's direction; NOT yet approved)
+## NEWEST (2026-12-23): the look is Lovable's C3 design in C5's colours (the owner's pick; build seen in the preview)
+The owner chose from 15 looks (Miro, section 12): "can we mix c3 and c5 ? i like the design in c3 but the colors in c5".
+Where an older entry says black buttons, grey cards on Today, a glass tab bar or a hexagon +, this one is right.
+- **Source, copied and not redrawn:** Lovable project "Zeeba Health pages", `src/routes/looks.tsx` and `src/styles.css`
+  (C3 "Pomegranate Marble", C5 "Painted Scarf"). `kit/marble.dart` has the veins, the small label and the lined row.
+- **Colours** (`ZPalette.light`): blue 153CC5 (`hero`, `dataDeep`: the arch, the open tab, chart columns), crimson
+  B90F36 (`action` = the one main button; `data` = pain), gold DCAA32 (`thread`: fine lines, never words), ink 101014,
+  white, pale fill EFF2FC. Chosen chips, ticks and the + stay ink. Bleeding keeps its orange in calendars and the
+  tracker, so it is told apart from pain; on the period strip it is crimson, as in C5.
+- **Headings** are `ZFont.display`: Newsreader's display cut, in place of C3's Baskerville (Apple's only, cannot be shipped).
+- **Today:** Wren in the middle over the greeting (no speech bubble), the next period in a blue arch on marble, then
+  lined rows with no cards. **Charts** open with the marble heading and thin bars. **Report:** an arch cover
+  ("My health, in my words."), then lined rows. **Tab bar:** flat, a round black +.
+- Forms, the log pages, Profile and Records keep their layout and take the colours and headings. The PDF is unchanged.
+- Light only. Try a change on `owner/ui-ux-next` first (it runs the same checks), then move it to `owner/ui-ux`.
+
+## (older) (2026-12-22): the first conversation, her path, and a board of anything she wants to track (owner's direction; NOT yet approved)
 The owner, 22 Dec: onboarding "is gonna be like monday.com … it's like a chat bot" (a text box, four or five answers,
 each question following from the answers before), then the app on a personal path; NOT a named condition ("it will be
 diagnosis, what we don't want to do") but "I want to be able to predict when my period might be coming and what to

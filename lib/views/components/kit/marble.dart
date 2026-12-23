@@ -127,7 +127,7 @@ class LineRow extends StatelessWidget {
   final String? caption;
   final int? captionLines;
 
-  /// Her number, large, at the row's end.
+  /// At the row's end: her number, large in [valueColor]; without a colour, a quiet count.
   final String? value;
   final Color? valueColor;
 
@@ -190,8 +190,8 @@ class LineRow extends StatelessWidget {
               maxLines: 1,
               maxScale: 1.3,
               style: ZFont.rounded.copyWith(
-                fontSize: 24,
-                height: 30 / 24,
+                fontSize: valueColor == null ? 17 : 24,
+                height: valueColor == null ? 22 / 17 : 30 / 24,
                 color: valueColor ?? ZColors.ink,
               ),
             ),

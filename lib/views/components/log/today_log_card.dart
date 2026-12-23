@@ -62,13 +62,13 @@ class TodayLogCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: ZSpace.xxs, bottom: ZSpace.xxs),
+          padding: const EdgeInsets.only(bottom: ZSpace.xs),
           child: Row(
             children: [
               Expanded(
                 child: Txt(
                   'today.checkin_heading'.tr(),
-                  variant: TxtVariant.headline,
+                  variant: TxtVariant.title,
                   header: true,
                 ),
               ),

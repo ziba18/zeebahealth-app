@@ -97,6 +97,7 @@ class NextPeriodCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(3),
           ),
           child: Marble(
+            opacity: 0.35,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -342,7 +343,9 @@ class _StripPainter extends CustomPainter {
               ? ZColors.data
               : week
               ? _weekFill
-              : ZColors.surface,
+              : estimated
+              ? ZColors.surface
+              : ZColors.chartTrack,
       );
       if (estimated) {
         canvas.drawRRect(

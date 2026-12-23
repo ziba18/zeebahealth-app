@@ -41,14 +41,10 @@ class TodayHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(
-      left: ZSpace.xxs,
-      right: ZSpace.xxs,
-      bottom: ZSpace.xs,
-    ),
+    padding: const EdgeInsets.only(bottom: ZSpace.xs),
     child: Row(
       children: [
-        Expanded(child: Txt(title, variant: TxtVariant.headline, header: true)),
+        Expanded(child: Txt(title, variant: TxtVariant.title, header: true)),
         if (trailing != null) Txt(trailing!, variant: TxtVariant.caption),
         if (action != null && onAction != null)
           PressSpring(

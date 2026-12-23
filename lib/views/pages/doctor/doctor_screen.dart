@@ -54,7 +54,7 @@ class DoctorSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: ZSpace.sm),
-    child: Txt(title, variant: TxtVariant.section, header: true),
+    child: Txt(title, variant: TxtVariant.title, header: true),
   );
 }
 
@@ -552,20 +552,12 @@ class _Learn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String title, String blurb, VoidCallback onPressed) => Padding(
-      padding: const EdgeInsets.only(bottom: ZSpace.xs),
-      child: PressableCard(
-        flat: true,
-        semanticsLabel: title,
-        onPressed: onPressed,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Txt(title, variant: TxtVariant.headline),
-            Txt(blurb, variant: TxtVariant.secondary),
-          ],
-        ),
-      ),
+    // Lined rows, no cards (Lovable's C3, kit/marble.dart).
+    Widget row(String title, String blurb, VoidCallback onPressed) => LineRow(
+      label: title,
+      caption: blurb,
+      semanticsLabel: title,
+      onPressed: onPressed,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
