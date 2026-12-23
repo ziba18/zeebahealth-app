@@ -191,7 +191,7 @@ class _IntroView extends StatelessWidget {
                       children: [
                         Txt(
                           p.word.tr().toUpperCase(),
-                          style: ZFont.bold.copyWith(
+                          style: ZFont.display.copyWith(
                             fontSize: 15,
                             height: 20 / 15,
                             letterSpacing: 1.6,
@@ -203,7 +203,7 @@ class _IntroView extends StatelessWidget {
                           p.line.tr(),
                           header: true,
                           textAlign: TextAlign.center,
-                          style: ZFont.bold.copyWith(
+                          style: ZFont.display.copyWith(
                             fontSize: 30,
                             height: 36 / 30,
                             letterSpacing: -0.6,

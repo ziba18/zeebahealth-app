@@ -252,12 +252,12 @@ class _TodayGlanceState extends State<TodayGlance> {
       children: [
         TodayHeading('today.glance_heading'.tr()),
         // Juno's grey card with white tiles in it (its Home and Pacing cards), no outline, no shadow.
-        ZCard(
-          tone: CardTone.sunken,
-          padding: const EdgeInsets.symmetric(
-            horizontal: ZSpace.xs,
-            vertical: ZSpace.md,
+        // Since 23 Dec 2026 no card: a hairline over it, as over every row of this page (kit/marble.dart).
+        Container(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: ZColors.hairline)),
           ),
+          padding: const EdgeInsets.symmetric(vertical: ZSpace.md),
           // Side by side, each a circle with its caption under it; three, or four once she has a reminder.
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

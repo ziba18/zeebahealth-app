@@ -276,10 +276,24 @@ class _DocumentPreviewState extends State<DocumentPreview> {
           // Phones: the page itself is far too small to read as a thumbnail, so it is a labelled card that opens
           // the readable version. The page is still laid out, unseen, so the page count stays measured.
           ExcludeSemantics(child: Offstage(child: _fullPage(doc, _onHeight))),
+          if (widget.compact)
+            _ReportCover(
+              range: doc.rangeLabel,
+              notes: notes,
+              pages: _pagesText(capital: true),
+              semanticsLabel: 'doctor.report_card_a11y'.tr(
+                namedArgs: {
+                  'pages': _pagesText(),
+                  'notes': notes,
+                  'range': doc.rangeLabel,
+                },
+              ),
+              hint: hint,
+              onPressed: () => setState(() => _open = true),
+            )
+          else
           _ReportCard(
-            title: widget.compact
-                ? 'doctor.read_my_report'.tr()
-                : 'doctor.see_full_page'.tr(),
+            title: 'doctor.see_full_page'.tr(),
             // Two lines, each whole: how much there is, then the dates. As one run of facts the dates were
             // cut in two at the card's edge ("24 Jun–24 / Sep 2026": a tester, 19 Dec 2026).
             subtitle: [
@@ -446,6 +460,116 @@ class _FlexButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final half = (maxWidth - ZSpace.xs) / 2;
     return SizedBox(width: half >= minWidth ? half : maxWidth, child: child);
+  }
+}
+
+/// The report's cover and the row under it, one button: Lovable's C3 report page in C5's blue (kit/marble.dart).
+class _ReportCover extends StatelessWidget {
+  const _ReportCover({
+    required this.range,
+    required this.notes,
+    required this.pages,
+    required this.semanticsLabel,
+    required this.hint,
+    required this.onPressed,
+  });
+  final String range, notes, pages, semanticsLabel, hint;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    TextStyle small(double size) => ZFont.regular.copyWith(
+      fontSize: size,
+      height: 1.35,
+      color: ZColors.white,
+    );
+    return PressSpring(
+      scale: false,
+      onPressed: onPressed,
+      semanticsLabel: semanticsLabel,
+      semanticsHint: hint,
+      builder: (context, pressed, child) =>
+          Opacity(opacity: pressed ? 0.85 : 1, child: child),
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: ZColors.hero,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(92),
+                  bottom: Radius.circular(10),
+                ),
+              ),
+              child: Marble(
+                opacity: 0.5,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(26, 44, 26, 24),
+                  child: Column(
+                    children: [
+                      Eyebrow('doctor.cover_eyebrow'.tr(), color: ZColors.white),
+                      const SizedBox(height: 18),
+                      Txt(
+                        'doctor.cover_title'.tr(),
+                        textAlign: TextAlign.center,
+                        maxScale: 1.3,
+                        style: ZFont.display.copyWith(
+                          fontSize: 38,
+                          height: 1.1,
+                          letterSpacing: -0.7,
+                          color: ZColors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Txt(
+                        range,
+                        textAlign: TextAlign.center,
+                        style: small(14),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Txt(notes, maxScale: 1.4, style: small(20)),
+                          ),
+                          ZIcon('file-text', size: 30, color: ZColors.white),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Txt(
+                          'doctor.read_my_report'.tr(),
+                          variant: TxtVariant.headline,
+                        ),
+                        Txt(
+                          joinFacts([pages, notes]),
+                          variant: TxtVariant.secondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                  ZIcon('chevron-right', size: 20, color: ZColors.ink2),
+                ],
+              ),
+            ),
+            Container(height: 1, color: ZColors.hairline),
+          ],
+        ),
+      ),
+    );
   }
 }
 

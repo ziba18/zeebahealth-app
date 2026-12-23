@@ -122,7 +122,7 @@ class _DoctorView extends StatelessWidget {
             distance: 36,
             child: Padding(
               padding: EdgeInsets.only(
-                top: upcoming != null ? ZSpace.sm : ZSpace.xl,
+                top: upcoming != null ? ZSpace.lg : 0,
               ),
               child: const TourTargetBox(
                 target: TourTarget.doctorReport,
@@ -192,29 +192,15 @@ class _AppointmentCard extends StatelessWidget {
     final today = context.select((DoctorBloc b) => b.today);
     final narrow = MediaQuery.sizeOf(context).width < 240;
     return Padding(
-      padding: const EdgeInsets.only(top: ZSpace.xl),
-      // The flat grey card of the log pages on this tab too (19 Dec 2026): a test agent counted its white
-      // cards with an outline and a shadow as a second design.
-      child: ZCard(
-        tone: CardTone.sunken,
+      padding: const EdgeInsets.zero,
+      // A line of its own over the cover, no card (Lovable's C3, kit/marble.dart).
+      child: SizedBox(
+        width: double.infinity,
         child: Row(
           children: [
             if (!narrow) ...[
-              // The app's white tile (44 across, corners of 10), as on the "Read my report" card under it:
-              // one was round and the other a tall rectangle, side by side (a tester, 19 Dec 2026).
               ExcludeSemantics(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: ZColors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: SizedBox.square(
-                    dimension: 44,
-                    child: Center(
-                      child: ZIcon('calendar', size: 22, color: ZColors.accent),
-                    ),
-                  ),
-                ),
+                child: ZIcon('calendar', size: 24, color: ZColors.ink2),
               ),
               const SizedBox(width: ZSpace.sm),
             ],
@@ -369,12 +355,8 @@ class _Options extends StatelessWidget {
     final entries = context.select((DoctorBloc b) => b.doc.entries);
     final reduce = reduceMotionOf(context);
 
-    final line = ZCard(
-      tone: CardTone.sunken,
-      padding: const EdgeInsets.symmetric(
-        horizontal: ZSpace.md,
-        vertical: ZSpace.sm,
-      ),
+    final line = Padding(
+      padding: const EdgeInsets.symmetric(vertical: ZSpace.xxs),
       child: Row(
         children: [
           Expanded(

@@ -33,10 +33,11 @@ enum ClayIconName {
   pill,
 }
 
+// The two main ones are the blue and the crimson of the look chosen on 23 Dec 2026 (kit/marble.dart).
 // Each material as [highlight, lit side, local colour, shadow side].
 const _t = {
-  'burg': ['#CC6386', '#9A3353', '#7A1F3A', '#4B0D21'],
-  'rasp': ['#FFA3BD', '#EE5384', '#CB2259', '#8C1140'],
+  'burg': ['#8FA6F2', '#4C6BDF', '#153CC5', '#0A2180'],
+  'rasp': ['#F59AB0', '#DB3A60', '#B90F36', '#70061E'],
   'bone': ['#FFFFFF', '#FBF0EC', '#EBD5D2', '#C7A3A8'],
   'gold': ['#FFF0B8', '#FFD166', '#F6A93B', '#C4702B'],
   'moon': ['#FFFBE6', '#FFE9A6', '#F9C861', '#C98B3A'],

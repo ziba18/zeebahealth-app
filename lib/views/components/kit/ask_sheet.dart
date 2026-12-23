@@ -90,7 +90,7 @@ class AskSheet extends StatelessWidget {
           header: true,
           textAlign: TextAlign.center,
           maxScale: 1.3,
-          style: ZFont.bold.copyWith(
+          style: ZFont.display.copyWith(
             fontSize: 24,
             height: 30 / 24,
             letterSpacing: -0.3,

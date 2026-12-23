@@ -2,7 +2,7 @@
 // predict when my period might be coming").
 //
 // Copied from: Flo's Home (the days to go as the one large line) and Clue's cycle history (one strip of days,
-// bleeding as filled cells), in the grey card of the log pages. The strip is the one of period/cycle_strips.dart.
+// bleeding as filled cells). Since 23 Dec 2026 in Lovable's arch on marble (kit/marble.dart). The strip is the one of period/cycle_strips.dart.
 // Not copied: their fertile days and ovulation (never here), and a single date (this is always a range).
 // Filled = days she logged. Outlined = estimated.
 import 'dart:math' as math;
@@ -13,7 +13,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
-import '../log/log_parts.dart';
 import '../timeline/timeline_nav.dart' show openLogDay, openPeriodTracker;
 import 'path_words.dart';
 
@@ -79,71 +78,144 @@ class NextPeriodCard extends StatelessWidget {
     final watch =
         before.isNotEmpty && from != null && !n.later && n.daysToEarliest > 0;
     final inWeek = watch && n.today.compareTo(from) >= 0;
-    return LogCard(
+    final split = n.hasEstimate && !n.later && n.daysToEarliest > 0;
+    TextStyle words(double size) => ZFont.display.copyWith(
+      fontSize: size,
+      height: 1.2,
+      letterSpacing: -0.4,
+      color: ZColors.white,
+    );
+    return Column(
       key: const ValueKey('next-period'),
-      picture: ClayIconName.calendar,
-      name: 'path.next'.tr(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Txt(
-            _headline,
-            maxScale: 1.4,
-            style: ZFont.bold.copyWith(
-              fontSize: 28,
-              height: 34 / 28,
-              letterSpacing: -0.4,
-              color: ZColors.ink,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: ZColors.surface,
+            border: Border.all(color: ZColors.hairline),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: Marble(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(18, 29, 18, 21),
+                    decoration: BoxDecoration(
+                      color: ZColors.hero,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(78),
+                        bottom: Radius.circular(21),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Eyebrow(
+                          'path.next'.tr(),
+                          icon: 'calendar',
+                          color: ZColors.white,
+                        ),
+                        const SizedBox(height: 12),
+                        if (split)
+                          Semantics(
+                            label: _headline,
+                            excludeSemantics: true,
+                            child: Column(
+                              children: [
+                                Txt(
+                                  'path.next_in_lead'.tr(),
+                                  maxScale: 1.4,
+                                  style: words(27),
+                                ),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Txt.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: 'path.next_in_range'.tr(
+                                            namedArgs: {
+                                              'from': '${n.daysToEarliest}',
+                                              'to':
+                                                  '${diffDays(n.today, n.latest!)}',
+                                            },
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: ' ${'path.next_in_end'.tr()}',
+                                          style: words(27),
+                                        ),
+                                      ],
+                                    ),
+                                    maxLines: 1,
+                                    maxScale: 1.4,
+                                    style: words(42),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          Txt(
+                            _headline,
+                            maxScale: 1.4,
+                            textAlign: TextAlign.center,
+                            style: words(30),
+                          ),
+                        const SizedBox(height: 8),
+                        Txt(
+                          _detail,
+                          textAlign: TextAlign.center,
+                          style: ZFont.regular.copyWith(
+                            fontSize: 14,
+                            height: 20 / 14,
+                            color: ZColors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (n.lastStart != null && n.hasEstimate) ...[
+                    const SizedBox(height: ZSpace.md),
+                    _Strip(next: n),
+                  ],
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: ZSpace.xxs),
-          Txt(_detail, variant: TxtVariant.secondary),
-          if (n.lastStart != null && n.hasEstimate) ...[
-            const SizedBox(height: ZSpace.md),
-            _Strip(next: n),
-          ],
-          // Logging a period and the tracker are HERE, on Today: they were a row in Profile's tools, where nobody
-          // looks for them (owner, 22 Dec 2026).
-          if (actions) ...[
-            const SizedBox(height: ZSpace.md),
-            LogRows(
-              children: [
-                if (watch && onMore != null)
-                  LogAskRow(
-                    icon: 'eye',
-                    label: 'path.watch_for'.tr(
-                      namedArgs: {
-                        'what': listWords(before.map(focusWord).toList()),
-                      },
+        ),
+        const SizedBox(height: ZSpace.sm),
+        // Logging a period and the tracker are HERE, on Today: they were a row in Profile's tools, where nobody
+        // looks for them (owner, 22 Dec 2026).
+        if (actions) ...[
+          if (watch && onMore != null)
+            LineRow(
+              label: 'path.watch_for'.tr(
+                namedArgs: {'what': listWords(before.map(focusWord).toList())},
+              ),
+              caption: inWeek
+                  ? 'path.this_week'.tr()
+                  : 'path.from_day'.tr(
+                      namedArgs: {'day': formatShortDate(from, YearMode.never)},
                     ),
-                    value: inWeek
-                        ? 'path.this_week'.tr()
-                        : 'path.from_day'.tr(
-                            namedArgs: {
-                              'day': formatShortDate(from, YearMode.never),
-                            },
-                          ),
-                    onPressed: onMore!,
-                  ),
-                LogAskRow(
-                  key: const ValueKey('next-log-period'),
-                  icon: 'droplet',
-                  label: 'path.log_period'.tr(),
-                  value: '',
-                  onPressed: () => openLogDay(context, n.today),
-                ),
-                LogAskRow(
-                  key: const ValueKey('next-period-tracker'),
-                  icon: 'calendar-days',
-                  label: 'period.title'.tr(),
-                  value: 'today.row_open'.tr(),
-                  onPressed: () => openPeriodTracker(context, from: this.from),
-                ),
-              ],
+              onPressed: onMore!,
             ),
-          ],
+          LineRow(
+            key: const ValueKey('next-log-period'),
+            label: 'path.log_period'.tr(),
+            add: 'log.add'.tr(),
+            onPressed: () => openLogDay(context, n.today),
+          ),
+          LineRow(
+            key: const ValueKey('next-period-tracker'),
+            label: 'period.title'.tr(),
+            onPressed: () => openPeriodTracker(context, from: this.from),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -187,7 +259,7 @@ class _Strip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 44,
+            height: 38,
             child: CustomPaint(painter: _StripPainter(n, days)),
           ),
           const SizedBox(height: ZSpace.xxs),
@@ -211,11 +283,11 @@ class _Strip extends StatelessWidget {
             spacing: ZSpace.md,
             runSpacing: ZSpace.xxs,
             children: [
-              key('path.key_logged'.tr(), cell(ZColors.clay)),
+              key('path.key_logged'.tr(), cell(ZColors.data)),
               key('path.key_week'.tr(), cell(_weekFill)),
               key(
                 'path.key_estimated'.tr(),
-                cell(ZColors.surface, edge: ZColors.clay),
+                cell(ZColors.surface, edge: ZColors.data),
               ),
               key(
                 'path.key_today'.tr(),
@@ -236,7 +308,7 @@ class _Strip extends StatelessWidget {
   }
 }
 
-Color get _weekFill => Color.lerp(ZColors.surface, ZColors.data, 0.32)!;
+Color get _weekFill => Color.lerp(ZColors.surface, ZColors.hero, 0.3)!;
 
 class _StripPainter extends CustomPainter {
   _StripPainter(this.n, this.days);
@@ -267,7 +339,7 @@ class _StripPainter extends CustomPainter {
         r,
         Paint()
           ..color = logged
-              ? ZColors.clay
+              ? ZColors.data
               : week
               ? _weekFill
               : ZColors.surface,
@@ -276,7 +348,7 @@ class _StripPainter extends CustomPainter {
         canvas.drawRRect(
           r.deflate(0.75),
           Paint()
-            ..color = ZColors.clay
+            ..color = ZColors.data
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5,
         );

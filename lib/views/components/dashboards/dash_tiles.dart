@@ -39,11 +39,11 @@ abstract final class DashColors {
       ZTheme.dark ? const Color(0xFFF58AA5) : ZColors.data;
 
   /// "The same length of time before": columns, lines and bars.
-  static Color get before => _pick(0xFFE3CFCB, 0xFF6B5059);
-  static Color get beforeLine => _pick(0xFFC3ACA8, 0xFFA88C94);
-  static Color get beforeBar => _pick(0xFFD5C0BC, 0xFF8C717A);
-  static Color get grid => _pick(0xFFEADAD6, 0xFF4A383E);
-  static Color get tag => _pick(0xFFF6E4E1, 0xFF4A222E);
+  static Color get before => _pick(0xFFCDD6F3, 0xFF6B5059);
+  static Color get beforeLine => _pick(0xFFA9B6E3, 0xFFA88C94);
+  static Color get beforeBar => _pick(0xFFBECAEE, 0xFF8C717A);
+  static Color get grid => _pick(0xFFE3E8F6, 0xFF4A383E);
+  static Color get tag => _pick(0xFFEFF2FC, 0xFF4A222E);
 
   /// A small pill on a tile, with ink words.
   static Color get pill => ZTheme.dark ? ZColors.raised : ZColors.white;
@@ -58,12 +58,12 @@ abstract final class DashColors {
   /// The filled "On record for" tile, top to bottom, under white words.
   static List<Color> get hero => ZTheme.dark
       ? const [Color(0xFF4A1226), Color(0xFFA93358)]
-      : [zones[0], raspberry];
+      : [zones[0], burgundy];
 
   /// Pain 1 to 3, 4 to 6, 7 to 10.
   static List<Color> get bands => ZTheme.dark
       ? const [Color(0xFFA9657A), Color(0xFFF38BA6), Color(0xFFFFD3DB)]
-      : [const Color(0xFFE596AE), raspberry, burgundy];
+      : [severityRamp[1], raspberry, severityRamp[4]];
 
   /// Body areas, most named first.
   static List<Color> get zones => ZTheme.dark
@@ -76,12 +76,12 @@ abstract final class DashColors {
           Color(0xFF634852),
         ]
       : const [
-          Color(0xFF3A0F1E),
-          Color(0xFF7A1F3A),
-          Color(0xFFC4245A),
-          Color(0xFFE596AE),
-          Color(0xFFF3C6D1),
-          Color(0xFFFBE9EC),
+          Color(0xFF0B1F6B),
+          Color(0xFF153CC5),
+          Color(0xFF5674DC),
+          Color(0xFF9DAEEB),
+          Color(0xFFC9D3F5),
+          Color(0xFFE6EAF7),
         ];
 }
 

@@ -145,13 +145,16 @@ void main() {
     const p = ZPalette.light;
     expect(p.canvas, const Color(0xFFFFFFFF));
     expect(p.surface, const Color(0xFFFFFFFF));
-    expect(p.ink, const Color(0xFF0D0D0D));
-    // The main button and every link are ink, not a colour.
+    expect(p.ink, const Color(0xFF101014));
+    // Links and chosen chips are ink; the one main button is crimson (owner, 23 Dec 2026).
+    expect(p.action, const Color(0xFFB90F36));
+    expect(_ratio(p.onAccent, p.action), greaterThan(4.5));
+    expect(_ratio(p.white, p.hero), greaterThan(4.5));
     expect(p.accent, p.ink);
     expect(p.accent2, p.ink);
     // Her data keeps its colours.
-    expect(p.data, const Color(0xFFC4245A));
-    expect(p.dataDeep, const Color(0xFF7A1F3A));
+    expect(p.data, const Color(0xFFB90F36));
+    expect(p.dataDeep, const Color(0xFF153CC5));
     expect(_ratio(p.data, p.surface), greaterThan(4.5));
   });
 

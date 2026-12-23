@@ -1,7 +1,7 @@
 // "Your patterns" (owner, 22 Dec 2026: "the patterns I want to see"): her own days counted in two groups, one bar
 // under the other on the same scale, with the count in words at its end. Nothing here says one thing causes
 // another, and there is no percentage: she can check every number against her own list.
-// Look: the log pages' grey card; the bars are the ones of the approved dashboards (dashboards/dash_tiles.dart).
+// Look: Lovable's C3 page in C5's colours (kit/marble.dart): the marble heading, then rows with thin bars.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
@@ -10,7 +10,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 import '../../../blocs/path_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
-import '../log/log_parts.dart';
 
 String _subject(String id) => ownTrackerName(id) ?? 'path.p_$id'.tr();
 
@@ -37,17 +36,47 @@ class PathPatternsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (patterns.isEmpty) return const SizedBox.shrink();
     final ready = patterns.where((p) => p.ready).toList();
-    return LogCard(
+    return Padding(
       key: const ValueKey('path-patterns'),
-      picture: ClayIconName.prove,
-      name: 'path.patterns'.tr(),
+      padding: const EdgeInsets.only(bottom: ZSpace.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, p) in ready.indexed) ...[
-            if (i > 0) const SizedBox(height: ZSpace.xs),
-            _Pattern(p),
-          ],
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: ZColors.sunken,
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Marble(
+              opacity: 0.45,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Eyebrow('path.patterns'.tr()),
+                    const SizedBox(height: 12),
+                    Txt(
+                      'path.patterns_head'.tr(),
+                      header: true,
+                      maxScale: 1.4,
+                      style: ZFont.display.copyWith(
+                        fontSize: 36,
+                        height: 1.1,
+                        letterSpacing: -0.6,
+                        color: ZColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Txt('path.patterns_from'.tr(), variant: TxtVariant.caption),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: ZSpace.xs),
+          for (final p in ready) _Pattern(p),
           if (ready.isNotEmpty) const SizedBox(height: ZSpace.sm),
           Txt(
             (ready.isEmpty
@@ -71,10 +100,9 @@ class _Pattern extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(
-        color: ZColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        border: Border(bottom: BorderSide(color: ZColors.hairline)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,7 +123,7 @@ class _Pattern extends StatelessWidget {
             p.inHigh,
             p.inDays,
             p.inShare,
-            ZColors.data,
+            ZColors.hero,
           ),
           const SizedBox(height: ZSpace.sm),
           _bar(
@@ -133,13 +161,23 @@ class _Pattern extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
             child: Container(
-              height: 10,
-              color: ZColors.sunken,
+              height: 6,
+              color: ZColors.chartTrack,
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
                 widthFactor: share.clamp(0.0, 1.0),
                 heightFactor: 1,
-                child: ColoredBox(color: color),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: color,
+                    // The gold tip of Lovable's C5 bars, on her main group.
+                    border: color == ZColors.hero && share > 0
+                        ? Border(
+                            right: BorderSide(color: ZColors.thread, width: 4),
+                          )
+                        : null,
+                  ),
+                ),
               ),
             ),
           ),

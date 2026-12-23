@@ -466,7 +466,7 @@ class _Mine extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: Color.lerp(ZColors.surface, ZColors.data, 0.1),
+            color: ZColors.accentTint,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Txt(
@@ -604,7 +604,7 @@ class _Composer extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(25.5),
           gradient: LinearGradient(
-            colors: [ZColors.data, const Color(0xFFF2A27E), ZColors.data],
+            colors: [ZColors.hero, ZColors.thread, ZColors.hero],
           ),
         ),
         child: Container(

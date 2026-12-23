@@ -250,18 +250,31 @@ class _Greeting extends StatelessWidget {
     final celebrationUp = context.select((MilestonesBloc b) => b.showing);
     return Opacity(
       opacity: celebrationUp ? 0 : 1,
-      child: WrenSays(
-        text: hello(name, hour),
-        mood: mood,
-        size: short ? 80 : 92,
-        side: WrenSaysSide.left,
-        // She arrives from the opening screen, or from "You're all set".
-        hero: true,
-        textVariant: TxtVariant.title,
-        header: true,
-        child: state.isNotEmpty
-            ? Txt(state, variant: TxtVariant.secondary)
-            : null,
+      // Wren in the middle, her name under her (Lovable's C3, kit/marble.dart). The speech bubble is gone.
+      child: Column(
+        children: [
+          // She arrives from the opening screen, or from "You're all set".
+          wrenHero(
+            size: short ? 80 : 96,
+            wren: Wren(mood: mood, size: short ? 80 : 96, decorative: true),
+          ),
+          const SizedBox(height: ZSpace.xs),
+          Txt(
+            hello(name, hour),
+            variant: TxtVariant.title,
+            header: true,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 25),
+          ),
+          if (state.isNotEmpty) ...[
+            const SizedBox(height: ZSpace.xxs),
+            Txt(
+              state,
+              variant: TxtVariant.secondary,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -310,8 +323,7 @@ class _WeekPain extends StatelessWidget {
       padding: const EdgeInsets.only(top: ZSpace.md),
       child: WeekLinesTile(
         week: week,
-        grey: true,
-        onTap: () => context.pushNamed(RouteNames.charts),
+          onTap: () => context.pushNamed(RouteNames.charts),
       ),
     );
   }

@@ -71,6 +71,7 @@ export 'legacy.dart'
         Upcoming,
         ZBackButton,
         ZTextField;
+export 'marble.dart' show Eyebrow, LineRow, Marble;
 export 'motion.dart'
     show
         Confetti,

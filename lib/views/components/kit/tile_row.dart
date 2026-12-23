@@ -20,6 +20,7 @@ import '../../../styles/tokens.dart';
 import 'clay_icon.dart';
 import 'icon.dart';
 import 'kit_haptics.dart';
+import 'marble.dart';
 import 'press_spring.dart';
 import 'txt.dart';
 
@@ -80,7 +81,11 @@ class TileRow extends StatelessWidget {
     this.valueColor,
     this.semanticsLabel,
     this.semanticsHint,
+    this.lined = false,
   });
+
+  /// On Today: a row with a hairline over it, no card and no picture (kit/marble.dart).
+  final bool lined;
   final ClayIconName picture;
   final String name;
   final VoidCallback onPressed;
@@ -113,6 +118,18 @@ class TileRow extends StatelessWidget {
     final line = caption;
     final end = value;
     final spoken = semanticsLabel ?? [name, ?end, ?line].join('. ');
+    if (lined) {
+      return LineRow(
+        label: name,
+        caption: line,
+        captionLines: captionLines,
+        value: end,
+        valueColor: valueColor,
+        semanticsLabel: spoken,
+        semanticsHint: semanticsHint,
+        onPressed: onPressed,
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: ZSpace.xs),
       child: PressSpring(

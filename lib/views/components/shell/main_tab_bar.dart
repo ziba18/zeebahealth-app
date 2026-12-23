@@ -1,14 +1,10 @@
 // Port of rn_legacy/components/zeeba/MainTabBar.tsx.
 //
-// Three tabs: Lucide 24 / 1.75 stroke, 11/13 label always visible. A floating glass capsule; the selected tab
-// sits on a soft accent lozenge that slides between tabs, its glyph springs, and changing tab gives a selection
-// tick. Hidden while the keyboard is up.
-//
-// Glass: in RN the capsule sits in a dock with a SOLID canvas background, below the scene (the scene never
-// scrolls under it), so the blur only ever blurred plain canvas. Here the capsule is the same translucent fill
-// over the same canvas, without a BackdropFilter: identical on screen and free at 120 Hz.
+// 23 Dec 2026: Lovable's bar (its C3 look in C5's colours, kit/marble.dart): flat on the page with a hairline over
+// it, the tab she is on in blue with a heavier word, a round ink + in the middle. It was a floating glass capsule
+// with a sliding lozenge. Hidden while the keyboard is up.
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -59,32 +55,7 @@ class MainTabBar extends StatefulWidget {
   State<MainTabBar> createState() => _MainTabBarState();
 }
 
-class _MainTabBarState extends State<MainTabBar>
-    with SingleTickerProviderStateMixin {
-  // The selected tab's lozenge slides between tabs with a gentle spring.
-  late final AnimationController _slide = AnimationController.unbounded(
-    vsync: this,
-    value: widget.currentIndex.toDouble(),
-  );
-
-  @override
-  void didUpdateWidget(MainTabBar old) {
-    super.didUpdateWidget(old);
-    if (old.currentIndex != widget.currentIndex) {
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _slide.value = widget.currentIndex.toDouble();
-      } else {
-        springTo(_slide, widget.currentIndex.toDouble(), ZSprings.lozenge);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _slide.dispose();
-    super.dispose();
-  }
-
+class _MainTabBarState extends State<MainTabBar> {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -114,8 +85,11 @@ class _MainTabBarState extends State<MainTabBar>
             ),
           ),
         ),
-        ColoredBox(
-          color: ZColors.canvas,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: ZColors.canvas,
+            border: Border(top: BorderSide(color: ZColors.hairline)),
+          ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               ZSpace.md,
@@ -133,84 +107,14 @@ class _MainTabBarState extends State<MainTabBar>
                   children: [
                     Expanded(
                       child: Container(
-                        clipBehavior: Clip.antiAlias,
                         padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: kIsWeb
-                              ? ZColors.tabBar
-                              : ZColors.tabBarTranslucent,
-                          borderRadius: BorderRadius.circular(32),
-                          border: Border.all(color: ZColors.glassEdge),
-                          boxShadow: const [
-                            BoxShadow(
-                              offset: Offset(0, 10),
-                              blurRadius: 28,
-                              color: Color(0x1A000000),
-                            ),
-                          ],
-                        ),
                         child: LayoutBuilder(
                           builder: (context, c) {
                             final tabW =
                                 c.maxWidth /
                                 (widget.onAdd != null ? _slots : _tabs.length);
-                            double slot(double tab) => widget.onAdd == null
-                                ? tab
-                                : tab <= 1
-                                ? tab
-                                // Between tab 1 and 2 the lozenge crosses the + (two slots).
-                                : tab < 2
-                                ? 1 + (tab - 1) * 2
-                                : tab + 1;
                             return Stack(
                               children: [
-                                // The selected tab sits on a soft accent lozenge, like iOS 26's tab bar.
-                                Positioned(
-                                  top: 0,
-                                  bottom: 0,
-                                  left: 0,
-                                  width: tabW,
-                                  child: AnimatedBuilder(
-                                    animation: _slide,
-                                    builder: (context, child) =>
-                                        Transform.translate(
-                                          offset: Offset(
-                                            slot(_slide.value) * tabW,
-                                            0,
-                                          ),
-                                          child: child,
-                                        ),
-                                    // A soft two-tone lozenge with a faint glow, so the selected tab reads at a
-                                    // glance without shouting.
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            ZColors.accentTint,
-                                            // A touch of the accent's warm end, in either palette.
-                                            Color.lerp(
-                                              ZColors.accentTint,
-                                              ZColors.accent2,
-                                              0.14,
-                                            )!,
-                                          ],
-                                        ),
-                                        borderRadius: BorderRadius.all(
-                                          Radius.circular(26),
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            offset: Offset(0, 2),
-                                            blurRadius: 8,
-                                            color: Color(0x14000000),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
                                 // The tab-bar node covers only the tabs, so it can never reach the platform
                                 // without them ("a TabBar cannot be empty") when something clips the tabs away.
                                 Semantics(
@@ -280,7 +184,7 @@ class _MainTabBarState extends State<MainTabBar>
   }
 }
 
-/// The one way in to adding anything, on every tab: a hexagonal accent button with a plus, in the middle of the bar.
+/// The one way in to adding anything, on every tab: a round ink button with a plus, in the middle of the bar.
 class _AddFab extends StatelessWidget {
   const _AddFab({required this.onPressed});
   final VoidCallback onPressed;
@@ -294,24 +198,10 @@ class _AddFab extends StatelessWidget {
       onPressed();
     },
     child: Container(
-      width: ZHeights.tabBar - 2,
-      height: ZHeights.tabBar - 2,
-      // A soft-cornered hexagon (owner, 8 Dec 2026), point up.
-      decoration: ShapeDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [ZColors.accent2, ZColors.accent],
-        ),
-        shape: const StarBorder.polygon(sides: 6, pointRounding: 0.35),
-        shadows: const [
-          BoxShadow(
-            offset: Offset(0, 4),
-            blurRadius: 12,
-            color: Color(0x33000000),
-          ),
-        ],
-      ),
+      width: 48,
+      height: 48,
+      // Lovable's round ink button (its C3 look, chosen by the owner 23 Dec 2026). It was a hexagon.
+      decoration: BoxDecoration(color: ZColors.ink, shape: BoxShape.circle),
       alignment: Alignment.center,
       child: ZIcon('plus', size: 24, color: ZColors.onAccent, strokeWidth: 2.2),
     ),
@@ -381,7 +271,7 @@ class _TabItemState extends State<_TabItem>
   @override
   Widget build(BuildContext context) {
     // Selected = accent tint + heavier label, so state never rests on colour alone (WCAG 1.4.1).
-    final tint = widget.focused ? ZColors.accent : ZColors.ink3;
+    final tint = widget.focused ? ZColors.hero : ZColors.ink2;
     return PressSpring(
       role: SemanticsRole.tab,
       to: 0.94,

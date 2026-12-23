@@ -97,7 +97,7 @@ class _Choose extends StatelessWidget {
                 child: Txt(
                   'auth.register_welcome'.tr(),
                   textAlign: TextAlign.center,
-                  style: ZFont.bold.copyWith(
+                  style: ZFont.display.copyWith(
                     fontSize: 21,
                     height: 27 / 21,
                     letterSpacing: -0.3,

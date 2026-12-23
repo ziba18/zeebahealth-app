@@ -154,8 +154,8 @@ class Button extends StatelessWidget {
             inactive
                 ? ZColors.sunken
                 : pressed
-                ? ZColors.accentPressed
-                : ZColors.accent,
+                ? ZColors.actionPressed
+                : ZColors.action,
           ButtonVariant.secondary =>
             inactive
                 ? ZColors.sunken
@@ -1167,8 +1167,9 @@ class OnGrey extends InheritedWidget {
   bool updateShouldNotify(OnGrey oldWidget) => oldWidget.value != value;
 }
 
-/// Juno's one wide button, pinned at the bottom of a page or a small sheet: a 56 pt pill. Black with white
-/// words; grey with white words while it cannot be pressed (its words then say what it is waiting for);
+/// Juno's one wide button, pinned at the bottom of a page or a small sheet: a 56 pt pill. Crimson with white
+/// words (23 Dec 2026, kit/marble.dart; it was black); grey with white words while it cannot be pressed (its
+/// words then say what it is waiting for);
 /// [quiet] is the light grey pill with black words ("Keep editing").
 /// NOT Juno's: the grey of the button that cannot be pressed is darker than Juno's pale one. Its words say
 /// what it is waiting for, so they have to be readable: white on this grey is 4.5 to 1 (it was 3.2 to 1 on
@@ -1212,7 +1213,7 @@ class BigPill extends StatelessWidget {
               ? (pressed ? ZColors.hairline : ZColors.sunken)
               : !enabled
               ? Color.lerp(ZColors.borderStrong, ZColors.ink2, 0.5)
-              : (pressed ? ZColors.accentPressed : ZColors.accent),
+              : (pressed ? ZColors.actionPressed : ZColors.action),
           borderRadius: BorderRadius.circular(ZRadii.pill),
         ),
         child: child,

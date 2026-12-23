@@ -57,6 +57,10 @@ class ZPalette {
     required this.goldTint,
     required this.data,
     required this.dataDeep,
+    this.action = const Color(0xFFB90F36),
+    this.actionPressed = const Color(0xFF8E0B29),
+    this.hero = const Color(0xFF153CC5),
+    this.thread = const Color(0xFFDCAA32),
   });
   final Color canvas;
   final Color surface;
@@ -101,6 +105,13 @@ class ZPalette {
   final Color data;
   final Color dataDeep;
 
+  /// The four main colours of the look the owner chose on 23 Dec 2026 (kit/marble.dart): the ONE main button of a
+  /// page (crimson), the arch and the tab she is on (blue), and the fine lines (gold, never for words).
+  final Color action, actionPressed, hero, thread;
+
+  // 23 Dec 2026, the owner: "i like the design in c3 but the colors in c5" (Lovable's looks, Miro section 12).
+  // The colours are C5's own: 153CC5, B90F36, DCAA32, 101014, FFFFFF, and its pale fill EFF2FC. Bleeding, saved
+  // and error keep theirs, so a calendar still tells bleeding from pain. What follows is what it replaced:
   // Light = "ChatGPT neutral" (owner-approved, 23 Nov 2026; put back 18 Dec 2026). The chrome values are the ones
   // this file had on 1 Dec 2026 (commit c5d7861). The data colours (bleeding, saved, error, the two supporting
   // chart colours) are today's and untouched, so every chart and calendar keeps its meaning.
@@ -109,17 +120,17 @@ class ZPalette {
     canvas: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     raised: Color(0xFFFFFFFF),
-    sunken: Color(0xFFF4F4F4),
+    sunken: Color(0xFFEFF2FC),
     hairline: Color(0xFFE5E5E5),
     cardBorder: Color(0x1A000000),
-    borderStrong: Color(0xFF8F8F8F),
-    ink: Color(0xFF0D0D0D),
-    ink2: Color(0xFF5D5D5D),
-    ink3: Color(0xFF5D5D5D),
-    accent: Color(0xFF0D0D0D),
-    accent2: Color(0xFF0D0D0D),
+    borderStrong: Color(0xFF85868F),
+    ink: Color(0xFF101014),
+    ink2: Color(0xFF595959),
+    ink3: Color(0xFF595959),
+    accent: Color(0xFF101014),
+    accent2: Color(0xFF101014),
     accentPressed: Color(0xFF3A3A3A),
-    accentTint: Color(0xFFF4F4F4),
+    accentTint: Color(0xFFEFF2FC),
     onAccent: Color(0xFFFFFFFF),
     glow: Color(0x00000000),
     clay: Color(0xFFC4572E),
@@ -129,7 +140,7 @@ class ZPalette {
     savedTint: Color(0xFFDFF0EA),
     error: Color(0xFFC4161C),
     errorTint: Color(0xFFFCE3E3),
-    chartTrack: Color(0xFFECECEC),
+    chartTrack: Color(0xFFE6EAF7),
     white: Color(0xFFFFFFFF),
     scrim: Color(0x4D000000),
     tabBar: Color(0xF0FFFFFF),
@@ -139,8 +150,8 @@ class ZPalette {
     tealTint: Color(0xFFE0EEF1),
     gold: Color(0xFFA8732A),
     goldTint: Color(0xFFF6EAD3),
-    data: Color(0xFFC4245A),
-    dataDeep: Color(0xFF7A1F3A),
+    data: Color(0xFFB90F36),
+    dataDeep: Color(0xFF153CC5),
   );
 
   // "Clay" (14 Dec 2026, the developer's side; NOT approved by the owner, and not used since 18 Dec 2026): taken from the clay icons the owner approved (the "Record ready / Charts ready /
@@ -288,30 +299,33 @@ class ZColors {
   static Color get goldTint => ZTheme.palette.goldTint;
   static Color get data => ZTheme.palette.data;
   static Color get dataDeep => ZTheme.palette.dataDeep;
+  static Color get action => ZTheme.palette.action;
+  static Color get actionPressed => ZTheme.palette.actionPressed;
+  static Color get hero => ZTheme.palette.hero;
+  static Color get thread => ZTheme.palette.thread;
 }
 
-/// The main button's fill. In the light palette both ends are the same ink, so it is one flat black button (the
-/// approved look); the dark palette keeps its two-colour run. Text on it is `ZColors.onAccent`.
+/// The main button's fill: one flat crimson (23 Dec 2026; it was ink). Text on it is `ZColors.onAccent`.
 class ZGradients {
   static LinearGradient get accent => LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [ZColors.accent, ZColors.accent2],
+    colors: [ZColors.action, ZColors.action],
   );
   static LinearGradient get accentPressed => LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [ZColors.accentPressed, ZColors.accent],
+    colors: [ZColors.actionPressed, ZColors.actionPressed],
   );
 }
 
-/// Pain scale 0–10 in five steps (a burgundy spectrum, blush to deep wine). Always shown with the digit.
+/// Pain scale 0–10 in five steps of one crimson, pale to deep. Always shown with the digit.
 const severityRamp = [
-  Color(0xFFF8DCE3),
-  Color(0xFFEDAABB),
-  Color(0xFFD76A88),
-  Color(0xFFB0284F),
-  Color(0xFF6E1230),
+  Color(0xFFF9DDE3),
+  Color(0xFFF0A9B8),
+  Color(0xFFDB6681),
+  Color(0xFFB90F36),
+  Color(0xFF650820),
 ];
 const severityFg = [
   Color(0xFF000000),
@@ -370,7 +384,7 @@ abstract final class FlowColors {
 abstract final class CycleParamColors {
   static Color of(CycleParam p) {
     final (light, dark) = switch (p) {
-      CycleParam.pain => (0xFFC4245A, 0xFFFF8FB0),
+      CycleParam.pain => (0xFFB90F36, 0xFFFF8FB0),
       CycleParam.tiredness => (0xFF8A5CC2, 0xFFC9A6F5),
       CycleParam.life => (0xFFB26A00, 0xFFF2C14E),
       CycleParam.notes => (0xFF2F6DB5, 0xFF86B9F5),
@@ -429,6 +443,14 @@ class ZFont {
     fontWeight: FontWeight.w400,
   );
 
+  /// Headings: the page's title, Wren's greeting, the arch (Lovable's C3 has Baskerville there, which only
+  /// Apple's devices carry). Newsreader's own display cut; its weight is set by the font, not by fontWeight.
+  static const display = TextStyle(
+    fontFamily: _serif,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation('opsz', 72), FontVariation('wght', 500)],
+  );
+
   /// HER words, always.
   static const serifItalic = TextStyle(
     fontFamily: _serif,
@@ -443,15 +465,15 @@ double _h(double size, double lineHeight) => lineHeight / size;
 /// iOS text styles. Everything the app says = SF Pro; numbers = tabular; ONLY her quoted words = serif italic.
 /// Names match the RN `type` variants so ported code reads the same: `ZType.headline`.
 class ZType {
-  static TextStyle get largeTitle => ZFont.bold.copyWith(
+  static TextStyle get largeTitle => ZFont.display.copyWith(
     fontSize: 34,
     height: _h(34, 41),
-    letterSpacing: 0.37,
+    letterSpacing: -0.6,
     color: ZColors.ink,
   );
 
   /// The Today prompt.
-  static TextStyle get hero => ZFont.bold.copyWith(
+  static TextStyle get hero => ZFont.display.copyWith(
     fontSize: 22,
     height: _h(22, 27),
     letterSpacing: -0.26,
@@ -459,16 +481,16 @@ class ZType {
   );
 
   /// A data sentence above a chart ("Symptoms on 10 of the last 28 days.").
-  static TextStyle get statement => ZFont.bold.copyWith(
+  static TextStyle get statement => ZFont.display.copyWith(
     fontSize: 26,
     height: _h(26, 31),
     letterSpacing: -0.4,
     color: ZColors.ink,
   );
-  static TextStyle get title => ZFont.bold.copyWith(
+  static TextStyle get title => ZFont.display.copyWith(
     fontSize: 22,
     height: _h(22, 28),
-    letterSpacing: 0.35,
+    letterSpacing: -0.2,
     color: ZColors.ink,
   );
   static TextStyle get quote => ZFont.serifItalic.copyWith(

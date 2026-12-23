@@ -196,7 +196,7 @@ class _ScreenLargeState extends State<ScreenLarge> {
                           header: true,
                           maxLines: 1,
                           maxScale: 1.3,
-                          style: ZFont.bold.copyWith(
+                          style: ZFont.display.copyWith(
                             fontSize: 26,
                             height: 32 / 26,
                             letterSpacing: -0.4,

@@ -134,7 +134,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             'auth.welcome_wordmark'.tr(),
             header: true,
             maxScale: 1.3,
-            style: ZFont.bold.copyWith(
+            style: ZFont.display.copyWith(
               fontSize: 30,
               height: 36 / 30,
               letterSpacing: -0.6,
@@ -189,7 +189,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     textAlign: TextAlign.center,
                     maxLines: 3,
                     maxScale: 1.4,
-                    style: ZFont.bold.copyWith(
+                    style: ZFont.display.copyWith(
                       fontSize: 21,
                       height: 26 / 21,
                       letterSpacing: -0.3,
