@@ -227,8 +227,7 @@ class _Greeting extends StatelessWidget {
     final answered = context.select(
       (PathBloc b) => b.day(todayKey()).isNotEmpty,
     );
-    final firstRun =
-        context.select((TodayBloc b) => b.firstRun) && !answers;
+    final firstRun = context.select((TodayBloc b) => b.firstRun) && !answers;
     final loggedToday =
         context.select((TodayBloc b) => b.loggedToday) || answered;
     final hardToday = context.select((TodayBloc b) => b.hardToday);

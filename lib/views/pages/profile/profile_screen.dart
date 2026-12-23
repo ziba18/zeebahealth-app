@@ -685,74 +685,74 @@ class _ExportRow extends StatelessWidget {
 }
 
 void _openExport(BuildContext context) {
-    final bloc = context.read<ProfileBloc>();
-    final router = GoRouter.of(context);
-    var toReport = false;
-    showZSheet(
-      context,
-      title: 'profile.export'.tr(),
-      builder: (sheetContext, close) => ListenableBuilder(
-        listenable: bloc,
-        builder: (_, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Txt('profile.export_lede'.tr(), variant: TxtVariant.secondary),
-            const SizedBox(height: ZSpace.md),
-            Group(
-              children: [
-                for (final f in CsvFile.values)
-                  GroupRow(
-                    key: ValueKey('export-${f.name}'),
-                    icon: switch (f) {
-                      CsvFile.notes => 'pen-line',
-                      CsvFile.periods => 'droplet',
-                      CsvFile.care => 'stethoscope',
-                      CsvFile.daily => 'sparkles',
-                    },
-                    label: 'profile.export_${f.name}'.tr(),
-                    detail: bloc.exporting == f
-                        ? 'profile.export_making'.tr()
-                        : bloc.exportRows(f) == 0
-                        ? 'profile.export_none'.tr()
-                        : 'profile.export_${f.name}_detail'.tr(),
-                    chevron: false,
-                    onPressed: () async {
-                      if (bloc.exportRows(f) == 0) return;
-                      final done = await bloc.exportCsv(
-                        f,
-                        'profile.export_${f.name}_title'.tr(),
-                      );
-                      if (done == null) {
-                        showToast('profile.export_failed'.tr(), notice: true);
-                      } else if (done == CsvExport.copied) {
-                        showToast('profile.export_copied'.tr());
-                      }
-                    },
-                  ),
-              ],
-            ),
-            const SizedBox(height: ZSpace.md),
-            Group(
-              children: [
+  final bloc = context.read<ProfileBloc>();
+  final router = GoRouter.of(context);
+  var toReport = false;
+  showZSheet(
+    context,
+    title: 'profile.export'.tr(),
+    builder: (sheetContext, close) => ListenableBuilder(
+      listenable: bloc,
+      builder: (_, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Txt('profile.export_lede'.tr(), variant: TxtVariant.secondary),
+          const SizedBox(height: ZSpace.md),
+          Group(
+            children: [
+              for (final f in CsvFile.values)
                 GroupRow(
-                  icon: 'file-text',
-                  label: 'profile.export_pdf'.tr(),
-                  detail: 'profile.export_pdf_detail'.tr(),
-                  onPressed: () {
-                    toReport = true;
-                    close();
+                  key: ValueKey('export-${f.name}'),
+                  icon: switch (f) {
+                    CsvFile.notes => 'pen-line',
+                    CsvFile.periods => 'droplet',
+                    CsvFile.care => 'stethoscope',
+                    CsvFile.daily => 'sparkles',
+                  },
+                  label: 'profile.export_${f.name}'.tr(),
+                  detail: bloc.exporting == f
+                      ? 'profile.export_making'.tr()
+                      : bloc.exportRows(f) == 0
+                      ? 'profile.export_none'.tr()
+                      : 'profile.export_${f.name}_detail'.tr(),
+                  chevron: false,
+                  onPressed: () async {
+                    if (bloc.exportRows(f) == 0) return;
+                    final done = await bloc.exportCsv(
+                      f,
+                      'profile.export_${f.name}_title'.tr(),
+                    );
+                    if (done == null) {
+                      showToast('profile.export_failed'.tr(), notice: true);
+                    } else if (done == CsvExport.copied) {
+                      showToast('profile.export_copied'.tr());
+                    }
                   },
                 ),
-              ],
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: ZSpace.md),
+          Group(
+            children: [
+              GroupRow(
+                icon: 'file-text',
+                label: 'profile.export_pdf'.tr(),
+                detail: 'profile.export_pdf_detail'.tr(),
+                onPressed: () {
+                  toReport = true;
+                  close();
+                },
+              ),
+            ],
+          ),
+        ],
       ),
-      // The sheet leaves with an animation and then removes the top route: go only once it has gone.
-    ).then((_) {
-      if (toReport) router.pushNamed(RouteNames.doctor);
-    });
+    ),
+    // The sheet leaves with an animation and then removes the top route: go only once it has gone.
+  ).then((_) {
+    if (toReport) router.pushNamed(RouteNames.doctor);
+  });
 }
 
 /// Development builds only: see the first-run flow again while signed in. "From the welcome screen" shows

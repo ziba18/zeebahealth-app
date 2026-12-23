@@ -116,7 +116,9 @@ class _Row extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 for (final (i, d) in days.indexed)
-                  Expanded(child: _Day(date: d, level: r.levels[i], id: r.id)),
+                  Expanded(
+                    child: _Day(date: d, level: r.levels[i], id: r.id),
+                  ),
               ],
             ),
           ],
