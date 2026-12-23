@@ -33,7 +33,7 @@ class PathNow extends StatelessWidget {
         children: [
           if (!b.has)
             TileRow(
- lined: true,
+              lined: true,
               key: const ValueKey('path-start'),
               picture: ClayIconName.sparkle,
               name: 'path.start'.tr(),
@@ -48,7 +48,7 @@ class PathNow extends StatelessWidget {
             )
           else if (b.has)
             TileRow(
- lined: true,
+              lined: true,
               key: const ValueKey('path-open'),
               picture: ClayIconName.sparkle,
               name: 'path.title'.tr(),
@@ -79,7 +79,7 @@ class PathToday extends StatelessWidget {
             onMore: () => openPath(context),
           ),
           TileRow(
- lined: true,
+            lined: true,
             key: const ValueKey('open-tracking'),
             picture: ClayIconName.heart,
             name: 'path.tracking_title'.tr(),

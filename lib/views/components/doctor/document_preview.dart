@@ -292,24 +292,24 @@ class _DocumentPreviewState extends State<DocumentPreview> {
               onPressed: () => setState(() => _open = true),
             )
           else
-          _ReportCard(
-            title: 'doctor.see_full_page'.tr(),
-            // Two lines, each whole: how much there is, then the dates. As one run of facts the dates were
-            // cut in two at the card's edge ("24 Jun–24 / Sep 2026": a tester, 19 Dec 2026).
-            subtitle: [
-              joinFacts([_pagesText(capital: true), notes]),
-              doc.rangeLabel,
-            ].where((t) => t.trim().isNotEmpty).join('\n'),
-            semanticsLabel: 'doctor.report_card_a11y'.tr(
-              namedArgs: {
-                'pages': _pagesText(),
-                'notes': notes,
-                'range': doc.rangeLabel,
-              },
+            _ReportCard(
+              title: 'doctor.see_full_page'.tr(),
+              // Two lines, each whole: how much there is, then the dates. As one run of facts the dates were
+              // cut in two at the card's edge ("24 Jun–24 / Sep 2026": a tester, 19 Dec 2026).
+              subtitle: [
+                joinFacts([_pagesText(capital: true), notes]),
+                doc.rangeLabel,
+              ].where((t) => t.trim().isNotEmpty).join('\n'),
+              semanticsLabel: 'doctor.report_card_a11y'.tr(
+                namedArgs: {
+                  'pages': _pagesText(),
+                  'notes': notes,
+                  'range': doc.rangeLabel,
+                },
+              ),
+              hint: hint,
+              onPressed: () => setState(() => _open = true),
             ),
-            hint: hint,
-            onPressed: () => setState(() => _open = true),
-          ),
         ],
         if (words != null && !widget.hero && !widget.compact)
           Padding(
@@ -509,7 +509,10 @@ class _ReportCover extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(26, 44, 26, 24),
                   child: Column(
                     children: [
-                      Eyebrow('doctor.cover_eyebrow'.tr(), color: ZColors.white),
+                      Eyebrow(
+                        'doctor.cover_eyebrow'.tr(),
+                        color: ZColors.white,
+                      ),
                       const SizedBox(height: 18),
                       Txt(
                         'doctor.cover_title'.tr(),
@@ -523,11 +526,7 @@ class _ReportCover extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Txt(
-                        range,
-                        textAlign: TextAlign.center,
-                        style: small(14),
-                      ),
+                      Txt(range, textAlign: TextAlign.center, style: small(14)),
                       const SizedBox(height: 20),
                       Row(
                         children: [

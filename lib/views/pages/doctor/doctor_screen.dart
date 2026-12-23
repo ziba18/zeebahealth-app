@@ -121,9 +121,7 @@ class _DoctorView extends StatelessWidget {
             index: 1,
             distance: 36,
             child: Padding(
-              padding: EdgeInsets.only(
-                top: upcoming != null ? ZSpace.lg : 0,
-              ),
+              padding: EdgeInsets.only(top: upcoming != null ? ZSpace.lg : 0),
               child: const TourTargetBox(
                 target: TourTarget.doctorReport,
                 child: _Preview(),

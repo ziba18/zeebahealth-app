@@ -51,7 +51,10 @@ class PathPatternsCard extends StatelessWidget {
             child: Marble(
               opacity: 0.45,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 28),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 23,
+                  vertical: 28,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

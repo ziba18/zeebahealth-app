@@ -143,8 +143,7 @@ class LineRow extends StatelessWidget {
       onPressed();
     },
     scale: false,
-    semanticsLabel:
-        semanticsLabel ?? [label, ?value, ?caption].join('. '),
+    semanticsLabel: semanticsLabel ?? [label, ?value, ?caption].join('. '),
     semanticsHint: semanticsHint,
     builder: (context, pressed, child) =>
         Opacity(opacity: pressed ? 0.5 : 1, child: child),

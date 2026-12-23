@@ -133,7 +133,7 @@ class TodayLogCard extends StatelessWidget {
             ),
           if (answers.isNotEmpty)
             TileRow(
- lined: true,
+              lined: true,
               key: const ValueKey('today-path'),
               picture: ClayIconName.sparkle,
               name: 'path.log_card'.tr(),
@@ -167,7 +167,7 @@ class _BleedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TileRow(
- lined: true,
+    lined: true,
     key: const ValueKey('today-bleeding'),
     picture: ClayIconName.drop,
     name:
@@ -198,7 +198,7 @@ class _EntryRow extends StatelessWidget {
       words.isNotEmpty ? titleFromWords(curly(words)) : zones,
     ]);
     return TileRow(
- lined: true,
+      lined: true,
       picture: n != null ? ClayIconName.bolt : ClayIconName.pencil,
       name: (n != null ? 'log.pain' : 'log.note').tr(),
       caption: line.isEmpty ? null : line,
@@ -222,7 +222,7 @@ class _RecordRow extends StatelessWidget {
     final l = historyLine(item);
     final medicine = item is MedicineItem;
     return TileRow(
- lined: true,
+      lined: true,
       // The same pictures as the "Something else" cards of the log pages.
       picture: medicine ? ClayIconName.pill : ClayIconName.doctor,
       name: l.kind,

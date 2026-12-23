@@ -323,7 +323,7 @@ class _WeekPain extends StatelessWidget {
       padding: const EdgeInsets.only(top: ZSpace.md),
       child: WeekLinesTile(
         week: week,
-          onTap: () => context.pushNamed(RouteNames.charts),
+        onTap: () => context.pushNamed(RouteNames.charts),
       ),
     );
   }
