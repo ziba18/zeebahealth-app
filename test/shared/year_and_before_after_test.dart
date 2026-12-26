@@ -178,37 +178,40 @@ void main() {
     expect(rows.single.beforePeriod, '');
   });
 
-  test('visits: the next one within a week, and one just had with nothing written', () {
-    Rec<AppointmentData> visit(
-      String date, {
-      String told = '',
-      String why = '',
-      String precision = 'exact',
-    }) => Rec(
-      id: date,
-      data: AppointmentData(
-        date: date,
-        datePrecision: precision,
-        why: why,
-        told: told,
-      ),
-      createdAt: '',
-    );
-    String? next(List<Rec<AppointmentData>> l) =>
-        visitToPrepare(l, today)?.data.date;
-    String? past(List<Rec<AppointmentData>> l) =>
-        visitToWriteUp(l, today)?.data.date;
-    expect(
-      next([visit('2026-10-01'), visit('2026-09-26'), visit('2026-09-20')]),
-      '2026-09-26',
-    );
-    expect(next([visit(today)]), today);
-    expect(next([visit('2026-10-02')]), isNull);
-    expect(next([visit('2026-09-25', precision: 'month')]), isNull);
-    // What she wrote before the visit is not how it went.
-    expect(past([visit('2026-09-20', why: 'Pain')]), '2026-09-20');
-    expect(past([visit('2026-09-20', told: 'A scan')]), isNull);
-    expect(past([visit(today)]), isNull);
-    expect(past([visit('2026-09-09')]), isNull);
-  });
+  test(
+    'visits: the next one within a week, and one just had with nothing written',
+    () {
+      Rec<AppointmentData> visit(
+        String date, {
+        String told = '',
+        String why = '',
+        String precision = 'exact',
+      }) => Rec(
+        id: date,
+        data: AppointmentData(
+          date: date,
+          datePrecision: precision,
+          why: why,
+          told: told,
+        ),
+        createdAt: '',
+      );
+      String? next(List<Rec<AppointmentData>> l) =>
+          visitToPrepare(l, today)?.data.date;
+      String? past(List<Rec<AppointmentData>> l) =>
+          visitToWriteUp(l, today)?.data.date;
+      expect(
+        next([visit('2026-10-01'), visit('2026-09-26'), visit('2026-09-20')]),
+        '2026-09-26',
+      );
+      expect(next([visit(today)]), today);
+      expect(next([visit('2026-10-02')]), isNull);
+      expect(next([visit('2026-09-25', precision: 'month')]), isNull);
+      // What she wrote before the visit is not how it went.
+      expect(past([visit('2026-09-20', why: 'Pain')]), '2026-09-20');
+      expect(past([visit('2026-09-20', told: 'A scan')]), isNull);
+      expect(past([visit(today)]), isNull);
+      expect(past([visit('2026-09-09')]), isNull);
+    },
+  );
 }
