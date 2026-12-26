@@ -343,10 +343,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
                     : 'timeline.charts_empty_old'.tr(
                         namedArgs: {'date': formatDay(_last)},
                       ),
-                action: EmptyAction(
-                  'timeline.charts_empty_add'.tr(),
-                  _logPain,
-                ),
+                action: EmptyAction('timeline.charts_empty_add'.tr(), _logPain),
               ),
             ),
           )
@@ -412,55 +409,58 @@ class _ChartsScreenState extends State<ChartsScreen> {
               ),
             )
           else ...[
-          card(
-            0,
-            TourTargetBox(
-              target: TourTarget.chartsFirst,
-              child: PainLineCard(days: c.painDays),
+            card(
+              0,
+              TourTargetBox(
+                target: TourTarget.chartsFirst,
+                child: PainLineCard(days: c.painDays),
+              ),
             ),
-          ),
-          // Asked for by the owner (Miro, 14 Dec 2026): her pain days as one stacked bar a month.
-          card(1, PainMixCard(rows: buildPainMix(c.painDays))),
-          card(2, PainBarsCard(c: c)),
-          card(3, PainPieCard(c: c)),
+            // Asked for by the owner (Miro, 14 Dec 2026): her pain days as one stacked bar a month.
+            card(1, PainMixCard(rows: buildPainMix(c.painDays))),
+            card(2, PainBarsCard(c: c)),
+            card(3, PainPieCard(c: c)),
           ],
           // A chart is drawn once there is something to draw.
           if (c.bleedingDays > 0) card(4, BleedingLineCard(c: c)),
-          if (m.zones.isNotEmpty) card(
-            5,
-            CountBarsCard(
-              color: ZColors.teal,
-              title: 'timeline.where_title'.tr(),
-              sentence: 'timeline.chart_where_sentence'.tr(),
-              rows: [
-                for (final z in m.zones.take(6))
-                  (label: z.label, count: z.days, of: m.totalDays),
-              ],
-            ),
-          ),
-          if (m.impacts.isNotEmpty) card(
-            6,
-            CountBarsCard(
-              title: 'timeline.affected_title'.tr(),
-              sentence: 'timeline.chart_affected_sentence'.tr(),
-              color: ZColors.gold,
-              rows: [
-                for (final i in m.impacts)
-                  (label: i.label, count: i.days, of: m.totalDays),
-              ],
-            ),
-          ),
-          if (m.noteDays > 0) card(
-            7,
-            CountBarsCard(
-              title: 'timeline.chart_recorded_title'.tr(),
-              sentence: 'timeline.chart_recorded_sentence'.tr(
-                namedArgs: {'n': '${m.noteDays}', 'total': '${m.totalDays}'},
+          if (m.zones.isNotEmpty)
+            card(
+              5,
+              CountBarsCard(
+                color: ZColors.teal,
+                title: 'timeline.where_title'.tr(),
+                sentence: 'timeline.chart_where_sentence'.tr(),
+                rows: [
+                  for (final z in m.zones.take(6))
+                    (label: z.label, count: z.days, of: m.totalDays),
+                ],
               ),
-              color: ZColors.saved,
-              rows: recorded,
             ),
-          ),
+          if (m.impacts.isNotEmpty)
+            card(
+              6,
+              CountBarsCard(
+                title: 'timeline.affected_title'.tr(),
+                sentence: 'timeline.chart_affected_sentence'.tr(),
+                color: ZColors.gold,
+                rows: [
+                  for (final i in m.impacts)
+                    (label: i.label, count: i.days, of: m.totalDays),
+                ],
+              ),
+            ),
+          if (m.noteDays > 0)
+            card(
+              7,
+              CountBarsCard(
+                title: 'timeline.chart_recorded_title'.tr(),
+                sentence: 'timeline.chart_recorded_sentence'.tr(
+                  namedArgs: {'n': '${m.noteDays}', 'total': '${m.totalDays}'},
+                ),
+                color: ZColors.saved,
+                rows: recorded,
+              ),
+            ),
         ],
         if (periods.isNotEmpty) ...[
           card(
