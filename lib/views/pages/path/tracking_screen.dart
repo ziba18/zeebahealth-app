@@ -560,14 +560,12 @@ void _openTracker(BuildContext context, String id) {
           Semantics(
             key: const ValueKey('track-year'),
             label: yearAnswersSpoken(year, id),
-            child: ExcludeSemantics(child: YearRows(year: year, track: id)),
+            child: ExcludeSemantics(
+              child: YearRows(year: year, track: id),
+            ),
           ),
           const SizedBox(height: ZSpace.sm),
-          Wrap(
-            spacing: ZSpace.md,
-            runSpacing: 6,
-            children: yearAnswersKey(id),
-          ),
+          Wrap(spacing: ZSpace.md, runSpacing: 6, children: yearAnswersKey(id)),
         ],
         const SizedBox(height: ZSpace.xl),
         BigPill(
