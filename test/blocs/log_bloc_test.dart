@@ -178,31 +178,34 @@ void main() {
     b.dispose();
   });
 
-  test('"When did it start?" adds the days since then, heaviness not said', () async {
-    await start();
-    final today = todayKey();
-    final b = bloc()..toggleBleed();
-    expect(b.asksSince, isTrue);
-    expect(b.sinceDays, isEmpty);
-    b
-      ..setHeaviness('Heavy')
-      ..setSince(addDays(today, -3));
-    expect(b.sinceDays, [for (var i = 3; i > 0; i--) addDays(today, -i)]);
-    expect(b.asksBeforeClosing, isTrue);
-    await b.save(failedMessage: 'x');
-    final days = {for (final p in posted) dataOf(p)['date']: dataOf(p)};
-    expect(posted, hasLength(4));
-    expect(days[addDays(today, -3)]!['status'], 'started');
-    expect(days[addDays(today, -2)]!['status'], 'ongoing');
-    expect(days[addDays(today, -1)]!['flow'], isNull);
-    expect(days[today]!['status'], 'ongoing');
-    expect(days[today]!['flow'], 'Heavy');
-    b.dispose();
-    // The day before is on her record now: the start is known, and not asked again.
-    final again = bloc()..toggleBleed();
-    expect(again.asksSince, isFalse);
-    again.dispose();
-  });
+  test(
+    '"When did it start?" adds the days since then, heaviness not said',
+    () async {
+      await start();
+      final today = todayKey();
+      final b = bloc()..toggleBleed();
+      expect(b.asksSince, isTrue);
+      expect(b.sinceDays, isEmpty);
+      b
+        ..setHeaviness('Heavy')
+        ..setSince(addDays(today, -3));
+      expect(b.sinceDays, [for (var i = 3; i > 0; i--) addDays(today, -i)]);
+      expect(b.asksBeforeClosing, isTrue);
+      await b.save(failedMessage: 'x');
+      final days = {for (final p in posted) dataOf(p)['date']: dataOf(p)};
+      expect(posted, hasLength(4));
+      expect(days[addDays(today, -3)]!['status'], 'started');
+      expect(days[addDays(today, -2)]!['status'], 'ongoing');
+      expect(days[addDays(today, -1)]!['flow'], isNull);
+      expect(days[today]!['status'], 'ongoing');
+      expect(days[today]!['flow'], 'Heavy');
+      b.dispose();
+      // The day before is on her record now: the start is known, and not asked again.
+      final again = bloc()..toggleBleed();
+      expect(again.asksSince, isFalse);
+      again.dispose();
+    },
+  );
 
   test('the start day is forgotten with another day, or an untick', () async {
     await start();
