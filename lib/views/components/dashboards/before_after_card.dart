@@ -38,13 +38,20 @@ class _Treatment extends StatelessWidget {
   const _Treatment(this.r);
   final BeforeAfter r;
 
+  static String _days(int n) =>
+      (n == 1 ? 'dashboards.day' : 'dashboards.days').tr(
+        namedArgs: {'n': '$n'},
+      );
+
   @override
   Widget build(BuildContext context) {
+    // One side far better logged than the other: the two bars cannot be set against each other, and it says so.
+    final a = r.before.recorded, b = r.after.recorded;
+    final uneven = a * 2 <= b || b * 2 <= a;
     Widget side(String key, SideCount s, Color color) => CountBar(
       label: key.tr(namedArgs: {'range': formatRange(s.from, s.to)}),
-      count: 'path.n_of_days'.tr(
-        namedArgs: {'n': '${s.painDays}', 'days': '${r.days}'},
-      ),
+      // Not "7 of 43 days": a day she did not log is not a day without pain.
+      count: _days(s.painDays),
       share: s.painDays / r.days,
       color: color,
     );
@@ -86,11 +93,8 @@ class _Treatment extends StatelessWidget {
               variant: TxtVariant.secondary,
             ),
             Txt(
-              'before_after.recorded'.tr(
-                namedArgs: {
-                  'a': '${r.before.recorded}',
-                  'b': '${r.after.recorded}',
-                },
+              (uneven ? 'before_after.uneven' : 'before_after.recorded').tr(
+                namedArgs: {'a': '$a', 'b': '$b'},
               ),
               variant: TxtVariant.caption,
             ),

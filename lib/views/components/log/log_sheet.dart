@@ -1049,7 +1049,7 @@ class _RatePage extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: ZSpace.xs),
             child: TileRow(
               key: const ValueKey('log-same-as-last'),
-              picture: ClayIconName.record,
+              picture: ClayIconName.calendar,
               name: 'log.same_as_last'.tr(),
               caption: ['${last.pain}/10', ...last.zones].join(' · '),
               captionLines: 2,

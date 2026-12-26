@@ -1531,12 +1531,13 @@
   },
   "before_after": {
     "title": "Before and after",
-    "lead": "Days with pain before you started a treatment, and since.",
+    "lead": "Days you logged pain, before a treatment and since you started it.",
     "started": "Started {day}",
     "before": "Before · {range}",
     "after": "Since · {range}",
     "strong": "Pain of 7 or more: {a} days before, {b} days since.",
-    "recorded": "Days on your record: {a} before, {b} since.",
+    "recorded": "You logged on {a} days before and {b} since.",
+    "uneven": "You logged on {a} days before and {b} since, so one side shows much less than the other.",
     "note": "Counts of what you logged. Other things may have changed too."
   },
   "path": {
