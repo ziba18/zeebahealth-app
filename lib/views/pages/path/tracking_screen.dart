@@ -7,7 +7,7 @@
 // last row "+ Add". Not copied: its blues and turquoise (a cell's colour here is her own answer, pale to strong),
 // the comment column, its fonts and its artwork; a phone has room for three columns, not five.
 //
-// A row opens that thing. A tracker opens a sheet: her last 14 days, answer for today, stop tracking it.
+// A row opens that thing. A tracker opens a sheet: her answers month by month, answer for today, stop tracking it.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +24,7 @@ import '../../components/capture/capture_text_box.dart';
 import '../../components/kit/kit.dart';
 import '../../components/path/path_words.dart';
 import '../../components/timeline/timeline_nav.dart';
+import '../../components/timeline/year_card.dart';
 
 /// Her answer's colour: how strong it was. What her day was like (coffee, hours, exercise, water) is not good or
 /// bad, so it is grey.
@@ -536,6 +537,13 @@ void showAddTracker(BuildContext context) {
 void _openTracker(BuildContext context, String id) {
   final path = context.read<PathBloc>();
   final capture = context.read<CaptureBloc>();
+  final year = buildYearDots(
+    const [],
+    const [],
+    todayKey(),
+    tracks: [id],
+    checks: path.checks,
+  );
   showZSheet(
     context,
     title: trackName(id),
@@ -543,9 +551,24 @@ void _openTracker(BuildContext context, String id) {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Txt('path.last_days'.tr(), variant: TxtVariant.secondary),
-        const SizedBox(height: ZSpace.sm),
-        _LastDays(id: id, path: path),
+        // Daylio's year in dots, for this one thing (it was the last 14 days alone).
+        if (year.empty)
+          Txt('path.no_answers'.tr(), variant: TxtVariant.secondary)
+        else ...[
+          Txt(yearAnswersSentence(year, id), variant: TxtVariant.secondary),
+          const SizedBox(height: ZSpace.md),
+          Semantics(
+            key: const ValueKey('track-year'),
+            label: yearAnswersSpoken(year, id),
+            child: ExcludeSemantics(child: YearRows(year: year, track: id)),
+          ),
+          const SizedBox(height: ZSpace.sm),
+          Wrap(
+            spacing: ZSpace.md,
+            runSpacing: 6,
+            children: yearAnswersKey(id),
+          ),
+        ],
         const SizedBox(height: ZSpace.xl),
         BigPill(
           key: const ValueKey('track-today'),
@@ -577,87 +600,4 @@ void _openTracker(BuildContext context, String id) {
       ],
     ),
   );
-}
-
-/// Her last 14 days for one tracker: a cell a day, coloured as on the board; an empty day is an outline.
-class _LastDays extends StatelessWidget {
-  const _LastDays({required this.id, required this.path});
-  final String id;
-  final PathBloc path;
-
-  @override
-  Widget build(BuildContext context) {
-    final today = todayKey();
-    final days = [for (var i = 13; i >= 0; i--) addDays(today, -i)];
-    final used = {for (final d in days) ?path.day(d)[id]}.toList()..sort();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          label: [
-            for (final d in days)
-              if (path.day(d)[id] != null)
-                '${formatDay(d)}: ${trackLevel(id, path.day(d)[id]!)}',
-          ].join('. '),
-          child: Row(
-            children: [
-              for (final d in days)
-                Expanded(
-                  child: Container(
-                    height: 36,
-                    margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                    decoration: BoxDecoration(
-                      color: switch (path.day(d)[id]) {
-                        null => null,
-                        final l => levelColors(id, l).fill,
-                      },
-                      borderRadius: BorderRadius.circular(5),
-                      border: path.day(d)[id] == null
-                          ? Border.all(color: ZColors.hairline)
-                          : null,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: ZSpace.xxs),
-        Row(
-          children: [
-            Txt(
-              formatShortDate(days.first, YearMode.never),
-              variant: TxtVariant.caption,
-            ),
-            const Spacer(),
-            Txt('path.key_today'.tr(), variant: TxtVariant.caption),
-          ],
-        ),
-        if (used.isNotEmpty) ...[
-          const SizedBox(height: ZSpace.sm),
-          Wrap(
-            spacing: ZSpace.md,
-            runSpacing: ZSpace.xxs,
-            children: [
-              for (final l in used)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: levelColors(id, l).fill,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Txt(trackLevel(id, l), variant: TxtVariant.caption),
-                  ],
-                ),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
 }

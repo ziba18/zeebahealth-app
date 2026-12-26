@@ -183,6 +183,9 @@ void main() {
       expect(path.tracks, contains('own:Sore knees'));
       await tap(tester, 'board-own:Sore knees');
       await tester.runAsync(() async {
+        expect(find.byKey(const ValueKey('track-year')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const ValueKey('track-stop')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('track-stop')));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });

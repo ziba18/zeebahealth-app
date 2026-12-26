@@ -1878,7 +1878,7 @@
     "add_named": "Track “{what}”",
     "add_already": "You already track {what}",
     "added": "{what} added. It’s on your log now.",
-    "last_days": "The last 14 days",
+    "no_answers": "No answers yet. Each day you answer is a dot here.",
     "answer_today": "Answer for today",
     "stop": "Stop tracking this",
     "stopped": "{what} taken off. Your past answers are kept.",

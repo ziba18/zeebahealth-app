@@ -55,29 +55,11 @@ class _YearCardState extends State<YearCard> {
         : all.last;
     final bleeding = what == _bleed;
     final track = what == _pain || bleeding ? null : what;
-    final given = track == null ? const <int>[] : y.answersFor(track).toList();
     final sentence = track == null
         ? (bleeding ? 'year.sum_bleeding' : 'year.sum_pain').tr(
             namedArgs: {'days': _days(bleeding ? y.bleedingDays : y.painDays)},
           )
-        : 'year.sum_answers'.tr(
-            namedArgs: {
-              'what': ownTrackerName(track) ?? 'path.p_$track'.tr(),
-              'count': given.length == 1
-                  ? 'path.n_of_day'.tr(
-                      namedArgs: {
-                        'n': given.first >= highFrom(track) ? '1' : '0',
-                      },
-                    )
-                  : 'path.n_of_days'.tr(
-                      namedArgs: {
-                        'n':
-                            '${given.where((l) => l >= highFrom(track)).length}',
-                        'days': '${given.length}',
-                      },
-                    ),
-            },
-          );
+        : yearAnswersSentence(y, track);
     final spoken = [
       for (final m in y.months)
         if ((track != null
@@ -88,7 +70,6 @@ class _YearCardState extends State<YearCard> {
             case final n when n > 0)
           '${monthNames[m.month0]}: ${_days(n)}',
     ].join('. ');
-    final last = parseKey(todayKey()).d;
     return ZCard(
       key: const ValueKey('year-card'),
       child: Column(
@@ -127,17 +108,7 @@ class _YearCardState extends State<YearCard> {
             label: '$sentence $spoken.',
             child: ExcludeSemantics(
               child: RepaintBoundary(
-                child: Column(
-                  children: [
-                    for (final (i, m) in y.shown.indexed)
-                      _MonthRow(
-                        month: m,
-                        bleeding: bleeding,
-                        track: track,
-                        upTo: i == y.shown.length - 1 ? last : m.days,
-                      ),
-                  ],
-                ),
+                child: YearRows(year: y, bleeding: bleeding, track: track),
               ),
             ),
           ),
@@ -146,11 +117,7 @@ class _YearCardState extends State<YearCard> {
             spacing: ZSpace.md,
             runSpacing: 6,
             children: track != null
-                ? [
-                    for (var l = 0; l < 4; l++)
-                      _Key(_levelColor(l), trackLevel(track, l)),
-                    _Key(ZColors.chartTrack, 'year.no_answer'.tr()),
-                  ]
+                ? yearAnswersKey(track)
                 : bleeding
                 ? [
                     _Key(ZColors.clay, 'log.bleeding'.tr()),
@@ -174,6 +141,66 @@ class _YearCardState extends State<YearCard> {
       ),
     );
   }
+}
+
+/// "Tired or worn out on 6 of 41 days": her answers to one thing over the twelve months.
+String yearAnswersSentence(YearDots y, String track) {
+  final given = y.answersFor(track).toList();
+  return 'year.sum_answers'.tr(
+    namedArgs: {
+      'what': ownTrackerName(track) ?? 'path.p_$track'.tr(),
+      'count': given.length == 1
+          ? 'path.n_of_day'.tr(
+              namedArgs: {'n': given.first >= highFrom(track) ? '1' : '0'},
+            )
+          : 'path.n_of_days'.tr(
+              namedArgs: {
+                'n': '${given.where((l) => l >= highFrom(track)).length}',
+                'days': '${given.length}',
+              },
+            ),
+    },
+  );
+}
+
+/// For a screen reader: how many days of each month have an answer.
+String yearAnswersSpoken(YearDots y, String track) => [
+  for (final m in y.months)
+    if (m.answers[track]?.length case final n?)
+      '${monthNames[m.month0]}: '
+          '${(n == 1 ? 'dashboards.day' : 'dashboards.days').tr(namedArgs: {'n': '$n'})}',
+].join('. ');
+
+/// What the dots of one tracked thing mean.
+List<Widget> yearAnswersKey(String track) => [
+  for (var l = 0; l < 4; l++) _Key(_levelColor(l), trackLevel(track, l)),
+  _Key(ZColors.chartTrack, 'year.no_answer'.tr()),
+];
+
+/// The months, a row each. On Charts' "Your year" and in the sheet of one thing she tracks.
+class YearRows extends StatelessWidget {
+  const YearRows({
+    super.key,
+    required this.year,
+    this.bleeding = false,
+    this.track,
+  });
+  final YearDots year;
+  final bool bleeding;
+  final String? track;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (i, m) in year.shown.indexed)
+        _MonthRow(
+          month: m,
+          bleeding: bleeding,
+          track: track,
+          upTo: i == year.shown.length - 1 ? parseKey(todayKey()).d : m.days,
+        ),
+    ],
+  );
 }
 
 /// Her answer, 0 to 3, pale to strong. Blue, as her daily answers are in "Your week"; the lowest is an answer too, so
