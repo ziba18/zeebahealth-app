@@ -384,8 +384,10 @@ class _Options extends StatelessWidget {
                     }
 
                     final who = audienceLabel[audience] ?? '';
-                    final count = reportNotes(entries, empty: nothingYet)
-                        .replaceAll(' ', '\u00A0');
+                    final count = reportNotes(
+                      entries,
+                      empty: nothingYet,
+                    ).replaceAll(' ', '\u00A0');
                     final dates = rangeLabelText.replaceAll(' ', '\u00A0');
                     // Words in place of the dates ("Since your last visit…") break where words do. Dates
                     // too wide for a line of their own (very large text) are left to break at a space.
