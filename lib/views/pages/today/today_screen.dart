@@ -41,6 +41,7 @@ import '../../components/reminders/reminder_words.dart';
 import '../../components/timeline/day_sheet.dart';
 import '../../components/timeline/timeline_nav.dart' show afterSheet;
 import '../../components/today/medicines_today.dart';
+import '../../components/today/visit_today.dart';
 import '../../components/today/week_strip.dart';
 import '../timeline/timeline_screen.dart' show openTimelineItem;
 
@@ -188,6 +189,8 @@ class _TodayViewState extends State<_TodayView> {
         ),
         // What she is taking, to tick once taken (Juno, Medisafe; 26 Dec 2026).
         const Rise(index: 3, child: MedicinesToday()),
+        // A visit within the week, and the one she has just had (Juno, Guava; 26 Dec 2026).
+        const Rise(index: 3, child: VisitToday()),
         const Rise(index: 3, child: PathToday()),
         if (loading && loadedFor == null)
           Padding(

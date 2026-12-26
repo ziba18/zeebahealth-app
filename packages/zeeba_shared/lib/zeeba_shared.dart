@@ -31,6 +31,7 @@ export 'src/domain/records/dashboards.dart';
 export 'src/domain/records/dates.dart';
 export 'src/domain/records/fields.dart';
 export 'src/domain/records/format.dart';
+export 'src/domain/records/near_visits.dart';
 export 'src/domain/records/patterns.dart';
 export 'src/domain/records/record_kinds.dart';
 export 'src/domain/records/records_csv.dart';

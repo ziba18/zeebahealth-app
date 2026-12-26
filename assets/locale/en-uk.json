@@ -1503,6 +1503,17 @@
     "discard_text": "What you entered here will not be kept.",
     "discard_keeps_bleeding": "Nothing changes: the bleeding stays on this day."
   },
+  "visit": {
+    "before": "Your appointment",
+    "after": "Your last appointment",
+    "how": "How did it go?",
+    "in_days": "In {n} days · {day}",
+    "questions": "Questions to ask",
+    "questions_none": "None yet. Choose some or write your own",
+    "questions_one": "1 ready",
+    "questions_n": "{n} ready",
+    "report": "{notes} ready to show"
+  },
   "meds": {
     "title": "Medicines today",
     "tap": "Tap when you’ve taken it",

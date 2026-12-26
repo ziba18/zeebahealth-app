@@ -324,7 +324,8 @@ void main() {
       expect(find.text('Nothing logged yet today.'), findsNothing);
       // The record's one name, as its form and Profile's list have it.
       expect(find.text('Treatment'), findsOneWidget);
-      expect(find.text('Naproxen'), findsOneWidget);
+      // On today's list as started today, and under it to tick once taken (26 Dec 2026).
+      expect(find.text('Naproxen'), findsNWidgets(2));
       // One card row: her appointment is not a second one (At a glance, under the list, shows it).
       // (The other one starts the first conversation: this account has not had it.)
       expect(find.byKey(const ValueKey('path-start')), findsOneWidget);

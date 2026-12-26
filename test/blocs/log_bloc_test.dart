@@ -833,7 +833,8 @@ void main() {
       expect(b.lastPain!.pain, 7);
       expect(b.asLastPain, isFalse);
       b.useLastPain();
-      expect((b.pain, b.zones, b.asLastPain), (7, ['Lower back'], true));
+      expect((b.pain, b.asLastPain), (7, true));
+      expect(b.zones, ['Lower back']);
       expect(b.impacts, isEmpty);
       // Another number is not "the same": the places she has not seen go with it.
       b.setPain(4);
