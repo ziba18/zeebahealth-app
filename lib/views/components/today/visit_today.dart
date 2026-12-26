@@ -106,7 +106,7 @@ class _Ready extends StatelessWidget {
             ),
             LineRow(
               key: const ValueKey('visit-report'),
-              label: 'today.row_report'.tr(),
+              label: 'visit.show_report'.tr(),
               caption: notes == 0
                   ? 'today.row_report_empty'.tr()
                   : 'visit.report'.tr(namedArgs: {'notes': notesLabel(notes)}),

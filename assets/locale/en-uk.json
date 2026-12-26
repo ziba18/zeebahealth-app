@@ -1512,7 +1512,8 @@
     "questions_none": "None yet. Choose some or write your own",
     "questions_one": "1 ready",
     "questions_n": "{n} ready",
-    "report": "{notes} ready to show"
+    "show_report": "Show my report",
+    "report": "{notes} ready"
   },
   "meds": {
     "title": "Medicines today",
