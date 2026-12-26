@@ -427,7 +427,7 @@ class _RecordDateFieldState extends State<RecordDateField> {
                 Txt('records.year'.tr(), variant: TxtVariant.caption),
                 const SizedBox(height: ZSpace.xs),
                 _YearRow(
-                  years: exactYears,
+                  years: years,
                   selected: aroundYear,
                   focus: thisYear,
                   onPick: pickAroundYear,
