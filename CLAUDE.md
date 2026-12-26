@@ -1,6 +1,32 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-26): ten test agents, room for thirty people at once, Hasan's access removed
+## NEWEST (2026-12-26, afternoon): features taken from other apps, a truer first day, phone builds 42 to 44
+The owner: "make a new phone build so i can test it. then keep working for three more hours. see what other similar
+apps do and implement". All on `owner/ui-ux`; the owner has not approved any of it yet. Each file's top comment names its source.
+- **Logging:** "Same as last time" and "Save now" (Verity); **"When did it start?"** on the bleeding card (Flo, Clue):
+  the days since then are saved with that one Save, how heavy left empty, never over a day already logged
+  (`planBleedingSince`, `LogBloc.since`). Asked only while the day before has no bleeding.
+- **Today:** the last seven days as a strip (Flo, Juno); Medicines today, ticked (Juno, Medisafe; phone only, printed in
+  the report); "Your appointment" before a visit and "How did it go?" after (Juno, Guava); "Remind me" on a medicine or
+  an appointment, its name and day filled in (Medisafe; `record_reminder.dart`).
+- **Charts:** a row of the page's parts at the top (Airbnb); "Your year", a dot a day for pain, bleeding or anything
+  tracked (Daylio; `year_card.dart`, also the page of each thing in "What you track", in place of its 14-day strip);
+  "Before and after" a treatment: two counts of days, no cause and no percentage (Bearable). With no pain number there is
+  ONE card that opens the log, not four empty charts.
+- **The first conversation:** "bad period pain" was read as no periods at all, so no tracker and no estimate. Many ways of
+  saying yes are read now, and an answer about periods it cannot read is asked again. New question `PathQ.lastDays`, "How
+  many days did it last?": only the first day was saved before, and the tracker said periods last "1 day". Not sure = the
+  first day alone.
+- One milestone card for one save. A report holding only bleeding says "Your first entries". Records' empty page opens the log.
+- **Preview:** `?seed=empty` is a new account; what is saved in the first conversation now survives into Today. A browser
+  keeps an old build up to 10 minutes: clear its cache before believing a fault.
+- **Phone builds:** raise the number in `pubspec.yaml`, push to `owner/phone-build`; GitHub makes an Android APK (test key:
+  email sign-in only) and an UNSIGNED iPhone app. The iPhone app is signed on the owner's Mac with the files in
+  `~/zeeba-backups/` and sent with `eas submit --path`: TestFlight only, never the App Store until the owner says.
+- **Live server:** `zeebahealth-api-00011-sor` has all the traffic, pinned: a later deploy needs `update-traffic`.
+- **Not checked:** notifications, Google and Apple sign-in and large text on a real phone.
+
+## (2026-12-26): ten test agents, room for thirty people at once, Hasan's access removed
 - **Server (`backend/`), for 30 people at once.** The database's session pooler (port 5432) takes 15 connections in all,
   shared with Render, and refuses the 16th: a test with 30 people got 500s. Two changes: at most ten connections from
   this server (`database.py`), and `DATABASE_URL` on Cloud Run uses the TRANSACTION pooler, port **6543**, which queues.
@@ -9,8 +35,7 @@
   `checks.yml` runs the server's tests too (job `server`).
 - **Cloud Run revision `zeebahealth-api-00011-sor`** (tag `check`) has these, a new `SECRET_KEY` (everyone signs in
   again), the app's own Google client id added to `GOOGLE_WEB_CLIENT_ID` (it was missing: every Google sign-in was
-  refused) and no `APPLE_ALLOW_EXPO_GO`. It was deployed WITHOUT traffic: check `gcloud run services describe` for which
-  revision is live. It keeps the published privacy and terms text. Rollback: `zeebahealth-api-00009-tdx`.
+  refused) and no `APPLE_ALLOW_EXPO_GO`. It is live since 26 Dec. It keeps the published privacy and terms text. Rollback: `zeebahealth-api-00009-tdx`.
 - **The new privacy and terms pages must not be published yet:** `legal.py` still has `[OWNER: …]` for the postal
   address and the ICO number (`test_legal_pages.py` is an expected failure until they are filled in).
 - **The conversation reads what people type:** misspelt "stoped"/"menapause"; any time for the reminder ("9pm" used to
