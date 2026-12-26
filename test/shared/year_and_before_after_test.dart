@@ -235,7 +235,11 @@ void main() {
     expect(y.answersFor('sleep'), isEmpty);
     expect(y.shown.length, 12);
     expect(
-      buildYearDots([_pain('2026-09-20', 4).data], const [], today).shown.length,
+      buildYearDots(
+        [_pain('2026-09-20', 4).data],
+        const [],
+        today,
+      ).shown.length,
       3,
     );
   });

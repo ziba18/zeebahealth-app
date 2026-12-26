@@ -177,8 +177,7 @@ class PathChatBloc extends BaseBloc {
         urgent == null &&
         (isQuestionBack(q, words, _answers) ||
             // Not read as either: guessing "no" would take the tracker and the next period away from her.
-            ((q == PathQ.reminder || q == PathQ.periods) &&
-                a.picks.isEmpty))) {
+            ((q == PathQ.reminder || q == PathQ.periods) && a.picks.isEmpty))) {
       notRead = true;
       notify();
       return;

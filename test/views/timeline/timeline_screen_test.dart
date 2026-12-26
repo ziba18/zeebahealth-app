@@ -287,19 +287,18 @@ void main() {
       );
     });
 
-    testWidgets(
-      'no records: Wren says so, and the button opens the log',
-      (tester) async {
-        await setUpTimeline(tester, records: const Buckets());
-        await pumpTimeline(tester, Routes.timeline);
-        expect(find.text('Your record starts here.'), findsOneWidget);
-        expect(find.text('Add a note'), findsNothing);
-        // Nothing to search yet.
-        expect(find.byType(EditableText), findsNothing);
-        await tester.tap(find.text('Log today'));
-        expect(locator<CaptureBloc>().open, isTrue);
-      },
-    );
+    testWidgets('no records: Wren says so, and the button opens the log', (
+      tester,
+    ) async {
+      await setUpTimeline(tester, records: const Buckets());
+      await pumpTimeline(tester, Routes.timeline);
+      expect(find.text('Your record starts here.'), findsOneWidget);
+      expect(find.text('Add a note'), findsNothing);
+      // Nothing to search yet.
+      expect(find.byType(EditableText), findsNothing);
+      await tester.tap(find.text('Log today'));
+      expect(locator<CaptureBloc>().open, isTrue);
+    });
 
     testWidgets('a row opens its entry', (tester) async {
       await setUpTimeline(tester);

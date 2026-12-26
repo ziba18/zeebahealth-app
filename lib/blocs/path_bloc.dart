@@ -229,7 +229,8 @@ class PathBloc extends BaseBloc {
 
   void _previewChecks() {
     final sample = sampleBuckets();
-    if (sample.symptom.isEmpty) return; // ?seed=empty: a first day, with nothing answered either
+    if (sample.symptom.isEmpty)
+      return; // ?seed=empty: a first day, with nothing answered either
     _checks = withPreviewMedicines(
       previewDayChecks(sample.periodDay, todayKey()),
       todayKey(),
