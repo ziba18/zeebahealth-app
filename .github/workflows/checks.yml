@@ -55,6 +55,9 @@ jobs:
   # The server's own tests (they use a throwaway database in memory, never the live one).
   server:
     runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: test-secret-key-for-unit-tests-only-0123456789
+      DATABASE_URL: "sqlite://"
     defaults:
       run:
         working-directory: backend
