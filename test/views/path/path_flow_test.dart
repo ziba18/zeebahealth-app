@@ -182,10 +182,20 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 5));
       expect(path.tracks, contains('own:Sore knees'));
       await tap(tester, 'board-own:Sore knees');
+      // Nothing answered yet, then one day: its dot is there.
+      expect(find.byKey(const ValueKey('track-year')), findsNothing);
+      expect(find.textContaining('No answers yet'), findsOneWidget);
       await tester.runAsync(() async {
-        expect(find.byKey(const ValueKey('track-year')), findsOneWidget);
-        await tester.ensureVisible(find.byKey(const ValueKey('track-stop')));
-        await tester.pumpAndSettle();
+        path.setDay(todayKey(), {'own:Sore knees': 2});
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.tap(find.bySemanticsLabel('Close').last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'board-own:Sore knees');
+      expect(find.byKey(const ValueKey('track-year')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('track-stop')));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
         await tester.tap(find.byKey(const ValueKey('track-stop')));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
