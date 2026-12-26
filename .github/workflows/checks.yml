@@ -51,3 +51,19 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test --total-shards=3 --shard-index=${{ matrix.part }}
+
+  # The server's own tests (they use a throwaway database in memory, never the live one).
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q

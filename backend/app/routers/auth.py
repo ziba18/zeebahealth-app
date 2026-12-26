@@ -29,7 +29,11 @@ def _social_detail(e: SocialAuthError, provider: str) -> str:
     """Token-library wording stays out of the response; messages that tell the person what to do (e.g. an unconfirmed email) pass through."""
     text = str(e)
     return f"{provider} sign-in failed" if text.startswith("Invalid") else text
-_auth_limit = Depends(limit("auth", 20, 60))
+
+# Per internet address, and everyone on one Wi-Fi (a clinic, a launch event) shares an address. Signing up takes
+# two or three of these calls, so 20 a minute refused the eleventh person. 150 lets 30 people join in the same minute;
+# guessing at one account is stopped by _login_failures, which counts per email whatever the address.
+_auth_limit = Depends(limit("auth", 150, 60))
 # 8 wrong passwords for one email in 15 minutes locks that email for the rest of the window.
 _login_failures = FailureThrottle(8, 900)
 
@@ -183,7 +187,7 @@ def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)):
     )
 
 
-@router.post("/refresh", response_model=TokenResponse, dependencies=[Depends(limit("refresh", 30, 60))])
+@router.post("/refresh", response_model=TokenResponse, dependencies=[Depends(limit("refresh", 150, 60))])
 def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
     try:
         user_id, version = decode_claims(body.refresh_token, "refresh")
