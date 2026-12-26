@@ -27,7 +27,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/rendering.dart'
     show RenderSliverMultiBoxAdaptor, SliverMultiBoxAdaptorParentData;
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 

@@ -233,7 +233,7 @@ void main() {
     });
     expect(y.answersFor('tired').toList(), [3, 0]);
     expect(y.answersFor('sleep'), isEmpty);
-    expect(y.shown.length, 12);
+    expect(y.shown.length, 3); // nothing before August
     expect(
       buildYearDots(
         [_pain('2026-09-20', 4).data],
