@@ -9,6 +9,8 @@
 // the medicine's name or who the appointment is with. She can switch names on ([RemindersState.showNames]).
 import 'dart:convert';
 
+import '../models/records.dart';
+
 enum ReminderKind { medicine, appointment }
 
 /// When an appointment reminder fires, relative to the appointment.
@@ -252,3 +254,25 @@ class RemindersState {
 
 /// The most reminders she can keep (ids stay inside the notification range; iOS allows 64 pending in all).
 const maxReminders = 40;
+
+String _same(String s) => s.trim().toLowerCase();
+
+/// The reminder she set for the medicine called [name]: matched by name, as that is all a reminder holds.
+Reminder? medicineReminder(List<Reminder> items, String name) => items
+    .where(
+      (r) => r.kind == ReminderKind.medicine && _same(r.label) == _same(name),
+    )
+    .firstOrNull;
+
+/// The reminder she set for this appointment: the same day and the same name (or one with no name).
+Reminder? visitReminder(List<Reminder> items, AppointmentData a) {
+  final names = {_same(a.who), _same(a.seenBy ?? ''), ''};
+  return items
+      .where(
+        (r) =>
+            r.kind == ReminderKind.appointment &&
+            r.date == a.date &&
+            names.contains(_same(r.label)),
+      )
+      .firstOrNull;
+}

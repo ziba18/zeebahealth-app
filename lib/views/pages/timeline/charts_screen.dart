@@ -91,6 +91,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
   /// Her last twelve months a dot a day, and her treatments with the weeks before and after their start.
   YearDots? _y;
+  Buckets? _yFor;
+  DayChecks? _yChecks;
+  List<String>? _yTracks;
+  String _yDay = '';
   List<BeforeAfter> _ba = const [];
 
   /// Her last six logged periods, oldest first (period tracker's own list). Not tied to the range above: a
@@ -112,11 +116,6 @@ class _ChartsScreenState extends State<ChartsScreen> {
         today,
       );
       _r = buildDashRecord(
-        records.symptom.map((r) => r.data),
-        records.periodDay.map((r) => r.data),
-        today,
-      );
-      _y = buildYearDots(
         records.symptom.map((r) => r.data),
         records.periodDay.map((r) => r.data),
         today,
@@ -205,6 +204,23 @@ class _ChartsScreenState extends State<ChartsScreen> {
       child: FadeIn(index: i, child: child),
     );
     final path = context.watch<PathBloc>();
+    if (_y == null ||
+        !identical(_yFor, records) ||
+        !identical(_yChecks, path.checks) ||
+        !identical(_yTracks, path.tracks) ||
+        _yDay != todayKey()) {
+      _yFor = records;
+      _yChecks = path.checks;
+      _yTracks = path.tracks;
+      _yDay = todayKey();
+      _y = buildYearDots(
+        records.symptom.map((r) => r.data),
+        records.periodDay.map((r) => r.data),
+        _yDay,
+        tracks: path.tracks,
+        checks: path.checks,
+      );
+    }
     final jumps = [
       if (path.patterns.any((p) => p.ready)) _Jump.patterns,
       if (buildWeekAnswers(path.tracks, path.checks, todayKey()).isNotEmpty)

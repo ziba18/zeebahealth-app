@@ -214,4 +214,49 @@ void main() {
       expect(past([visit('2026-09-09')]), isNull);
     },
   );
+
+  test('your year also holds her answers for what she tracks', () {
+    final y = buildYearDots(
+      const [],
+      const [],
+      today,
+      tracks: ['tired', 'sleep'],
+      checks: {
+        '2026-09-02': {'tired': 0, 'mood': 3},
+        '2026-08-31': {'tired': 3},
+        '2025-09-30': {'tired': 3},
+      },
+    );
+    expect(y.empty, isFalse);
+    expect(y.months.last.answers, {
+      'tired': {2: 0},
+    });
+    expect(y.answersFor('tired').toList(), [3, 0]);
+    expect(y.answersFor('sleep'), isEmpty);
+  });
+
+  test('a reminder belongs to the medicine or the appointment it names', () {
+    const pill = Reminder(
+      id: 1,
+      kind: ReminderKind.medicine,
+      time: '08:00',
+      label: 'Mini pill',
+    );
+    const visit = Reminder(
+      id: 2,
+      kind: ReminderKind.appointment,
+      time: '10:00',
+      date: '2026-09-30',
+    );
+    expect(medicineReminder([visit, pill], ' mini PILL'), pill);
+    expect(medicineReminder([visit, pill], 'Naproxen'), isNull);
+    expect(
+      visitReminder([pill, visit], AppointmentData(date: '2026-09-30', who: 'A')),
+      visit,
+    );
+    expect(
+      visitReminder([pill, visit], AppointmentData(date: '2026-10-01', who: 'A')),
+      isNull,
+    );
+  });
 }

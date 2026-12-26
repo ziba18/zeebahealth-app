@@ -14,10 +14,12 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/doctor_bloc.dart';
 import '../../../blocs/records_bloc.dart';
+import '../../../blocs/reminders_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
 import '../kit/kit.dart';
+import '../reminders/record_reminder.dart';
 import '../timeline/timeline_nav.dart' show openRecord;
 
 class VisitToday extends StatelessWidget {
@@ -70,10 +72,30 @@ class VisitToday extends StatelessWidget {
               },
               onPressed: () => open(next),
             ),
+            _Remind(next.data),
             const _Ready(),
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The alert for it: set from here with the name and the day already filled in.
+class _Remind extends StatelessWidget {
+  const _Remind(this.visit);
+  final AppointmentData visit;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = context.watch<RemindersBloc>();
+    final r = visitReminder(b.state.items, visit);
+    if (r == null && b.isFull) return const SizedBox.shrink();
+    return LineRow(
+      key: const ValueKey('visit-remind'),
+      label: 'reminders.for_row'.tr(),
+      caption: recordReminderLine(r, b.now),
+      onPressed: () => openVisitReminder(context, visit),
     );
   }
 }

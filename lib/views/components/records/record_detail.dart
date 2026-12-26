@@ -26,6 +26,7 @@ import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/haptics.dart';
 import '../kit/kit.dart';
+import '../reminders/record_reminder.dart';
 import 'grouped_rows.dart';
 import 'record_date_field.dart';
 import 'urgent_note.dart';
@@ -302,6 +303,13 @@ class _RecordDetailViewState extends State<_RecordDetailView> {
               RecordKind.medicine => const _MedicineFields(),
               RecordKind.appointment => const _AppointmentFields(),
               _ => const _HistoryFields(),
+            },
+          ),
+          // Its reminder, on the thing itself. It reads the draft, so a stop date just chosen counts.
+          Builder(
+            builder: (context) {
+              context.select((RecordDetailBloc b) => b.revision);
+              return RecordReminder(data: bloc.draft!);
             },
           ),
           if (kind == RecordKind.appointment && !isNew) ...[

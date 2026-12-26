@@ -1333,6 +1333,10 @@
     "footer": "Kept on this phone only. Not sent anywhere and not part of your report. Your phone may show an alert a few minutes late.",
     "row_a11y": "{title}. {detail}. Change",
     "switch_a11y": "{title}, reminder on",
+    "for_row": "Remind me",
+    "for_none": "No reminder set",
+    "for_off": "Switched off",
+    "for_named": "Remind me: {name}",
     "today_card": "Next reminder",
     "today_add": "Set a reminder",
     "widget_heading": "Coming up",
@@ -1535,9 +1539,11 @@
   "year": {
     "title": "Your year",
     "switch": "What the dots show",
+    "sum_answers": "{what} on {count} you answered.",
     "sum_pain": "{days} with pain in the last 12 months.",
     "sum_bleeding": "{days} with bleeding in the last 12 months.",
-    "nothing": "Nothing logged"
+    "nothing": "Nothing logged",
+    "no_answer": "No answer"
   },
   "before_after": {
     "title": "Before and after",

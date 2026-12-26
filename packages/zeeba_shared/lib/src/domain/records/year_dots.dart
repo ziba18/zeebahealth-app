@@ -1,6 +1,7 @@
 // "Your year" (26 Dec 2026): twelve months, a dot a day. Pure Dart; each dot is one of her own entries, a day with
 // nothing logged stays empty, and nothing is averaged.
 import '../../models/records.dart';
+import '../path/path_patterns.dart' show DayChecks;
 import '../period/periods.dart';
 import 'dates.dart';
 import 'format.dart';
@@ -12,6 +13,7 @@ class YearMonth {
     required this.days,
     required this.pain,
     required this.bleeding,
+    this.answers = const {},
   });
   final int year;
 
@@ -27,6 +29,9 @@ class YearMonth {
   /// Days of the month with bleeding (true) or spotting (false).
   final Map<int, bool> bleeding;
 
+  /// Something she tracks → day of the month → her answer (0 to 3).
+  final Map<String, Map<int, int>> answers;
+
   /// Days with a pain number of 1 or more (a 0 is her saying "no pain").
   int get painDays => pain.values.where((n) => n > 0).length;
 }
@@ -39,14 +44,19 @@ class YearDots {
 
   int get painDays => months.fold(0, (n, m) => n + m.painDays);
   int get bleedingDays => months.fold(0, (n, m) => n + m.bleeding.length);
-  bool get empty => months.every((m) => m.pain.isEmpty && m.bleeding.isEmpty);
+  /// Her answers for one tracker over the twelve months.
+  Iterable<int> answersFor(String id) =>
+      months.expand((m) => (m.answers[id] ?? const {}).values);
+  bool get empty => months.every((m) => m.pain.isEmpty && m.bleeding.isEmpty && m.answers.isEmpty);
 }
 
 YearDots buildYearDots(
   Iterable<SymptomData> symptoms,
   Iterable<PeriodDayData> periodDays,
-  String today,
-) {
+  String today, {
+  List<String> tracks = const [],
+  DayChecks checks = const {},
+}) {
   final now = parseKey(today);
   final pain = <String, num>{};
   for (final s in symptoms) {
@@ -76,6 +86,15 @@ YearDots buildYearDots(
         days: DateTime.utc(y, m0 + 2, 0).day,
         pain: within(pain, prefix),
         bleeding: within(bleed, prefix),
+        answers: {
+          for (final id in tracks)
+            if (within({
+                  for (final e in checks.entries)
+                    if (e.key.compareTo(today) <= 0) e.key: ?e.value[id],
+                }, prefix)
+                case final days when days.isNotEmpty)
+              id: days,
+        },
       ),
     );
   }

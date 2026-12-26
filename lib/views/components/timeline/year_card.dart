@@ -1,5 +1,5 @@
 // "Your year" on Charts (26 Dec 2026): twelve months, a dot a day, in the colour of her highest pain number, or her
-// bleeding days with the switch over it.
+// bleeding days, or her answers for anything she tracks, with the row of names over it.
 //
 // Copied from: Daylio's "Year in Pixels" (one square a day, a row of letters for the months, the colour of the
 // day's mood, a key under it). Not copied: its months run across and its days down (thirty-one rows would be the
@@ -13,6 +13,7 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
+import '../path/path_words.dart' show trackLevel, trackName;
 
 class YearCard extends StatefulWidget {
   const YearCard({super.key, required this.year});
@@ -23,8 +24,20 @@ class YearCard extends StatefulWidget {
 }
 
 class _YearCardState extends State<YearCard> {
-  late bool _bleeding =
-      widget.year.painDays == 0 && widget.year.bleedingDays > 0;
+  static const _pain = 'pain', _bleed = 'bleeding';
+
+  /// What the dots show: pain, bleeding, or something she tracks. Null until she chooses: the first that has days.
+  String? _chosen;
+
+  /// What there is to choose from: a tracker is here once it has an answer.
+  List<String> get _all => [
+    _pain,
+    _bleed,
+    for (final id in {
+      for (final m in widget.year.months.reversed) ...m.answers.keys,
+    })
+      id,
+  ];
 
   static String _days(int n) => (n == 1 ? 'dashboards.day' : 'dashboards.days')
       .tr(namedArgs: {'n': '$n'});
@@ -32,13 +45,47 @@ class _YearCardState extends State<YearCard> {
   @override
   Widget build(BuildContext context) {
     final y = widget.year;
-    final total = _bleeding ? y.bleedingDays : y.painDays;
-    final sentence = (_bleeding ? 'year.sum_bleeding' : 'year.sum_pain').tr(
-      namedArgs: {'days': _days(total)},
-    );
+    final all = _all;
+    final what = all.contains(_chosen)
+        ? _chosen!
+        : y.painDays > 0 || all.length == 2 && y.bleedingDays == 0
+        ? _pain
+        : y.bleedingDays > 0
+        ? _bleed
+        : all.last;
+    final bleeding = what == _bleed;
+    final track = what == _pain || bleeding ? null : what;
+    final given = track == null ? const <int>[] : y.answersFor(track).toList();
+    final sentence = track == null
+        ? (bleeding ? 'year.sum_bleeding' : 'year.sum_pain').tr(
+            namedArgs: {'days': _days(bleeding ? y.bleedingDays : y.painDays)},
+          )
+        : 'year.sum_answers'.tr(
+            namedArgs: {
+              'what': ownTrackerName(track) ?? 'path.p_$track'.tr(),
+              'count': given.length == 1
+                  ? 'path.n_of_day'.tr(
+                      namedArgs: {
+                        'n': given.first >= highFrom(track) ? '1' : '0',
+                      },
+                    )
+                  : 'path.n_of_days'.tr(
+                      namedArgs: {
+                        'n':
+                            '${given.where((l) => l >= highFrom(track)).length}',
+                        'days': '${given.length}',
+                      },
+                    ),
+            },
+          );
     final spoken = [
       for (final m in y.months)
-        if ((_bleeding ? m.bleeding.length : m.painDays) case final n
+        if ((track != null
+                ? m.answers[track]?.length ?? 0
+                : bleeding
+                ? m.bleeding.length
+                : m.painDays)
+            case final n
             when n > 0)
           '${monthNames[m.month0]}: ${_days(n)}',
     ].join('. ');
@@ -52,15 +99,30 @@ class _YearCardState extends State<YearCard> {
           const SizedBox(height: ZSpace.xxs),
           Txt(sentence, variant: TxtVariant.body),
           const SizedBox(height: ZSpace.sm),
-          SegmentedControl<bool>(
-            semanticsLabel: 'year.switch'.tr(),
-            options: [
-              SegmentOption(false, 'log.pain'.tr()),
-              SegmentOption(true, 'log.bleeding'.tr()),
-            ],
-            value: _bleeding,
-            onChanged: (v) => setState(() => _bleeding = v),
-          ),
+          if (all.length == 2)
+            SegmentedControl<String>(
+              semanticsLabel: 'year.switch'.tr(),
+              options: [
+                SegmentOption(_pain, 'log.pain'.tr()),
+                SegmentOption(_bleed, 'log.bleeding'.tr()),
+              ],
+              value: what,
+              onChanged: (v) => setState(() => _chosen = v),
+            )
+          else
+            // Wraps: every name is in sight, none is off the card's edge.
+            ChipGroup.single(
+              key: const ValueKey('year-what'),
+              semanticsLabel: 'year.switch'.tr(),
+              options: [
+                ChipOption(_pain, label: 'log.pain'.tr()),
+                ChipOption(_bleed, label: 'log.bleeding'.tr()),
+                for (final id in all.skip(2))
+                  ChipOption(id, label: trackName(id)),
+              ],
+              value: what,
+              onChanged: (v) => setState(() => _chosen = v ?? _chosen),
+            ),
           const SizedBox(height: ZSpace.md),
           Semantics(
             label: '$sentence $spoken.',
@@ -71,7 +133,8 @@ class _YearCardState extends State<YearCard> {
                     for (final (i, m) in y.months.indexed)
                       _MonthRow(
                         month: m,
-                        bleeding: _bleeding,
+                        bleeding: bleeding,
+                        track: track,
                         upTo: i == y.months.length - 1 ? last : m.days,
                       ),
                   ],
@@ -83,7 +146,13 @@ class _YearCardState extends State<YearCard> {
           Wrap(
             spacing: ZSpace.md,
             runSpacing: 6,
-            children: _bleeding
+            children: track != null
+                ? [
+                    for (var l = 0; l < 4; l++)
+                      _Key(_levelColor(l), trackLevel(track, l)),
+                    _Key(ZColors.chartTrack, 'year.no_answer'.tr()),
+                  ]
+                : bleeding
                 ? [
                     _Key(ZColors.clay, 'log.bleeding'.tr()),
                     _Key(
@@ -108,14 +177,26 @@ class _YearCardState extends State<YearCard> {
   }
 }
 
+/// Her answer, 0 to 3, pale to strong. Blue, as her daily answers are in "Your week"; the lowest is an answer too, so
+/// it is darker than a day without one.
+Color _levelColor(int level) => Color.lerp(
+  ZColors.surface,
+  ZColors.hero,
+  const [0.28, 0.5, 0.75, 1.0][level.clamp(0, 3)],
+)!;
+
 class _MonthRow extends StatelessWidget {
   const _MonthRow({
     required this.month,
     required this.bleeding,
+    required this.track,
     required this.upTo,
   });
   final YearMonth month;
   final bool bleeding;
+
+  /// Something she tracks, in place of pain and bleeding.
+  final String? track;
 
   /// The last day drawn: today in the month that holds it.
   final int upTo;
@@ -141,7 +222,7 @@ class _MonthRow extends StatelessWidget {
         Expanded(
           child: CustomPaint(
             size: const Size(double.infinity, 17),
-            painter: _Dots(month, bleeding, upTo),
+            painter: _Dots(month, bleeding, track, upTo),
           ),
         ),
       ],
@@ -150,9 +231,10 @@ class _MonthRow extends StatelessWidget {
 }
 
 class _Dots extends CustomPainter {
-  const _Dots(this.month, this.bleeding, this.upTo);
+  const _Dots(this.month, this.bleeding, this.track, this.upTo);
   final YearMonth month;
   final bool bleeding;
+  final String? track;
   final int upTo;
 
   @override
@@ -166,6 +248,12 @@ class _Dots extends CustomPainter {
       ..color = ZColors.clay;
     for (var d = 1; d <= upTo; d++) {
       final c = Offset((d - 0.5) * step, size.height / 2);
+      if (track != null) {
+        final level = month.answers[track]?[d];
+        fill.color = level == null ? ZColors.chartTrack : _levelColor(level);
+        canvas.drawCircle(c, level == null ? r * 0.62 : r, fill);
+        continue;
+      }
       if (bleeding && month.bleeding[d] == false) {
         canvas.drawCircle(c, r - 0.7, ring);
         continue;
@@ -183,7 +271,10 @@ class _Dots extends CustomPainter {
 
   @override
   bool shouldRepaint(_Dots old) =>
-      old.month != month || old.bleeding != bleeding || old.upTo != upTo;
+      old.month != month ||
+      old.bleeding != bleeding ||
+      old.track != track ||
+      old.upTo != upTo;
 }
 
 class _Key extends StatelessWidget {

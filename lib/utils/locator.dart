@@ -52,6 +52,8 @@ class GetItLocator {
           schedule: syncReminders,
           widget: pushHomeWidget,
           askPermission: requestNotificationPermission,
+          // The design preview's own day, so its appointment can have a reminder.
+          clock: SharedEnv.isPreview ? _previewClock : null,
         ),
       )
       ..registerLazySingleton<SaveMomentBloc>(() => SaveMomentBloc(dataManager))
@@ -117,4 +119,9 @@ class GetItLocator {
           MainShellBloc(locator(), locator<RecordsBloc>(), locator<UserBloc>()),
     );
   }
+}
+
+DateTime _previewClock() {
+  final n = DateTime.now(), d = parseDay(todayKey())!;
+  return DateTime(d.year, d.month, d.day, n.hour, n.minute);
 }

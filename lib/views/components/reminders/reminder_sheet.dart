@@ -17,6 +17,8 @@ Future<void> showReminderSheet(
   BuildContext context, {
   ReminderKind kind = ReminderKind.medicine,
   Reminder? existing,
+  String label = '',
+  String? date,
 }) => showZSheet(
   context,
   title:
@@ -29,6 +31,8 @@ Future<void> showReminderSheet(
   builder: (context, close) => ReminderForm(
     kind: existing?.kind ?? kind,
     existing: existing,
+    label: label,
+    date: date,
     onDone: close,
   ),
 );
@@ -39,7 +43,13 @@ class ReminderForm extends StatefulWidget {
     required this.kind,
     required this.onDone,
     this.existing,
+    this.label = '',
+    this.date,
   });
+
+  /// What a new one starts with: the medicine or appointment it was opened from.
+  final String label;
+  final String? date;
   final ReminderKind kind;
   final Reminder? existing;
   final VoidCallback onDone;
@@ -50,7 +60,9 @@ class ReminderForm extends StatefulWidget {
 
 class _ReminderFormState extends State<ReminderForm> {
   final RemindersBloc _bloc = locator<RemindersBloc>();
-  late final _label = TextEditingController(text: widget.existing?.label ?? '');
+  late final _label = TextEditingController(
+    text: widget.existing?.label ?? widget.label,
+  );
   late int _hour, _minute;
   late String _date;
   late ReminderLead _lead;
@@ -73,11 +85,13 @@ class _ReminderFormState extends State<ReminderForm> {
     // A new appointment starts on tomorrow: with today, the "1 hour before" alert has usually already passed.
     _date =
         e?.date ??
+        widget.date ??
         dayKey(
           _isAppointment ? DateTime(now.year, now.month, now.day + 1) : now,
         );
     _lead = e?.lead ?? ReminderLead.hourBefore;
-    _pickingDay = e?.date != null && !_isQuickDay(e!.date!);
+    final given = e?.date ?? widget.date;
+    _pickingDay = given != null && !_isQuickDay(given);
   }
 
   @override

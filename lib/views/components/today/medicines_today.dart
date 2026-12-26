@@ -11,8 +11,10 @@ import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/path_bloc.dart';
+import '../../../blocs/reminders_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
+import '../reminders/record_reminder.dart';
 
 class MedicinesToday extends StatelessWidget {
   const MedicinesToday({super.key});
@@ -22,6 +24,12 @@ class MedicinesToday extends StatelessWidget {
     final b = context.watch<PathBloc>();
     final list = b.medicinesToday;
     if (list.isEmpty) return const SizedBox.shrink();
+    final reminders = context.watch<RemindersBloc>();
+    final without = [
+      for (final m in list)
+        if (medicineReminder(reminders.state.items, m.data.name) == null)
+          m.data.name.trim(),
+    ];
     return Padding(
       key: const ValueKey('medicines-today'),
       padding: const EdgeInsets.only(top: ZSpace.lg),
@@ -37,6 +45,21 @@ class MedicinesToday extends StatelessWidget {
             ),
           ),
           MedicineTicks(medicines: list, date: todayKey()),
+          // One small pill, and only until each of them has a time. With more than one left it asks for the first.
+          if (without.isNotEmpty && !reminders.isFull)
+            Padding(
+              padding: const EdgeInsets.only(top: ZSpace.xs),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: GreyPill(
+                  key: const ValueKey('meds-remind'),
+                  label: 'reminders.for_named'.tr(
+                    namedArgs: {'name': without.first},
+                  ),
+                  onPressed: () => openMedicineReminder(context, without.first),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -52,6 +75,12 @@ class MedicineTicks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = context.watch<PathBloc>();
+    final reminders = context.watch<RemindersBloc>().state.items;
+    String? timeOf(String name) {
+      final r = medicineReminder(reminders, name);
+      return r != null && r.on ? r.time : null;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -59,6 +88,7 @@ class MedicineTicks extends StatelessWidget {
           _Row(
             name: m.data.name.trim(),
             dose: (m.data.dose ?? '').trim(),
+            time: date == todayKey() ? timeOf(m.data.name) : null,
             on: b.taken(m.data.name, date),
             today: date == todayKey(),
             onChanged: (on) => b.setTaken(m.data.name, date, on),
@@ -72,12 +102,16 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.name,
     required this.dose,
+    required this.time,
     required this.on,
     required this.today,
     required this.onChanged,
   });
   final String name;
   final String dose;
+
+  /// Her reminder's time, when she set one.
+  final String? time;
   final bool on;
   final bool today;
   final ValueChanged<bool> onChanged;
@@ -86,6 +120,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = [
       if (dose.isNotEmpty) dose,
+      ?time,
       (!on
               ? (today ? 'meds.tap' : 'meds.tap_past')
               : (today ? 'meds.taken_today' : 'meds.taken'))

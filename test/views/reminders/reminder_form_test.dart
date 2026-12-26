@@ -88,4 +88,24 @@ void main() {
     expect(find.text('Delete reminder'), findsOneWidget);
     expect(find.text('1 hour before'), findsOneWidget);
   });
+
+  testWidgets('opened from an appointment, its name and day are filled in', (
+    tester,
+  ) async {
+    final day = addDays(todayKey(), 5);
+    await pumpInApp(
+      tester,
+      SingleChildScrollView(
+        child: ReminderForm(
+          kind: ReminderKind.appointment,
+          label: 'Dr Hall',
+          date: day,
+          onDone: () {},
+        ),
+      ),
+    );
+    expect(find.text('Dr Hall'), findsOneWidget);
+    expect(find.text('Another day'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

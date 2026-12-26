@@ -267,6 +267,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('with bleeding in the last'), findsOneWidget);
+    // Something she tracks has its own dots.
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('year-what')),
+        matching: find.text('Tiredness'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('days you answered'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

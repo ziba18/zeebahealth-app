@@ -20,6 +20,10 @@ const _notTaken = {
 /// The id a medicine's ticks are kept under. By name, because a record gets a new id when it is sent.
 String medicineTrackId(String name) => '$_prefix${name.trim().toLowerCase()}';
 
+/// It is taken (a tablet, a cream), not something that was put in or done.
+bool isTakenMedicine(MedicineData m) =>
+    m.name.trim().isNotEmpty && !_notTaken.contains(m.category);
+
 bool isMedicineTrack(String id) => id.startsWith(_prefix);
 
 /// The medicines she is taking on [today], as she named them, the newest start first.
@@ -30,8 +34,7 @@ List<Rec<MedicineData>> medicinesToTick(
   final seen = <String>{};
   final list = [
     for (final r in all)
-      if (r.data.name.trim().isNotEmpty &&
-          !_notTaken.contains(r.data.category) &&
+      if (isTakenMedicine(r.data) &&
           r.data.started.compareTo(today) <= 0 &&
           (r.data.stopped.isEmpty || r.data.stopped.compareTo(today) > 0))
         r,
