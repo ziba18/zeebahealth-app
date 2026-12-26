@@ -121,6 +121,25 @@ void main() {
     },
   );
 
+  testWidgets('bleeding and no pain number: one card about pain, not four', (
+    tester,
+  ) async {
+    await setUpTimeline(tester);
+    final records = locator<RecordsBloc>()..clearSampleData();
+    await tester.runAsync(
+      () => records.savePeriodDays([
+        PeriodDayData(date: '2026-09-22', status: 'started', isStart: true),
+      ]),
+    );
+    await _pump(tester);
+    expect(find.byKey(const ValueKey('charts-no-pain')), findsOneWidget);
+    expect(find.text('Log pain'), findsOneWidget);
+    expect(find.text('No pain numbers in these dates.'), findsNothing);
+    expect(find.text('Bleeding level, day by day'), findsOneWidget);
+    expect(find.text('Pain level, month by month'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('with the period tracker off the cycle cards are not shown', (
     tester,
   ) async {

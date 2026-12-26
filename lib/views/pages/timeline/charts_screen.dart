@@ -8,14 +8,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/path_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
-import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../components/capture/today_summary.dart' show StatCell;
 import '../../components/dashboards/before_after_card.dart';
@@ -50,6 +49,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
     _scroll.dispose();
     super.dispose();
   }
+
+  void _logPain() => context.read<CaptureBloc>().openCapture(
+    const CaptureOptions(start: LogStart.pain),
+  );
 
   /// Down to a block, its heading just under the small bar.
   void _jump(_Jump to) {
@@ -342,7 +345,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
                       ),
                 action: EmptyAction(
                   'timeline.charts_empty_add'.tr(),
-                  () => context.pushNamed(RouteNames.today),
+                  _logPain,
                 ),
               ),
             ),
@@ -378,6 +381,37 @@ class _ChartsScreenState extends State<ChartsScreen> {
               ),
             ),
           ),
+          // No pain number in these weeks: one card that says so and opens the log, not the same line in four.
+          if (c.numberDays == 0)
+            card(
+              0,
+              TourTargetBox(
+                target: TourTarget.chartsFirst,
+                child: ZCard(
+                  key: const ValueKey('charts-no-pain'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Txt(
+                        'timeline.charts_no_pain'.tr(),
+                        variant: TxtVariant.groupLabel,
+                      ),
+                      const SizedBox(height: ZSpace.xxs),
+                      Txt(
+                        'timeline.charts_no_pain_line'.tr(),
+                        variant: TxtVariant.secondary,
+                      ),
+                      const SizedBox(height: ZSpace.sm),
+                      GreyPill(
+                        label: 'timeline.charts_log_pain'.tr(),
+                        onPressed: _logPain,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else ...[
           card(
             0,
             TourTargetBox(
@@ -389,28 +423,26 @@ class _ChartsScreenState extends State<ChartsScreen> {
           card(1, PainMixCard(rows: buildPainMix(c.painDays))),
           card(2, PainBarsCard(c: c)),
           card(3, PainPieCard(c: c)),
-          card(4, BleedingLineCard(c: c)),
-          card(
+          ],
+          // A chart is drawn once there is something to draw.
+          if (c.bleedingDays > 0) card(4, BleedingLineCard(c: c)),
+          if (m.zones.isNotEmpty) card(
             5,
             CountBarsCard(
               color: ZColors.teal,
               title: 'timeline.where_title'.tr(),
-              sentence: m.zones.isEmpty
-                  ? 'timeline.where_none'.tr()
-                  : 'timeline.chart_where_sentence'.tr(),
+              sentence: 'timeline.chart_where_sentence'.tr(),
               rows: [
                 for (final z in m.zones.take(6))
                   (label: z.label, count: z.days, of: m.totalDays),
               ],
             ),
           ),
-          card(
+          if (m.impacts.isNotEmpty) card(
             6,
             CountBarsCard(
               title: 'timeline.affected_title'.tr(),
-              sentence: m.impacts.isEmpty
-                  ? 'timeline.affected_none'.tr()
-                  : 'timeline.chart_affected_sentence'.tr(),
+              sentence: 'timeline.chart_affected_sentence'.tr(),
               color: ZColors.gold,
               rows: [
                 for (final i in m.impacts)
@@ -418,7 +450,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
               ],
             ),
           ),
-          card(
+          if (m.noteDays > 0) card(
             7,
             CountBarsCard(
               title: 'timeline.chart_recorded_title'.tr(),
