@@ -1,0 +1,74 @@
+# Builds the app for real phones, so nothing has to be built on the owner's Mac. Runs when the branch
+# owner/phone-build is pushed. No signing key or password is ever given to GitHub:
+#   Android: an APK signed with a throw-away test key (kept between runs, so a new build installs over the old
+#            one). Google Play will not take it.
+#   iPhone:  an UNSIGNED app. It is signed on the owner's Mac and sent to TestFlight from there.
+name: Phone builds (test only)
+
+on:
+  push:
+    branches: [owner/phone-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-builds
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: test-only-debug-keystore-v1
+      - name: Test key
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - run: flutter pub get
+      - run: sh scripts/build_android.sh --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zeeba-android
+          path: build/app/outputs/flutter-apk/app-release.apk
+          compression-level: 0
+          retention-days: 14
+
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: bash scripts/sync_google_signin_ios.sh
+      - run: flutter build ios --release --no-codesign --dart-define-from-file=dart_defines.json
+      - name: The build must point at the live server
+        run: |
+          APP=build/ios/iphoneos/Runner.app
+          strings "$APP/Frameworks/App.framework/App" | grep -q "https://api.zeebahealth.com"
+          ditto -c -k --keepParent "$APP" Runner.app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zeeba-ios-unsigned
+          path: Runner.app.zip
+          compression-level: 0
+          retention-days: 3
