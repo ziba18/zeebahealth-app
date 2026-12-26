@@ -137,6 +137,20 @@ void main() {
     },
   );
 
+  test('several days in one save: one celebration, the highest', () async {
+    serverNotes = [row('a', '2026-10-01')];
+    await boot();
+    await load();
+    await records.savePeriodDays([
+      for (final d in ['01', '02', '03', '04'])
+        PeriodDayData(date: '2026-11-$d', status: 'ongoing'),
+    ]);
+    await bloc.idle;
+    expect(bloc.days, 5);
+    expect(bloc.saved.queue, [MilestoneId.days5]);
+    expect(bloc.saved.done.keys, contains(MilestoneId.days3));
+  });
+
   test('the first shared report is queued once', () async {
     await boot();
     await load();

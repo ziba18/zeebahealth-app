@@ -272,7 +272,21 @@ Saved evaluate(
         held.add(HeldMilestone(id, date));
       }
     } else {
-      queue.addAll(crossed);
+      // One card for one save. Several days saved together arrive one after another, so an earlier number may
+      // still be waiting: the higher one takes its place. (26 Dec 2026: the same "5 days" card came up twice.)
+      for (final id in crossed) {
+        final isDays = dayMilestones.any((m) => m.id == id);
+        if (isDays && queue.contains(MilestoneId.first)) {
+          done[id] = now;
+          continue;
+        }
+        if (isDays) {
+          for (final m in dayMilestones) {
+            if (queue.remove(m.id)) done[m.id] = now;
+          }
+        }
+        queue.add(id);
+      }
     }
   }
   return Saved(done: done, held: held, queue: queue);
