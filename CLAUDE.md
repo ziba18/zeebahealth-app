@@ -1,6 +1,6 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-26, afternoon): features taken from other apps, a truer first day, phone builds 42 to 44
+## NEWEST (2026-12-26, afternoon): features taken from other apps, a truer first day, phone builds 42 to 45
 The owner: "make a new phone build so i can test it. then keep working for three more hours. see what other similar
 apps do and implement". All on `owner/ui-ux`; the owner has not approved any of it yet. Each file's top comment names its source.
 - **Logging:** "Same as last time" and "Save now" (Verity); **"When did it start?"** on the bleeding card (Flo, Clue):
