@@ -1,6 +1,34 @@
 # Zeeba Health — Claude Code Project Notes
 
-## NEWEST (2026-12-23): the look is Lovable's C3 design in C5's colours (the owner's pick; build seen in the preview)
+## NEWEST (2026-12-26): ten test agents, room for thirty people at once, Hasan's access removed
+- **Server (`backend/`), for 30 people at once.** The database's session pooler (port 5432) takes 15 connections in all,
+  shared with Render, and refuses the 16th: a test with 30 people got 500s. Two changes: at most ten connections from
+  this server (`database.py`), and `DATABASE_URL` on Cloud Run uses the TRANSACTION pooler, port **6543**, which queues.
+  With both, 30 and 60 at once: no failure, under a second. Sign-in calls are limited per internet address: 20 a
+  minute refused the eleventh person signing up on one Wi-Fi; now 150 (guessing is still stopped per email).
+  `checks.yml` runs the server's tests too (job `server`).
+- **Cloud Run revision `zeebahealth-api-00011-sor`** (tag `check`) has these, a new `SECRET_KEY` (everyone signs in
+  again), the app's own Google client id added to `GOOGLE_WEB_CLIENT_ID` (it was missing: every Google sign-in was
+  refused) and no `APPLE_ALLOW_EXPO_GO`. It was deployed WITHOUT traffic: check `gcloud run services describe` for which
+  revision is live. It keeps the published privacy and terms text. Rollback: `zeebahealth-api-00009-tdx`.
+- **The new privacy and terms pages must not be published yet:** `legal.py` still has `[OWNER: …]` for the postal
+  address and the ICO number (`test_legal_pages.py` is an expected failure until they are filled in).
+- **The conversation reads what people type:** misspelt "stoped"/"menapause"; any time for the reminder ("9pm" used to
+  mean no reminder); a question to the app is asked again, not tracked; problems told in answer to another question are
+  followed (`pathMentioned`); "no" to what bothers her is not a tracker. **Bleeding with no periods** is answered with
+  "see a GP" and never with "heavy periods" (`pathBleedsWithoutPeriods`). A row under "What you told us" opens on its
+  own question (`/path/change?q=main`).
+- **The next-period estimate** reads the record with two slips forgiven (`_periodsForEstimate`): a day or two left out
+  of a period, and one stray day near a longer period. The record, the tracker and the report still count exactly what
+  was logged; what counts as a period there is still the owner's to settle.
+- Also: the same thing cannot be tracked twice; a quick double tap on Save no longer opens an empty log; Profile has
+  "Help and feedback" (an email to `supportEmail`); a chart that starts part-way into a month says so; approximate
+  dates are never shown as a day; a treatment's stop date offers no year before an approximate start; report wording.
+- **Left, hers to decide:** the report puts treatments and all visits before how often and her words; a pain log takes 7
+  taps; daily answers have no row in Records; period words like "follicular". In a browser only, the browser's own
+  Back leaves a form without asking.
+
+## (2026-12-23): the look is Lovable's C3 design in C5's colours (the owner's pick; build seen in the preview)
 The owner chose from 15 looks (Miro, section 12): "can we mix c3 and c5 ? i like the design in c3 but the colors in c5".
 Where an older entry says black buttons, grey cards on Today, a glass tab bar or a hexagon +, this one is right.
 - **Source, copied and not redrawn:** Lovable project "Zeeba Health pages", `src/routes/looks.tsx` and `src/styles.css`

@@ -728,7 +728,15 @@ class _MedicineFields extends StatelessWidget {
       initiallyOngoing: initiallyOngoing,
       value: stopped,
       precision: stoppedPrecision,
-      min: started.isNotEmpty && startedPrecision == 'exact' ? started : null,
+      // "Around March 2024" starts, at the earliest, on 1 March 2024. (Until 26 Dec 2026 only an exact start
+      // counted: earlier years were offered, and then Continue stayed grey without saying why.)
+      min: started.length < 10
+          ? null
+          : switch (startedPrecision) {
+              'exact' => started,
+              'month' => '${started.substring(0, 7)}-01',
+              _ => '${started.substring(0, 4)}-01-01',
+            },
       onChanged: (v, p) => _edit<MedicineData>(
         context,
         (d) => d

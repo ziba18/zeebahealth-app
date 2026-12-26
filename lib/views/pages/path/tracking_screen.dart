@@ -178,19 +178,25 @@ class TrackingScreen extends StatelessWidget {
               _Row(
                 name: 'path.treatments'.tr(),
                 status: count(rec.medicine.length),
-                when: treatment?.data.started ?? '',
+                when: _newestDay(
+                  treatment?.data.started,
+                  treatment?.data.startedPrecision,
+                ),
                 onPressed: () => list('medicines'),
               ),
               _Row(
                 name: 'path.visits'.tr(),
                 status: count(rec.appointment.length),
-                when: visit?.data.date ?? '',
+                when: _newestDay(
+                  visit?.data.date,
+                  visit?.data.datePrecision,
+                ),
                 onPressed: () => list('appointments'),
               ),
               _Row(
                 name: 'path.tests'.tr(),
                 status: count(rec.history.length),
-                when: test?.data.date ?? '',
+                when: _newestDay(test?.data.date, test?.data.datePrecision),
                 onPressed: () => list('history'),
               ),
             ],
@@ -204,6 +210,18 @@ class TrackingScreen extends StatelessWidget {
 
 const _statusWidth = 104.0;
 const _whenWidth = 66.0;
+
+/// What the narrow "Newest" column shows. "Around April 2019" read "1 Apr" there: a day she never gave, and no
+/// year (a test on 26 Dec 2026). An approximate date, or one from another year, is a month and year.
+String _newestDay(String? key, String? precision) {
+  if (key == null || key.length < 10) return '';
+  final p = parseKey(key);
+  if (precision == 'year') return '${p.y}';
+  if (precision == 'month' || p.y != parseKey(todayKey()).y) {
+    return '${monthNames[p.m0].substring(0, 3)} ${p.y}';
+  }
+  return key;
+}
 
 class _Board extends StatelessWidget {
   const _Board({
