@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/timeline_bloc.dart';
 import 'package:zeebahealth/router/routes.dart';
@@ -533,6 +534,8 @@ void main() {
 
     testWidgets('a day with nothing on it says so', (tester) async {
       await setUpTimeline(tester);
+      // Without the sample's daily answers, which a day's sheet shows too.
+      await tester.runAsync(() => locator<PathBloc>().clear());
       locator<TimelineSession>().mode = TimelineMode.month;
       await pumpTimeline(tester, Routes.timeline);
       await tester.tap(find.byKey(const ValueKey('day-2026-09-01')));
