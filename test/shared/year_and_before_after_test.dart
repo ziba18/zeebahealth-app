@@ -251,11 +251,17 @@ void main() {
     expect(medicineReminder([visit, pill], ' mini PILL'), pill);
     expect(medicineReminder([visit, pill], 'Naproxen'), isNull);
     expect(
-      visitReminder([pill, visit], AppointmentData(date: '2026-09-30', who: 'A')),
+      visitReminder([
+        pill,
+        visit,
+      ], AppointmentData(date: '2026-09-30', who: 'A')),
       visit,
     );
     expect(
-      visitReminder([pill, visit], AppointmentData(date: '2026-10-01', who: 'A')),
+      visitReminder([
+        pill,
+        visit,
+      ], AppointmentData(date: '2026-10-01', who: 'A')),
       isNull,
     );
   });

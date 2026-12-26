@@ -85,8 +85,7 @@ class _YearCardState extends State<YearCard> {
                 : bleeding
                 ? m.bleeding.length
                 : m.painDays)
-            case final n
-            when n > 0)
+            case final n when n > 0)
           '${monthNames[m.month0]}: ${_days(n)}',
     ].join('. ');
     final last = parseKey(todayKey()).d;
