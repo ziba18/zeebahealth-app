@@ -123,8 +123,10 @@ class Dashboards {
     this.impactRows = const [],
   });
 
-  /// Nothing to draw in the 12-week block: no pain entry and no bleeding in the last 12 weeks.
-  bool get empty => last12.painDays == 0 && last12.bleedDays == 0;
+  /// Nothing to draw in the 12-week block: no pain entry in the last 12 weeks, and no bleeding to set beside the 12
+  /// weeks before. Bleeding alone, with nothing before it, is one solid block that says less than "Your year" under it.
+  bool get empty =>
+      last12.painDays == 0 && (last12.bleedDays == 0 || !coversBefore);
 }
 
 DashSpan _span(

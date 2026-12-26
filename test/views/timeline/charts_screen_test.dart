@@ -133,6 +133,8 @@ void main() {
     );
     await _pump(tester);
     expect(find.byKey(const ValueKey('charts-no-pain')), findsOneWidget);
+    // One count with nothing beside it is no chart: "Your year" says it.
+    expect(find.text('Last 12 weeks'), findsNothing);
     expect(find.text('Log pain'), findsOneWidget);
     expect(find.text('No pain numbers in these dates.'), findsNothing);
     expect(find.text('Bleeding level, day by day'), findsOneWidget);
