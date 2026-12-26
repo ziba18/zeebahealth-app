@@ -41,9 +41,7 @@ class _Treatment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget side(String key, SideCount s, Color color) => CountBar(
-      label: key.tr(
-        namedArgs: {'range': formatRange(s.from, s.to)},
-      ),
+      label: key.tr(namedArgs: {'range': formatRange(s.from, s.to)}),
       count: 'path.n_of_days'.tr(
         namedArgs: {'n': '${s.painDays}', 'days': '${r.days}'},
       ),

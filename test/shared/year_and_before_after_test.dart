@@ -41,29 +41,35 @@ Rec<MedicineData> _med(
 void main() {
   const today = '2026-09-24';
 
-  test('the week strip: seven days, the highest number, and what else there is', () {
-    final days = buildWeekStrip(
-      symptoms: [
-        _pain('2026-09-22', 3),
-        _pain('2026-09-22', 8),
-        _pain('2026-09-23', null),
-        _pain('2026-09-10', 9),
-      ],
-      periodDays: [_bleed('2026-09-20'), _bleed('2026-09-19', spotting: true)],
-      answered: (d) => d == '2026-09-21',
-      today: today,
-    );
-    expect(days.map((d) => d.date).first, '2026-09-18');
-    expect(days.map((d) => d.date).last, today);
-    expect(days, hasLength(7));
-    expect(days[4].pain, 8);
-    expect(days[5].note, isTrue);
-    expect(days[5].pain, isNull);
-    expect(days[2].bleed, DayBleed.bleeding);
-    expect(days[1].bleed, DayBleed.spotting);
-    expect(days[3].empty, isFalse);
-    expect(days[0].empty, isTrue);
-  });
+  test(
+    'the week strip: seven days, the highest number, and what else there is',
+    () {
+      final days = buildWeekStrip(
+        symptoms: [
+          _pain('2026-09-22', 3),
+          _pain('2026-09-22', 8),
+          _pain('2026-09-23', null),
+          _pain('2026-09-10', 9),
+        ],
+        periodDays: [
+          _bleed('2026-09-20'),
+          _bleed('2026-09-19', spotting: true),
+        ],
+        answered: (d) => d == '2026-09-21',
+        today: today,
+      );
+      expect(days.map((d) => d.date).first, '2026-09-18');
+      expect(days.map((d) => d.date).last, today);
+      expect(days, hasLength(7));
+      expect(days[4].pain, 8);
+      expect(days[5].note, isTrue);
+      expect(days[5].pain, isNull);
+      expect(days[2].bleed, DayBleed.bleeding);
+      expect(days[1].bleed, DayBleed.spotting);
+      expect(days[3].empty, isFalse);
+      expect(days[0].empty, isTrue);
+    },
+  );
 
   test('your year: twelve months, the last holds today, a 0 is not a day with pain', () {
     final y = buildYearDots(
@@ -89,28 +95,39 @@ void main() {
     expect(buildYearDots(const [], const [], today).empty, isTrue);
   });
 
-  test('before and after: the same number of days on each side, her entries only', () {
-    final symptoms = [
-      for (final d in ['2026-08-20', '2026-08-25', '2026-08-30', '2026-09-01'])
-        _pain(d, 8).data,
-      for (final d in ['2026-09-10', '2026-09-15']) _pain(d, 4).data,
-      _pain('2026-09-20', 0).data,
-    ];
-    List<BeforeAfter> of(Rec<MedicineData> m) =>
-        buildBeforeAfter([m], symptoms, today);
-    final r = of(_med('Naproxen', '2026-09-04')).single;
-    expect(r.days, 21);
-    expect((r.before.from, r.before.to), ('2026-08-14', '2026-09-03'));
-    expect((r.after.from, r.after.to), ('2026-09-04', today));
-    expect((r.before.painDays, r.before.strongDays), (4, 4));
-    expect((r.after.painDays, r.after.strongDays, r.after.recorded), (2, 0, 3));
-    // A start known only by its month, too few days since, or an empty side: nothing to set side by side.
-    expect(of(_med('A', '2026-09-01', precision: 'month')), isEmpty);
-    expect(of(_med('B', '2026-09-15')), isEmpty);
-    expect(of(_med('C', '2026-01-01')), isEmpty);
-    // It ends with the treatment.
-    expect(of(_med('D', '2026-09-04', stopped: '2026-09-10')), isEmpty);
-  });
+  test(
+    'before and after: the same number of days on each side, her entries only',
+    () {
+      final symptoms = [
+        for (final d in [
+          '2026-08-20',
+          '2026-08-25',
+          '2026-08-30',
+          '2026-09-01',
+        ])
+          _pain(d, 8).data,
+        for (final d in ['2026-09-10', '2026-09-15']) _pain(d, 4).data,
+        _pain('2026-09-20', 0).data,
+      ];
+      List<BeforeAfter> of(Rec<MedicineData> m) =>
+          buildBeforeAfter([m], symptoms, today);
+      final r = of(_med('Naproxen', '2026-09-04')).single;
+      expect(r.days, 21);
+      expect((r.before.from, r.before.to), ('2026-08-14', '2026-09-03'));
+      expect((r.after.from, r.after.to), ('2026-09-04', today));
+      expect((r.before.painDays, r.before.strongDays), (4, 4));
+      expect(
+        (r.after.painDays, r.after.strongDays, r.after.recorded),
+        (2, 0, 3),
+      );
+      // A start known only by its month, too few days since, or an empty side: nothing to set side by side.
+      expect(of(_med('A', '2026-09-01', precision: 'month')), isEmpty);
+      expect(of(_med('B', '2026-09-15')), isEmpty);
+      expect(of(_med('C', '2026-01-01')), isEmpty);
+      // It ends with the treatment.
+      expect(of(_med('D', '2026-09-04', stopped: '2026-09-10')), isEmpty);
+    },
+  );
 
   test('medicines to tick: taken ones only, once each, not stopped, not still to start', () {
     final list = medicinesToTick([

@@ -26,10 +26,8 @@ class _YearCardState extends State<YearCard> {
   late bool _bleeding =
       widget.year.painDays == 0 && widget.year.bleedingDays > 0;
 
-  static String _days(int n) =>
-      (n == 1 ? 'dashboards.day' : 'dashboards.days').tr(
-        namedArgs: {'n': '$n'},
-      );
+  static String _days(int n) => (n == 1 ? 'dashboards.day' : 'dashboards.days')
+      .tr(namedArgs: {'n': '$n'});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +38,8 @@ class _YearCardState extends State<YearCard> {
     );
     final spoken = [
       for (final m in y.months)
-        if ((_bleeding ? m.bleeding.length : m.painDays) case final n when n > 0)
+        if ((_bleeding ? m.bleeding.length : m.painDays) case final n
+            when n > 0)
           '${monthNames[m.month0]}: ${_days(n)}',
     ].join('. ');
     final last = parseKey(todayKey()).d;
@@ -87,7 +86,11 @@ class _YearCardState extends State<YearCard> {
             children: _bleeding
                 ? [
                     _Key(ZColors.clay, 'log.bleeding'.tr()),
-                    _Key(ZColors.clay, 'log.bleeding_spotting'.tr(), ring: true),
+                    _Key(
+                      ZColors.clay,
+                      'log.bleeding_spotting'.tr(),
+                      ring: true,
+                    ),
                     _Key(ZColors.chartTrack, 'year.nothing'.tr()),
                   ]
                 : [

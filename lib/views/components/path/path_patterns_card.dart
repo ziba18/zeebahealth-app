@@ -166,47 +166,45 @@ class CountBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
         children: [
-          Row(
-            children: [
-              Expanded(child: Txt(label, variant: TxtVariant.secondary)),
-              const SizedBox(width: ZSpace.xs),
-              Txt(
-                count,
-                style: ZFont.semibold.copyWith(
-                  fontSize: 15,
-                  height: 20 / 15,
-                  color: ZColors.ink,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(5),
-            child: Container(
-              height: 6,
-              color: ZColors.chartTrack,
-              alignment: AlignmentDirectional.centerStart,
-              child: FractionallySizedBox(
-                widthFactor: share.clamp(0.0, 1.0),
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color,
-                    // The gold tip of Lovable's C5 bars, on her main group.
-                    border: color == ZColors.hero && share > 0
-                        ? Border(
-                            right: BorderSide(color: ZColors.thread, width: 4),
-                          )
-                        : null,
-                  ),
-                ),
-              ),
+          Expanded(child: Txt(label, variant: TxtVariant.secondary)),
+          const SizedBox(width: ZSpace.xs),
+          Txt(
+            count,
+            style: ZFont.semibold.copyWith(
+              fontSize: 15,
+              height: 20 / 15,
+              color: ZColors.ink,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
-      );
+      ),
+      const SizedBox(height: 6),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: Container(
+          height: 6,
+          color: ZColors.chartTrack,
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: share.clamp(0.0, 1.0),
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                // The gold tip of Lovable's C5 bars, on her main group.
+                border: color == ZColors.hero && share > 0
+                    ? Border(right: BorderSide(color: ZColors.thread, width: 4))
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }

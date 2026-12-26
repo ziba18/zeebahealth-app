@@ -612,7 +612,10 @@ class LogBloc extends BaseBloc {
     }
     return last == null
         ? null
-        : (pain: worstOf(last.data)!.round(), zones: last.data.zones ?? const []);
+        : (
+            pain: worstOf(last.data)!.round(),
+            zones: last.data.zones ?? const [],
+          );
   }
 
   /// The places came from [useLastPain], not from her on the page about the pain.

@@ -40,7 +40,8 @@ class _Day extends StatelessWidget {
 
   String get _spoken => [
     today ? 'today.strip_today'.tr() : formatDay(day.date),
-    if (day.pain != null) 'today.strip_pain'.tr(namedArgs: {'n': '${day.pain}'}),
+    if (day.pain != null)
+      'today.strip_pain'.tr(namedArgs: {'n': '${day.pain}'}),
     if (day.bleed == DayBleed.bleeding) 'log.bleeding'.tr(),
     if (day.bleed == DayBleed.spotting) 'log.bleeding_spotting'.tr(),
     if (day.empty) 'today.strip_empty'.tr(),

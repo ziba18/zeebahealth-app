@@ -31,7 +31,11 @@ class MedicinesToday extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: ZSpace.xs),
-            child: Txt('meds.title'.tr(), variant: TxtVariant.title, header: true),
+            child: Txt(
+              'meds.title'.tr(),
+              variant: TxtVariant.title,
+              header: true,
+            ),
           ),
           for (final m in list)
             _Row(

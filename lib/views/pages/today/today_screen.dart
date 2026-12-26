@@ -353,9 +353,8 @@ class _WeekState extends State<_Week> {
               day: open,
               items: open == null ? const [] : itemsOnDay(feed, open),
               onClose: () => setState(() => _open = null),
-              onOpenItem: (item) => _then(
-                () => openTimelineItem(context, item, from: 'Today'),
-              ),
+              onOpenItem: (item) =>
+                  _then(() => openTimelineItem(context, item, from: 'Today')),
               onLog: (d) => _then(() => _log(d)),
             ),
         ],

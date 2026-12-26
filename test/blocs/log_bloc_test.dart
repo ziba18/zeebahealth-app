@@ -854,23 +854,26 @@ void main() {
       b.dispose();
     });
 
-    test('Save now: once there is a number, and no ticked note is empty', () async {
-      await start();
-      final b = bloc()..togglePain();
-      expect(b.canSaveNow, isFalse);
-      b.next();
-      expect(b.canSaveNow, isFalse);
-      b.setPain(6);
-      expect(b.canSaveNow, isTrue);
-      b.toggleNote();
-      expect(b.canSaveNow, isFalse);
-      b.setWords('Sharp');
-      expect(b.canSaveNow, isTrue);
-      b.next();
-      expect((b.step, b.canSaveNow), (LogStep.when, true));
-      b.next();
-      expect((b.isLastStep, b.canSaveNow), (true, false));
-      b.dispose();
-    });
+    test(
+      'Save now: once there is a number, and no ticked note is empty',
+      () async {
+        await start();
+        final b = bloc()..togglePain();
+        expect(b.canSaveNow, isFalse);
+        b.next();
+        expect(b.canSaveNow, isFalse);
+        b.setPain(6);
+        expect(b.canSaveNow, isTrue);
+        b.toggleNote();
+        expect(b.canSaveNow, isFalse);
+        b.setWords('Sharp');
+        expect(b.canSaveNow, isTrue);
+        b.next();
+        expect((b.step, b.canSaveNow), (LogStep.when, true));
+        b.next();
+        expect((b.isLastStep, b.canSaveNow), (true, false));
+        b.dispose();
+      },
+    );
   });
 }
