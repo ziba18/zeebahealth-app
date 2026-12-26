@@ -263,6 +263,7 @@ class _Settings extends StatelessWidget {
     final rangeNote = context.select((DoctorBloc b) => b.result.rangeNote);
     final rangeLabelText = context.select((DoctorBloc b) => b.doc.rangeLabel);
     final entries = context.select((DoctorBloc b) => b.doc.entries);
+    final bare = context.select((DoctorBloc b) => b.doc.empty);
     final nothingYet = context.select(
       (DoctorBloc b) => b.doc.empty && b.doc.available.isEmpty,
     );
@@ -316,7 +317,7 @@ class _Settings extends StatelessWidget {
             Txt(
               joinFacts([
                 rangeNote.isNotEmpty ? rangeNote : rangeLabelText,
-                reportNotes(entries, empty: nothingYet),
+                reportNotes(entries, empty: bare),
               ]),
               variant: TxtVariant.caption,
             ),
@@ -351,6 +352,7 @@ class _Options extends StatelessWidget {
     final rangeNote = context.select((DoctorBloc b) => b.result.rangeNote);
     final rangeLabelText = context.select((DoctorBloc b) => b.doc.rangeLabel);
     final entries = context.select((DoctorBloc b) => b.doc.entries);
+    final bare = context.select((DoctorBloc b) => b.doc.empty);
     final reduce = reduceMotionOf(context);
 
     final line = Padding(
