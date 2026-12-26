@@ -481,9 +481,9 @@ final _words = <PathQ, List<(String, RegExp)>>{
   PathQ.lastDays: [
     (
       'still',
-      RegExp(r"(still|on ?going|not (?:finished|over)|hasn'?t (?:finished|stopped|ended)|on it)"),
+      RegExp(r"\b(still|on ?going|not (?:finished|over)|hasn'?t (?:finished|stopped|ended)|on it)\b"),
     ),
-    ('not_sure', RegExp(r"(not sure|unsure|don'?t (?:know|remember)|no idea|can'?t remember)")),
+    ('not_sure', RegExp(r"\b(not sure|unsure|don'?t (?:know|remember)|no idea|can'?t remember)\b")),
   ],
   PathQ.lastPeriod: [
     (
