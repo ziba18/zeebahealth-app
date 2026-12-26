@@ -1,7 +1,7 @@
 // The last seven days as Today's strip shows them (26 Dec 2026): for each day, her highest pain number, whether she
 // logged bleeding, and whether there is anything at all. Pure Dart, her own entries only.
 import '../../models/records.dart';
-import '../period/day_log.dart';
+import '../period/periods.dart';
 import 'dates.dart';
 import 'format.dart';
 

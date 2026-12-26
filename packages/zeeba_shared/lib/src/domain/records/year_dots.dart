@@ -1,7 +1,7 @@
 // "Your year" (26 Dec 2026): twelve months, a dot a day. Pure Dart; each dot is one of her own entries, a day with
 // nothing logged stays empty, and nothing is averaged.
 import '../../models/records.dart';
-import '../period/day_log.dart';
+import '../period/periods.dart';
 import 'dates.dart';
 import 'format.dart';
 
