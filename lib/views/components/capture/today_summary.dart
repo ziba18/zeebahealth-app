@@ -206,7 +206,11 @@ class _TodayGlanceState extends State<TodayGlance> {
       _GlanceItem(
         icon: ClayIconName.reach,
         title: 'today.row_report'.tr(),
-        caption: count > 0 ? notesLabel(count) : nothing,
+        caption: count > 0
+            ? notesLabel(count)
+            : (widget.days.isEmpty
+                  ? nothing
+                  : 'today.glance_first_entries'.tr()),
         spoken: count > 0
             ? 'today.row_report_ready'.tr(
                 namedArgs: {'notes': notesLabel(count)},

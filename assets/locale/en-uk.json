@@ -1214,6 +1214,7 @@
     "record_heading": "Your record",
     "glance_heading": "At a glance",
     "glance_nothing": "Nothing yet",
+    "glance_first_entries": "First entries",
     "glance_days_one": "{n} day recorded",
     "glance_days_other": "{n} days recorded",
     "glance_record": "{days} · strongest pain {n} of 10 in 4 weeks",
