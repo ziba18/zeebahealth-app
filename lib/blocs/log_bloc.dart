@@ -234,10 +234,11 @@ class LogBloc extends BaseBloc {
 
   /// One of the small sheets is up (the day, how long, where, what it stopped).
   bool get smallSheetOpen =>
-      choosingDate || whereOpen || stoppedOpen || howLongOpen;
+      choosingDate || sinceOpen || whereOpen || stoppedOpen || howLongOpen;
 
   void _closeSmallSheets() {
     choosingDate = false;
+    sinceOpen = false;
     whereOpen = false;
     stoppedOpen = false;
     howLongOpen = false;
@@ -290,6 +291,7 @@ class LogBloc extends BaseBloc {
   void toggleBleed() {
     if (_pickBleed) {
       _pickBleed = false;
+      since = null;
       bleed = _savedBleed;
       flow = _savedFlow;
       _bleedTouched = false;
@@ -414,6 +416,45 @@ class LogBloc extends BaseBloc {
     DayBleed.none => null,
   };
 
+  /// The first day of this bleeding, when it began before [date]: the days between are saved with it. Null = not
+  /// asked for. (Flo's and Clue's "period started on", 26 Dec 2026: five days of a period were five logs.)
+  String? since;
+
+  /// The calendar for [since] is open.
+  bool sinceOpen = false;
+
+  /// How far back that calendar goes.
+  static const sinceReach = 20;
+
+  /// The days Save will add before [date].
+  List<String> get sinceDays => since == null || bleed == DayBleed.none
+      ? const []
+      : bleedingDaysToFill(_records.records.periodDay, since!, date);
+
+  /// Asked only while the day before has no bleeding on her record: otherwise the start is known.
+  bool get asksSince =>
+      pickBleed &&
+      bleed != DayBleed.none &&
+      (since != null ||
+          bleedingDaysToFill(
+            _records.records.periodDay,
+            addDays(date, -1),
+            date,
+          ).isNotEmpty);
+
+  void toggleSince() {
+    sinceOpen = !sinceOpen;
+    notify();
+  }
+
+  /// [date] itself: it began that day, so there is nothing to add.
+  void setSince(String key) {
+    since = key.compareTo(date) < 0 ? key : null;
+    sinceOpen = false;
+    _acted = true;
+    notify();
+  }
+
   /// The chip value of [bleed] (null = neither).
   String? get bleedValue => switch (bleed) {
     DayBleed.bleeding => logBleedBleeding,
@@ -474,7 +515,8 @@ class LogBloc extends BaseBloc {
       words.trim().isNotEmpty;
 
   /// Anything Save would write.
-  bool get dirty => hasEntry || bleedingChanged || levelsChanged;
+  bool get dirty =>
+      hasEntry || bleedingChanged || sinceDays.isNotEmpty || levelsChanged;
 
   bool get canSave => dirty && !recording && !saving;
 
@@ -585,6 +627,7 @@ class LogBloc extends BaseBloc {
   /// has already given here is kept.
   void chooseDate(String key) {
     date = key;
+    since = null;
     choosingDate = false;
     _readDay();
     if (!_bleedTouched) {
@@ -775,6 +818,7 @@ class LogBloc extends BaseBloc {
       (_acted &&
           (pain != null ||
               (_bleedTouched && bleedingChanged) ||
+              sinceDays.isNotEmpty ||
               (_levelsTouched && levelsChanged) ||
               zones.isNotEmpty ||
               impacts.isNotEmpty ||
@@ -866,18 +910,27 @@ class LogBloc extends BaseBloc {
     notify();
     try {
       DayBleed? changedTo;
-      if (bleedingChanged) {
-        final plan = planBleedingDay(
-          _records.records.periodDay,
-          date,
-          bleed,
-          flow: flow,
-        );
+      if (bleedingChanged || sinceDays.isNotEmpty) {
+        final plan = sinceDays.isEmpty
+            ? planBleedingDay(
+                _records.records.periodDay,
+                date,
+                bleed,
+                flow: flow,
+              )
+            : planBleedingSince(
+                _records.records.periodDay,
+                since!,
+                date,
+                bleed,
+                flow: flow,
+              );
         if (plan.save.isNotEmpty) await _records.savePeriodDays(plan.save);
         for (final d in plan.remove) {
           await _records.deletePeriodDay(d);
         }
         changedTo = bleed;
+        since = null;
         // It is on her record now: if the entry below fails, trying again does not write the day twice.
         _readDay();
       }

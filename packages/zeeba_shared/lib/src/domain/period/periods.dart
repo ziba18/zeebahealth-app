@@ -178,6 +178,54 @@ String? dayFlowOf(PeriodDayData? d) {
   return f == null || f.isEmpty || f == 'None' ? null : f;
 }
 
+/// The days from [since] up to the day before [date] with no bleeding on her record yet.
+List<String> bleedingDaysToFill(
+  Iterable<Rec<PeriodDayData>> existing,
+  String since,
+  String date,
+) {
+  final logged = {
+    for (final r in existing)
+      if (dayBleedOf(r.data) != DayBleed.none) r.data.date,
+  };
+  return [
+    for (var d = since; d.compareTo(date) < 0; d = addDays(d, 1))
+      if (!logged.contains(d)) d,
+  ];
+}
+
+/// [planBleedingDay] for [date], and for every day since [since] that is not on her record: those are bleeding with
+/// how heavy not said, because she was not asked. Days she logged before keep what she said about them.
+PeriodEdit planBleedingSince(
+  List<Rec<PeriodDayData>> existing,
+  String since,
+  String date,
+  DayBleed want, {
+  String? flow,
+}) {
+  final now = {for (final r in existing.reversed) r.data.date: r};
+  final save = <String, PeriodDayData>{};
+  void step(String day, DayBleed what, String? heavy) {
+    final plan = planBleedingDay(now.values.toList(), day, what, flow: heavy);
+    for (final d in plan.save) {
+      save[d.date] = d;
+      final old = now[d.date];
+      now[d.date] = Rec(
+        id: old?.id ?? 'new-${d.date}',
+        data: d,
+        createdAt: old?.createdAt ?? '',
+      );
+    }
+  }
+
+  for (final d in bleedingDaysToFill(existing, since, date)) {
+    step(d, DayBleed.bleeding, null);
+  }
+  step(date, want, flow);
+  final days = save.keys.toList()..sort();
+  return PeriodEdit(save: [for (final d in days) save[d]!], remove: const []);
+}
+
 /// Turns "this day is: nothing, spotting, or bleeding (this heavy)" into the records to write. She is never
 /// asked whether her period started or is still going: as in [planPeriodEdit], the first bleeding day of a run
 /// of logged days is "started" and the ones after it "still going", and nothing is ever marked "ended" for her.

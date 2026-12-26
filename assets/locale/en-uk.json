@@ -1447,6 +1447,10 @@
   },
   "log": {
     "save_now": "Save now",
+    "since": "When did it start?",
+    "since_hint": "The days since then are added too. You can change any of them later.",
+    "since_one": "Adds 1 more day of bleeding. How heavy it was is left empty.",
+    "since_n": "Adds {n} more days of bleeding. How heavy they were is left empty.",
     "same_as_last": "Same as last time",
     "title": "Log",
     "pain": "Pain",

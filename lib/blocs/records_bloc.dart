@@ -105,7 +105,16 @@ class RecordsBloc extends BaseBloc {
       loading = true;
     }
     try {
-      final buckets = await dataManager.listRecords();
+      var buckets = await dataManager.listRecords();
+      // The preview has no server to keep what was saved in the first conversation or since: carry it over.
+      if (SharedEnv.isPreview) {
+        for (final k in RecordKind.values) {
+          final mine = records.of(k).where((r) => r.id.startsWith('local-'));
+          if (mine.isNotEmpty) {
+            buckets = buckets.withKind(k, [...buckets.of(k), ...mine]);
+          }
+        }
+      }
       if (!SharedEnv.isPreview) {
         unawaited(dataManager.offlineCache.writeRecords(userId, buckets));
       } // before the waiting notes

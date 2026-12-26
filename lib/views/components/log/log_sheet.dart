@@ -302,6 +302,7 @@ class _LogPageState extends State<_LogPage> {
           ),
           // The small sheets. Each takes no room here: it comes up over the page.
           _DaySheet(onClose: _closeSmall),
+          _SinceSheet(onClose: _closeSmall),
           _HowLongSheet(onClose: _closeSmall),
           _WhereSheet(onClose: _closeSmall),
           _StoppedSheet(onClose: _closeSmall),
@@ -987,6 +988,9 @@ class _RatePage extends StatelessWidget {
     final asSaved = context.select((LogBloc b) => b.bleedingAsSaved);
     final removes = context.select((LogBloc b) => b.removesBleeding);
     final oldNote = context.select((LogBloc b) => b.savedBleedingNote);
+    final asksSince = context.select((LogBloc b) => b.asksSince);
+    final since = context.select((LogBloc b) => b.since);
+    final fills = context.select((LogBloc b) => b.sinceDays.length);
     final same = context.select((LogBloc b) => b.asLastPain);
     final last = bloc.lastPain;
     // What the line under "No bleeding this day" says. Nothing while the day's bleeding is as her record
@@ -1137,6 +1141,34 @@ class _RatePage extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Flo's and Clue's start day, on the one log page: the days since then are saved with this one.
+                if (asksSince) ...[
+                  const SizedBox(height: ZSpace.sm),
+                  LogRows(
+                    children: [
+                      LogAskRow(
+                        key: const ValueKey('log-since'),
+                        icon: 'calendar',
+                        label: 'log.since'.tr(),
+                        value: since == null ? '' : formatDay(since),
+                        onPressed: bloc.toggleSince,
+                      ),
+                    ],
+                  ),
+                  if (fills > 0) ...[
+                    const SizedBox(height: ZSpace.xs),
+                    Semantics(
+                      liveRegion: true,
+                      child: Txt(
+                        (fills == 1 ? 'log.since_one' : 'log.since_n').tr(
+                          namedArgs: {'n': '$fills'},
+                        ),
+                        variant: TxtVariant.caption,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ],
                 // A day that already has bleeding on her record: the one way to take it off, and a line that
                 // says what her record holds, or what Save will do to it.
                 if (saved != null) ...[
@@ -1368,6 +1400,40 @@ class _DaySheet extends StatelessWidget {
       child: DayChooser(
         value: date,
         onChanged: context.read<LogBloc>().chooseDate,
+      ),
+    );
+  }
+}
+
+/// The first day of the bleeding. It closes as soon as a day is chosen.
+class _SinceSheet extends StatelessWidget {
+  const _SinceSheet({required this.onClose});
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = context.select((LogBloc b) => b.sinceOpen);
+    final date = context.select((LogBloc b) => b.date);
+    final since = context.select((LogBloc b) => b.since);
+    return ZSheet(
+      visible: open,
+      onClose: onClose,
+      roundClose: true,
+      title: 'log.since'.tr(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Txt('log.since_hint'.tr(), variant: TxtVariant.secondary),
+          const SizedBox(height: ZSpace.sm),
+          DayChooser(
+            value: since ?? '',
+            month: date,
+            min: addDays(date, -LogBloc.sinceReach),
+            max: date,
+            onChanged: context.read<LogBloc>().setSince,
+          ),
+        ],
       ),
     );
   }
