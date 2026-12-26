@@ -78,22 +78,62 @@ class NextPeriod {
   static const longestGap = 120;
 }
 
+/// Her periods as the ESTIMATE reads them, newest first. The record itself is never changed, and every page that
+/// shows her logged periods still shows exactly what she logged. Two slips would otherwise move the estimate by
+/// weeks (a test on 26 Dec 2026: one forgotten day turned "14 to 18 Oct" into "any day now"):
+///   - a day or two left out in the middle of a period does not start a new one;
+///   - one single day of bleeding within [_tooSoon] days of a longer period is not a period of its own, unless it
+///     is today or yesterday: that may be a period just beginning.
+List<({String start, String end})> _periodsForEstimate(
+  List<LoggedPeriod> periods,
+  String today,
+) {
+  final joined = <({String start, String end})>[];
+  for (final p in periods.reversed) {
+    if (joined.isNotEmpty && diffDays(joined.last.end, p.start) <= 3) {
+      joined.last = (start: joined.last.start, end: p.end);
+    } else {
+      joined.add((start: p.start, end: p.end));
+    }
+  }
+  bool single(({String start, String end}) p) => p.start == p.end;
+  bool near(int i, int j) =>
+      j >= 0 &&
+      j < joined.length &&
+      !single(joined[j]) &&
+      diffDays(joined[i].start, joined[j].start).abs() < _tooSoon;
+  return [
+    for (var i = joined.length - 1; i >= 0; i--)
+      if (!single(joined[i]) ||
+          diffDays(joined[i].start, today) <= 1 ||
+          !(near(i, i - 1) || near(i, i + 1)))
+        joined[i],
+  ];
+}
+
+const _tooSoon = 21;
+
 /// [usual] is her answer to "how long from one period to the next" (a [PathQ.cycle] choice), or null.
 NextPeriod nextPeriodFrom(
   Iterable<Rec<PeriodDayData>> periodDays, {
   required String today,
   String? usual,
 }) {
-  final periods = loggedPeriods(periodDays.toList(), const []);
+  final periods = _periodsForEstimate(
+    loggedPeriods(periodDays.toList(), const []),
+    today,
+  );
   if (periods.isEmpty) return NextPeriod(lastStart: null, today: today);
   final last = periods.first;
   final gaps = [
-    for (final p in periods)
-      if (p.gap != null && p.gap! <= NextPeriod.longestGap) p.gap!,
+    for (var i = 0; i + 1 < periods.length; i++)
+      if (diffDays(periods[i + 1].start, periods[i].start) case final gap
+          when gap <= NextPeriod.longestGap)
+        gap,
   ].take(NextPeriod.maxGaps).toList();
   final days = {for (final r in periodDays) r.data.date};
   final bleeding = [
-    for (var i = 0; i < last.days; i++)
+    for (var i = 0; i <= diffDays(last.start, last.end); i++)
       if (days.contains(addDays(last.start, i))) addDays(last.start, i),
   ];
 

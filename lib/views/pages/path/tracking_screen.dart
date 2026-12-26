@@ -445,8 +445,25 @@ void showAddTracker(BuildContext context) {
           showToast('path.added'.tr(namedArgs: {'what': trackName(id)}));
         }
 
+        // "sleep" typed by hand is the app's own Sleep, and what is on the page already is not added twice: the
+        // log would ask the same thing on two lines (a test on 26 Dec 2026).
+        final typed = words.trim().replaceAll(RegExp(r'\s+'), ' ');
+        final known = [
+          for (final t in DayTrack.values)
+            if (trackName(t.name).toLowerCase() == typed.toLowerCase()) t.name,
+        ];
+        final id = known.isEmpty ? ownTracker(typed) : known.first;
+        final already =
+            typed.isNotEmpty &&
+            [
+              ...path.tracks.map(trackName),
+              'path.pain'.tr(),
+              'timeline.bleeding'.tr(),
+              'log.note'.tr(),
+            ].any((n) => n.toLowerCase() == typed.toLowerCase());
+
         void own() {
-          if (words.trim().isNotEmpty) add(ownTracker(words));
+          if (typed.isNotEmpty && !already) add(id);
         }
 
         final left = [
@@ -486,10 +503,12 @@ void showAddTracker(BuildContext context) {
             const SizedBox(height: ZSpace.xl),
             BigPill(
               key: const ValueKey('track-own-add'),
-              label: words.trim().isEmpty
+              label: typed.isEmpty
                   ? 'path.add_wait'.tr()
-                  : 'path.add_named'.tr(namedArgs: {'what': words.trim()}),
-              enabled: words.trim().isNotEmpty,
+                  : (already ? 'path.add_already' : 'path.add_named').tr(
+                      namedArgs: {'what': typed},
+                    ),
+              enabled: typed.isNotEmpty && !already,
               onPressed: own,
             ),
           ],

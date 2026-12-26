@@ -3,6 +3,16 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 PathAnswer pick(String a, [String? b]) => PathAnswer(picks: [a, ?b]);
 
+/// One bleeding day on each of these dates.
+List<Rec<PeriodDayData>> daysAt(List<String> dates) => [
+  for (final d in dates)
+    Rec<PeriodDayData>(
+      id: d,
+      data: PeriodDayData(date: d, status: 'ongoing', isStart: false),
+      createdAt: '${d}T10:00:00.000Z',
+    ),
+];
+
 List<Rec<PeriodDayData>> periodsAt(List<String> starts) => [
   for (final (i, s) in starts.indexed)
     for (var d = 0; d < 4; d++)
@@ -223,6 +233,56 @@ void main() {
       );
       expect(n.gaps, [28, 28]);
       expect(n.later, isTrue);
+    });
+  });
+
+  group('slips in the record do not move the estimate by weeks', () {
+    const today = '2026-09-24';
+    List<String> period(String start, int days) => [
+      for (var i = 0; i < days; i++) addDays(start, i),
+    ];
+    final logged = [
+      ...period('2026-07-24', 5),
+      ...period('2026-08-21', 5),
+      ...period('2026-09-18', 6),
+    ];
+    final clean = nextPeriodFrom(daysAt(logged), today: today);
+
+    void same(List<String> days) {
+      final n = nextPeriodFrom(daysAt(days), today: today);
+      expect(n.lastStart, '2026-09-18');
+      expect(n.earliest, clean.earliest);
+      expect(n.latest, clean.latest);
+      expect(n.periods, 3);
+    }
+
+    test('a forgotten day in the middle of a period', () {
+      same(logged.where((d) => d != '2026-09-20').toList());
+    });
+
+    test('one stray day between two periods', () {
+      same([...logged, '2026-09-08']);
+    });
+
+    test('a first day logged today still counts as a period beginning', () {
+      final n = nextPeriodFrom(
+        daysAt([
+          ...period('2026-07-10', 5),
+          ...period('2026-08-07', 5),
+          ...period('2026-09-04', 5),
+          today,
+        ]),
+        today: today,
+      );
+      expect(n.lastStart, today);
+    });
+
+    test('someone who only ever logs the first day', () {
+      final n = nextPeriodFrom(
+        daysAt(['2026-09-10', '2026-08-13', '2026-07-16']),
+        today: today,
+      );
+      expect(n.gaps, [28, 28]);
     });
   });
 

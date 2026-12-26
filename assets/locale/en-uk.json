@@ -1790,6 +1790,7 @@
     "add_known": "Or choose one",
     "add_wait": "Type something to add",
     "add_named": "Track “{what}”",
+    "add_already": "You already track {what}",
     "added": "{what} added. It’s on your log now.",
     "last_days": "The last 14 days",
     "answer_today": "Answer for today",
