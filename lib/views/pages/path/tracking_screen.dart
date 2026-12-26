@@ -187,10 +187,7 @@ class TrackingScreen extends StatelessWidget {
               _Row(
                 name: 'path.visits'.tr(),
                 status: count(rec.appointment.length),
-                when: _newestDay(
-                  visit?.data.date,
-                  visit?.data.datePrecision,
-                ),
+                when: _newestDay(visit?.data.date, visit?.data.datePrecision),
                 onPressed: () => list('appointments'),
               ),
               _Row(
