@@ -70,7 +70,8 @@ class _DaySheetState extends State<DaySheet> {
     final given = key == null ? const <String, int>{} : path.day(key);
     final answers = [
       for (final id in path.tracks)
-        if (given[id] != null) '${trackName(id)}: ${trackLevel(id, given[id]!)}',
+        if (given[id] != null)
+          '${trackName(id)}: ${trackLevel(id, given[id]!)}',
     ];
     final medicines = key == null || future
         ? const <Rec<MedicineData>>[]
