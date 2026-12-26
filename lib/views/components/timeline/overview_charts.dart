@@ -601,7 +601,15 @@ class _MixRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Txt(row.label, variant: TxtVariant.secondary, color: ZColors.ink),
+        Txt(
+          row.from == null
+              ? row.label
+              : 'timeline.chart_mix_from'.tr(
+                  namedArgs: {'month': row.label, 'day': formatDay(row.from!)},
+                ),
+          variant: TxtVariant.secondary,
+          color: ZColors.ink,
+        ),
         const SizedBox(height: 6),
         LayoutBuilder(
           builder: (context, c) {

@@ -192,6 +192,39 @@ void main() {
     });
   }
 
+  testWidgets('what the app already asks is not added a second time', (
+    tester,
+  ) async {
+    await start(tester, const Size(393, 852));
+    loadTestStrings();
+    await pumpInApp(tester, const TrackingScreen());
+    final path = locator<PathBloc>();
+    final before = path.tracks.length;
+    await tap(tester, 'track-add');
+    for (final name in ['PAIN', ' tiredness ']) {
+      await tester.enterText(find.byType(TextField).last, name);
+      await tester.pumpAndSettle();
+      expect(find.text('You already track ${name.trim()}'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('track-own-add')));
+      await tester.pumpAndSettle();
+    }
+    expect(path.tracks.length, before);
+  });
+
+  testWidgets('a question to the app is answered, and asked again', (
+    tester,
+  ) async {
+    await start(tester, const Size(393, 852));
+    await routed(tester);
+    await type(tester, 'Ana');
+    await tap(tester, 'option-stopped');
+    await type(tester, 'what is the weather like?');
+    expect(find.textContaining('I can’t answer questions'), findsOneWidget);
+    expect(find.byKey(const ValueKey('option-flushes')), findsOneWidget);
+    await type(tester, 'I am bleeding a little');
+    expect(find.textContaining('something to see a GP about'), findsOneWidget);
+  });
+
   testWidgets('what she answers is kept, and is gone after signing out', (
     tester,
   ) async {

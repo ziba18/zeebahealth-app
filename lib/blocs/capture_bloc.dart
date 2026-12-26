@@ -3,6 +3,7 @@
 // One capture sheet for the whole app, mounted by the tab shell (owned by the Today / capture work). Any
 // screen opens it with `context.read<CaptureBloc>().openCapture(...)`: Today hero + starter chips, Timeline
 // "+", the DaySheet's "Add a note for this day" (with `date`), and "Add more" links.
+import 'package:flutter/scheduler.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 enum CaptureMode { speak, type }
@@ -62,7 +63,23 @@ class CaptureBloc extends BaseBloc {
     notify();
   }
 
+  Duration _closedFrame = Duration.zero;
+  DateTime? _closedAt;
+
+  /// The log pages have only just gone. The second tap of a quick double tap on Save lands on the + under it and
+  /// opened an empty log, as if nothing had been saved (a test on 26 Dec 2026): that tap is not for the +.
+  bool get justClosed {
+    final at = _closedAt;
+    if (at == null) return false;
+    const window = Duration(milliseconds: 400);
+    final frames = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+    return DateTime.now().difference(at) < window &&
+        frames - _closedFrame < window;
+  }
+
   void closeCapture() {
+    _closedAt = DateTime.now();
+    _closedFrame = SchedulerBinding.instance.currentSystemFrameTimeStamp;
     open = false;
     suspended = false;
     resuming = false;

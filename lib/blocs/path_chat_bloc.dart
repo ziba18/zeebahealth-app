@@ -23,11 +23,23 @@ class PathChatBloc extends BaseBloc {
     this._periodTool,
     this._path, {
     this.edit = false,
+    String? from,
     Future<void> Function(bool enabled, String time)? sync,
   }) : _sync = sync ?? notifications.syncDailyLogReminder {
     askName =
         !edit &&
         (SharedEnv.isPreview || !isHumanName(_user.profile?.displayName));
+    // One answer to change: the ones before it stay as she gave them.
+    if (edit && from != null) {
+      final had = _path.answers;
+      if (had.keys.any((q) => q.name == from)) {
+        for (final q in pathRoute(had)) {
+          final a = had[q];
+          if (q.name == from || a == null) break;
+          _answers[q] = a;
+        }
+      }
+    }
   }
 
   final UserBloc _user;
@@ -74,11 +86,15 @@ class PathChatBloc extends BaseBloc {
   /// The save did not work; she can try again.
   bool failed = false;
 
-  /// A typed day could not be read: the question is asked again in other words.
-  bool dayNotRead = false;
+  /// What she typed could not be used (a day or a time that could not be read, or a question to the app, which it
+  /// cannot answer): the question is asked again in other words.
+  bool notRead = false;
 
   /// The fixed 999 / 111 line, when something she typed here needs it. Stays for the rest of the conversation.
   String? signpost;
+
+  /// The question she was answering when it appeared: going back to it, or before it, takes the line away.
+  PathQ? _signpostAt;
 
   String? _lastPeriod;
   bool _periodSaved = false;
@@ -131,7 +147,11 @@ class PathChatBloc extends BaseBloc {
       _answer(q, PathAnswer(picks: picked));
       return;
     }
-    signpost = urgentSignpost(words) ?? signpost;
+    final urgent = urgentSignpost(words);
+    if (urgent != null) {
+      signpost = urgent;
+      _signpostAt = q;
+    }
     if (q == PathQ.name) {
       _answer(q, PathAnswer(words: _nameFrom(words)));
       return;
@@ -144,15 +164,21 @@ class PathChatBloc extends BaseBloc {
       }
       final a = readTyped(q, words, _answers);
       if (a.picks.isEmpty) {
-        dayNotRead = true;
+        notRead = true;
         notify();
         return;
       }
     }
     final a = readTyped(q, words, _answers);
-    // A reminder needs a time we can set: words that name none mean no reminder, and the reply says so.
-    if (q == PathQ.reminder && a.picks.isEmpty) {
-      _answer(q, PathAnswer(picks: const ['no'], words: words));
+    // A question to the app is not an answer, and a reminder needs a time that can be set: asked again, once in
+    // other words. (Until 26 Dec 2026 "9pm" quietly meant no reminder, and "what is the weather?" became something
+    // to track.)
+    if (picked.isEmpty &&
+        urgent == null &&
+        (isQuestionBack(q, words, _answers) ||
+            (q == PathQ.reminder && a.picks.isEmpty))) {
+      notRead = true;
+      notify();
       return;
     }
     _answer(
@@ -186,7 +212,7 @@ class PathChatBloc extends BaseBloc {
   void _answer(PathQ q, PathAnswer a) {
     _answers[q] = a;
     picked = const [];
-    dayNotRead = false;
+    notRead = false;
     failed = false;
     track(AnalyticsEvent.onboardingStepCompleted, {'step': q.name});
     _think(() {
@@ -215,6 +241,10 @@ class PathChatBloc extends BaseBloc {
     if (building >= 0 && !failed) return;
     final from = route.indexOf(q);
     if (from < 0) return;
+    if (_signpostAt != null && from <= route.indexOf(_signpostAt!)) {
+      signpost = null;
+      _signpostAt = null;
+    }
     for (final later in route.skip(from).toList()) {
       _answers.remove(later);
     }
@@ -236,7 +266,7 @@ class PathChatBloc extends BaseBloc {
     thinking = false;
     building = -1;
     failed = false;
-    dayNotRead = false;
+    notRead = false;
     picked = const [];
     notify();
   }

@@ -139,9 +139,11 @@ class _MainShellViewState extends State<_MainShellView>
   // The + in the bar: the log pages, for today. There is one way to add to a day, and this is it. Another day is
   // logged from that day itself (the calendar in Records, "Log this day"), or by tapping the day on the log's
   // first page.
-  void _openAdd() => context.read<CaptureBloc>().openCapture(
-    const CaptureOptions(mode: CaptureMode.type),
-  );
+  void _openAdd() {
+    final capture = context.read<CaptureBloc>();
+    if (capture.justClosed) return;
+    capture.openCapture(const CaptureOptions(mode: CaptureMode.type));
+  }
 
   // "Something else" on the log page: a medicine, an appointment or a result has a form of its own, which
   // opens on the day the log page was for. The log pages have stepped aside as she left them, with nothing

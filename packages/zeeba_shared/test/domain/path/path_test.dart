@@ -236,6 +236,103 @@ void main() {
     });
   });
 
+  group('typed by a person, not chosen (the test of 26 Dec 2026)', () {
+    const noPeriods = {
+      PathQ.periods: PathAnswer(picks: ['stopped']),
+    };
+    List<String> read(PathQ q, String words, [PathAnswers a = const {}]) =>
+        readTyped(q, words, a).picks;
+
+    test('periods that stopped, misspelt', () {
+      for (final w in [
+        'no my periods stoped about 2 yeers ago, im in the menapause',
+        'menapause',
+        'they have stopped',
+        'post menopausal',
+      ]) {
+        expect(read(PathQ.periods, w), ['stopped'], reason: w);
+      }
+      expect(read(PathQ.periods, 'no'), ['not_now']);
+    });
+
+    test('bleeding with no periods is something to see a GP about', () {
+      const words = 'I am bleeding very heavily and feel faint';
+      final a = {
+        ...noPeriods,
+        PathQ.main: readTyped(PathQ.main, words, noPeriods),
+      };
+      expect(pathBleedsWithoutPeriods(a), isTrue);
+      expect(pathFocuses(a), isNot(contains(PathFocus.heavy)));
+      final plan = buildPathPlan(a);
+      expect(plan.lookOuts.first, LookOut.afterStop);
+      expect(plan.lookOuts, isNot(contains(LookOut.heavy)));
+      expect(plan.tracks.where((t) => t.startsWith('own:')), isEmpty);
+      // Not when she says there is none, and not for someone with periods.
+      expect(
+        pathBleedsWithoutPeriods({
+          ...noPeriods,
+          PathQ.main: const PathAnswer(words: 'no bleeding, just tired'),
+        }),
+        isFalse,
+      );
+      expect(
+        pathBleedsWithoutPeriods({
+          PathQ.periods: const PathAnswer(picks: ['yes']),
+          PathQ.main: const PathAnswer(words: words),
+        }),
+        isFalse,
+      );
+    });
+
+    test('any time of day for the reminder', () {
+      expect(read(PathQ.reminder, '9pm pls'), ['21:00']);
+      expect(read(PathQ.reminder, '7.30 in the morning'), ['07:30']);
+      expect(read(PathQ.reminder, 'half past 8'), ['20:30']);
+      expect(read(PathQ.reminder, '21:15'), ['21:15']);
+      expect(read(PathQ.reminder, '12pm'), ['12:00']);
+      expect(read(PathQ.reminder, 'in the evening'), ['20:00']);
+      expect(read(PathQ.reminder, 'no thanks'), ['no']);
+      expect(read(PathQ.reminder, 'whenever'), isEmpty);
+    });
+
+    test('a question to the app is not an answer', () {
+      bool q(String w) => isQuestionBack(PathQ.main, w, noPeriods);
+      expect(q('what is the wether like today?'), isTrue);
+      expect(q('can you help'), isTrue);
+      expect(q('why am I always tired?'), isFalse);
+      expect(q('my knees'), isFalse);
+    });
+
+    test('a problem told in answer to something else is followed too', () {
+      final a = {
+        ...noPeriods,
+        PathQ.main: const PathAnswer(picks: ['tired']),
+        PathQ.also: const PathAnswer(picks: [pathNone]),
+        PathQ.days: readTyped(
+          PathQ.days,
+          'at home, my hot flushs wake me and my knees ache',
+          noPeriods,
+        ),
+      };
+      expect(pathFocuses(a).first, PathFocus.tired);
+      expect(
+        pathFocuses(a),
+        containsAll([PathFocus.flushes, PathFocus.pain]),
+      );
+      // And the questions asked stay the same.
+      expect(pathRoute(a), pathRoute({...a, PathQ.days: const PathAnswer()}));
+    });
+
+    test('nothing bothers her: nothing called "no" to track', () {
+      final a = {
+        ...noPeriods,
+        PathQ.main: readTyped(PathQ.main, 'no', noPeriods),
+      };
+      expect(pathNothingMain(a), isTrue);
+      expect(buildPathPlan(a).tracks, isEmpty);
+    });
+  });
+
   group('slips in the record do not move the estimate by weeks', () {
     const today = '2026-09-24';
     List<String> period(String start, int days) => [

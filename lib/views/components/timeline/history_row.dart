@@ -270,7 +270,13 @@ class HistoryRow extends StatelessWidget {
         }
       }
     }
-    final title = joinFacts([line.title, if (found.isNotEmpty) curly(found)]);
+    // One line: a long title gives way, or the word she looked for is the part that is cut off.
+    final long = found.isNotEmpty && line.title.length > 26;
+    final cut = long ? line.title.lastIndexOf(' ', 24) : -1;
+    final title = joinFacts([
+      long && cut > 8 ? '${line.title.substring(0, cut)}…' : line.title,
+      if (found.isNotEmpty) curly(found),
+    ]);
     final HistoryLine l = title == line.title
         ? line
         : (

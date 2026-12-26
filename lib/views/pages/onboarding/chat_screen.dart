@@ -30,16 +30,19 @@ import '../../components/kit/kit.dart' hide BigButton;
 import '../../components/path/path_words.dart';
 
 class OnboardingChatScreen extends StatelessWidget {
-  const OnboardingChatScreen({super.key, this.edit = false});
+  const OnboardingChatScreen({super.key, this.edit = false, this.from});
 
   /// Opened from her path to change the answers.
   final bool edit;
+
+  /// The question (a [PathQ] name) she wants to answer again; null: from the first one.
+  final String? from;
 
   @override
   Widget build(BuildContext context) => WebPageTitle(
     title: 'path.chat_title'.tr(),
     child: ChangeNotifierProvider(
-      create: (_) => locator<PathChatBloc>(param1: edit),
+      create: (_) => locator<PathChatBloc>(param1: edit, param2: from),
       child: const AuthWarmer(child: _Chat()),
     ),
   );
@@ -49,9 +52,12 @@ class OnboardingChatScreen extends StatelessWidget {
 String _question(PathChatBloc b, PathQ q) {
   final periods = pathHasPeriods(b.answers);
   final about = pathWhenAbout(q, b.answers);
+  final again = b.notRead && q == b.current;
   return switch (q) {
-    PathQ.main => periods ? 'path.q_main' : 'path.q_main_none',
-    PathQ.lastPeriod when b.dayNotRead => 'path.q_lastPeriod_again',
+    PathQ.main when !again => periods ? 'path.q_main' : 'path.q_main_none',
+    PathQ.lastPeriod when again => 'path.q_lastPeriod_again',
+    PathQ.reminder when again => 'path.q_reminder_again',
+    _ when again => 'path.q_again',
     _ => 'path.q_${q.name}',
   }.tr(
     namedArgs: {
@@ -71,17 +77,31 @@ String? _reply(PathChatBloc b, PathQ q) {
       return b.firstName.isEmpty
           ? null
           : 'path.r_name'.tr(namedArgs: {'name': b.firstName});
+    case PathQ.main when pathBleedsWithoutPeriods(b.answers):
+      return 'path.r_bleeds'.tr();
+    case PathQ.main when pathNothingMain(b.answers):
+      return 'path.r_nothing'.tr();
     case PathQ.main:
       return focuses.isEmpty
           ? 'path.r_own'.tr()
           : 'path.r_main'.tr(namedArgs: {'what': focusWord(focuses.first)});
     case PathQ.mainWhen:
     case PathQ.alsoWhen:
-      return a.has('before') && pathHasPeriods(b.answers)
+      // Said once: not again when she has just been told it about her pain.
+      final pain = b.answers[PathQ.painWhen];
+      return a.has('before') &&
+              pathHasPeriods(b.answers) &&
+              !(pain != null && (pain.has('before') || pain.has('both')))
           ? 'path.r_before'.tr()
           : null;
     case PathQ.painWhen:
       return a.has('before') || a.has('both') ? 'path.r_before'.tr() : null;
+    case PathQ.days || PathQ.drinks when pathMentioned(q, b.answers).isNotEmpty:
+      return 'path.r_mentioned'.tr(
+        namedArgs: {
+          'what': focusWord(pathMentioned(q, b.answers).first),
+        },
+      );
     case PathQ.days:
       return a.has('long_hours') || a.has('shifts') ? 'path.r_days'.tr() : null;
     case PathQ.drinks:
@@ -148,7 +168,7 @@ class _ChatState extends State<_Chat> {
       _bloc.thinking,
       _bloc.building,
       _bloc.failed,
-      _bloc.dayNotRead,
+      _bloc.notRead,
     );
     if (now == _seen) return;
     _seen = now;
@@ -310,7 +330,7 @@ class _ChatState extends State<_Chat> {
                         if (b.thinking) const _Dots(),
                         if (q != null) ...[
                           FadeIn(
-                            key: ValueKey('ask-${q.name}-${b.dayNotRead}'),
+                            key: ValueKey('ask-${q.name}-${b.notRead}'),
                             child: _Says(
                               live: true,
                               lines: [?_replyTo(b, last), _question(b, q)],

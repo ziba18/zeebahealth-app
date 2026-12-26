@@ -85,17 +85,66 @@ PathFocus? pathFocusOf(String id) {
   return null;
 }
 
-/// The problems she named, the main one first.
-List<PathFocus> pathFocuses(PathAnswers a) {
+/// The problems that are about periods: never followed for someone who has said they have none.
+const _aboutPeriods = {PathFocus.heavy, PathFocus.timing};
+
+/// The problems she named when asked, the main one first.
+List<PathFocus> _named(PathAnswers a) {
+  final none = a[PathQ.periods] != null && !pathHasPeriods(a);
   final out = <PathFocus>[];
   for (final id in [
     ...?a[PathQ.main]?.picks,
     ...?a[PathQ.also]?.picks,
   ]) {
     final f = pathFocusOf(id);
-    if (f != null && !out.contains(f)) out.add(f);
+    if (f == null || out.contains(f)) continue;
+    if (none && _aboutPeriods.contains(f)) continue;
+    out.add(f);
   }
   return out;
+}
+
+/// Problems she typed about in answer to another question ("I'm home all day, my knees ache"): followed too.
+/// They never change which questions are asked.
+List<PathFocus> pathMentioned(PathQ q, PathAnswers a) {
+  if (q != PathQ.days && q != PathQ.drinks) return const [];
+  final named = _named(a);
+  final none = !pathHasPeriods(a);
+  return [
+    for (final f in focusesIn(a[q]?.words ?? ''))
+      if (!named.contains(f) && !(none && _aboutPeriods.contains(f))) f,
+  ];
+}
+
+/// Everything the path follows, the main one first.
+List<PathFocus> pathFocuses(PathAnswers a) => {
+  ..._named(a),
+  ...pathMentioned(PathQ.days, a),
+  ...pathMentioned(PathQ.drinks, a),
+}.toList();
+
+/// "No", "nothing really" to what bothers her most: an answer, but not something to track by that name.
+bool pathNothingMain(PathAnswers a) {
+  final main = a[PathQ.main];
+  return main != null &&
+      main.picks.isEmpty &&
+      _no.hasMatch(_plain(main.words)) &&
+      main.words.trim().split(RegExp(r'\s+')).length <= 4;
+}
+
+final _bleeding = RegExp(r'\b(bleed\w*|bled|spotting)\b');
+
+/// She says she bleeds, and that she has no periods: that is not a heavy period, it is something to see a GP about
+/// (nhs.uk, bleeding after the menopause). A test on 26 Dec 2026 had it answered with "I'll put heavy periods
+/// first".
+bool pathBleedsWithoutPeriods(PathAnswers a) {
+  if (a[PathQ.periods] == null || pathHasPeriods(a)) return false;
+  for (final q in [PathQ.main, PathQ.also, PathQ.days, PathQ.drinks]) {
+    final t = _plain(a[q]?.words ?? '');
+    final m = _bleeding.firstMatch(t);
+    if (m != null && !_saysNo(t, m.start)) return true;
+  }
+  return false;
 }
 
 const _canFollowCycle = {
@@ -109,7 +158,7 @@ const _canFollowCycle = {
 
 /// The problem [PathQ.mainWhen] / [PathQ.alsoWhen] asks about.
 PathFocus? pathWhenAbout(PathQ q, PathAnswers a) {
-  final all = pathFocuses(a);
+  final all = _named(a);
   if (all.isEmpty) return null;
   if (q == PathQ.mainWhen) {
     return _canFollowCycle.contains(all.first) ? all.first : null;
@@ -133,7 +182,7 @@ List<PathQ> pathRoute(
   bool askSetUp = false,
 }) {
   final periods = pathHasPeriods(a);
-  final all = pathFocuses(a);
+  final all = _named(a);
   final main = a[PathQ.main] == null || all.isEmpty ? null : all.first;
   return [
     if (askName) PathQ.name,
@@ -230,15 +279,54 @@ List<PathFocus> focusesIn(String text) {
   for (final e in _focusWords.entries) {
     final m = e.value.firstMatch(t);
     if (m == null) continue;
-    // "No pain", "not tired" names a problem she does not have.
-    if (RegExp(
-      r"\b(no|not|never|without|don'?t (?:have|get|feel)|isn'?t|aren'?t)( \w+)?\s*$",
-    ).hasMatch(t.substring(0, m.start))) {
-      continue;
-    }
+    if (_saysNo(t, m.start)) continue;
     at[e.key] = m.start;
   }
   return at.keys.toList()..sort((x, y) => at[x]!.compareTo(at[y]!));
+}
+
+/// "No pain", "not tired" names a problem she does not have.
+bool _saysNo(String t, int before) => RegExp(
+  r"\b(no|not|never|without|don'?t (?:have|get|feel)|isn'?t|aren'?t)( \w+)?\s*$",
+).hasMatch(t.substring(0, before));
+
+/// A question to the app rather than an answer ("what is the weather like?"): it cannot answer those, so it says so
+/// and asks again. Anything that names a problem is an answer, whatever its form ("why am I always tired?").
+bool isQuestionBack(PathQ q, String text, PathAnswers a) {
+  if (q == PathQ.name || q == PathQ.lastPeriod) return false;
+  final t = _plain(text);
+  if (readTyped(q, text, a).picks.isNotEmpty || focusesIn(t).isNotEmpty) {
+    return false;
+  }
+  if (_bleeding.hasMatch(t)) return false;
+  return t.endsWith('?') ||
+      RegExp(
+        r"^(what|who|why|how|when|where|which|can you|could you|do you|are you|will you|tell me)\b",
+      ).hasMatch(t);
+}
+
+/// A time of day she typed ("9pm pls", "half past 7", "at 21:30"), as "21:00"; null when there is none. With no
+/// "am" or "morning", an hour up to 11 is the evening: that is when most people look back on a day.
+String? readTypedTime(String text) {
+  final t = _plain(text);
+  final m = RegExp(
+    r'\b(half past )?(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m|p\.?m)?\b',
+  ).firstMatch(t);
+  if (m == null) return null;
+  var hour = int.parse(m[2]!);
+  final minute = m[1] != null ? 30 : int.parse(m[3] ?? '0');
+  if (hour > 23 || minute > 59) return null;
+  final half = m[4]?.replaceAll('.', '');
+  if (half != null && (hour > 12 || hour == 0)) return null;
+  final morning = half == 'am' || (half == null && t.contains('morning'));
+  // "07:30", written as a clock shows it, is what it says.
+  final clock = half == null && m[2]!.startsWith('0');
+  if (morning) {
+    if (hour == 12) hour = 0;
+  } else if (!clock && hour < 12) {
+    hour += 12;
+  }
+  return '${'$hour'.padLeft(2, '0')}:${'$minute'.padLeft(2, '0')}';
 }
 
 String _plain(String s) =>
@@ -280,7 +368,10 @@ final _words = <PathQ, List<(String, RegExp)>>{
   PathQ.periods: [
     (
       'stopped',
-      RegExp(r'\b(stopped|menopaus\w*|hysterectomy|no longer|not any ?more)\b'),
+      // With the ways people misspell them: "my periods stoped, im in the menapause".
+      RegExp(
+        r'\b(stopp?ed|finished|ended|(?:post)?men[aeou]+pau?s\w*|hyst[aeo]rectomy|no longer|not any ?more)\b',
+      ),
     ),
     (
       'not_now',
@@ -331,9 +422,9 @@ final _words = <PathQ, List<(String, RegExp)>>{
     ('varies', RegExp(r'\b(var(?:y|ies)|depends|different|changes|mix)\b')),
   ],
   PathQ.reminder: [
-    ('20:00', RegExp(r'\b(evening|night|8 ?pm|20|yes|ok|sure)\b')),
-    ('13:00', RegExp(r'\b(lunch\w*|midday|afternoon|1 ?pm)\b')),
-    ('09:00', RegExp(r'\b(morning|9 ?am|breakfast)\b')),
+    ('20:00', RegExp(r'\b(evening|night|tonight|yes|ok|okay|sure|please)\b')),
+    ('13:00', RegExp(r'\b(lunch\w*|midday|noon|afternoon)\b')),
+    ('09:00', RegExp(r'\b(morning|breakfast)\b')),
   ],
   PathQ.lastPeriod: [
     (
@@ -376,11 +467,16 @@ PathAnswer readTyped(PathQ q, String text, PathAnswers a) {
       break;
     case PathQ.main:
       // All of them count: the first she names is the main one, the rest are followed too.
-      picks = [for (final f in focusesIn(t)) f.name];
+      picks = [
+        for (final f in focusesIn(t))
+          if (pathHasPeriods(a) || !_aboutPeriods.contains(f)) f.name,
+      ];
     case PathQ.also:
       picks = [
         for (final f in focusesIn(t))
-          if (!(a[PathQ.main]?.has(f.name) ?? false)) f.name,
+          if (!(a[PathQ.main]?.has(f.name) ?? false) &&
+              (pathHasPeriods(a) || !_aboutPeriods.contains(f)))
+            f.name,
       ];
       if (picks.isEmpty && _no.hasMatch(t)) picks = const [pathNone];
     case PathQ.drinks:
@@ -416,7 +512,12 @@ PathAnswer readTyped(PathQ q, String text, PathAnswers a) {
         picks = only('4_5');
       }
     case PathQ.reminder:
-      picks = _no.hasMatch(t) ? only('no') : _matched(q, t, options);
+      final time = readTypedTime(t);
+      picks = _no.hasMatch(t)
+          ? only('no')
+          : time != null
+          ? [time]
+          : _matched(q, t, options);
     case PathQ.periods:
     case PathQ.painWhen:
     case PathQ.mainWhen:

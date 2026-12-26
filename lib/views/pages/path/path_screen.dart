@@ -140,8 +140,11 @@ class PathScreen extends StatelessWidget {
                             icon: _icons[q]!,
                             label: 'path.said_${q.name}'.tr(),
                             value: answerWords(q, b.answers[q]!),
-                            onPressed: () =>
-                                context.pushNamed(RouteNames.pathChange),
+                            onPressed: () => context.pushNamed(
+                              RouteNames.pathChange,
+                              // Opens on this question, with the answers before it kept.
+                              queryParameters: {'q': q.name},
+                            ),
                           ),
                     ],
                   ),

@@ -193,10 +193,14 @@ class PainMixRow {
 
   /// Days at each step (index = `severityStep`, always five).
   final List<int> counts;
+
+  /// The chart begins part of the way into this month: the day it begins on; null for a whole month.
+  final String? from;
   const PainMixRow({
     required this.month,
     required this.label,
     required this.counts,
+    this.from,
   });
 
   /// Days with a pain number that month.
@@ -208,7 +212,9 @@ class PainMixRow {
 /// Counts of what she entered only.
 List<PainMixRow> buildPainMix(List<HeatDay> days) {
   final byMonth = <String, List<int>>{};
+  String? first;
   for (final d in days) {
+    if (first == null || d.date.compareTo(first) < 0) first = d.date;
     final v = d.value;
     if (v == null) continue;
     final p = parseKey(d.date);
@@ -226,6 +232,7 @@ List<PainMixRow> buildPainMix(List<HeatDay> days) {
         label:
             '${monthNames[parseKey(k).m0]}${years.length > 1 ? ' ${parseKey(k).y}' : ''}',
         counts: byMonth[k]!,
+        from: first != null && first.compareTo(k) > 0 ? first : null,
       ),
   ];
 }

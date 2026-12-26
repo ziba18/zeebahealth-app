@@ -190,16 +190,30 @@ PathPlan buildPathPlan(PathAnswers a) {
     }
   }
   if (before.any((f) => f != PathFocus.pain)) see(LookOut.diary);
-  if (a[PathQ.periods]?.has('stopped') == true) see(LookOut.afterStop);
+  final bleeds = pathBleedsWithoutPeriods(a);
+  if (bleeds || a[PathQ.periods]?.has('stopped') == true) {
+    see(LookOut.afterStop);
+  }
   // Someone who named something else entirely still gets the two that hold for anyone with periods.
   if (look.isEmpty && periods) {
     see(LookOut.gaps);
     see(LookOut.painLife);
   }
-  look.sort((x, y) => (y.urgent ? 1 : 0) - (x.urgent ? 1 : 0));
+  // Help the same day first; then, for someone who bleeds and has no periods, that; then the rest as they came.
+  int place(LookOut l) => l.urgent
+      ? 0
+      : bleeds && l == LookOut.afterStop
+      ? 1
+      : 2;
+  final sorted = [
+    for (var i = 0; i < 3; i++)
+      for (final l in look)
+        if (place(l) == i) l,
+  ];
 
   final mainAnswer = a[PathQ.main];
-  final own = mainAnswer != null && mainAnswer.picks.isEmpty
+  final own =
+      mainAnswer != null && mainAnswer.picks.isEmpty && !pathNothingMain(a)
       ? mainAnswer.words.trim()
       : '';
   return PathPlan(
@@ -208,10 +222,11 @@ PathPlan buildPathPlan(PathAnswers a) {
     hasPeriods: periods,
     tracks: [
       // Something the app has no word for is tracked under hers, when it is short enough to be a name.
-      if (own.isNotEmpty && own.length <= 40) ownTracker(own),
+      // (Not bleeding: that has its own place on the log.)
+      if (own.isNotEmpty && own.length <= 40 && !bleeds) ownTracker(own),
       for (final t in tracks.take(maxTracks)) t.name,
     ],
-    lookOuts: look,
+    lookOuts: sorted,
     beforePeriod: before,
   );
 }

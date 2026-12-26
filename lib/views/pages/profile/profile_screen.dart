@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/path_bloc.dart';
@@ -513,7 +514,34 @@ class _SettingsGroup extends StatelessWidget {
           chevron: false,
           onPressed: onShowAround,
         ),
+        // Until 26 Dec 2026 nobody could reach us from inside the app.
+        GroupRow(
+          key: const ValueKey('profile-help'),
+          icon: 'send',
+          label: 'profile.help'.tr(),
+          detail: 'profile.help_detail'.tr(),
+          chevron: false,
+          onPressed: _emailUs,
+        ),
       ],
+    );
+  }
+}
+
+/// Her email app, on a new message to us. With no email app the address is shown, so she can write it down.
+Future<void> _emailUs() async {
+  var opened = false;
+  try {
+    opened = await launchUrl(
+      Uri.parse(
+        'mailto:$supportEmail?subject=${Uri.encodeComponent('profile.help_subject'.tr())}',
+      ),
+    );
+  } catch (_) {}
+  if (!opened) {
+    showToast(
+      'profile.help_copy'.tr(namedArgs: {'email': supportEmail}),
+      notice: true,
     );
   }
 }

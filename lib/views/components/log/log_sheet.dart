@@ -980,7 +980,9 @@ class _RatePage extends StatelessWidget {
       // bleeding this day".)
       title:
           (pickPath
-                  ? 'path.log_title'
+                  ? (pickPain || pickBleed
+                        ? 'log.rate_title_mix'
+                        : 'path.log_title')
                   : pickPain && pickBleed
                   ? 'log.rate_title_both'
                   : pickPain

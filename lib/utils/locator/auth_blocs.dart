@@ -36,14 +36,15 @@ void registerAuthBlocs(GetIt locator) {
     ..registerFactory<SocialAuthBloc>(
       () => SocialAuthBloc(locator(), locator<UserBloc>()),
     )
-    ..registerFactoryParam<PathChatBloc, bool, void>(
-      (edit, _) => PathChatBloc(
+    ..registerFactoryParam<PathChatBloc, bool, String?>(
+      (edit, from) => PathChatBloc(
         locator(),
         locator<UserBloc>(),
         locator<RecordsBloc>(),
         locator<PeriodToolBloc>(),
         locator<PathBloc>(),
         edit: edit,
+        from: from,
       ),
     );
 }
