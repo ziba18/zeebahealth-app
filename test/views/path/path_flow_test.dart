@@ -138,6 +138,45 @@ void main() {
     );
   }
 
+  testWidgets('her last period goes on the record with all its days', (
+    tester,
+  ) async {
+    await start(tester, const Size(393, 852));
+    await routed(tester);
+    await type(tester, 'Ana');
+    for (final o in ['yes', '4_5', 'timing', 'none']) {
+      await tap(tester, 'option-$o');
+    }
+    if (find.byKey(const ValueKey('option-home')).evaluate().isEmpty) {
+      await tap(tester, 'chat-send');
+    }
+    await tap(tester, 'option-home');
+    await tap(tester, 'option-none');
+    await type(tester, '2 January');
+    expect(find.text('How many days did it last?'), findsOneWidget);
+    await type(tester, 'blue');
+    expect(find.textContaining('Try “5 days”'), findsOneWidget);
+    await tap(tester, 'option-5');
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const ValueKey('option-no')));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    final year = todayKey().substring(0, 4);
+    final days = [
+      for (final r in locator<RecordsBloc>().records.periodDay)
+        if (r.data.date.startsWith('$year-01'))
+          '${r.data.date.substring(8)} ${r.data.status}',
+    ]..sort();
+    expect(days, [
+      '02 started',
+      '03 ongoing',
+      '04 ongoing',
+      '05 ongoing',
+      '06 ongoing',
+    ]);
+  });
+
   testWidgets('a tap on an answer asks that question again', (tester) async {
     await start(tester, const Size(393, 852));
     await routed(tester);

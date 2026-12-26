@@ -23,6 +23,9 @@ enum PathQ {
   days,
   drinks,
   lastPeriod,
+
+  /// How many days that period lasted (26 Dec 2026).
+  lastDays,
   reminder,
 }
 
@@ -147,6 +150,30 @@ bool pathBleedsWithoutPeriods(PathAnswers a) {
   return false;
 }
 
+/// The answer to [PathQ.lastPeriod] when she gave a day: it also holds how many days that is, today included, so that
+/// the next question fits ("still going" only for a recent one).
+PathAnswer pathLastPeriodDay(int daysSoFar) =>
+    PathAnswer(picks: ['choose_day', 'e$daysSoFar']);
+
+int? _daysSoFar(PathAnswers a) {
+  for (final p in a[PathQ.lastPeriod]?.picks ?? const <String>[]) {
+    if (p.startsWith('e')) return int.tryParse(p.substring(1));
+  }
+  return null;
+}
+
+/// How many days of her last period go on her record, from its first day. Only the first when she is not sure: a
+/// guess is not a record. (Until 26 Dec 2026 it was always the first alone, and the tracker then said her periods
+/// last "1 day".)
+int pathLastPeriodDays(PathAnswers a) {
+  final soFar = _daysSoFar(a) ?? 1;
+  final a2 = a[PathQ.lastDays];
+  if (a2 == null) return 1;
+  if (a2.has('still')) return soFar;
+  final n = a2.picks.map(int.tryParse).nonNulls.firstOrNull ?? 1;
+  return n.clamp(1, soFar < 1 ? 1 : soFar);
+}
+
 const _canFollowCycle = {
   PathFocus.tired,
   PathFocus.mood,
@@ -200,6 +227,8 @@ List<PathQ> pathRoute(
     PathQ.days,
     PathQ.drinks,
     if (askSetUp && periods) PathQ.lastPeriod,
+    // Flo and Clue ask it too. Not of one that began today.
+    if (askSetUp && periods && (_daysSoFar(a) ?? 1) > 1) PathQ.lastDays,
     if (askSetUp) PathQ.reminder,
   ];
 }
@@ -238,6 +267,15 @@ List<String> pathOptions(PathQ q, PathAnswers a) {
       return const ['none', '1_2', '3_4', '5_plus'];
     case PathQ.lastPeriod:
       return const ['choose_day', 'not_sure'];
+    case PathQ.lastDays:
+      final soFar = _daysSoFar(a) ?? 28;
+      if (soFar > 10) return const ['4', '5', '6', '7', 'not_sure'];
+      final longest = soFar > 6 ? 6 : soFar - 1;
+      return [
+        'still',
+        for (var n = longest < 3 ? 1 : longest - 2; n <= longest; n++) '$n',
+        'not_sure',
+      ];
     case PathQ.reminder:
       return const ['20:00', '13:00', '09:00', 'no'];
   }
@@ -440,6 +478,13 @@ final _words = <PathQ, List<(String, RegExp)>>{
     ('13:00', RegExp(r'\b(lunch\w*|midday|noon|afternoon)\b')),
     ('09:00', RegExp(r'\b(morning|breakfast)\b')),
   ],
+  PathQ.lastDays: [
+    (
+      'still',
+      RegExp(r"(still|on ?going|not (?:finished|over)|hasn'?t (?:finished|stopped|ended)|on it)"),
+    ),
+    ('not_sure', RegExp(r"(not sure|unsure|don'?t (?:know|remember)|no idea|can'?t remember)")),
+  ],
   PathQ.lastPeriod: [
     (
       'not_sure',
@@ -532,6 +577,10 @@ PathAnswer readTyped(PathQ q, String text, PathAnswers a) {
           : time != null
           ? [time]
           : _matched(q, t, options);
+    case PathQ.lastDays:
+      picks = _matched(q, t, options);
+      final n = _daysLong(t);
+      if (picks.isEmpty && n != null) picks = ['$n'];
     case PathQ.periods:
     case PathQ.painWhen:
     case PathQ.mainWhen:
@@ -541,6 +590,21 @@ PathAnswer readTyped(PathQ q, String text, PathAnswers a) {
       picks = _matched(q, t, options);
   }
   return PathAnswer(picks: picks, words: words);
+}
+
+/// "5", "about five days", "a week": how long a period was. Of "4 or 5" the smaller, so that no day is added that she
+/// is not sure of. Null when there is no number, or one no period has (over three weeks).
+int? _daysLong(String t) {
+  final m = RegExp(
+    '\\b(\\d+|an?(?! couple)|${_numberWords.keys.join('|')})\\b',
+  ).firstMatch(t);
+  if (m == null) return null;
+  final one = m[1] == 'a' || m[1] == 'an';
+  final week = RegExp(r'\bweeks?\b').hasMatch(t);
+  if (one && !week && !t.contains('day')) return null;
+  final n = one ? 1 : int.tryParse(m[1]!) ?? _numberWords[m[1]]!;
+  final days = week ? n * 7 : n;
+  return days < 1 || days > 21 ? null : days;
 }
 
 /// The first choice whose words are in [t].

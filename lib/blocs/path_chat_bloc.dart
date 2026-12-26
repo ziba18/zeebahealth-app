@@ -130,7 +130,10 @@ class PathChatBloc extends BaseBloc {
   void chooseDay(String key) {
     if (current != PathQ.lastPeriod) return;
     _lastPeriod = key;
-    _answer(PathQ.lastPeriod, const PathAnswer(picks: ['choose_day']));
+    _answer(
+      PathQ.lastPeriod,
+      pathLastPeriodDay(diffDays(key, todayKey()) + 1),
+    );
   }
 
   bool canSend(String text) =>
@@ -177,7 +180,10 @@ class PathChatBloc extends BaseBloc {
         urgent == null &&
         (isQuestionBack(q, words, _answers) ||
             // Not read as either: guessing "no" would take the tracker and the next period away from her.
-            ((q == PathQ.reminder || q == PathQ.periods) && a.picks.isEmpty))) {
+            ((q == PathQ.reminder ||
+                    q == PathQ.periods ||
+                    q == PathQ.lastDays) &&
+                a.picks.isEmpty))) {
       notRead = true;
       notify();
       return;
@@ -310,11 +316,20 @@ class PathChatBloc extends BaseBloc {
         final day = _lastPeriod;
         if (day != null &&
             hasPeriods &&
-            !_periodSaved &&
-            !_records.records.periodDay.any((r) => r.data.date == day)) {
+            !_periodSaved) {
+          final logged = {for (final r in _records.records.periodDay) r.data.date};
+          final today = todayKey();
+          final days = [
+            for (var i = 0; i < pathLastPeriodDays(_answers); i++) addDays(day, i),
+          ].where((d) => d.compareTo(today) <= 0 && !logged.contains(d));
           await run(
             _records.savePeriodDays([
-              PeriodDayData(date: day, status: 'started', isStart: true),
+              for (final d in days)
+                PeriodDayData(
+                  date: d,
+                  status: d == day ? 'started' : 'ongoing',
+                  isStart: d == day,
+                ),
             ]),
           );
           _periodSaved = true;
@@ -348,7 +363,10 @@ class PathChatBloc extends BaseBloc {
       _path.setAnswers({
         for (final q in route)
           // Not part of the path: her name and the reminder live in her account, the date on her record.
-          if (q != PathQ.name && q != PathQ.reminder && q != PathQ.lastPeriod)
+          if (q != PathQ.name &&
+              q != PathQ.reminder &&
+              q != PathQ.lastPeriod &&
+              q != PathQ.lastDays)
             q: ?_answers[q],
       });
       return true;
