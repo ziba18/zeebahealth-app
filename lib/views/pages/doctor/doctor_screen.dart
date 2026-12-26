@@ -316,7 +316,7 @@ class _Settings extends StatelessWidget {
             Txt(
               joinFacts([
                 rangeNote.isNotEmpty ? rangeNote : rangeLabelText,
-                reportNotes(entries),
+                reportNotes(entries, empty: nothingYet),
               ]),
               variant: TxtVariant.caption,
             ),
@@ -384,7 +384,7 @@ class _Options extends StatelessWidget {
                     }
 
                     final who = audienceLabel[audience] ?? '';
-                    final count = reportNotes(entries)
+                    final count = reportNotes(entries, empty: nothingYet)
                         .replaceAll(' ', '\u00A0');
                     final dates = rangeLabelText.replaceAll(' ', '\u00A0');
                     // Words in place of the dates ("Since your last visit…") break where words do. Dates

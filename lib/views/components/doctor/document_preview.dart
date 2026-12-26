@@ -204,7 +204,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
   Widget build(BuildContext context) {
     final doc = widget.doc;
     final big = widget.tall || widget.hero;
-    final notes = reportNotes(doc.entries);
+    final notes = reportNotes(doc.entries, empty: doc.empty);
     final words = doc.section<WordsSection>()?.quotes.firstOrNull;
     final hint = 'doctor.preview_hint'.tr();
 
@@ -637,5 +637,8 @@ class _ReportCard extends StatelessWidget {
   }
 }
 
-/// "30 notes"; before the first one, words and not a zero.
-String reportNotes(int n) => n == 0 ? 'doctor.no_notes'.tr() : notesLabel(n);
+/// "30 notes"; before the first one, words and not a zero. A report that holds something else (her period, a
+/// medicine) is not called empty.
+String reportNotes(int n, {required bool empty}) => n > 0
+    ? notesLabel(n)
+    : (empty ? 'doctor.no_notes' : 'doctor.first_entries').tr();
