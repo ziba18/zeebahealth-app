@@ -873,7 +873,7 @@ String _groupStrength(Iterable<SymptomData> notes) {
   return [
     typical.isNotEmpty ? 'usually ${_spread(typical)}' : '',
     worst.isNotEmpty ? 'worst ${jsNum(_max(worst))}/10' : '',
-    quick.isNotEmpty ? 'quick logs ${_spread(quick)}' : '',
+    quick.isNotEmpty ? 'numbers without a note ${_spread(quick)}' : '',
   ].where((x) => x.isNotEmpty).join(', ');
 }
 
@@ -1393,7 +1393,11 @@ DoctorDoc buildDoctorSummary(SummaryInput input, SummaryOptions options) {
       all.add(
         FrequencySection(
           title: 'How often and how strong',
-          windowLabel: '$windowLabel · ${_plural(total, 'day')}',
+          windowLabel:
+              '$windowLabel · '
+              '${stripFrom != from && stripFrom.compareTo(cappedFrom) <= 0 ? 'the last ' : ''}'
+              '${_plural(total, 'day')}'
+              '${stripFrom != from && stripFrom.compareTo(cappedFrom) <= 0 ? ' only' : ''}',
           bars: bars,
           strip: HeatStripModel(
             from: stripFrom,
@@ -1431,7 +1435,7 @@ DoctorDoc buildDoctorSummary(SummaryInput input, SummaryOptions options) {
       range: formatRange(start, end, YearMode.always),
       days: inclusiveDays(start, end),
       // Safety flow-wording-rule.md: the word is hers (picked from the Flow list), never our label.
-      flows: flows.isNotEmpty ? 'Flow (your choice): ${flows.join(', ')}' : '',
+      flows: flows.isNotEmpty ? 'Flow (as logged): ${flows.join(', ')}' : '',
       notes: [
         for (final d in run)
           if (_clean(d.note).isNotEmpty)

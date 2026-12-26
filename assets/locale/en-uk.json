@@ -336,7 +336,7 @@
   "doctor": {
     "title": "For my doctor",
     "loading": "Loading your information",
-    "audience_hint_gp": "Your notes, questions and how often first.",
+    "audience_hint_gp": "Your questions, treatments and visits first, then how often and your own words.",
     "audience_hint_gynae": "Periods and bleeding first, then pain, sex, bowel and bladder.",
     "who_for": "Who is it for?",
     "who_for_a11y": "Who the report is for",
