@@ -38,10 +38,8 @@ class _Treatment extends StatelessWidget {
   const _Treatment(this.r);
   final BeforeAfter r;
 
-  static String _days(int n) =>
-      (n == 1 ? 'dashboards.day' : 'dashboards.days').tr(
-        namedArgs: {'n': '$n'},
-      );
+  static String _days(int n) => (n == 1 ? 'dashboards.day' : 'dashboards.days')
+      .tr(namedArgs: {'n': '$n'});
 
   @override
   Widget build(BuildContext context) {
