@@ -366,6 +366,13 @@ final _no = RegExp(r"^(no|nope|nah|none|nothing|never|not really|no thanks)\b");
 /// For the questions that are not about naming a problem: option → words that mean it, tried in order.
 final _words = <PathQ, List<(String, RegExp)>>{
   PathQ.periods: [
+    // A "yes" said first counts, whatever follows ("yes, no two are the same"), unless they come and go or stopped.
+    (
+      'yes',
+      RegExp(
+        r'^(?:yes|yeah|yep|yup|i do)\b(?!.*\b(?:stopp?ed|ended|men[aeou]+pau?s\w*|sometimes|come and go|comes and goes|now and then|irregular\w*|skip\w*|on and off|not (?:always|every))\b)',
+      ),
+    ),
     (
       'stopped',
       // With the ways people misspell them: "my periods stoped, im in the menapause".
@@ -385,7 +392,14 @@ final _words = <PathQ, List<(String, RegExp)>>{
         r'\b(sometimes|come and go|comes and goes|now and then|irregular\w*|skip\w*|on and off|not (?:always|every))\b',
       ),
     ),
-    ('yes', RegExp(r'\b(yes|yeah|yep|yup|i do|every month|monthly|most)\b')),
+    // What people say in place of "yes". On 26 Dec 2026 "bad period pain" was read as no periods at all: no tracker
+    // and no next period.
+    (
+      'yes',
+      RegExp(
+        r'\b(yes|yeah|yep|yup|i do|every month|monthly|most|regular\w*|heavy|light|painful|normal|unfortunately|of course|sure|still (?:have|get)|every (?:\d+|few|two|three|four|five|six) (?:days?|weeks?|months?)|on (?:it|my period|one) (?:now|today)|my last (?:one|period)|(?:bad|awful|horrible|terrible|long|short|late|early) (?:periods?|ones?)|periods? (?:pains?|cramps?|is|are|was|came|started|hurts?)|cramps?)\b',
+      ),
+    ),
   ],
   PathQ.cycle: [
     (

@@ -33,7 +33,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/capture_bloc.dart';
 import '../../../blocs/timeline_bloc.dart';
-import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../../utils/locator.dart';
 import '../../../utils/platform/page_title.dart' as web;
@@ -298,12 +297,11 @@ class NothingYet extends StatelessWidget {
           ),
         ),
         const SizedBox(height: ZSpace.lg),
-        SizedBox(
-          height: 56,
-          child: Button(
-            label: 'timeline.go_today'.tr(),
-            icon: 'sun',
-            onPressed: () => context.pushNamed(RouteNames.today),
+        // Straight to the log: until 26 Dec 2026 it went to Today, where she had to look for the same button.
+        BigPill(
+          label: 'timeline.go_today'.tr(),
+          onPressed: () => context.read<CaptureBloc>().openCapture(
+            const CaptureOptions(mode: CaptureMode.type),
           ),
         ),
       ],

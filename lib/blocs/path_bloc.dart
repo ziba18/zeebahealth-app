@@ -227,10 +227,14 @@ class PathBloc extends BaseBloc {
     _previewChecks();
   }
 
-  void _previewChecks() => _checks = withPreviewMedicines(
-    previewDayChecks(sampleBuckets().periodDay, todayKey()),
-    todayKey(),
-  );
+  void _previewChecks() {
+    final sample = sampleBuckets();
+    if (sample.symptom.isEmpty) return; // ?seed=empty: a first day, with nothing answered either
+    _checks = withPreviewMedicines(
+      previewDayChecks(sample.periodDay, todayKey()),
+      todayKey(),
+    );
+  }
 
   /// The stored value, only when it belongs to the account signed in now.
   Map<String, dynamic>? _read(String key) {

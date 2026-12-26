@@ -47,6 +47,15 @@ class YearDots {
   /// Her answers for one tracker over the twelve months.
   Iterable<int> answersFor(String id) =>
       months.expand((m) => (m.answers[id] ?? const {}).values);
+  /// The months to draw: from the first with anything in it, and never fewer than three. Someone in their first
+  /// month saw eleven empty rows.
+  List<YearMonth> get shown {
+    final first = months.indexWhere(
+      (m) => m.pain.isNotEmpty || m.bleeding.isNotEmpty || m.answers.isNotEmpty,
+    );
+    return first <= 0 ? months : months.sublist(first > 9 ? 9 : first);
+  }
+
   bool get empty => months.every((m) => m.pain.isEmpty && m.bleeding.isEmpty && m.answers.isEmpty);
 }
 

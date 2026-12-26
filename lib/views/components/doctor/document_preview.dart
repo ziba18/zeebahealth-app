@@ -204,7 +204,7 @@ class _DocumentPreviewState extends State<DocumentPreview> {
   Widget build(BuildContext context) {
     final doc = widget.doc;
     final big = widget.tall || widget.hero;
-    final notes = notesLabel(doc.entries);
+    final notes = reportNotes(doc.entries);
     final words = doc.section<WordsSection>()?.quotes.firstOrNull;
     final hint = 'doctor.preview_hint'.tr();
 
@@ -636,3 +636,6 @@ class _ReportCard extends StatelessWidget {
     );
   }
 }
+
+/// "30 notes"; before the first one, words and not a zero.
+String reportNotes(int n) => n == 0 ? 'doctor.no_notes'.tr() : notesLabel(n);

@@ -255,6 +255,26 @@ void main() {
       expect(read(PathQ.periods, 'no'), ['not_now']);
     });
 
+    test('having periods, said in other ways', () {
+      for (final w in [
+        'bad period pain',
+        'heavy ones',
+        'every 28 days',
+        'regular',
+        'yes, no two are the same',
+        'I’m on my period now',
+        'my last one was in August',
+      ]) {
+        expect(read(PathQ.periods, w), ['yes'], reason: w);
+      }
+      expect(read(PathQ.periods, 'yes but irregular'), ['on_off']);
+      expect(read(PathQ.periods, 'yes until the menopause'), ['stopped']);
+      expect(read(PathQ.periods, 'I don’t get heavy periods, I have none'), [
+        'not_now',
+      ]);
+      expect(read(PathQ.periods, 'purple'), isEmpty);
+    });
+
     test('bleeding with no periods is something to see a GP about', () {
       const words = 'I am bleeding very heavily and feel faint';
       final a = {

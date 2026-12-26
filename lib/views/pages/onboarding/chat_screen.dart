@@ -56,6 +56,7 @@ String _question(PathChatBloc b, PathQ q) {
   return switch (q) {
     PathQ.main when !again => periods ? 'path.q_main' : 'path.q_main_none',
     PathQ.lastPeriod when again => 'path.q_lastPeriod_again',
+    PathQ.periods when again => 'path.q_periods_again',
     PathQ.reminder when again => 'path.q_reminder_again',
     _ when again => 'path.q_again',
     _ => 'path.q_${q.name}',

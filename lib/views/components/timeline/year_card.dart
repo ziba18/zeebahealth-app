@@ -129,12 +129,12 @@ class _YearCardState extends State<YearCard> {
               child: RepaintBoundary(
                 child: Column(
                   children: [
-                    for (final (i, m) in y.months.indexed)
+                    for (final (i, m) in y.shown.indexed)
                       _MonthRow(
                         month: m,
                         bleeding: bleeding,
                         track: track,
-                        upTo: i == y.months.length - 1 ? last : m.days,
+                        upTo: i == y.shown.length - 1 ? last : m.days,
                       ),
                   ],
                 ),
