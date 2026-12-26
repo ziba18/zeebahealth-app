@@ -9,21 +9,29 @@ void main() {
     PathQ.lastPeriod: pathLastPeriodDay(soFar),
     PathQ.lastDays: ?days,
   };
-  List<String> options(int soFar) =>
-      pathOptions(PathQ.lastDays, after(soFar));
+  List<String> options(int soFar) => pathOptions(PathQ.lastDays, after(soFar));
   List<String> read(String words, [int soFar = 20]) =>
       readTyped(PathQ.lastDays, words, after(soFar)).picks;
   int saved(int soFar, String pick) =>
       pathLastPeriodDays(after(soFar, PathAnswer(picks: [pick])));
 
-  test('asked only of a period she gave a day for, that began before today', () {
-    expect(pathRoute(after(5), askSetUp: true), contains(PathQ.lastDays));
-    expect(pathRoute(after(1), askSetUp: true), isNot(contains(PathQ.lastDays)));
-    expect(pathRoute(after(5)), isNot(contains(PathQ.lastDays)));
-    final unsure = after(5)
-      ..[PathQ.lastPeriod] = const PathAnswer(picks: ['not_sure']);
-    expect(pathRoute(unsure, askSetUp: true), isNot(contains(PathQ.lastDays)));
-  });
+  test(
+    'asked only of a period she gave a day for, that began before today',
+    () {
+      expect(pathRoute(after(5), askSetUp: true), contains(PathQ.lastDays));
+      expect(
+        pathRoute(after(1), askSetUp: true),
+        isNot(contains(PathQ.lastDays)),
+      );
+      expect(pathRoute(after(5)), isNot(contains(PathQ.lastDays)));
+      final unsure = after(5)
+        ..[PathQ.lastPeriod] = const PathAnswer(picks: ['not_sure']);
+      expect(
+        pathRoute(unsure, askSetUp: true),
+        isNot(contains(PathQ.lastDays)),
+      );
+    },
+  );
 
   test('"still going" is offered only while it could be', () {
     expect(options(23), ['4', '5', '6', '7', 'not_sure']);

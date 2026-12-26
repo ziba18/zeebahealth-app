@@ -130,10 +130,7 @@ class PathChatBloc extends BaseBloc {
   void chooseDay(String key) {
     if (current != PathQ.lastPeriod) return;
     _lastPeriod = key;
-    _answer(
-      PathQ.lastPeriod,
-      pathLastPeriodDay(diffDays(key, todayKey()) + 1),
-    );
+    _answer(PathQ.lastPeriod, pathLastPeriodDay(diffDays(key, todayKey()) + 1));
   }
 
   bool canSend(String text) =>
@@ -314,13 +311,14 @@ class PathChatBloc extends BaseBloc {
       final hasPeriods = pathHasPeriods(_answers);
       if (!edit) {
         final day = _lastPeriod;
-        if (day != null &&
-            hasPeriods &&
-            !_periodSaved) {
-          final logged = {for (final r in _records.records.periodDay) r.data.date};
+        if (day != null && hasPeriods && !_periodSaved) {
+          final logged = {
+            for (final r in _records.records.periodDay) r.data.date,
+          };
           final today = todayKey();
           final days = [
-            for (var i = 0; i < pathLastPeriodDays(_answers); i++) addDays(day, i),
+            for (var i = 0; i < pathLastPeriodDays(_answers); i++)
+              addDays(day, i),
           ].where((d) => d.compareTo(today) <= 0 && !logged.contains(d));
           await run(
             _records.savePeriodDays([
