@@ -275,7 +275,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('days you answered'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('days you answered'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

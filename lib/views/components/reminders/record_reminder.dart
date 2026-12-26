@@ -11,7 +11,6 @@ import 'package:zeeba_shared/zeeba_shared.dart';
 
 import '../../../blocs/reminders_bloc.dart';
 import '../../../styles/tokens.dart';
-import '../kit/kit.dart';
 import '../records/grouped_rows.dart';
 import 'reminder_sheet.dart';
 import 'reminder_words.dart';
