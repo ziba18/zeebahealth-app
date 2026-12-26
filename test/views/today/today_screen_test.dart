@@ -382,6 +382,20 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Close').first);
     await tester.pumpAndSettle();
 
+    // A past day: her daily answers are there to see, and its medicines to put right.
+    final past = addDays(todayKey(), -1);
+    await tester.runAsync(() async {
+      locator<PathBloc>().setDay(past, {'tired': 3});
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('strip-$past')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('day-row-answers')), findsOneWidget);
+    expect(find.text('Medicines'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Close').first);
+    await tester.pumpAndSettle();
+
     final row = find.byKey(const ValueKey('med-Pain relievers'));
     expect(find.text('Medicines today'), findsOneWidget);
     expect(row, findsOneWidget);

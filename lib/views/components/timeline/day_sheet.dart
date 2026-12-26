@@ -8,11 +8,15 @@
 // Port of rn_legacy/components/zeeba/timeline/DaySheet.tsx.
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/path_bloc.dart';
 import '../../../styles/tokens.dart';
 import '../kit/kit.dart';
+import '../path/path_words.dart' show trackLevel, trackName;
 import '../records/grouped_rows.dart';
+import '../today/medicines_today.dart' show MedicineTicks;
 import 'history_row.dart';
 
 class DaySheet extends StatefulWidget {
@@ -23,6 +27,7 @@ class DaySheet extends StatefulWidget {
     required this.onClose,
     required this.onOpenItem,
     required this.onLog,
+    required this.onAnswers,
   });
 
   /// Date key, or null when closed.
@@ -33,6 +38,9 @@ class DaySheet extends StatefulWidget {
 
   /// Opens the log page for the day (pain, bleeding, a note).
   final ValueChanged<String> onLog;
+
+  /// Opens the log pages on that day's daily answers.
+  final ValueChanged<String> onAnswers;
 
   @override
   State<DaySheet> createState() => _DaySheetState();
@@ -56,6 +64,17 @@ class _DaySheetState extends State<DaySheet> {
   Widget build(BuildContext context) {
     final key = widget.day ?? _shown;
     final future = key != null && key.compareTo(todayKey()) > 0;
+    // Her daily answers and the medicines she ticks are on this phone, not in her records: this sheet is where a
+    // past day's are seen and put right (26 Dec 2026).
+    final path = context.watch<PathBloc>();
+    final given = key == null ? const <String, int>{} : path.day(key);
+    final answers = [
+      for (final id in path.tracks)
+        if (given[id] != null) '${trackName(id)}: ${trackLevel(id, given[id]!)}',
+    ];
+    final medicines = key == null || future
+        ? const <Rec<MedicineData>>[]
+        : path.medicinesOn(key);
     return ZSheet(
       visible: widget.day != null,
       onClose: widget.onClose,
@@ -65,7 +84,7 @@ class _DaySheetState extends State<DaySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_items.isEmpty)
+          if (_items.isEmpty && answers.isEmpty)
             Txt('timeline.day_nothing'.tr(), variant: TxtVariant.secondary)
           else
             Group(
@@ -80,8 +99,25 @@ class _DaySheetState extends State<DaySheet> {
                         : null,
                     onPressed: () => widget.onOpenItem(item),
                   ),
+                if (answers.isNotEmpty && key != null)
+                  GroupRow(
+                    key: const ValueKey('day-row-answers'),
+                    label: 'timeline.day_answers'.tr(),
+                    detail: answers.join(' · '),
+                    onPressed: () => widget.onAnswers(key),
+                  ),
               ],
             ),
+          if (medicines.isNotEmpty) ...[
+            const SizedBox(height: ZSpace.md),
+            Txt(
+              'timeline.day_medicines'.tr(),
+              variant: TxtVariant.groupLabel,
+              header: true,
+            ),
+            const SizedBox(height: ZSpace.xs),
+            MedicineTicks(medicines: medicines, date: key!),
+          ],
           if (key != null && !future) ...[
             const SizedBox(height: ZSpace.sm + ZSpace.xs),
             // One button (18 Dec 2026): the log page for this day holds pain, bleeding and a note. It used to be

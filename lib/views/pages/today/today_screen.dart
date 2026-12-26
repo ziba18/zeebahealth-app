@@ -320,9 +320,16 @@ class _WeekState extends State<_Week> {
     });
   }
 
-  void _log(String day) => context.read<CaptureBloc>().openCapture(
-    CaptureOptions(date: day, mode: CaptureMode.type),
-  );
+  void _log(String day, [LogStart? start]) =>
+      context.read<CaptureBloc>().openCapture(
+        CaptureOptions(date: day, mode: CaptureMode.type, start: start),
+      );
+
+  /// The sheet has something to show for this day. (Today's own medicines are on the page already.)
+  bool _hasSheet(StripDay d, List<FeedItem> feed, PathBloc path) =>
+      !d.empty ||
+      itemsOnDay(feed, d.date).isNotEmpty ||
+      (d.date != todayKey() && path.medicinesOn(d.date).isNotEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -347,9 +354,9 @@ class _WeekState extends State<_Week> {
               answered: (d) => path.day(d).isNotEmpty,
               today: todayKey(),
             ),
-            onDay: (d) => itemsOnDay(feed, d.date).isEmpty
-                ? _log(d.date)
-                : setState(() => _open = d.date),
+            onDay: (d) => _hasSheet(d, feed, path)
+                ? setState(() => _open = d.date)
+                : _log(d.date),
           ),
           if (ModalRoute.isCurrentOf(context) ?? true)
             DaySheet(
@@ -359,6 +366,7 @@ class _WeekState extends State<_Week> {
               onOpenItem: (item) =>
                   _then(() => openTimelineItem(context, item, from: 'Today')),
               onLog: (d) => _then(() => _log(d)),
+              onAnswers: (d) => _then(() => _log(d, LogStart.path)),
             ),
         ],
       ),

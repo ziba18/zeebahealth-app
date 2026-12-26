@@ -241,4 +241,32 @@ void main() {
       matchesGoldenFile('$out/charts_page.png'),
     );
   });
+
+  testWidgets('the row of names goes down to each part of the page', (
+    tester,
+  ) async {
+    await setUpTimeline(tester);
+    await _pump(tester);
+    expect(find.byKey(const ValueKey('charts-jumps')), findsOneWidget);
+    final card = find.byKey(const ValueKey('year-card'));
+    final before = tester.getTopLeft(card).dy;
+    final chip = find.descendant(
+      of: find.byKey(const ValueKey('charts-jumps')),
+      matching: find.text('Your year'),
+    );
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    final after = tester.getTopLeft(card).dy;
+    expect(after, lessThanOrEqualTo(before));
+    expect(after, greaterThanOrEqualTo(0));
+    // The switch over the dots.
+    await tester.tap(
+      find.descendant(of: card, matching: find.text('Bleeding')).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('with bleeding in the last'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

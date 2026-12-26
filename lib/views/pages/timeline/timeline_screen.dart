@@ -565,6 +565,18 @@ class _DaySheetHost extends StatelessWidget {
         onOpen(item);
       },
       // The log page for that day: pain, bleeding and a note in one place.
+      onAnswers: (d) {
+        bloc.closeDay();
+        later(
+          () => context.read<CaptureBloc>().openCapture(
+            CaptureOptions(
+              date: d,
+              mode: CaptureMode.type,
+              start: LogStart.path,
+            ),
+          ),
+        );
+      },
       onLog: (d) {
         bloc.closeDay();
         later(

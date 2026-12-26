@@ -81,6 +81,9 @@ class PathBloc extends BaseBloc {
   List<({String id, String name})> get medicinesTicked =>
       tickedMedicines(_checks, _records.records.medicine);
 
+  List<Rec<MedicineData>> medicinesOn(String date) =>
+      medicinesToTick(_records.records.medicine, date);
+
   bool taken(String name, String date) =>
       _checks[date]?[medicineTrackId(name)] != null;
 

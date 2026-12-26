@@ -894,6 +894,15 @@
     "tab_charts": "Charts"
   },
   "timeline": {
+    "jump_patterns": "Patterns",
+    "jump_week": "This week",
+    "jump_weeks12": "Overview",
+    "jump_record": "By month",
+    "jump_year": "Your year",
+    "jump_treatments": "Treatments",
+    "jump_days": "Day by day",
+    "day_answers": "How your day was",
+    "day_medicines": "Medicines",
     "search_label": "Search your records",
     "search_placeholder": "Search",
     "search_clear": "Clear search",
@@ -1518,6 +1527,7 @@
   "meds": {
     "title": "Medicines today",
     "tap": "Tap when you’ve taken it",
+    "tap_past": "Tap if you took it",
     "taken_today": "Taken today",
     "taken": "Taken",
     "not_taken": "Not taken"

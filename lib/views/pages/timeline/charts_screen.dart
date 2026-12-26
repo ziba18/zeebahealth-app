@@ -6,11 +6,13 @@
 // At the top (14 Dec 2026): the "Last 12 weeks" dashboard block the owner approved, each count beside the same
 // count for the 12 weeks before, as plain numbers of days and entries.
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 
+import '../../../blocs/path_bloc.dart';
 import '../../../blocs/period_tool_bloc.dart';
 import '../../../blocs/records_bloc.dart';
 import '../../../router/routes.dart';
@@ -25,6 +27,9 @@ import '../../components/path/week_answers_card.dart';
 import '../../components/timeline/overview_charts.dart';
 import '../../components/timeline/year_card.dart';
 
+/// What the row of names at the top of the page goes to, in the page's order.
+enum _Jump { patterns, week, weeks12, record, year, treatments, days }
+
 class ChartsScreen extends StatefulWidget {
   const ChartsScreen({super.key});
 
@@ -34,6 +39,37 @@ class ChartsScreen extends StatefulWidget {
 
 class _ChartsScreenState extends State<ChartsScreen> {
   PatternsRange _range = PatternsRange.w4;
+
+  final _scroll = ScrollController();
+
+  /// The blocks of the page, for the row of names at the top.
+  final _blocks = {for (final j in _Jump.values) j: GlobalKey()};
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Down to a block, its heading just under the small bar.
+  void _jump(_Jump to) {
+    final box = _blocks[to]!.currentContext?.findRenderObject();
+    if (box == null || !_scroll.hasClients) return;
+    final top = RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset;
+    final target = (top - 64 - MediaQuery.paddingOf(context).top).clamp(
+      0.0,
+      _scroll.position.maxScrollExtent,
+    );
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(target);
+    } else {
+      _scroll.animateTo(
+        target,
+        duration: ZMotion.sheet,
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   /// She picked a range herself: the page no longer picks one for her.
   bool _chosen = false;
@@ -168,46 +204,84 @@ class _ChartsScreenState extends State<ChartsScreen> {
       padding: const EdgeInsets.only(top: ZSpace.md),
       child: FadeIn(index: i, child: child),
     );
+    final path = context.watch<PathBloc>();
+    final jumps = [
+      if (path.patterns.any((p) => p.ready)) _Jump.patterns,
+      if (buildWeekAnswers(path.tracks, path.checks, todayKey()).isNotEmpty)
+        _Jump.week,
+      if (!_d!.empty) _Jump.weeks12,
+      if (_r!.months.isNotEmpty || records.appointment.isNotEmpty) _Jump.record,
+      if (!_y!.empty) _Jump.year,
+      if (_ba.isNotEmpty) _Jump.treatments,
+      if (!empty || periods.isNotEmpty) _Jump.days,
+    ];
+    Widget block(_Jump j, Widget child) =>
+        KeyedSubtree(key: _blocks[j], child: child);
     return ScreenLarge(
       title: 'timeline.charts_title'.tr(),
+      scrollController: _scroll,
       // Each chart card fades in by itself (FadeIn below): no second fade on top.
       rise: false,
       left: const HeaderAvatar(),
       children: [
+        // The page is long: a row of its parts, a tap goes there. Copied from Airbnb's listing page (the names of
+        // its sections in one row); not copied: its row stays at the top while the page moves.
+        if (jumps.length > 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZSpace.md),
+            child: SingleChildScrollView(
+              key: const ValueKey('charts-jumps'),
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              child: Row(
+                spacing: ZSpace.xs,
+                children: [
+                  for (final j in jumps)
+                    ZChip(
+                      label: 'timeline.jump_${j.name}'.tr(),
+                      onPressed: () => _jump(j),
+                    ),
+                ],
+              ),
+            ),
+          ),
         // The patterns she asked to see in the first conversation (22 Dec 2026), from her own answers.
-        const PathPatternsBlock(),
+        block(_Jump.patterns, const PathPatternsBlock()),
         // Her daily answers this week, from the first one on.
-        const WeekAnswersBlock(),
+        block(_Jump.week, const WeekAnswersBlock()),
         // Owner, 14 Dec 2026: the "Highlights" dashboard first. Counts of her own entries, 12 weeks beside 12.
         if (!_d!.empty)
           Padding(
             padding: const EdgeInsets.only(bottom: ZSpace.lg),
-            child: LastTwelveWeeks(d: _d!),
+            child: block(_Jump.weeks12, LastTwelveWeeks(d: _d!)),
           ),
         // The second approved dashboard: her record month by month, and her appointments with their outcome.
         if (_r!.months.isNotEmpty || records.appointment.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: ZSpace.lg),
-            child: MyRecord(r: _r!, appointments: records.appointment),
+            child: block(
+              _Jump.record,
+              MyRecord(r: _r!, appointments: records.appointment),
+            ),
           ),
         if (!_y!.empty)
           Padding(
             padding: const EdgeInsets.only(bottom: ZSpace.lg),
-            child: YearCard(year: _y!),
+            child: block(_Jump.year, YearCard(year: _y!)),
           ),
         if (_ba.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: ZSpace.lg),
-            child: BeforeAfterCard(rows: _ba),
+            child: block(_Jump.treatments, BeforeAfterCard(rows: _ba)),
           ),
         // The switch, with its name over it and its dates under it, as on the Report page (18 Dec 2026). The
         // dates were under the page title, above two blocks they do not belong to: "Last 12 weeks" and "My
         // record" say their own.
         Padding(
           padding: const EdgeInsets.only(bottom: ZSpace.sm),
-          child: Txt(
-            'timeline.charts_range'.tr(),
-            variant: TxtVariant.groupLabel,
+          child: block(
+            _Jump.days,
+            Txt('timeline.charts_range'.tr(), variant: TxtVariant.groupLabel),
           ),
         ),
         TourTargetBox(
