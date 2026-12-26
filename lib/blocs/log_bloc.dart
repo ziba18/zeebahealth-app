@@ -205,6 +205,16 @@ class LogBloc extends BaseBloc {
   /// Save is on this page.
   bool get isLastStep => steps.last == step;
 
+  /// "Save now", beside Continue: she has given a number, and the pages after this one are all optional. Not while a
+  /// note she ticked is still empty. (26 Dec 2026: a pain number took seven taps.)
+  bool get canSaveNow =>
+      !isLastStep &&
+      step != LogStep.pick &&
+      pickPain &&
+      pain != null &&
+      canSave &&
+      !(pickNote && words.trim().isEmpty);
+
   /// All she is doing is taking this day's saved bleeding off ("No bleeding this day", on the page that asks
   /// how heavy).
   bool get onlyRemovesBleeding =>
@@ -269,7 +279,7 @@ class LogBloc extends BaseBloc {
   void togglePain() {
     pickPain = !pickPain;
     // Unticked: the number goes with it (where it is and what it stopped are only saved with a number).
-    if (!pickPain) pain = null;
+    if (!pickPain) setPain(null);
     _acted = true;
     notify();
   }
@@ -589,14 +599,52 @@ class LogBloc extends BaseBloc {
     notify();
   }
 
+  /// The last pain she logged before this one, on [date] or earlier: its number and where it was. Null when there is
+  /// none, or it was a 0. (Verity's "Use last pain log", 26 Dec 2026.) What it stopped is not offered: that is a
+  /// different answer every day, and it goes to her doctor as evidence.
+  ({int pain, List<String> zones})? get lastPain {
+    Rec<SymptomData>? last;
+    for (final r in _records.records.symptom) {
+      if ((worstOf(r.data) ?? 0) <= 0 || r.data.date.compareTo(date) > 0) {
+        continue;
+      }
+      if (last == null || compareNotesNewestFirst(r, last) < 0) last = r;
+    }
+    return last == null
+        ? null
+        : (pain: worstOf(last.data)!.round(), zones: last.data.zones ?? const []);
+  }
+
+  /// The places came from [useLastPain], not from her on the page about the pain.
+  bool _zonesFromLast = false;
+  bool get asLastPain => _zonesFromLast && pain == lastPain?.pain;
+
+  /// The same number and places as last time; pressed again, both are taken off.
+  void useLastPain() {
+    final last = lastPain;
+    if (last == null) return;
+    final off = asLastPain;
+    pain = off ? null : last.pain;
+    zones = off ? const [] : last.zones;
+    _zonesFromLast = !off;
+    _acted = true;
+    notify();
+  }
+
   void setPain(int? n) {
     pain = n;
+    // Another number is not "the same as last time" any more: the places she has not seen go too.
+    if (_zonesFromLast && n != lastPain?.pain) {
+      zones = const [];
+      _zonesFromLast = false;
+    }
     _acted = true;
     notify();
   }
 
   void setZones(List<String> next) {
     zones = next;
+    _zonesFromLast = false;
     _acted = true;
     notify();
   }

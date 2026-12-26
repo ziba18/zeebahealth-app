@@ -59,20 +59,24 @@ class TimelineScreen extends StatelessWidget {
 }
 
 /// Opens a feed item's own detail screen.
-void openTimelineItem(BuildContext context, ListItem item) {
+void openTimelineItem(
+  BuildContext context,
+  ListItem item, {
+  String from = 'Records',
+}) {
   switch (item) {
     case SymptomItem(:final rec):
-      openEntry(context, rec.id);
+      openEntry(context, rec.id, from: from);
     case BleedingItem(:final rec):
       openLogDay(context, rec.data.date);
     case BleedingRunItem(:final start):
-      openPeriod(context, start);
+      openPeriod(context, start, from: from);
     case AppointmentItem(:final rec):
-      openRecord(context, 'appointments', rec.id);
+      openRecord(context, 'appointments', rec.id, from: from);
     case MedicineItem(:final rec):
-      openRecord(context, 'medicines', rec.id);
+      openRecord(context, 'medicines', rec.id, from: from);
     case HistoryItem(:final rec):
-      openRecord(context, 'history', rec.id);
+      openRecord(context, 'history', rec.id, from: from);
   }
 }
 

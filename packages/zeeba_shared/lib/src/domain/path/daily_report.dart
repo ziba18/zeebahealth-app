@@ -4,6 +4,7 @@
 // is sent to the server.
 import '../../models/records.dart';
 import '../records/counts.dart';
+import 'medicines_taken.dart';
 import 'path_patterns.dart';
 import 'path_plan.dart';
 
@@ -81,7 +82,10 @@ List<DailyRow> dailyRows(
     if (t.isMood) continue;
     final given = t.within(from, to);
     if (given.isEmpty) continue;
-    final pattern = buildPathPatterns(
+    // A medicine is ticked or not: there is no "strong" answer to set beside her periods.
+    final pattern = isMedicineTrack(t.id)
+        ? null
+        : buildPathPatterns(
       hasPeriods: periodDays.isNotEmpty,
       tracks: [t.id],
       withPain: false,

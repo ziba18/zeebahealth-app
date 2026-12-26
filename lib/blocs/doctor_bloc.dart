@@ -27,6 +27,14 @@ List<DailyTrack> dailyTracksOf(PathBloc path) => [
       ],
       days: {for (final e in path.checks.entries) e.key: ?e.value[id]},
     ),
+  // The medicines she ticked as taken.
+  for (final m in path.medicinesTicked)
+    DailyTrack(
+      id: m.id,
+      name: m.name,
+      answers: ['meds.not_taken'.tr(), 'meds.taken'.tr()],
+      days: {for (final e in path.checks.entries) e.key: ?e.value[m.id]},
+    ),
 ];
 
 class DoctorBloc extends BaseBloc {

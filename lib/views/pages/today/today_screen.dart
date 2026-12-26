@@ -38,6 +38,11 @@ import '../../components/kit/kit.dart';
 import '../../components/log/today_log_card.dart';
 import '../../components/path/path_today.dart';
 import '../../components/reminders/reminder_words.dart';
+import '../../components/timeline/day_sheet.dart';
+import '../../components/timeline/timeline_nav.dart' show afterSheet;
+import '../../components/today/medicines_today.dart';
+import '../../components/today/week_strip.dart';
+import '../timeline/timeline_screen.dart' show openTimelineItem;
 
 /// "Wednesday 24 September": the date under the title, so "today" is never in doubt.
 String longDate(String key) {
@@ -162,6 +167,8 @@ class _TodayViewState extends State<_TodayView> {
           const SizedBox(height: ZSpace.md),
         ],
         _Greeting(short: short, hour: hour),
+        // The last seven days, a way back to each (Flo, Juno, Medisafe; 26 Dec 2026).
+        if (loadedFor != null) const _Week(),
         // Her path first (owner, 22 Dec 2026): when her period might come and what to look out for.
         const Rise(index: 1, child: PathNow()),
         Padding(
@@ -179,6 +186,8 @@ class _TodayViewState extends State<_TodayView> {
             ),
           ),
         ),
+        // What she is taking, to tick once taken (Juno, Medisafe; 26 Dec 2026).
+        const Rise(index: 3, child: MedicinesToday()),
         const Rise(index: 3, child: PathToday()),
         if (loading && loadedFor == null)
           Padding(
@@ -283,6 +292,72 @@ class _Greeting extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The last seven days. A day with entries opens them; any other day opens the log pages for that day.
+class _Week extends StatefulWidget {
+  const _Week();
+
+  @override
+  State<_Week> createState() => _WeekState();
+}
+
+class _WeekState extends State<_Week> {
+  String? _open;
+
+  void _then(VoidCallback fn) {
+    setState(() => _open = null);
+    // One sheet at a time: this one is out of the way first.
+    Future<void>.delayed(afterSheet, () {
+      if (mounted) fn();
+    });
+  }
+
+  void _log(String day) => context.read<CaptureBloc>().openCapture(
+    CaptureOptions(date: day, mode: CaptureMode.type),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final records = context.select((RecordsBloc b) => b.records);
+    final path = context.watch<PathBloc>();
+    // Nothing on her record yet: seven empty days would say nothing.
+    if (records.symptom.isEmpty &&
+        records.periodDay.isEmpty &&
+        path.checks.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final open = _open;
+    final feed = buildFeed(records);
+    return Padding(
+      padding: const EdgeInsets.only(top: ZSpace.md),
+      child: Column(
+        children: [
+          WeekStrip(
+            days: buildWeekStrip(
+              symptoms: records.symptom,
+              periodDays: records.periodDay,
+              answered: (d) => path.day(d).isNotEmpty,
+              today: todayKey(),
+            ),
+            onDay: (d) => itemsOnDay(feed, d.date).isEmpty
+                ? _log(d.date)
+                : setState(() => _open = d.date),
+          ),
+          if (ModalRoute.isCurrentOf(context) ?? true)
+            DaySheet(
+              day: open,
+              items: open == null ? const [] : itemsOnDay(feed, open),
+              onClose: () => setState(() => _open = null),
+              onOpenItem: (item) => _then(
+                () => openTimelineItem(context, item, from: 'Today'),
+              ),
+              onLog: (d) => _then(() => _log(d)),
+            ),
         ],
       ),
     );

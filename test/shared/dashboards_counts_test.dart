@@ -156,7 +156,8 @@ void main() {
           a.symptom.take(seed.symptom.length).map((r) => r.id).toList(),
           seed.symptom.map((r) => r.id).toList(),
         );
-        expect(a.medicine.length, seed.medicine.length);
+        // One more: the tablets with an exact start, for "Before and after" and the ticks on Today.
+        expect(a.medicine.length, seed.medicine.length + 1);
         expect(a.appointment.length, seed.appointment.length);
         // The same rows on every call.
         expect(

@@ -719,7 +719,7 @@
     "sign_out": "Sign out",
     "delete_account": "Delete account",
     "sign_out_title": "Sign out of Zeeba Health?",
-    "sign_out_message": "Your pain, bleeding, notes, treatments, appointments and tests stay in your account. Your daily answers, what you track and your medicine reminders are only on this phone, and signing out deletes them. Export your records first to keep a copy of your daily answers.",
+    "sign_out_message": "Your pain, bleeding, notes, treatments, appointments and tests stay in your account. Your daily answers, the medicines you ticked, what you track and your medicine reminders are only on this phone, and signing out deletes them. Export your records first to keep a copy of your daily answers.",
     "sign_out_export": "Export my records first",
     "cancel": "Cancel",
     "delete_title": "Delete your account?",
@@ -1064,6 +1064,17 @@
     "pain_word": "pain"
   },
   "today": {
+    "strip_d0": "Sun",
+    "strip_d1": "Mon",
+    "strip_d2": "Tue",
+    "strip_d3": "Wed",
+    "strip_d4": "Thu",
+    "strip_d5": "Fri",
+    "strip_d6": "Sat",
+    "strip_today": "Today",
+    "strip_pain": "Pain {n} out of 10",
+    "strip_empty": "Nothing logged",
+    "strip_log": "Opens the log for this day",
     "title": "Today",
     "weekday_0": "Sunday",
     "weekday_1": "Monday",
@@ -1421,6 +1432,8 @@
     "appt_upcoming": "Coming up"
   },
   "log": {
+    "save_now": "Save now",
+    "same_as_last": "Same as last time",
     "title": "Log",
     "pain": "Pain",
     "pain_slider": "Pain, from 0 to 10",
@@ -1489,6 +1502,30 @@
     "discard_title": "Leave without saving?",
     "discard_text": "What you entered here will not be kept.",
     "discard_keeps_bleeding": "Nothing changes: the bleeding stays on this day."
+  },
+  "meds": {
+    "title": "Medicines today",
+    "tap": "Tap when you’ve taken it",
+    "taken_today": "Taken today",
+    "taken": "Taken",
+    "not_taken": "Not taken"
+  },
+  "year": {
+    "title": "Your year",
+    "switch": "What the dots show",
+    "sum_pain": "{days} with pain in the last 12 months.",
+    "sum_bleeding": "{days} with bleeding in the last 12 months.",
+    "nothing": "Nothing logged"
+  },
+  "before_after": {
+    "title": "Before and after",
+    "lead": "Days with pain before you started a treatment, and since.",
+    "started": "Started {day}",
+    "before": "Before · {range}",
+    "after": "Since · {range}",
+    "strong": "Pain of 7 or more: {a} days before, {b} days since.",
+    "recorded": "Days on your record: {a} before, {b} since.",
+    "note": "Counts of what you logged. Other things may have changed too."
   },
   "path": {
     "title": "Your path",

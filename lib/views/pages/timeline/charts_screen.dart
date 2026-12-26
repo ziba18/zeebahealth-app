@@ -16,12 +16,14 @@ import '../../../blocs/records_bloc.dart';
 import '../../../router/routes.dart';
 import '../../../styles/tokens.dart';
 import '../../components/capture/today_summary.dart' show StatCell;
+import '../../components/dashboards/before_after_card.dart';
 import '../../components/dashboards/last_twelve_weeks.dart';
 import '../../components/dashboards/my_record.dart';
 import '../../components/kit/kit.dart';
 import '../../components/path/path_patterns_card.dart';
 import '../../components/path/week_answers_card.dart';
 import '../../components/timeline/overview_charts.dart';
+import '../../components/timeline/year_card.dart';
 
 class ChartsScreen extends StatefulWidget {
   const ChartsScreen({super.key});
@@ -51,6 +53,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// The "My record" block under it: six months, month by month (15 Dec 2026).
   DashRecord? _r;
 
+  /// Her last twelve months a dot a day, and her treatments with the weeks before and after their start.
+  YearDots? _y;
+  List<BeforeAfter> _ba = const [];
+
   /// Her last six logged periods, oldest first (period tracker's own list). Not tied to the range above: a
   /// 4-week window holds one period at most, and these two cards are about one period beside the next.
   List<LoggedPeriod> _periods = const [];
@@ -72,6 +78,16 @@ class _ChartsScreenState extends State<ChartsScreen> {
       _r = buildDashRecord(
         records.symptom.map((r) => r.data),
         records.periodDay.map((r) => r.data),
+        today,
+      );
+      _y = buildYearDots(
+        records.symptom.map((r) => r.data),
+        records.periodDay.map((r) => r.data),
+        today,
+      );
+      _ba = buildBeforeAfter(
+        records.medicine,
+        records.symptom.map((r) => r.data),
         today,
       );
     }
@@ -173,6 +189,16 @@ class _ChartsScreenState extends State<ChartsScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: ZSpace.lg),
             child: MyRecord(r: _r!, appointments: records.appointment),
+          ),
+        if (!_y!.empty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZSpace.lg),
+            child: YearCard(year: _y!),
+          ),
+        if (_ba.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZSpace.lg),
+            child: BeforeAfterCard(rows: _ba),
           ),
         // The switch, with its name over it and its dates under it, as on the Report page (18 Dec 2026). The
         // dates were under the page title, above two blocks they do not belong to: "Last 12 weeks" and "My

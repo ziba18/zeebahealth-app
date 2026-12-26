@@ -813,4 +813,64 @@ void main() {
       b.dispose();
     },
   );
+
+  group('same as last time, and Save now', () {
+    Map<String, dynamic> saved(String date, num worst, List<String> zones) => {
+      'id': 's$date$worst',
+      'kind': 'symptom',
+      'data': {'date': date, 'worst': worst, 'score': worst, 'zones': zones},
+      'created_at': '${date}T10:00:00.000Z',
+    };
+
+    test('fills the number and the places, never what it stopped', () async {
+      onServer = [
+        saved(addDays(todayKey(), -3), 7, ['Lower back']),
+        saved(addDays(todayKey(), -9), 4, ['Legs']),
+        saved(addDays(todayKey(), -1), 0, const []),
+      ];
+      await start();
+      final b = bloc()..togglePain();
+      expect(b.lastPain!.pain, 7);
+      expect(b.asLastPain, isFalse);
+      b.useLastPain();
+      expect((b.pain, b.zones, b.asLastPain), (7, ['Lower back'], true));
+      expect(b.impacts, isEmpty);
+      // Another number is not "the same": the places she has not seen go with it.
+      b.setPain(4);
+      expect((b.zones.isEmpty, b.asLastPain), (true, false));
+      b.useLastPain();
+      b.useLastPain();
+      expect((b.pain, b.zones.isEmpty), (null, true));
+      b.dispose();
+    });
+
+    test('nothing to offer without an earlier pain number', () async {
+      onServer = [saved(todayKey(), 0, const [])];
+      await start();
+      final b = bloc()..togglePain();
+      expect(b.lastPain, isNull);
+      b.useLastPain();
+      expect(b.pain, isNull);
+      b.dispose();
+    });
+
+    test('Save now: once there is a number, and no ticked note is empty', () async {
+      await start();
+      final b = bloc()..togglePain();
+      expect(b.canSaveNow, isFalse);
+      b.next();
+      expect(b.canSaveNow, isFalse);
+      b.setPain(6);
+      expect(b.canSaveNow, isTrue);
+      b.toggleNote();
+      expect(b.canSaveNow, isFalse);
+      b.setWords('Sharp');
+      expect(b.canSaveNow, isTrue);
+      b.next();
+      expect((b.step, b.canSaveNow), (LogStep.when, true));
+      b.next();
+      expect((b.isLastStep, b.canSaveNow), (true, false));
+      b.dispose();
+    });
+  });
 }

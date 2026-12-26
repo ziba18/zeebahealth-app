@@ -1,12 +1,14 @@
 // Design preview only, never a real user: the conversation from the owner's own example (22 Dec 2026: 18 to 25,
 // periods that come and go, coffee, long hours, tired the week before every period) and twelve weeks of made-up
 // daily answers to go with Sam's sample record, so the path has patterns to show.
+import '../domain/path/medicines_taken.dart';
 import '../domain/path/path_patterns.dart';
 import '../domain/path/path_plan.dart';
 import '../domain/path/path_questions.dart';
 import '../domain/period/periods.dart';
 import '../domain/records/dates.dart';
 import '../models/records.dart';
+import 'seed.dart' show previewTablets;
 
 const PathAnswers previewPathAnswers = {
   PathQ.periods: PathAnswer(picks: ['yes']),
@@ -55,6 +57,17 @@ DayChecks previewDayChecks(
       DayTrack.drinks.name: drinks,
       DayTrack.hours.name: long ? 3 : 2,
     };
+  }
+  return out;
+}
+
+/// Sam's made-up medicine ticks: the tablets most days since they were started, the painkiller now and then.
+DayChecks withPreviewMedicines(DayChecks checks, String today) {
+  final out = {for (final e in checks.entries) e.key: {...e.value}};
+  for (var back = 45; back >= 1; back--) {
+    final day = out[addDays(today, -back)] ??= {};
+    if (back % 9 != 4) day[medicineTrackId(previewTablets)] = 1;
+    if (back % 5 == 2) day[medicineTrackId('Pain relievers')] = 1;
   }
   return out;
 }

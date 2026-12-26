@@ -75,6 +75,19 @@ class PathBloc extends BaseBloc {
     periodDays: _records.records.periodDay,
   );
 
+  /// The medicines to tick today, and those with a tick on any day (shared domain/path/medicines_taken.dart).
+  List<Rec<MedicineData>> get medicinesToday =>
+      medicinesToTick(_records.records.medicine, todayKey());
+  List<({String id, String name})> get medicinesTicked =>
+      tickedMedicines(_checks, _records.records.medicine);
+
+  bool taken(String name, String date) =>
+      _checks[date]?[medicineTrackId(name)] != null;
+
+  /// Ticks a medicine as taken on [date], or takes the tick off.
+  void setTaken(String name, String date, bool on) =>
+      setDay(date, {medicineTrackId(name): on ? 1 : null});
+
   Map<String, int> day(String date) => _checks[date] ?? const {};
 
   /// Her newest answer for a tracker: the day and the level. Null when she has not answered it yet.
@@ -152,7 +165,7 @@ class PathBloc extends BaseBloc {
   }
 
   void _onRecords() {
-    if (has || _records.records.periodDay.isNotEmpty) _changed();
+    _changed();
   }
 
   // Another person on this phone never sees the last one's answers.
@@ -211,8 +224,10 @@ class PathBloc extends BaseBloc {
     _previewChecks();
   }
 
-  void _previewChecks() =>
-      _checks = previewDayChecks(sampleBuckets().periodDay, todayKey());
+  void _previewChecks() => _checks = withPreviewMedicines(
+    previewDayChecks(sampleBuckets().periodDay, todayKey()),
+    todayKey(),
+  );
 
   /// The stored value, only when it belongs to the account signed in now.
   Map<String, dynamic>? _read(String key) {

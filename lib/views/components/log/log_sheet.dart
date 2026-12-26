@@ -298,7 +298,7 @@ class _LogPageState extends State<_LogPage> {
       child: Column(
         children: [
           Expanded(
-            child: _Frame(onPrimary: _primary, onMore: _more),
+            child: _Frame(onPrimary: _primary, onSave: _save, onMore: _more),
           ),
           // The small sheets. Each takes no room here: it comes up over the page.
           _DaySheet(onClose: _closeSmall),
@@ -332,8 +332,13 @@ class _Place {
 }
 
 class _Frame extends StatelessWidget {
-  const _Frame({required this.onPrimary, required this.onMore});
+  const _Frame({
+    required this.onPrimary,
+    required this.onSave,
+    required this.onMore,
+  });
   final VoidCallback onPrimary;
+  final VoidCallback onSave;
   final void Function(RecordKind kind) onMore;
 
   @override
@@ -429,7 +434,7 @@ class _Frame extends StatelessWidget {
             ],
           ),
         ),
-        _BottomBar(onPrimary: onPrimary),
+        _BottomBar(onPrimary: onPrimary, onSave: onSave),
       ],
     );
   }
@@ -607,8 +612,9 @@ class _StepPage extends StatelessWidget {
 
 /// The pinned button, and a failed save's message over it.
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.onPrimary});
+  const _BottomBar({required this.onPrimary, required this.onSave});
   final VoidCallback onPrimary;
+  final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -627,6 +633,7 @@ class _BottomBar extends StatelessWidget {
     final hadPath = context.select((LogBloc b) => b.hadLevels);
     final pickNote = context.select((LogBloc b) => b.pickNote);
     final onlyRemoves = context.select((LogBloc b) => b.onlyRemovesBleeding);
+    final saveNow = context.select((LogBloc b) => b.canSaveNow);
     final insets = MediaQuery.paddingOf(context);
 
     // "Continue" until the last page there is, then "Save" (Juno's two words). While the button cannot be
@@ -678,12 +685,30 @@ class _BottomBar extends StatelessWidget {
             ),
             const SizedBox(height: ZSpace.xs),
           ],
-          BigPill(
-            key: const ValueKey('log-primary'),
-            label: label,
-            enabled: can,
-            loading: saving,
-            onPressed: onPrimary,
+          Row(
+            children: [
+              // A number is a complete entry: the pages after it are there for whoever wants them.
+              if (saveNow) ...[
+                Expanded(
+                  child: BigPill(
+                    key: const ValueKey('log-save-now'),
+                    label: 'log.save_now'.tr(),
+                    quiet: true,
+                    onPressed: onSave,
+                  ),
+                ),
+                const SizedBox(width: ZSpace.xs),
+              ],
+              Expanded(
+                child: BigPill(
+                  key: const ValueKey('log-primary'),
+                  label: label,
+                  enabled: can,
+                  loading: saving,
+                  onPressed: onPrimary,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -962,6 +987,8 @@ class _RatePage extends StatelessWidget {
     final asSaved = context.select((LogBloc b) => b.bleedingAsSaved);
     final removes = context.select((LogBloc b) => b.removesBleeding);
     final oldNote = context.select((LogBloc b) => b.savedBleedingNote);
+    final same = context.select((LogBloc b) => b.asLastPain);
+    final last = bloc.lastPain;
     // What the line under "No bleeding this day" says. Nothing while the day's bleeding is as her record
     // holds it: the answer above already shows it.
     final String? bleedLine = saved == null || asSaved
@@ -1013,6 +1040,21 @@ class _RatePage extends StatelessWidget {
                 minLabel: 'today.min_label'.tr(),
                 maxLabel: 'today.max_label'.tr(),
               ),
+            ),
+          ),
+        // Verity's "Use last pain log": the number and the places in one tap. A row with a tick, so nothing
+        // on the page moves when it is used.
+        if (pickPain && last != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: ZSpace.xs),
+            child: TileRow(
+              key: const ValueKey('log-same-as-last'),
+              picture: ClayIconName.record,
+              name: 'log.same_as_last'.tr(),
+              caption: ['${last.pain}/10', ...last.zones].join(' · '),
+              captionLines: 2,
+              ticked: same,
+              onPressed: bloc.useLastPain,
             ),
           ),
         if (pickBleed)

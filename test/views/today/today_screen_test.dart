@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zeeba_shared/zeeba_shared.dart';
 import 'package:zeebahealth/blocs/capture_bloc.dart';
 import 'package:zeebahealth/blocs/milestones_bloc.dart';
+import 'package:zeebahealth/blocs/path_bloc.dart';
 import 'package:zeebahealth/blocs/period_tool_bloc.dart';
 import 'package:zeebahealth/blocs/records_bloc.dart';
 import 'package:zeebahealth/blocs/tour_bloc.dart';
@@ -356,5 +357,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.textContaining('NHS 111 or 999'), findsOneWidget);
+  });
+
+  testWidgets('the last seven days, and the medicines to tick', (tester) async {
+    reduceMotion(tester);
+    tester.view.physicalSize = const Size(400 * 3, 1800 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => setUpTestApp(preview: true));
+    await tester.runAsync(() => locator<RecordsBloc>().load('preview-sam'));
+    await tester.runAsync(() async {
+      locator<MilestonesBloc>();
+      locator<TourBloc>();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await pumpInApp(tester, const TodayScreen());
+
+    expect(find.byKey(const ValueKey('week-strip')), findsOneWidget);
+    // Today holds a pain number: a tap opens what is on the day.
+    await tester.tap(find.byKey(ValueKey('strip-${todayKey()}')));
+    await tester.pumpAndSettle();
+    expect(find.text('Log this day'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Close').first);
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(const ValueKey('med-Pain relievers'));
+    expect(find.text('Medicines today'), findsOneWidget);
+    expect(row, findsOneWidget);
+    // Stopped long ago: not offered.
+    expect(find.byKey(const ValueKey('med-Birth control pills')), findsNothing);
+    final path = locator<PathBloc>();
+    expect(path.taken('Pain relievers', todayKey()), isFalse);
+    await tester.runAsync(() async {
+      await tester.tap(row);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(path.taken('Pain relievers', todayKey()), isTrue);
+    expect(find.textContaining('Taken today'), findsOneWidget);
+    expect(find.textContaining('issed'), findsNothing);
   });
 }

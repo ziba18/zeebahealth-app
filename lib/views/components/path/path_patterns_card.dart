@@ -142,7 +142,30 @@ class _Pattern extends StatelessWidget {
   );
 
   Widget _bar(String label, int high, int days, double share, Color color) =>
-      Column(
+      CountBar(
+        label: label,
+        count: 'path.n_of_days'.tr(namedArgs: {'n': '$high', 'days': '$days'}),
+        share: share,
+        color: color,
+      );
+}
+
+/// One group of days: its name, its count in words, and a thin bar.
+class CountBar extends StatelessWidget {
+  const CountBar({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.share,
+    required this.color,
+  });
+  final String label;
+  final String count;
+  final double share;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -150,7 +173,7 @@ class _Pattern extends StatelessWidget {
               Expanded(child: Txt(label, variant: TxtVariant.secondary)),
               const SizedBox(width: ZSpace.xs),
               Txt(
-                'path.n_of_days'.tr(namedArgs: {'n': '$high', 'days': '$days'}),
+                count,
                 style: ZFont.semibold.copyWith(
                   fontSize: 15,
                   height: 20 / 15,

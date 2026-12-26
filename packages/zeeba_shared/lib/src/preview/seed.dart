@@ -547,10 +547,26 @@ Buckets sampleBucketsWithRecent() {
       ...extra('period', extraPeriods, (d) => d.date),
     ],
     appointment: seed.appointment,
-    medicine: seed.medicine,
+    medicine: [
+      ...seed.medicine,
+      ...extra('medicine', [
+        MedicineData(
+          name: previewTablets,
+          category: 'The pill',
+          dose: 'One a day',
+          started: addDays(today, -42),
+          startedPrecision: 'exact',
+          stopped: '',
+          stoppedPrecision: 'exact',
+        ),
+      ], (d) => d.started),
+    ],
     history: seed.history,
   );
 }
+
+/// The treatment Sam started six weeks before the preview's today.
+const previewTablets = 'Mini pill';
 
 const previewProfile = Profile({
   'id': 'preview-sam',
