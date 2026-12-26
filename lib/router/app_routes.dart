@@ -94,8 +94,7 @@ List<RouteBase> get appRoutes => [
   _r(
     Routes.pathChange,
     RouteNames.pathChange,
-    (s) =>
-        OnboardingChatScreen(edit: true, from: s.uri.queryParameters['q']),
+    (s) => OnboardingChatScreen(edit: true, from: s.uri.queryParameters['q']),
   ),
   StatefulShellRoute.indexedStack(
     // The tabs always REPLACE what was there (the opening screen, sign-in, "You're all set"), so they fade in

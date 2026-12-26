@@ -98,9 +98,7 @@ String? _reply(PathChatBloc b, PathQ q) {
       return a.has('before') || a.has('both') ? 'path.r_before'.tr() : null;
     case PathQ.days || PathQ.drinks when pathMentioned(q, b.answers).isNotEmpty:
       return 'path.r_mentioned'.tr(
-        namedArgs: {
-          'what': focusWord(pathMentioned(q, b.answers).first),
-        },
+        namedArgs: {'what': focusWord(pathMentioned(q, b.answers).first)},
       );
     case PathQ.days:
       return a.has('long_hours') || a.has('shifts') ? 'path.r_days'.tr() : null;
